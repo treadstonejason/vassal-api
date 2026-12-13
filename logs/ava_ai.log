@@ -1,0 +1,2 @@
+==== Sun 12/13/2026 16:51:27.62 ==== 
+launching: -Xms1024M -Xmx1024M -Duser.home=C:\Users\Evgenii "-Duser.dir=C:\Program Files\VASSAL-3.8.4" -cp lib\Vengine.jar VASSAL.launch.Player --load -- "C:\Users\Evgenii\Desktop\ava ai\AVA-v1_31_3_-AI.vmod"

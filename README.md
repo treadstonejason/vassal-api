@@ -1,0 +1,134 @@
+# VASSAL AI Bridge for A Victory Awaits (Leningrad scenario)
+
+VASSAL has no API of its own. This package adds one: a small plugin inside the module opens a
+local web API (`http://127.0.0.1:8765/api`) that lets any program read the game and make moves
+in it, plus a Python toolkit and full map data for the Leningrad scenario.
+
+```
+AVA-v1_31_3_-AI.vmod          your module with the bridge built in (separate download)
+bridge/                       the plugin: compiled classes, Java source, add_ai_bridge.py
+python/vassal_bridge.py       Python client for the API (any module)
+python/ava_leningrad.py       AVA rules + Leningrad helpers on top of it
+python/example_bot.py         a minimal AI loop to start from
+data/leningrad_terrain.csv    terrain, towns, supply and play area for every hex
+data/leningrad_hexsides.csv   rivers, roads, railroads, start line and scenario border
+data/leningrad_units.csv      every Leningrad unit, with columns for its strengths (fill in)
+data/leningrad_map_check.jpg  the map data drawn over the map, to check it at a glance
+data/leningrad_deployment.csv deployment areas, ranges and hexes, and HQ hexes (re-export from the map page after edits)
+map-editor/                   a local copy of the map data viewer/editor
+```
+
+## 1. Set up
+
+1. Open `AVA-v1_31_3_-AI.vmod` in VASSAL **3.8 or newer** (the plugin calls
+   `Zone.getCenter()`, which 3.7.x does not have, so on 3.7 it fails at the first
+   `/api/maps` call). The chat window shows
+   `AI Bridge 1.0.0 listening on http://127.0.0.1:8765/api`.
+2. Python 3.8+ with nothing to install. From the `python` folder:
+
+```python
+from ava_leningrad import Leningrad
+g = Leningrad()                       # finds the running bridge
+g.start("Soviet")                     # Leningrad scenario, seated as Soviet (or start it by hand)
+v = g.view()
+print(v.turn(), [u.label for u in v.units("Soviet")][:5])
+```
+
+The copy keeps the module's name and version, so it can still play online against the
+original module. To add the bridge to another version of the module (or any other module):
+`python bridge/add_ai_bridge.py "SomeModule.vmod"`.
+
+## 2. Playing against the AI
+
+The AI needs its own VASSAL window, seated as its side, so VASSAL's own rules (who may move
+which pieces, what is masked) apply to it exactly as to a person.
+
+- **Two windows on one computer:** open the AI module twice from the Module Manager. In both,
+  connect to the VASSAL server and join the same private room; take Axis in one and Soviet in
+  the other. The second window's bridge uses port 8766 automatically;
+  `find_bridge("Soviet")` / `Leningrad(side="Soviet")` picks the right one.
+- **Quick testing:** one window seated as Solo can move both sides.
+
+Then run `python example_bot.py --side Soviet` (dry run: prints its plan) or add `--live`.
+
+## 3. What the AI can see and do
+
+Everything goes through VASSAL the way a mouse does: moves are snapped, stacked, reported in
+the log and sent to the opponent (online or into a PBEM log). The bridge refuses what the
+seat may not do (moving the other side's units, using their menus) and hides what the seat
+may not see (masked chits show only as "Soviet Chit"/"Axis Chit", face-down cup).
+
+| Endpoint | What it does |
+|---|---|
+| `GET /api/info` | module, side, players, game open, revision counter |
+| `GET /api/maps` · `GET /api/grid?map=Maps&board=Leningrad` | boards, boxes (zones), every hex centre |
+| `GET /api/pieces` · `GET /api/piece?id=` | all visible pieces: hex, box, stack, properties, menu commands |
+| `GET /api/decks` | the chit cup (Draw Pile) |
+| `GET /api/log?since=N` · `GET /api/wait?since=REV` | chat/move log; long-poll until something changes |
+| `POST /api/move` | `{"piece": id, "location": "0725"}` (or a box name, or `map`, `x`,`y`) |
+| `POST /api/command` | `{"piece": id, "command": "Flip"}` - any right-click menu item |
+| `POST /api/chat` · `/api/button` · `/api/key` | chat; click a toolbar button (e.g. `1d6`); hotkeys |
+| `POST /api/side` · `/api/game/new` · `/api/game/save` · `/api/game/load` · `/api/replay/step` | seats, games, PBEM log replay |
+
+POST requests need the header `X-AIBridge: 1`; the server only listens on 127.0.0.1 and refuses
+browser cross-site requests.
+
+## 4. Rules built into `ava_leningrad.py`
+
+Scenario 18.1 (chits, turn track, 54 VP, 9 turns, fortresses), stacking 2 (3.1), command range
+4 and activation (8.1-8.3), ZOC (3.2), the Terrain Effects Chart (movement costs mech/foot,
+column shifts, rivers, roads, major rivers), the CRT and odds/shift rules (10.3-10.4) with
+`odds_column()` / `result_distribution()`, and `View.reachable(unit)` - a movement search
+using terrain, hexsides, enemy ZOC, the start line and stacking.
+
+`View.activated_by()` uses `HexMap.command_range()`, not hex distance: rule 8.2 makes command
+range a path that impassable terrain and all-sea hexsides block. On this map that matters -
+for a hex such as 0904 the radius answer includes 60 hexes the path answer does not.
+`Leningrad.move()` re-reads the board first and refuses a destination that is enemy-held or
+already at the stacking limit, because VASSAL itself does not enforce 3.1.
+
+## 5. The rules engine: `python/ava_engine.py`
+
+Rules as facts and plans, with no strategy in them - it says what is legal and what would
+happen, never what to do.
+
+| Rule | What it does |
+|---|---|
+| 4.0 | `Deployment`: checks the setup, solves a legal one, applies it (area hexes must each hold a unit, range hexes need not, a deployment hex takes 1-2, HQ on its hex) |
+| 8.1-8.2 | `command_range_hexes()`, `activated_units()` (with the 17.5 ten-mechanized cap) |
+| 9.3 | `reachable_strategic()` - half MP along roads only, never rail, never through an enemy ZOC |
+| 3.3 / 11.0 | `Supply` and `supply_check()` - Axis rail then six hexes, Soviet unlimited but never across the start line |
+| 10.2-10.5 | `plan_combat()`, `resolve_combat()`, `step_loss_plan()`, `broken_unit_goes_to()` |
+| 10.6-10.7 | `retreat_plan()`, `max_advance()` |
+| 12.0-12.2 | `reinforcement_hexes()`, `reinforcements_due()` |
+| 15.1 | `surprise_attack()` |
+| 16.1-16.3 | `vp_score()`, `initial_control()` (rule 3.4, by cutting the map along the start line) |
+| 18.1 | `zhukov_available()`, `interrupt_cancellable()` |
+
+Not implemented: executing combat results on the board (who takes a step loss, where a unit
+retreats and whether it advances are the owning player's choices, so they come back as plans),
+the Zhukov/Manstein interrupt plumbing beyond the predicate, and the campaign game.
+
+`python/selftest.py` checks this engine against the rulebook's own worked examples and then,
+with `--live`, against a running module: `python selftest.py --live`.
+
+## 6. The map data
+
+## 5. The map data
+
+The module stores no terrain - only the printed map picture - so the data was read from the
+map: the VASSAL grid was calibrated to the printed hexes (VASSAL's own grid is up to 9 px off),
+each hex's terrain read from the art at its centre (woods spilling over a hexside doesn't count),
+every land hex then checked by eye, and rivers, roads, railroads, the start line and the
+scenario border traced from their line colours onto hexsides.
+
+- 1,408 hexes are in the Leningrad play area (north of the thick black border).
+- 12 hexes are genuinely borderline (e.g. half woods, half plains); they are marked
+  `borderline` in `notes` and with a pink ring in the map viewer - decide those yourself.
+- Rivers, roads and railroads were traced automatically and spot-checked, not checked one by one:
+  open the map viewer (link in the chat) or `data/leningrad_map_check.jpg` to confirm.
+- Unit strengths are printed on the counters, not stored in the module, so
+  `data/leningrad_units.csv` has them read off the counter art (rule 2.2: mechanized
+  counters print attack-defence-movement; foot and HQ counters print one combat strength,
+  used for both attack and defence, then movement). `front_image`/`back_image` name each
+  counter's picture in the module so every value can be checked against the art.

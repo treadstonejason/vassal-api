@@ -1,0 +1,121 @@
+package aibridge;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.JToolBar;
+
+import VASSAL.build.GameModule;
+
+/**
+ * Toolbar buttons inside the module. Commands are queued for the AI sidecar (which polls
+ * GET /api/ai/command). "Fight" is different: it asks the sidecar for the legal attacks and
+ * then posts the chosen one back, so the rules engine rolls the die and applies the result -
+ * the module never needs to know the combat rules itself.
+ */
+public final class AiButtons {
+  private boolean installed;
+  private final java.util.Deque<String> queue = new java.util.ArrayDeque<>();
+
+  public synchronized String poll() {
+    return queue.poll();
+  }
+
+  public synchronized void push(String command) {
+    if (command != null && !command.isBlank()) queue.add(command.trim().toUpperCase());
+  }
+
+  boolean isInstalled() {
+    return installed;
+  }
+
+  void install() {
+    final GameModule gm = GameModule.getGameModule();
+    if (gm == null) return;
+    final JToolBar bar = gm.getToolBar();
+    if (bar == null) return;
+    bar.add(button("AI", "AI_ACT", "Let the AI take its action"));
+
+    final JButton fight = new JButton("Fight");
+    fight.setToolTipText("Choose one of your legal attacks; the rules engine rolls and applies it");
+    fight.addActionListener(e -> new Thread(AiButtons::fight, "ai-fight").start());
+    bar.add(fight);
+
+    bar.add(button("Next", "NEXT", "Setup / draw chit / end activation"));
+    bar.add(button("End turn", "END_TURN", "End the turn (5.0 End Phase)"));
+    bar.add(button("Options", "OPTIONS", "Show the legal actions for your side in the chat"));
+    bar.add(button("I=Axis", "I_AXIS", "You play the Axis; the AI takes the Soviet"));
+    bar.add(button("I=Soviet", "I_SOVIET", "You play the Soviet; the AI takes the Axis"));
+    bar.add(button("Quit AI", "QUIT", "Stop the AI sidecar"));
+    bar.revalidate();
+    bar.repaint();
+    AiRightClick.installAll();
+    installed = true;
+  }
+
+  private JButton button(String label, final String command, String tip) {
+    final JButton b = new JButton(label);
+    b.setToolTipText(tip);
+    b.addActionListener(e -> {
+      push(command);
+      final GameModule gm = GameModule.getGameModule();
+      if (gm != null) gm.warn("AI bridge: " + command + " queued");
+    });
+    return b;
+  }
+
+  private static void fight() {
+    final GameModule gm = GameModule.getGameModule();
+    try {
+      final String side = humanSide();
+      final Object optsObj = AiClient.getJson("/options?side=" + side);
+      final List<?> opts = optsObj instanceof Map && ((Map<?, ?>) optsObj).get("options") instanceof List
+          ? (List<?>) ((Map<?, ?>) optsObj).get("options") : java.util.Collections.emptyList();
+      final List<String> rows = new ArrayList<>();
+      final List<Object> acts = new ArrayList<>();
+      for (final Object o : opts) {
+        if (!(o instanceof Map)) continue;
+        final Map<?, ?> a = (Map<?, ?>) o;
+        if (!"attack".equals(String.valueOf(a.get("type")))) continue;
+        final StringBuilder sb = new StringBuilder();
+        sb.append("Target ").append(a.get("target")).append("  by ").append(a.get("labels"));
+        sb.append("   ").append(a.get("column"));
+        if (a.get("surprise") != null) sb.append("   [surprise attack: rivers ignored]");
+        rows.add(sb.toString());
+        acts.add(a);
+      }
+      if (rows.isEmpty()) {
+        warn("Fight: there are no legal attacks for you right now.");
+        return;
+      }
+      final Object pick = JOptionPane.showInputDialog(null,
+          "Choose an attack - the rules engine rolls the die and applies the result:",
+          "Fight", JOptionPane.QUESTION_MESSAGE, null, rows.toArray(), rows.get(0));
+      if (pick == null) return;
+      final int idx = rows.indexOf(String.valueOf(pick));
+      if (idx < 0) return;
+      final Map<String, Object> body = new LinkedHashMap<>();
+      body.put("action", acts.get(idx));
+      warn("Fight: " + AiClient.postJson("/act", Json.write(body)));
+    } catch (final Exception ex) {
+      if (gm != null) gm.warn("Fight failed: " + ex.getMessage());
+    }
+  }
+
+  private static String humanSide() throws IOException {
+    final Object st = AiClient.getJson("/state");
+    final Object h = st instanceof Map ? ((Map<?, ?>) st).get("humanSide") : null;
+    final String s = h == null ? "" : String.valueOf(h);
+    return "Soviet".equals(s) ? "Soviet" : "Axis";
+  }
+
+  private static void warn(String text) {
+    final GameModule gm = GameModule.getGameModule();
+    if (gm != null) gm.warn(text);
+  }
+}

@@ -1,0 +1,8 @@
+Rebuild the plugin (needs a JDK 11+ and VASSAL's Vengine.jar):
+
+  javac --release 11 -cp /path/to/VASSAL/lib/Vengine.jar -d . src/*.java
+
+That writes aibridge/*.class next to add_ai_bridge.py. Then:
+
+  python add_ai_bridge.py "AVA-v1_31_3_.vmod"        -> AVA-v1_31_3_-AI.vmod
+  python add_ai_bridge.py in.vmod out.vmod --port 8765 [--omniscient]

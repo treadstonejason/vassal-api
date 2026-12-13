@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+# runtime files written next to the scripts
+python/*.log
+python/steer_*.txt
+python/training_log*.txt
+python/rules_coverage.json
+bridge/aibridge/
+build/

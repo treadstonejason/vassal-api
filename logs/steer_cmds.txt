@@ -1,0 +1,9 @@
+﻿{"cmd":"step_loss","unit":"4Pz290"}
+{"cmd":"move","unit":"4Pz3M","to":"0628"}
+{"cmd":"move","unit":"4Pz36M","to":"0628"}
+{"cmd":"move","unit":"4Pz6Pz","to":"0830"}
+{"cmd":"move","unit":"4Pz1Pz","to":"0830"}
+{"cmd":"state"}
+{"cmd":"select"}
+{"cmd":"draw"}
+{"cmd":"state"}

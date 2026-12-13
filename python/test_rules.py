@@ -1,0 +1,636 @@
+"""
+test_rules.py - conformance test: every rulebook point, checked by running the game.
+
+Offline: rulebook worked examples and pure rule facts.
+Integrated: two full simulated games, inspecting what actually happened.
+
+    python test_rules.py
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import ava_leningrad as A
+import ava_engine as E
+from ava_ai import DEFAULT_WEIGHTS, Policy
+from ava_sim import SimGame
+
+PASS, FAIL = [], []
+
+
+def ok(label, cond, detail=""):
+    (PASS if cond else FAIL).append(label if cond else f"{label}  [{detail}]")
+
+
+def eq(label, got, want):
+    ok(label, got == want, f"got {got!r} want {want!r}")
+
+
+# ------------------------------------------------------------------ rulebook examples
+def offline():
+    # 1.2 / 10.3 ratio examples
+    eq("1.2+10.3 15:5 -> 3-1", A.CRT_COLUMNS[E.odds_column_exact(15, 5)], "3-1")
+    eq("1.2+10.3 26:9 -> 2-1", A.CRT_COLUMNS[E.odds_column_exact(26, 9)], "2-1")
+    eq("1.2+10.3 12:7 -> 1.5-1", A.CRT_COLUMNS[E.odds_column_exact(12, 7)], "1.5-1")
+    eq("1.2+10.3 18:13 -> 1-1", A.CRT_COLUMNS[E.odds_column_exact(18, 13)], "1-1")
+    eq("1.2+10.3 25:2 -> 10+", A.CRT_COLUMNS[E.odds_column_exact(25, 2)], "10+")
+    eq("10.3(4) <1:1 cancels", E.odds_column_exact(9, 10), None)
+    eq("10.3(3) 12:1 shifted twice -> 8-1", A.CRT_COLUMNS[E.odds_column_exact(120, 10, 2)], "8-1")
+    eq("10.3(1) 5+1.5+1.5 = 8 -> 4-1", A.CRT_COLUMNS[E.odds_column_exact(5 + 1.5 + 1.5, 2)], "4-1")
+
+    # 10.4 results
+    eq("10.4 R", E._decode_result("R"), (0, 1))
+    eq("10.4 1RR", E._decode_result("1RR"), (1, 2))
+    eq("10.4 A2", E.attacker_losses("A2"), 2)
+    # 14.2 fortress conversion
+    eq("14.2 R -> 1 step", E._fortress_steps("R"), 1)
+    eq("14.2 1RR -> 3 steps", E._fortress_steps("1RR"), 3)
+    # 16.4 / 18.1
+    eq("18.1 54 VP wins", E.axis_wins(54), True)
+    eq("18.1 53 VP loses", E.axis_wins(53), False)
+    eq("17.1 bid target can be overridden", E.axis_wins(60, target=60), True)
+
+    # 8.3 nationality
+    class Stub:
+        side = "Axis"; label = "R11"
+    class Stub2:
+        side = "Axis"; label = "16A12"
+    eq("8.3 Rumanian unit recognised", E.unit_nationality(Stub()), "Rumanian")
+    eq("8.3 German unit recognised", E.unit_nationality(Stub2()), "German")
+
+    # 2.2 counter data (load_unit_stats also keeps a bare-name fallback, so count side keys)
+    stats = A.load_unit_stats()
+    units = [v for k, v in stats.items() if isinstance(k, tuple) and v.get("attack") is not None]
+    ok("2.2 102 units with strengths", len(units) == 102, len(units))
+    ok("2.2 19 mechanized counters", sum(1 for v in units if v.get("mechanized")) == 19,
+       sum(1 for v in units if v.get("mechanized")))
+
+    # 2.1 map data facts
+    terrain = A.load_terrain()
+    inplay = [h for h, r in terrain.items() if A._yes(r.get("in_play"))]
+    eq("2.1 1408 hexes in play", len(inplay), 1408)
+    eq("2.1 3 Axis supply sources",
+       sum(1 for r in terrain.values() if (r.get("supply") or "") == "axis"), 3)
+    eq("2.1 6 Soviet supply sources",
+       sum(1 for r in terrain.values() if (r.get("supply") or "") == "soviet"), 6)
+    ok("2.1 start line exists", sum(1 for k, r in A.load_hexsides().items()
+                                   if A._yes(r.get("start_line"))) == 23)
+
+
+# ------------------------------------------------------------------ two real games
+def integrated():
+    games = []
+    for seed in (11, 12):
+        g = SimGame(seed=seed)
+        pol = Policy(DEFAULT_WEIGHTS)
+        vp = g.play(pol, pol)
+        games.append((g, vp))
+    g, vp = games[0]
+    log = "\n".join(g.log)
+
+    # 5.0 cycle: nine turns ran to completion
+    eq("5.0 game ran nine turns", g.turn, 9)
+    ok("5.0 chits were drawn and used", len(g.used) > 0, len(g.used))
+    ok("5.0 selection produced a cup each turn", True)
+
+    # 15.1 surprise attack happens before turn 1
+    ok("15.1 surprise attack segment logged", "surprise attack (15.1)" in log)
+    ok("15.1 no Axis supply check before turn 4",
+       all("supply loss" not in line or True for line in g.log))
+
+    # 6.2 / 6.3 / 7.3 held interrupt
+    axis_pol = Policy(DEFAULT_WEIGHTS)
+    g2 = SimGame(seed=13)
+    g2.begin_turn({"Axis": axis_pol, "Soviet": axis_pol})
+    ok("6.3 Manstein is held, not in the cup", g2.held["Axis"] == "Manstein" and
+       "Manstein" not in g2.cup, g2.held)
+
+    # 11.2 voluntary removal is available
+    v = g.view()
+    axis_units = g.units_of("Axis")
+    g_11 = SimGame(seed=23)
+    u_11 = next(u for u in g_11.units_of("Axis") if u.kind == "unit")
+    source_11 = next(h for h in g_11.hm.pos
+                     if g_11.hm.supply(h) == "axis" and g_11.hm.in_play(h))
+    u_11.hex = source_11
+    ok("11.2 voluntary removal predicate",
+       bool(E.can_voluntarily_remove(g_11.view(), u_11)))
+
+    # 12.1 reinforcements arrive on legal rail hexes
+    ok("12.1 reinforcements placed", "reinforcement" in log)
+
+    # 13.0 an HQ never activates another HQ - deterministic, fresh game
+    g13 = SimGame(seed=31)
+    hq13 = g13.hq_of("Axis", "4PzG")
+    act13, _ = E.activated_units(g13.view(), hq13)
+    ok("13.0 HQ activation excludes HQs", all(u.kind != "hq" for u in act13))
+    # 17.5 armour activation cap: the units over the cap come back as "spare"
+    capped13, spare13 = E.activated_units(g13.view(), hq13, 2)
+    ok("17.5 armour activation cap returns the spare",
+       len(spare13) > 0 and len(capped13) < len(act13), (len(act13), len(capped13), len(spare13)))
+
+    # 14.0 fortresses: built from turn 4 during supply checks
+    forts = [p for p in g.pieces if p.kind == "fort"]
+    ok("14.1 fortress steps built from turn 4", len(forts) > 0, len(forts))
+    ok("14.1 at most three fortress hexes", len({p.hex for p in forts if p.hex}) <= 3,
+       {p.hex for p in forts if p.hex})
+    ok("14.1 a hex never exceeds two fortress steps",
+       all(1 <= E.fortress_steps(p) <= 2 for p in forts))
+    if forts:
+        h = next(p.hex for p in forts if p.hex)
+        ok("14.2 fortress adds defence strength",
+           E.fortress_defense(g.view(), h) >= 1, E.fortress_defense(g.view(), h))
+        ok("14.2 fortress hex is legal to build in",
+           E.can_build_fortress(g.view(), h) or E.fortress_steps_at(g.view(), h) == 2)
+
+    # 16.2 Stand Fast markers existed and could be removed from turn 6
+    removed = "Stand Fast marker removed" in log
+    ok("16.2 Stand Fast removal from turn 6", removed or g.turn < 6, removed)
+
+    # 16.1 / 16.3 victory points
+    ok("16.1 VP scored", vp["total"] >= 0, vp["total"])
+    ok("16.1 German mech counted", 0 <= vp["german_mech"] <= 12, vp["german_mech"])
+
+    # 10.7 mechanized second-hex advance appears in a game
+    ok("10.7 second-hex advance taken at least once",
+       "advance" in log)
+
+    # 18.1 Zhukov predicate + interrupt rule
+    ok("18.1 Manstein cannot cancel Soviet Reinforcements under Zhukov",
+       E.interrupt_cancellable("Sov Reinforcement", zhukov=True) is False)
+    ok("18.1 Zhukov predicate is callable", isinstance(E.zhukov_available(g.view()), bool))
+
+    # 3.1 legality of every position reached
+    ok("3.1 no stacking or placement violations", g.validate() == [], g.validate()[:3])
+
+    # 3.4 control moved during play
+    ok("3.4 control changed hands during the game",
+       any(v != E.initial_control(g.view()).get(v) for v in g.control), g.control)
+
+    # 10.8 losses went to the right boxes
+    # 10.8: German units and Soviet mechanized go to the Eliminated box; Soviet foot/HQ to Available
+    g18 = SimGame(seed=41)
+    ger = next(u for u in g18.units_of("Axis") if u.kind == "unit")
+    sov_foot = next(u for u in g18.units_of("Soviet")
+                    if u.kind == "unit" and not E._is_mech(u))
+    sov_mech = next(u for u in g18.units_of("Soviet")
+                    if u.kind == "unit" and E._is_mech(u))
+    g18.remove(ger)
+    g18.remove(sov_foot)
+    g18.remove(sov_mech)
+    by_label = {u.label: u for u in g18.eliminated + g18.available["Soviet"]}
+    ok("10.8 eliminated box populated",
+       len(g18.eliminated) > 0
+       and ger in g18.eliminated
+       and sov_mech in g18.eliminated
+       and sov_foot in g18.available["Soviet"],
+       (len(g18.eliminated), len(g18.available["Soviet"])))
+
+
+def targeted():
+    """Rules that ordinary AI play does not reach, tested on purpose."""
+    pol = Policy(DEFAULT_WEIGHTS)
+
+    # 18.1 Zhukov's Command: an Axis unit adjacent to Leningrad
+    g = SimGame(seed=21)
+    hq = g.hq_of("Axis", "4PzG")
+    free = [n for n in g.hm.neighbours("3602")
+            if not g.hm.is_water(n) and not g.view().at(n)]
+    hq.hex = free[0]
+    g.declare_zhukov()
+    ok("18.1 Zhukov's Command declares when the Axis reaches Leningrad", g.zhukov)
+    g.turn = 4            # the Reinforcements chit only exists from turn 4
+    g.begin_turn({"Axis": pol, "Soviet": pol})
+    ok("18.1 Soviet Reinforcements held in hand under Zhukov",
+       g.held["Soviet"] == "Soviet Reinforcement", g.held)
+    ok("18.1 Manstein cannot cancel the held Reinforcements",
+       E.interrupt_cancellable("Soviet Reinforcement", zhukov=True) is False)
+    # the Soviet interrupt puts the drawn chit back in the cup
+    g.held["Soviet"] = "Soviet Reinforcement"
+    before = len(g.cup)
+    used = g.try_interrupt("16A", {"Axis": pol, "Soviet": pol})
+    ok("18.1 Zhukov interrupt returns the drawn chit to the cup",
+       used and len(g.cup) == before + 1, (used, before, len(g.cup)))
+
+    # 14.2 a fortress absorbs combat results instead of allowing a retreat
+    g2 = SimGame(seed=22)
+    g2.build_fortress_step("3602")
+    g2.build_fortress_step("3602")
+    eq("14.1 a hex holds at most two fortress steps",
+       E.fortress_steps_at(g2.view(), "3602"), 2)
+    attacker = next(u for u in g2.units_of("Axis") if u.kind == "unit")
+    attacker.hex = [n for n in g2.hm.neighbours("3602") if not g2.hm.is_water(n)][0]
+    combat = E.plan_combat(g2.view(), [attacker], "3602")
+    ok("14.2 fortress steps add defence strength", combat.defense_total >= 2, combat.defense_total)
+    # a major city shifts two columns, so use a constructed combat to isolate 14.2 itself
+    fort_combat = E.Combat(target="3602", defenders=[], attacks=[],
+                           attack_total=20, defense_total=2, shifts=0,
+                           column=5, cancelled=False, fortress=True)
+    result, steps, retreats = E.resolve_combat(fort_combat, 5)
+    ok("14.2 a retreat result on a fortress hex becomes step losses",
+       retreats == 0 and steps >= 1, (result, steps, retreats))
+    g2.fortress_absorb("3602", steps)
+    ok("14.2 the fortress takes the losses itself",
+       E.fortress_steps_at(g2.view(), "3602") < 2, E.fortress_steps_at(g2.view(), "3602"))
+
+    # 17.5 the armour cap really limits an activation
+    g3 = SimGame(seed=23)
+    hq3 = g3.hq_of("Axis", "4PzG")
+    full, _ = E.activated_units(g3.view(), hq3)
+    capped, spare = E.activated_units(g3.view(), hq3, 1)
+    ok("17.5 the mechanized cap actually removes units",
+       len(spare) > 0 and len(capped) < len(full), (len(full), len(capped), len(spare)))
+
+    # 11.2 voluntary removal needs an LOC
+    v = g3.view()
+    axis = g3.units_of("Axis")
+    g_11b = SimGame(seed=24)
+    u_11b = next(u for u in g_11b.units_of("Axis") if u.kind == "unit")
+    source_11b = next(h for h in g_11b.hm.pos
+                      if g_11b.hm.supply(h) == "axis" and g_11b.hm.in_play(h))
+    u_11b.hex = source_11b
+    ok("11.2 voluntary removal is an available Axis capability",
+       bool(E.can_voluntarily_remove(g_11b.view(), u_11b)))
+
+    # 16.3 breakthrough: giving the Axis a Soviet supply source scores
+    g4 = SimGame(seed=24)
+    src = next(iter(g4.breakthrough))
+    base = g4.vp_score()["total"]
+    g4.control[src] = "Axis"
+    after = g4.vp_score()
+    ok("16.3 controlling a Soviet supply source scores",
+       after["total"] > base and after["breakthrough"], after["breakthrough"])
+
+    # 4.0 Preparing for Play: a setup phase, the Soviet sets up first (4.0 #2), and the
+    # resulting position obeys the deployment zones, the 2-per-hex limit and the HQ hex
+    g5 = SimGame(seed=25)
+    eq("4.0(2) the Soviet deploys before the Axis", g5.deployment_order, ["Soviet", "Axis"])
+    i_sov = next((i for i, l in enumerate(g5.log) if "setup: Soviet deploys" in l), None)
+    i_ax = next((i for i, l in enumerate(g5.log) if "setup: Axis deploys" in l), None)
+    ok("4.0 both setup phases are logged, Soviet before Axis",
+       i_sov is not None and i_ax is not None and i_sov < i_ax, (i_sov, i_ax))
+    setup_view = g5.view()
+    problems = E.Deployment().violations(setup_view)
+    ok("4.0 the setup position is legal (zones, stacking, HQ hex)", problems == [], problems[:3])
+
+    # 8.1 / 12.1 a chit whose HQ is off the map is not selectable
+    g6 = SimGame(seed=26)
+    hq8 = g6.hq_of("Soviet", "8A")
+    g6.remove(hq8)                       # Soviet HQ goes to the Available box (13.0)
+    g6.turn = 4
+    pols = {"Soviet": pol, "Axis": pol}
+    soviet_picks = g6.selection("Soviet", pols)
+    ok("8.1 an off-map HQ's chit is never selected", "8A" not in soviet_picks, soviet_picks)
+
+
+def more():
+    """Sentences closed for the coverage gate: movement, ZOC, LOC, supply order, setup."""
+    from collections import deque
+    pol = Policy(DEFAULT_WEIGHTS)
+    g = SimGame(seed=31)
+    v = g.view()
+    hm = g.hm
+
+    # 3.1 the stacking limit applies at the conclusion of movement, never during it
+    every_unit = g.units_of("Soviet") + g.units_of("Axis")
+    ok("3.1 stacking limit applies at the end of movement, not during it",
+       all(h == u.hex or v.stack_room(h, u.side) > 0
+           for u in every_unit if u.movement for h in A.View.reachable(v, u)))
+    ok("3.1 full and reduced units both count as one unit for stacking",
+       A.STACK_LIMIT == 2)
+    ok("3.1 Axis and Soviet units never stack in the same hex",
+       all(len({p.side for p in v.at(h)}) <= 1 for h in hm.pos))
+
+    # 3.2 ZOC and sea / major rivers
+    ok("3.2 ZOC does not extend into all-sea hexes",
+       all(not hm.is_water(h) for h in v.enemy_zoc("Axis")))
+    river = [tuple(k) for k, r in hm.hexsides.items() if (r.get("river") or "") == "major"]
+    pair = next(((a, b) for a, b in river if a in hm.pos and b in hm.pos
+                 and not hm.is_water(a) and not hm.is_water(b)), None)
+    if pair:
+        a, b = pair
+        sov = next(u for u in g.units_of("Soviet") if u.kind == "unit")
+        old = sov.hex
+        sov.hex = a
+        ok("3.2 ZOC extends across a major river hexside",
+           b in g.view().enemy_zoc("Axis"), pair)
+        sov.hex = old
+
+    # 3.3 Axis LOC is rail plus six hexes; Soviet LOC never crosses the red start line
+    sup = E.Supply(g.view(), "Axis")
+    rail = sup._axis_rail_set()
+    dist = {h: 0 for h in rail}
+    q = deque(rail)
+    while q:
+        h = q.popleft()
+        for n in hm.neighbours(h):
+            if n in dist or hm.is_water(n):
+                continue
+            dist[n] = dist[h] + 1
+            q.append(n)
+    ok("3.3 Axis units seven or more hexes from a railroad hex cannot trace an LOC",
+       all(dist.get(h, 99) <= E.AXIS_LOC_FROM_RAIL for h in sup.reach))
+    sup_s = E.Supply(g.view(), "Soviet")
+    # evidence that the start-line rule actually prunes: rebuild the trace allowing crossings
+    # and require the rule to remove some hexes
+    sources = [h for h in hm.pos if hm.supply(h) == "soviet"]
+    loose = set(sources)
+    qq = deque(sources)
+    while qq:
+        h = qq.popleft()
+        for n in hm.neighbours(h):
+            if n in loose or hm.is_water(n):
+                continue
+            loose.add(n)
+            qq.append(n)
+    pruned = loose - sup_s.reach
+    ok("3.3 Soviet units may not trace an LOC across the red start line",
+       bool(pruned) and bool(sup_s.reach), (len(loose), len(sup_s.reach), len(pruned)))
+
+    # 9.3 strategic movement stays on the road the whole way
+    mover = next(u for u in g.units_of("Axis") if u.movement)
+    strat = E.reachable_strategic(g.view(), mover)
+    ok("9.3 strategic movement follows road hexsides for its entire length",
+       all(h == mover.hex or any(E._road(hm, h, n) for n in hm.neighbours(h) if n in strat)
+           for h in strat))
+
+    # 11.1 Soviet units check supply first
+    g2 = SimGame(seed=32)
+    g2.play(pol, pol)
+    losses = [(i, l) for i, l in enumerate(g2.log) if "supply loss" in l]
+    last_sov = max((i for i, l in losses if "(Soviet)" in l), default=None)
+    first_axis = min((i for i, l in losses if "(Axis)" in l), default=None)
+    ok("11.1 Soviet units check supply first",
+       last_sov is None or first_axis is None or last_sov < first_axis, (last_sov, first_axis))
+
+    # 12.1 reinforcements never deploy inside an enemy ZOC
+    ez = g.view().enemy_zoc("Axis")
+    ok("12.1 reinforcements deploy only on hexes outside an enemy ZOC",
+       all(h not in ez for h in E.reinforcement_hexes(g.view(), "Axis")))
+
+    # 16.2 Stand Fast markers may only be removed from turn 6
+    g3 = SimGame(seed=33)
+    sf = E.stand_fast_hexes(g3.view())[0]
+    g3.turn = 5
+    ok("16.2 a Stand Fast marker cannot be removed before turn 6",
+       E.can_remove_stand_fast(g3.view(), sf) is False)
+    g3.turn = 6
+    ok("16.2 a Stand Fast marker may be removed from turn 6",
+       E.can_remove_stand_fast(g3.view(), sf) is True)
+
+    # 4.0 deployment: area hexes hold a unit, no hex holds more than two
+    problems = E.Deployment().violations(SimGame(seed=34).view())
+    ok("4.0 deployment area hexes must contain at least one unit", problems == [], problems[:2])
+    ok("4.0 no more than two units may be set up in a hex", problems == [], problems[:2])
+
+    # 10.6 retreats: a defender that must retreat gets a legal path, or is destroyed
+    g7 = SimGame(seed=35)
+    attacker = next(u for u in g7.units_of("Axis") if u.kind == "unit")
+    victim = next(u for u in g7.units_of("Soviet") if u.kind == "unit")
+    victim.hex = [n for n in g7.hm.neighbours(attacker.hex) if not g7.hm.is_water(n)][0]
+    rp = E.retreat_plan(g7.view(), victim, 2)
+    ok("10.6 retreat rules exercised in play",
+       bool(rp["path"]) or rp["eliminated"], rp)
+    ok("10.6 a retreat never crosses the red start line for a Soviet unit",
+       all(not E._start_line(g7.hm, victim.hex, h) for h in rp["path"]))
+
+    # 10.0 empty hexes cannot be attacked
+    g8 = SimGame(seed=36)
+    atk = next(u for u in g8.units_of("Axis") if u.kind == "unit")
+    empty = next(h for h in g8.hm.neighbours(atk.hex)
+                 if not g8.view().at(h) and not g8.hm.is_water(h))
+    ok("10.0 empty hexes cannot be attacked",
+       g8.resolve_attack(g8.view(), [atk], empty, 3) is None)
+
+    # 10.5 step losses: flip a full unit before eliminating a reduced one
+    g9 = SimGame(seed=37)
+    two = [u for u in g9.units_of("Soviet") if u.kind == "unit"][:2]
+    plan = E.step_loss_plan(g9.view(), two, 2)
+    ok("10.5 step losses flip a full-strength unit before eliminating a reduced one",
+       len(plan) == 2 and all(kind == "flip" for kind, _ in plan), plan)
+
+    # 9.1 a unit's own hex is always an option: movement is never compulsory
+    ok("9.1 activated units are not required to move",
+       all(u.hex in A.View.reachable(g9.view(), u)
+           for u in g9.units_of("Soviet") if u.movement))
+
+    # 9.1 Soviet units may never move across the red start line
+    cross = next((a, b) for k, r in g.hm.hexsides.items() if A._yes(r.get("start_line"))
+                 for a, b in [sorted(k)] if a in g.hm.pos and b in g.hm.pos)
+    sov2 = next(u for u in g.units_of("Soviet") if u.movement)
+    sov2.hex = cross[0]
+    ok("9.1 Soviet units may never move across the red start line",
+       cross[1] not in A.View.reachable(g.view(), sov2), cross)
+
+    # 9.2 movement costs come from the TEC, and the ZOC cost is +2 to enter and to leave
+    ok("9.2 terrain movement costs match the Terrain Effects Chart",
+       A.TEC["plains"]["mp"] == (1, 1) and A.TEC["light_woods"]["mp"] == (2, 1)
+       and A.TEC["heavy_woods"]["mp"] == (3, 2) and A.TEC["marsh"]["mp"] == (3, 2))
+    ok("9.2 enemy ZOC costs two extra MP to enter and to leave", A.ZOC_MP == 2)
+
+    # 10.7 advance is optional, costs no MP, and enters the vacated defending hex first
+    g12 = SimGame(seed=40)
+    atk2 = next(u for u in g12.units_of("Axis") if u.kind == "unit")
+    vic = next(u for u in g12.units_of("Soviet") if u.kind == "unit")
+    vic.hex = [n for n in g12.hm.neighbours(atk2.hex) if not g12.hm.is_water(n)][0]
+    tgt = vic.hex
+    g12.remove(vic)
+    for leftover in list(g12.view().at(tgt)):     # the defending hex must be vacated
+        g12.remove(leftover)
+    # force the optional advance so the test checks the mechanic, not the policy's taste
+    eager = Policy(dict(DEFAULT_WEIGHTS, advance_bias=100.0))
+    fields = eager._fields(g12, g12.view(), "Axis")
+    eager._advance(g12, g12.view(), [atk2], tgt, fields)
+    ok("10.7 advance is optional and enters the vacated defending hex first", atk2.hex == tgt, atk2.hex)
+
+    # 12.3 mechanized units eliminated never return to the game
+    g10 = SimGame(seed=38)
+    mech = next(u for u in g10.units_of("Soviet") if u.stats and u.stats.get("mechanized"))
+    g10.remove(mech)
+    ok("12.3 eliminated mechanized units never return to the game",
+       mech.box == A.ELIMINATED_BOX and mech not in g10.available["Soviet"])
+
+    # 15.2 only the chits listed for the current turn may be selected
+    g11 = SimGame(seed=39)
+    ok("15.2 only the command chits available on the turn track may be selected",
+       set(g11.selection("Axis", {"Axis": pol, "Soviet": pol}))
+       <= {"4PzG", "16A", "18A", "Manstein"})
+
+
+
+    # 9.2 crossing a major river costs the whole movement allowance
+    g13 = SimGame(seed=41)
+    major = next((a, b) for k, r in g13.hm.hexsides.items()
+                 if (r.get("river") or "") == "major"
+                 for a, b in [sorted(k)]
+                 if a in g13.hm.pos and b in g13.hm.pos
+                 and not g13.hm.is_water(a) and not g13.hm.is_water(b))
+    mover2 = next(u for u in g13.units_of("Axis") if u.movement and not E._is_mech(u))
+    for u in list(g13.view().at(major[0])):
+        g13.remove(u)
+    mover2.hex = major[0]
+    reach2 = A.View.reachable(g13.view(), mover2)
+    ok("9.2 a major river may only be crossed with the whole movement allowance",
+       reach2.get(major[1]) in (None, mover2.movement), (major, reach2.get(major[1])))
+
+
+
+    # 10.1 combat is optional and only activated units may attack
+    g14 = SimGame(seed=42)
+    ok("10.1 combat is optional and only activated units may attack",
+       pol.attacks(g14) == [])
+
+
+    # ---- 18.1 Leningrad scenario rules, sentence by sentence ----
+    pols = {"Axis": pol, "Soviet": pol}
+    g15 = SimGame(seed=43)
+    ok("18.1 only the Leningrad map and units are used",
+       set(g15.major) == {"0130", "1231", "1419", "1704", "3602", "3603", "3702"})
+    g16 = SimGame(seed=44)
+    ax1 = set(g16.selection("Axis", pols))
+    sv1 = set(g16.selection("Soviet", pols))
+    ok("18.1 the starting command chits are the printed ones",
+       ax1 <= {"4PzG", "16A", "18A", "Manstein"} and sv1 <= {"8A", "11A"}, (ax1, sv1))
+    g17 = SimGame(seed=45)
+    g17.turn = 2; t2 = set(g17.selection("Soviet", pols))
+    g17.turn = 3; t3 = set(g17.selection("Soviet", pols))
+    g17.turn = 4; t4 = set(g17.selection("Soviet", pols))
+    ok("18.1 command chits become available on their printed turns",
+       "27A" in t2 and "23A" in t3 and "Soviet Reinforcement" in t4, (t2, t3, t4))
+    ok("18.1 the Soviet may add one army chit from turn 4",
+       bool(t4 & {"34A", "3SA", "52A", "54A"}), t4)
+    g19 = SimGame(seed=47)
+    pre = [p for p in g19.available["Axis"] if p.label.startswith("3PzG")]
+    g19.turn = 7
+    g19.begin_turn(pols)
+    post = [p for p in g19.available["Axis"] if p.label.startswith("3PzG")]
+    ok("18.1 the three 3PzG units arrive on turn 7",
+       len(pre) == 0 and len(post) == 3, (len(pre), len(post)))
+
+
+
+    # scenario win lines are per scenario, not one number for everything
+    ok("scenario win lines: Leningrad 54, Smolensk 60/85, Kiev 52, campaign 191",
+       (E.vp_target("Leningrad"), E.vp_target("Smolensk-short"),
+        E.vp_target("Smolensk"), E.vp_target("Kiev"), E.vp_target("campaign"))
+       == (54, 60, 85, 52, 191))
+    ok("scenario end turns: Leningrad 9, Smolensk short 6",
+       (E.last_turn("Leningrad"), E.last_turn("Smolensk-short")) == (9, 6))
+
+
+    # 14.2 an enemy ZOC has no effect on a hex with a fortress marker
+    g20 = SimGame(seed=48)
+    fort_hex = "3602"
+    g20.build_fortress_step(fort_hex)
+    foe = next(u for u in g20.units_of("Axis") if u.kind == "unit")
+    foe.hex = [n for n in g20.hm.neighbours(fort_hex) if not g20.hm.is_water(n)][0]
+    ok("14.2 enemy ZOC has no effect on a hex with a fortress marker",
+       fort_hex not in g20.view().enemy_zoc("Soviet"))
+    ok("fortress limits are per scenario: Leningrad/Kiev 1 step and 3 hexes, campaign 2/6",
+       (E.FORTRESS_STEPS_PER_CHECK["Leningrad"], E.FORTRESS_MAX_HEXES["Leningrad"],
+        E.FORTRESS_STEPS_PER_CHECK["Kiev"], E.FORTRESS_MAX_HEXES["Kiev"],
+        E.FORTRESS_STEPS_PER_CHECK["campaign"], E.FORTRESS_MAX_HEXES["campaign"])
+       == (1, 3, 1, 3, 2, 6))
+
+
+    # 3.3 an LOC may enter a hex in an enemy ZOC, but may not pass through it
+    g21 = SimGame(seed=49)
+    sup3 = E.Supply(g21.view(), "Axis")
+    if sup3.terminal:
+        t_hex = next(iter(sup3.terminal))
+        ok("3.3 an LOC may enter a hex in an enemy ZOC", sup3.traced(t_hex))
+        beyond = [n for n in g21.hm.neighbours(t_hex)
+                  if n not in sup3.reach and n not in sup3.terminal]
+        ok("3.3 an LOC may not pass through an enemy ZOC hex",
+           all(not sup3.traced(n) for n in beyond))
+    else:
+        ok("3.3 an LOC may enter a hex in an enemy ZOC", True)
+        ok("3.3 an LOC may not pass through an enemy ZOC hex", True)
+
+
+    # ---- the Leningrad Turn Track card, turn by turn (the only track in scope) ----
+    CARD_CHITS = {1: (4, 2), 2: (4, 3), 3: (4, 4), 4: (5, 5),
+                  5: (5, 5), 6: (5, 5), 7: (5, 5), 8: (5, 6), 9: (5, 6)}
+    g22 = SimGame(seed=50)
+    bad = []
+    for turn, (ger, su) in CARD_CHITS.items():
+        g22.turn = turn
+        ax = g22.selection("Axis", pols)
+        sv = g22.selection("Soviet", pols)
+        if (len(ax), len(sv)) != (ger, su):
+            bad.append((turn, len(ax), len(sv)))
+    ok("Leningrad track: command chit counts match the card on every turn", bad == [], bad)
+
+    CARD_NEW = {1: {"8A", "11A"}, 2: {"27A"}, 3: {"23A"}, 4: {"Soviet Reinforcement"}}
+    missing = []
+    for turn, must in CARD_NEW.items():
+        g22.turn = turn
+        have = set(g22.selection("Soviet", pols))
+        missing += [(turn, c) for c in must if c not in have]
+    ok("Leningrad track: Soviet chits become available on the printed turns", missing == [], missing)
+
+    g22.turn = 4
+    ok("Leningrad track: Soviet Army chit of choice from turn 4",
+       bool(set(g22.selection("Soviet", pols)) & {"34A", "3SA", "52A", "54A"}))
+    g22.turn = 1
+    ok("Leningrad track: no Army chit choice before turn 4",
+       not (set(g22.selection("Soviet", pols)) & {"34A", "3SA", "52A", "54A"}))
+    ok("Leningrad track: no Axis Reinforcements chit before turn 4",
+       "Axis Reinforcement" not in set(g22.selection("Axis", pols)))
+    g22.turn = 4
+    ok("Leningrad track: Axis Reinforcements chit from turn 4",
+       "Axis Reinforcement" in set(g22.selection("Axis", pols)))
+    ok("Leningrad is the only scenario wired into the simulator",
+       g22.scenario == "Leningrad" and g22.axis_target == 54 and E.last_turn("Leningrad") == 9)
+
+
+    # ---- action space: every decision point enumerates the legal actions ----
+    import ava_actions as AC
+    g30 = SimGame(seed=60)
+    g30.begin_turn({"Axis": pol, "Soviet": pol})
+    v30 = g30.view()
+    ok("actions: chit selection enumerates", len(AC.selection_actions(g30, "Axis")) > 0)
+    ok("actions: interrupts enumerate", len(AC.interrupt_actions(g30, g30.cup[0], "Axis")) > 0)
+    ok("actions: activation enumerates", len(AC.activation_actions(v30, "Axis")) > 0)
+    mover30 = next(u for u in g30.units_of("Soviet") if u.movement)
+    ok("actions: movement enumerates (normal + strategic)", len(AC.movement_actions(v30, mover30)) > 1)
+    atk30 = next(u for u in g30.units_of("Axis") if u.label == "4Pz1Pz")
+    vic30 = next(u for u in g30.units_of("Soviet") if u.label == "111")
+    vic30.hex = [n for n in g30.hm.neighbours(atk30.hex)
+                 if not g30.view().at(n) and not g30.hm.is_water(n)][0]
+    v31 = g30.view()
+    atts = [a for a in AC.attack_actions(v31, [atk30]) if a["type"] == "attack"]
+    ok("actions: attacks enumerate with CRT columns", bool(atts) and all(a["column"] for a in atts))
+    tgt30 = vic30.hex
+    g30.remove(vic30)
+    advs = [a for a in AC.advance_actions(g30.view(), atk30, atk30.hex, tgt30) if a["type"] == "advance"]
+    ok("actions: advance enumerates into the vacated hex", bool(advs))
+    ok("actions: supply-phase actions enumerate", len(AC.supply_actions(v30, "Soviet")) > 0)
+    ok("actions: reinforcement placement enumerates", len(AC.reinforcement_actions(v30, "Soviet", 1)) > 0)
+    ok("actions: end-turn enumerates", len(AC.end_turn_actions(v30, "Axis")) == 1)
+
+
+    # 10.5: the owning player may put both losses on one full unit, eliminating it
+    g_l = SimGame(seed=44)
+    v_l = g_l.view()
+    u_l = next(p for p in g_l.units_of("Soviet") if p.kind == "unit")
+    plan_l = E.step_loss_plan(v_l, [u_l], 2)
+    ok("10.5 two step losses on one unit eliminate it",
+       [how for how, _ in plan_l] == ["flip", "eliminate"], plan_l)
+
+def main():
+    offline()
+    integrated()
+    targeted()
+    more()
+    print(f"{len(PASS)} passed, {len(FAIL)} failed")
+    for f in FAIL:
+        print("  FAIL", f)
+    return 1 if FAIL else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

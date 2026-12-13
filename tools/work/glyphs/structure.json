@@ -1,0 +1,2741 @@
+[
+ {
+  "name": "16A HQ",
+  "side": "Axis",
+  "kind": "hq",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    140,
+    3
+   ]
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "18A HQ",
+  "side": "Axis",
+  "kind": "hq",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    90,
+    0
+   ]
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "4PzG HQ",
+  "side": "Axis",
+  "kind": "hq",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    139,
+    0
+   ]
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "16A12",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    58,
+    70
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "16A121",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    117,
+    77
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "16A122",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    59,
+    69
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    94,
+    67
+   ]
+  }
+ },
+ {
+  "name": "16A123",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    58,
+    69
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    94,
+    67
+   ]
+  }
+ },
+ {
+  "name": "16A126",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    34,
+    73
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    93,
+    67
+   ]
+  }
+ },
+ {
+  "name": "16A235",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    66,
+    69
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "16A30",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    117,
+    77
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "16A32",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0332",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    117,
+    77
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "18A1",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    66,
+    68
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "18A11",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    66,
+    69
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "18A21",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    60,
+    68
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "18A217",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    61,
+    72
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "18A291",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    60,
+    72
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    94,
+    136
+   ]
+  }
+ },
+ {
+  "name": "18A58",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    60,
+    72
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "18A61",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0226",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    61,
+    72
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "206",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    118,
+    75
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "207",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    120,
+    116
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "251",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    116,
+    75
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "254",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    116,
+    76
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "281",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    119,
+    116
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "285",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    115,
+    116
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    94,
+    103
+   ]
+  }
+ },
+ {
+  "name": "3PzG12Pz",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "turn track (3PzG, turn 7)",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    121,
+    112,
+    81,
+    97
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    98,
+    106,
+    91,
+    111
+   ]
+  }
+ },
+ {
+  "name": "3PzG18M",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "turn track (3PzG, turn 7)",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    78,
+    79,
+    4,
+    104
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    109,
+    100,
+    82,
+    102
+   ]
+  }
+ },
+ {
+  "name": "3PzG20M",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "turn track (3PzG, turn 7)",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    72,
+    72,
+    5,
+    95
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    109,
+    99,
+    83,
+    105
+   ]
+  }
+ },
+ {
+  "name": "4Pz1Pz",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    1
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    98,
+    107,
+    6,
+    96
+   ]
+  }
+ },
+ {
+  "name": "4Pz269",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    65,
+    70
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "4Pz290",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    65,
+    70
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    101
+   ]
+  }
+ },
+ {
+  "name": "4Pz36M",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    137,
+    137,
+    82,
+    96
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    63,
+    55,
+    82,
+    108
+   ]
+  }
+ },
+ {
+  "name": "4Pz3M",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    63,
+    56,
+    82,
+    102
+   ]
+  }
+ },
+ {
+  "name": "4Pz6Pz",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    62,
+    113,
+    80,
+    46
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    98,
+    107,
+    6,
+    110
+   ]
+  }
+ },
+ {
+  "name": "4Pz8Pz",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    62,
+    50,
+    80,
+    46
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    98,
+    107,
+    6,
+    96
+   ]
+  }
+ },
+ {
+  "name": "4PzTot",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "0429",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    2
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    4
+   ],
+   "ids": [
+    71,
+    52,
+    6,
+    96
+   ]
+  }
+ },
+ {
+  "name": "96",
+  "side": "Axis",
+  "kind": "unit",
+  "start": "Axis Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    118,
+    74
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    94
+   ]
+  }
+ },
+ {
+  "name": "34A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    141
+   ]
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "3SA HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "Soviet Available",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "52A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    1
+   ],
+   "ids": [
+    142
+   ]
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "54A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "Soviet Available",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "Sov 11A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "1231",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "Sov 23A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "3702",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "Sov 27A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "1419",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "Sov 8A HQ",
+  "side": "Soviet",
+  "kind": "hq",
+  "start": "0724",
+  "front": {
+   "blank": true
+  },
+  "back": {
+   "blank": true
+  }
+ },
+ {
+  "name": "111",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "2917",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    37,
+    27
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    128
+   ]
+  }
+ },
+ {
+  "name": "118",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "2917",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    27
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "168",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    126
+   ]
+  }
+ },
+ {
+  "name": "177",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "1GV",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    36,
+    29
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    87,
+    127
+   ]
+  }
+ },
+ {
+  "name": "1Mal",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "201",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    126
+   ]
+  }
+ },
+ {
+  "name": "20NKVD",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    25
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    89,
+    114
+   ]
+  }
+ },
+ {
+  "name": "21NKVD",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    45,
+    25
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    89,
+    114
+   ]
+  }
+ },
+ {
+  "name": "235",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "2917",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "237",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    126
+   ]
+  }
+ },
+ {
+  "name": "245",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "249",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    45,
+    31
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    89,
+    126
+   ]
+  }
+ },
+ {
+  "name": "250",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    29
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "254",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "257",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "25C",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    47
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    138
+   ]
+  }
+ },
+ {
+  "name": "26",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    35,
+    29
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    87,
+    127
+   ]
+  }
+ },
+ {
+  "name": "265",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    89,
+    126
+   ]
+  }
+ },
+ {
+  "name": "269",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    126
+   ]
+  }
+ },
+ {
+  "name": "272",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    41,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "281",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    41,
+    22
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "292",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    39,
+    53
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "2GV",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    29
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "313",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    40,
+    54
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    89,
+    126
+   ]
+  }
+ },
+ {
+  "name": "358",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    45,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    89,
+    126
+   ]
+  }
+ },
+ {
+  "name": "3GV",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "Soviet Available",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    43,
+    23
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A126",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    13,
+    51
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    88,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A128",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    21,
+    28
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    92,
+    125
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A179",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    37,
+    27
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    128
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A184",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    21,
+    8
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    92,
+    125
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A188",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    27
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A23",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    14,
+    7
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    88,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A2T",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    48,
+    18,
+    57
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    131,
+    84,
+    135
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A33",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    14,
+    9
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    88,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A5",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    11,
+    7
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    88,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A5T",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    49,
+    33,
+    64
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    123,
+    84,
+    122
+   ]
+  }
+ },
+ {
+  "name": "Sov 11A84",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1231",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    20,
+    42,
+    38
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    92,
+    130,
+    129
+   ]
+  }
+ },
+ {
+  "name": "Sov 23A11M",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "3702",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    11,
+    16,
+    17
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    86,
+    124,
+    133
+   ]
+  }
+ },
+ {
+  "name": "Sov 23A163M",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "3702",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    10,
+    12,
+    30
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    86,
+    124,
+    134
+   ]
+  }
+ },
+ {
+  "name": "Sov 23A191",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "3702",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    39,
+    53
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 23A1T",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "3702",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    24,
+    18,
+    57
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    131,
+    86,
+    135
+   ]
+  }
+ },
+ {
+  "name": "Sov 23A3T",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "3702",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    24,
+    19,
+    57
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    132,
+    86,
+    135
+   ]
+  }
+ },
+ {
+  "name": "Sov 23A70",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "3702",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    41,
+    22
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 27A11",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1419",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 27A16",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1419",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 27A180",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1419",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 27A181",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1419",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    84,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 27A182",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1419",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    44,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 27A183",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "1419",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    41,
+    26
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    85,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A10",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    11,
+    7
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    86,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A125",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    11,
+    7
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    86,
+    126
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A202",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    11,
+    15,
+    32
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    86,
+    124,
+    135
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A23T",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    48,
+    18,
+    57
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    132,
+    86,
+    135
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A28T",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    48,
+    18,
+    57
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    3
+   ],
+   "ids": [
+    131,
+    84,
+    135
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A48",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    11,
+    7
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    86,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A67",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    11,
+    24
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    86,
+    114
+   ]
+  }
+ },
+ {
+  "name": "Sov 8A90",
+  "side": "Soviet",
+  "kind": "unit",
+  "start": "0724",
+  "front": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    11,
+    7
+   ]
+  },
+  "back": {
+   "blank": false,
+   "n": 1,
+   "groups": [
+    2
+   ],
+   "ids": [
+    86,
+    126
+   ]
+  }
+ }
+]

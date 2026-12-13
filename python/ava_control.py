@@ -926,6 +926,22 @@ class Controller:
         self._publish_control(v)
         for side, h, name in changed:
             self.say(f"3.4: the {side} now controls {name + ' ' if name else ''}({h}).")
+        self._sync_markers(v if not changed else None)
+
+    def _sync_markers(self, v=None):
+        """Show 3.4 control on the board: flip each city's control marker to the side that
+        holds it (front = the side that held it at the start, Flip = the other side)."""
+        v = v or self.view()
+        for p in v.pieces:
+            if p.kind != "control" or not p.hex or p.hex not in v.major_city_hexes():
+                continue
+            want = E.control_of(v, p.hex)
+            shown = E.marker_shows(v, p)
+            if want and shown and want != shown:
+                try:
+                    self.game.b.command(p.id, "Flip")
+                except Exception as exc:
+                    self.say(f"(could not flip the control marker in {p.hex}: {exc})")
 
     # ---------------------------------------------------------------- 11.0 supply
     def _supply_check(self):

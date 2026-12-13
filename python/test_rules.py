@@ -360,11 +360,21 @@ def more():
     # 11.1 Soviet units check supply first
     g2 = SimGame(seed=32)
     g2.play(pol, pol)
-    losses = [(i, l) for i, l in enumerate(g2.log) if "supply loss" in l]
-    last_sov = max((i for i, l in losses if "(Soviet)" in l), default=None)
-    first_axis = min((i for i, l in losses if "(Axis)" in l), default=None)
-    ok("11.1 Soviet units check supply first",
-       last_sov is None or first_axis is None or last_sov < first_axis, (last_sov, first_axis))
+    # 11.1(2) orders the sides WITHIN one Supply Check: one check writes its losses as one
+    # unbroken run of lines, and in every run no Soviet loss may follow an Axis loss. (The
+    # old version compared the whole game, which fails as soon as Soviet units are cut off
+    # on a later turn than an Axis loss - perfectly legal.)
+    runs, cur = [], []
+    for l in g2.log:
+        if "supply loss" in l:
+            cur.append("S" if "(Soviet)" in l else "A")
+        elif cur:
+            runs.append("".join(cur))
+            cur = []
+    if cur:
+        runs.append("".join(cur))
+    bad = [r for r in runs if "AS" in r]
+    ok("11.1 Soviet units check supply first", not bad, bad[:3])
 
     # 12.1 reinforcements never deploy inside an enemy ZOC
     ez = g.view().enemy_zoc("Axis")

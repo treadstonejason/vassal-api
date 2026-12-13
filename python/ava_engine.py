@@ -773,9 +773,11 @@ def control_of(view, hexname):
 
 def control_side(view, hexname):
     """
-    Which side a control marker shows. The module's control markers start inactive
-    (_Level = -1) and are flipped by hand, so this returns None until a player has set one -
-    callers should fall back to initial_control() (3.4) or supply control themselves.
+    Which side a city's control marker shows. Each marker's front face is the side that holds
+    the city at the start (3.4: Kaunas, Riga ... a red Soviet star; Konigsberg a German cross)
+    and its one "Flip" layer shows the other side. _Level < 0 is the front face, so this
+    returns None there and callers fall back to initial_control(); a flipped marker shows the
+    side opposite the start. (This used to read level 1 as "Soviet" for every marker.)
     """
     for p in view.pieces:
         if p.kind == "control" and p.hex == hexname:
@@ -786,8 +788,22 @@ def control_side(view, hexname):
                 return None
             if level < 0:
                 return None
-            return CONTROL_LEVEL_SIDE.get(level)
+            start = initial_control(view).get(hexname)
+            return enemy_of(start) if start else None
     return None
+
+
+def marker_shows(view, piece):
+    """The side a control marker piece currently shows (see control_side)."""
+    raw = (piece.raw or {}).get("properties", {}).get("_Level")
+    try:
+        level = int(raw)
+    except (TypeError, ValueError):
+        level = -1
+    start = initial_control(view).get(piece.hex)
+    if start is None:
+        return None
+    return start if level < 0 else enemy_of(start)
 
 
 def vp_score(view, control=None, breakthrough_hexes=()):

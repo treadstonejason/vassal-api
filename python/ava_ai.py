@@ -26,7 +26,13 @@ DEFAULT_WEIGHTS = {
     "advance_bias": 0.5,    # reward for taking ground after a win
     "oos_penalty": 8.0,     # cost of ending where no LOC can be traced (11.1: a step per check)
     "hq_cover": 0.8,        # HQs: reward per friendly unit kept within command range (8.2)
+    "hq_spread": 0.0,       # HQs: prefer units no other HQ reaches, and units in contact
     "loc_clear": 1.5,       # Axis: bonus for attacking a unit that blocks the railroad LOC (3.3)
+    "capture": 5.0,         # value of emptying an enemy-held major city (16.1: 10 VP)
+    "trap": 1.0,            # a defender with no retreat is destroyed by R/RR (10.6(7))
+    "rear": 1.5,            # enemy units left behind your front: mop them up
+    "plan_targets": 4,      # attacks planned (and moved into place) per activation
+    "hunt": 1.8,            # rear units: reward for closing on enemy units behind the front
 }
 KEYS = sorted(DEFAULT_WEIGHTS)
 
@@ -126,10 +132,21 @@ class Policy:
                             blockers.add(m)
             except Exception:
                 blockers = set()
+        # units in contact with the enemy - the ones an HQ most needs to be able to activate
+        enemy_set = set(enemy_hexes)
+        engaged = {h for h in friends if any(n in enemy_set for n in hm.neighbours(h))}
+        hq_hexes = {p.id: p.hex for p in view.hqs(side, "map") if p.hex}
+        # enemy units behind the middle of our army: the rear half of the army hunts them
+        sd = base["supply"]
+        mine = sorted(sd.get(h, 99) for h in friends)
+        median = mine[len(mine) // 2] if mine else 0
+        stragglers = [h for h in enemy_hexes if sd.get(h, 99) < median]
+        hunt = dist_field(hm, stragglers) if stragglers else {}
         return {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
                 "objective": base["objective"], "supply": base["supply"],
                 "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
-                "blockers": blockers}
+                "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
+                "hunt": hunt, "median": median}
 
     # ------------------------------------------------------------ move score
     def move_score(self, game, view, unit, hexname, f):
@@ -148,9 +165,25 @@ class Policy:
         loc = f.get("loc")
         if loc is not None and not loc.traced(hexname):
             score -= w.get("oos_penalty", 0)
+        if f.get("hunt") and unit.kind == "unit" and unit.hex \
+                and f["supply"].get(unit.hex, 99) <= f.get("median", 0):
+            # a unit in the rear half of the army closes on the enemy left behind the front
+            score += w.get("hunt", 0) * -f["hunt"].get(hexname, 40)
         if unit.kind == "hq" and f.get("friends"):
-            near = sum(1 for h in f["friends"] if hm.distance(h, hexname) <= E.COMMAND_RANGE_HEXES)
-            score += w.get("hq_cover", 0) * near
+            # 8.1-8.2: a unit no HQ can reach never acts again. Value the units this HQ would
+            # be the only one to command, and those in contact with the enemy most of all, so
+            # the HQs spread out and one stays with the units mopping up behind the front.
+            rng = E.COMMAND_RANGE_HEXES
+            others = [h for i, h in (f.get("hqs") or {}).items() if i != unit.id]
+            engaged = f.get("engaged") or set()
+            cover = 0.0
+            for h in f["friends"]:
+                if hm.distance(h, hexname) > rng:
+                    continue
+                alone = not any(hm.distance(o, h) <= rng for o in others)
+                spread = w.get("hq_spread", 1.0)
+                cover += (1.0 if alone else 1.0 - 0.65 * spread) * (1.0 + spread * (h in engaged))
+            score += w.get("hq_cover", 0) * cover
         if hexname == unit.hex:
             score += w["stay"]
         return score
@@ -183,6 +216,133 @@ class Policy:
                           - w["loss_weight"] * atk_loss)
         return total
 
+    # ------------------------------------------------------------ what a target is worth
+    def _escape_hexes(self, view, target, attacker_side, extra_zoc=()):
+        """Hexes a defender in `target` could retreat into (10.6): land, in play, not held by
+        the attacker and not in the attacker's ZOC."""
+        hm = view.game.hexmap
+        att_hexes = {p.hex for p in view.units(attacker_side, "map") if p.hex}
+        zoc = set(extra_zoc)
+        for h in att_hexes:
+            zoc.update(n for n in hm.neighbours(h) if not hm.is_water(n))
+        out = []
+        for n in hm.neighbours(target):
+            if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
+                continue
+            if n in att_hexes or n in zoc:
+                continue
+            out.append(n)
+        return out
+
+    def target_value(self, view, f, combat, target, side, ghost_hexes=()):
+        """Expected value of one attack: the CRT roll itself, plus what emptying the hex is
+        worth - a city taken, a supply line reopened, a trapped unit destroyed, a straggler
+        cleared from behind the front."""
+        w = self.w
+        ev = self.attack_value(combat)
+        res = combat.results()
+        if not res:
+            return ev
+        p_vacate = sum(p for r, p in res.items() if E._decode_result(r)[1] > 0) if not combat.fortress else 0.0
+        hm = view.game.hexmap
+        ctrl = getattr(view.game, "control", None) or {}
+        if target in view.major_city_hexes() and E.control_of(view, target) != side:
+            ev += w.get("capture", 0) * p_vacate
+        if target in f.get("blockers", ()):
+            ev += w.get("loc_clear", 0) * p_vacate
+        # 10.6(7): nowhere to retreat - a retreat result destroys the whole stack
+        extra = set()
+        for g in ghost_hexes:
+            extra.update(n for n in hm.neighbours(g) if not hm.is_water(n))
+        if not self._escape_hexes(view, target, side, extra):
+            steps = sum(1 if getattr(d, "flipped", False) else 2 for d in combat.defenders)
+            ev += w.get("trap", 0) * p_vacate * steps
+        # a unit behind our own front (closer to our supply than our nearest units are)
+        sup = f.get("supply") or {}
+        mine = [sup.get(h, 99) for h in f.get("friends", [])]
+        if mine and sup.get(target, 99) < sorted(mine)[len(mine) // 2]:
+            ev += w.get("rear", 0) * p_vacate
+        return ev
+
+    # ------------------------------------------------------------ attack planning
+    def plan_attacks(self, game, view, units, f, max_targets=None):
+        """
+        Before moving, decide what to attack and bring the units into position for it:
+        for each enemy hex within reach, which activated units can get next to it, from
+        which hexes (no river in between when possible - 10.3 halves attacks across one),
+        within stacking (3.1), and what the attack would be worth. The best plans are moved
+        into place; the combat segment then fights them. Returns the ids that were moved.
+        """
+        import copy
+        if max_targets is None:
+            max_targets = int(self.w.get("plan_targets", 4))
+        hm = view.game.hexmap
+        side = self._side_turn
+        enemy = E.enemy_of(side)
+        reach = {}
+        for u in units:
+            if not u.hex or u.kind != "unit":
+                continue
+            r = dict(A.View.reachable(view, u))
+            for h, mp in E.reachable_strategic(view, u).items():
+                r.setdefault(h, mp)
+            loc = f.get("loc")
+            if loc is not None:
+                r = {h: c for h, c in r.items() if loc.traced(h) or h == u.hex}
+            reach[u.id] = r
+        enemy_hexes = sorted({p.hex for p in view.units(enemy, "map") if p.hex})
+        used, committed = set(), []
+        for _ in range(max_targets):
+            best = None
+            for t in enemy_hexes:
+                if t in committed:
+                    continue
+                spots = [n for n in hm.neighbours(t) if n in hm.pos and not hm.is_water(n)
+                         and hm.in_play(n) and view.occupant_side(n) != enemy]
+                if not spots:
+                    continue
+                room = {n: view.stack_room(n, side) for n in spots}
+                ghosts, gh = [], []
+                cands = [u for u in units if u.id in reach and u.id not in used]
+                cands.sort(key=lambda u: -(u.attack or 0))
+                for u in cands:
+                    opts = [n for n in spots if (n in reach[u.id] or n == u.hex)
+                            and (room[n] > 0 or n == u.hex)]
+                    if not opts:
+                        continue
+                    # full strength first (no river), then the cheaper move
+                    n = min(opts, key=lambda n: (bool(E._river(hm, n, t)), reach[u.id].get(n, 0)))
+                    if n != u.hex:
+                        room[n] -= 1
+                    g = copy.copy(u)
+                    g.hex = n
+                    ghosts.append(g)
+                    gh.append(n)
+                if not ghosts:
+                    continue
+                combat = E.plan_combat(view, ghosts, t)
+                if combat.cancelled:
+                    continue
+                val = self.target_value(view, f, combat, t, side, gh)
+                if val <= self.w["attack_threshold"] + 0.3:
+                    continue
+                if best is None or val > best[0]:
+                    best = (val, t, ghosts)
+            if best is None:
+                break
+            val, t, ghosts = best
+            committed.append(t)
+            for g in ghosts:
+                used.add(g.id)
+                cur = view.by_id.get(g.id)
+                if cur is not None and cur.hex != g.hex:
+                    try:
+                        game.move(cur, g.hex, "move")
+                    except Exception:
+                        continue
+                    view = game.view()
+        return used
+
     def attacks(self, game):
         """Pick legal attacks: one hex per unit, one attack per hex (10.1)."""
         view = game.view()
@@ -207,9 +367,7 @@ class Policy:
             combat = E.plan_combat(view, attackers, target)
             if combat.cancelled:
                 continue
-            ev = self.attack_value(combat)
-            if target in f.get("blockers", ()):
-                ev += self.w.get("loc_clear", 0)
+            ev = self.target_value(view, f, combat, target, side)
             if ev <= self.w["attack_threshold"]:
                 continue
             plans.append((ev, target, attackers))
@@ -229,7 +387,7 @@ class Policy:
             if not attackers:
                 continue
             combat = E.plan_combat(view, attackers, target)
-            if combat.cancelled or self.attack_value(combat) <= self.w["attack_threshold"]:
+            if combat.cancelled or self.target_value(view, f, combat, target, side) <= self.w["attack_threshold"]:
                 continue
             if getattr(self, "resolver", None) is not None:
                 self.resolver(view, attackers, target)      # live module: controller rolls and applies
@@ -293,7 +451,11 @@ class Policy:
             u._active = True
         view = game.view()
         f = self._fields(game, view, hq.side)
-        for u in self.pieces_sorted([p for p in units if p.hex]):
+        live = [view.by_id.get(u.id, u) for u in units if u.hex]
+        planned = self.plan_attacks(game, view, live, f)
+        view = game.view()
+        f = self._fields(game, view, hq.side)
+        for u in self.pieces_sorted([p for p in units if p.hex and p.id not in planned]):
             cur = view.by_id.get(u.id, u)
             if not cur.hex:
                 continue

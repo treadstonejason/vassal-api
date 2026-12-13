@@ -54,6 +54,24 @@ def main():
             sys.exit("Could not find </VASSAL.build.GameModule> in the buildFile.")
         build = build[:close] + "    " + element + "\n" + build[close:]
 
+        # A hidden global property where the AI sidecar keeps its game state (setup done,
+        # surprise attack done, held interrupt chits, city control ...). Being a module
+        # property it is saved inside every .vsav, so a saved game resumes exactly.
+        build = re.sub(r'\s*<VASSAL\.build\.module\.properties\.GlobalProperty [^>]*name="AiState"[^>]*/>', "", build)
+        prop = ('<VASSAL.build.module.properties.GlobalProperty description="AI sidecar state" '
+                'initialValue="" isNumeric="false" max="" min="" name="AiState" wrap="false"/>')
+        empty = "\n    <VASSAL.build.module.properties.GlobalProperties/>"
+        opened = "\n    <VASSAL.build.module.properties.GlobalProperties>"
+        if empty in build:
+            build = build.replace(empty, opened + "\n        " + prop
+                                  + "\n    </VASSAL.build.module.properties.GlobalProperties>", 1)
+        elif opened in build:
+            build = build.replace(opened, opened + "\n        " + prop, 1)
+        else:
+            close = build.rfind("</VASSAL.build.GameModule>")
+            build = (build[:close] + "    <VASSAL.build.module.properties.GlobalProperties>\n        "
+                     + prop + "\n    </VASSAL.build.module.properties.GlobalProperties>\n" + build[close:])
+
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         tmp = out + ".tmp"
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:

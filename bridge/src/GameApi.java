@@ -275,6 +275,11 @@ final class GameApi {
         m.put("faceDown", d.isFaceDown());
         final GamePiece t = d.topPiece();
         m.put("top", t == null ? null : t.getId());
+        // The contents, so a caller can draw at random: the deck's own "shuffle always" only
+        // applies to a draw by mouse, and topPiece() is simply the last piece put in.
+        final List<Object> ids = new ArrayList<>();
+        for (final GamePiece gp : d.asList()) ids.add(gp.getId());
+        m.put("pieces", ids);
         out.add(m);
       }
     }

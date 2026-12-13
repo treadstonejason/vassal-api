@@ -1,3 +1,37 @@
+# A Victory Awaits (Leningrad) - play against the AI in VASSAL
+
+## How to play (start here)
+
+1. Double-click **`AVA AI.bat`** (in the `launch` folder of this repo; put it next to
+   `AVA-v1_31_3_-AI.vmod` and the `unpacked` folder as before). It opens VASSAL with the AI
+   module and starts the AI sidecar in the background.
+2. In VASSAL's wizard choose **Start new game offline**, then pick **your side** (Axis or
+   Soviet) and the **Leningrad** board. The side you sit down as is the side you play; the AI
+   takes the other. (The `I=Axis` / `I=Soviet` buttons switch sides later.)
+3. Press **Next** on the toolbar. From then on the game runs by itself and only stops when
+   *you* have something to decide. What it is waiting for is always written in the chat:
+   * **Setup** - your units are placed legally for you; drag any you want to change, press Next.
+   * **Surprise attack** (Axis only) - right-click your Panzer units to mark them, then
+     right-click the Soviet unit (or press **Fight** to pick from a list). Press Next when done.
+   * **Your activation** - drag the activated units (illegal moves are undone with the reason
+     in the chat), then attack the same way. Once you attack, movement is over. Right-click a
+     unit to *Advance into* an emptied hex or *Take step loss* when the chat asks. Press Next.
+   * **Your reinforcements** - drag them from the Available box to a listed railroad hex, or
+     just press Next and they are placed for you.
+   * **Manstein / Zhukov** - when you hold an interrupt chit and a chit is drawn, the chat asks;
+     press the **Manstein** (or **Zhukov**) button to play it, or Next to let the draw stand.
+4. Everything else - chit selection, random draws, the AI's turns, supply checks, fortresses,
+   Stand Fast, the End Phase, city control and the victory points - happens automatically.
+   **End turn** plays out the rest of the current turn. The game ends after the turn 9 Supply
+   Check and the chat shows the score (the Axis needs 54 VP).
+
+The app's state is stored inside the game, so **File > Save** and loading a save later picks
+up exactly where you were. `Stop AI (no window).bat` stops the sidecar; `Quit AI` does too.
+
+To watch the AI play itself: start a Leningrad game, stop the sidecar, run `python autoplay.py`.
+
+---
+
 # VASSAL AI Bridge for A Victory Awaits (Leningrad scenario)
 
 VASSAL has no API of its own. This package adds one: a small plugin inside the module opens a

@@ -46,8 +46,10 @@ public final class AiButtons {
     fight.addActionListener(e -> new Thread(AiButtons::fight, "ai-fight").start());
     bar.add(fight);
 
-    bar.add(button("Next", "NEXT", "Setup / draw chit / end activation"));
-    bar.add(button("End turn", "END_TURN", "End the turn (5.0 End Phase)"));
+    bar.add(button("Next", "NEXT", "Continue: the game plays on until you have something to decide"));
+    bar.add(button("Manstein", "MANSTEIN", "Play your held Manstein chit now (7.3) - activates 4PzG"));
+    bar.add(button("Zhukov", "ZHUKOV", "Play your held Soviet Reinforcements chit now (18.1 Zhukov's Command)"));
+    bar.add(button("End turn", "END_TURN", "Finish the turn: plays out every chit left in the cup"));
     bar.add(button("Options", "OPTIONS", "Show the legal actions for your side in the chat"));
     bar.add(button("I=Axis", "I_AXIS", "You play the Axis; the AI takes the Soviet"));
     bar.add(button("I=Soviet", "I_SOVIET", "You play the Soviet; the AI takes the Axis"));

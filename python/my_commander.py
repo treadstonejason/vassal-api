@@ -42,9 +42,7 @@ def log(text):
 
 class Commander:
     def __init__(self):
-        self.ctl = Controller(set(), None)
-        self.ctl.human = None
-        self.ctl.ai = set()
+        self.ctl = Controller(set(), None, free=True)
         self.ctl.human = "Axis"        # used only for the 10.5 ownership prompts
         self.ctl.ai = {"Soviet"}
         self.turn = 1

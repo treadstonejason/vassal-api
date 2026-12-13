@@ -154,7 +154,12 @@ class Policy:
         side = self._side_turn
         f = self._fields(game, view, side)
         enemies = E.enemy_of(side)
-        mine = [u for u in view.units(side, "map", kinds=("unit",)) if getattr(u, "_active", False)]
+        # The activated units are remembered by id: on the live module every view() builds new
+        # piece objects, so a flag set on the old objects was gone by the combat segment and
+        # the AI never attacked at all. HQs are combat units too (13.0) and may join attacks.
+        active_ids = getattr(self, "_active_ids", set())
+        mine = [u for u in view.units(side, "map", kinds=("unit", "hq"))
+                if u.id in active_ids or getattr(u, "_active", False)]
         used_units, attacked = set(), set()
         plans = []
         for target in sorted({n for u in mine for n in view.game.hexmap.neighbours(u.hex)
@@ -175,8 +180,19 @@ class Policy:
         for ev, target, attackers in plans:
             if target in attacked or not attackers:
                 continue
-            attackers = [u for u in attackers if u.id not in used_units and u.hex]
+            # re-check against the board as it is now: earlier combats may have killed or
+            # used some attackers, or emptied / refilled the target hex
+            view = game.view()
+            if view.occupant_side(target) != enemies:
+                continue
+            nb = view.game.hexmap.neighbours(target)
+            attackers = [view.by_id.get(u.id) for u in attackers]
+            attackers = [u for u in attackers if u is not None and u.hex and u.hex in nb
+                         and u.id not in used_units]
             if not attackers:
+                continue
+            combat = E.plan_combat(view, attackers, target)
+            if combat.cancelled or self.attack_value(combat) <= self.w["attack_threshold"]:
                 continue
             if getattr(self, "resolver", None) is not None:
                 self.resolver(view, attackers, target)      # live module: controller rolls and applies
@@ -204,8 +220,12 @@ class Policy:
             gain = self.move_score(game, view, u, target, f) - \
                 self.move_score(game, view, u, u.hex, f)
             if gain + self.w["advance_bias"] > 0:
-                game.move(u, target, "advance")
+                try:
+                    game.move(u, target, "advance")
+                except Exception:
+                    continue
                 view = game.view()
+                u = view.by_id.get(u.id, u)
                 if limit >= 2:
                     # 10.7: mechanized units may advance a second hex (never across a
                     # prohibited hexside, never into an all-sea hex, never overstacked)
@@ -220,22 +240,33 @@ class Policy:
                         if best is None or g2 > best[0]:
                             best = (g2, n)
                     if best and best[0] + self.w["advance_bias"] > 0:
-                        game.move(u, best[1], "advance")
+                        try:
+                            game.move(u, best[1], "advance")
+                        except Exception:
+                            pass
                         view = game.view()
 
     # ------------------------------------------------------------ the activation
     def activate(self, game, view, hq, units):
         self._side_turn = hq.side
+        self._active_ids = {u.id for u in units}
         for u in self.pieces_sorted(units):
             u._active = True
         view = game.view()
         f = self._fields(game, view, hq.side)
         for u in self.pieces_sorted([p for p in units if p.hex]):
-            dest = self.choose_move(game, view, u, f)
+            cur = view.by_id.get(u.id, u)
+            if not cur.hex:
+                continue
+            dest = self.choose_move(game, view, cur, f)
             if dest:
-                game.move(u, dest, "move")
+                try:
+                    game.move(cur, dest, "move")
+                except Exception:
+                    continue            # e.g. the hex filled up meanwhile (3.1): stay put
                 view = game.view()
         self.attacks(game)
+        self._active_ids = set()
         for u in units:
             if hasattr(u, "_active"):
                 del u._active

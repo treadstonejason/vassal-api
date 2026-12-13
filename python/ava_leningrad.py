@@ -22,6 +22,7 @@ import csv
 import heapq
 import math
 import os
+import random
 import re
 from dataclasses import dataclass, field
 
@@ -44,6 +45,7 @@ USED_CHITS = {"Axis": "Used Axis Chits", "Soviet": "Used Soviet Chits"}
 SIDES = ("Axis", "Soviet")
 
 # --------------------------------------------------------------------------- rules
+_RNG = random.SystemRandom()   # chit draws (5.0 #2)
 STACK_LIMIT = 2                      # 3.1 (HQs count; fortress markers don't, 14.2)
 COMMAND_RANGE = 4                    # 8.2
 ZOC_MP = 2                           # 9.2: +2 MP to enter or to leave an enemy ZOC
@@ -517,7 +519,7 @@ class View:
             return 0
         return max(0, STACK_LIMIT - len(occ))
 
-    def reachable(self, unit, mp=None):
+    def reachable(self, unit, mp=None, ignore_stacking=False):
         """
         Hexes `unit` can reach with normal movement this segment (9.2), as {hex: MP spent}.
         Uses TEC costs (mechanized vs foot), +2 MP to enter and +2 to leave an enemy ZOC,
@@ -566,6 +568,8 @@ class View:
                     best[n] = total
                     heapq.heappush(frontier, (total, n))
         # 3.1: the stacking limit applies at the end of movement
+        if ignore_stacking:
+            return dict(best)
         return {h: c for h, c in best.items() if h == unit.hex or self.stack_room(h, unit.side) > 0}
 
     def activated_by(self, hq):
@@ -609,9 +613,12 @@ class Leningrad:
         return View(self, pieces, self.b.decks(), self.b.info())
 
     # ---- unit actions (each one is logged and sent to the opponent like a human action)
-    def move(self, unit, hexname, force=False):
+    def move(self, unit, hexname, why=None, force=False):
         """
         Move a piece to a hex (or to a box, when called with a box name on the main map).
+        `why` is a free-text note ("move", "advance", "retreat") - the AI policy passes it
+        positionally, so it must never land in `force` (it used to, and every AI move then
+        skipped the stacking check below).
         VASSAL does not enforce stacking and rule 3.1 applies at the conclusion of movement,
         so unless force=True this refuses a destination held by the enemy or already at the
         stacking limit. It re-reads the board first: a stale View is the easy way to overstack
@@ -652,12 +659,21 @@ class Leningrad:
         return self.b.move(chit.id, map=ACTIVATIONS, location=CUP)
 
     def draw_chit(self):
-        """Command Phase (5.0 #2): draw the top chit of the cup into 'Current Chit'. Returns its id."""
+        """
+        Command Phase (5.0 #2): draw one chit at random from the cup into 'Current Chit'.
+        Returns its id. Taking the deck's top piece is NOT random: chits sit in the order they
+        were put in, so every game drew the same sequence. The bridge lists the cup's contents
+        and we pick one with the system RNG.
+        """
         cup = next((d for d in self.b.decks() if d["name"] == CUP), None)
-        if not cup or not cup["top"]:
+        if not cup or not cup.get("count"):
             return None
-        self.b.move(cup["top"], map=ACTIVATIONS, location=CURRENT_CHIT)
-        return cup["top"]
+        contents = [c for c in (cup.get("pieces") or []) if c]
+        pick = _RNG.choice(contents) if contents else cup.get("top")
+        if not pick:
+            return None
+        self.b.move(pick, map=ACTIVATIONS, location=CURRENT_CHIT)
+        return pick
 
     def toggle_mask(self, chit):
         return self.b.command(chit.id, "Mask")

@@ -50,9 +50,7 @@ def log(text):
 
 class Steer:
     def __init__(self):
-        self.ctl = Controller(set(), None)
-        self.ctl.ai = set()
-        self.ctl.human = None
+        self.ctl = Controller(set(), None, free=True)
         self.ctl.policy.resolver = lambda view, attackers, target: self.ctl._execute_attack(
             view, [u.id for u in attackers], target)
 
@@ -239,7 +237,7 @@ def main():
             if not os.path.exists(CMDS):
                 time.sleep(0.4)
                 continue
-            with open(CMDS, encoding="utf-8") as f:
+            with open(CMDS, encoding="utf-8-sig") as f:   # PowerShell writes a BOM
                 lines = [l for l in f.read().splitlines() if l.strip()]
             while seen < len(lines):
                 raw = lines[seen]

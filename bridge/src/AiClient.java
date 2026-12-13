@@ -41,7 +41,7 @@ final class AiClient {
     final HttpURLConnection c = (HttpURLConnection) new URL(BASE + path).openConnection();
     c.setRequestMethod(method);
     c.setConnectTimeout(2000);
-    c.setReadTimeout(20000);
+    c.setReadTimeout(180000);   // the AI may be in the middle of its own activation
     if (body != null) {
       c.setDoOutput(true);
       c.setRequestProperty("Content-Type", "application/json");

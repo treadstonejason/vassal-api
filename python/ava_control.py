@@ -1,39 +1,42 @@
 """
-ava_control.py - the AI sidecar and turn controller for A Victory Awaits (Leningrad).
+ava_control.py - the AI sidecar and game director for A Victory Awaits (Leningrad).
 
-It drives the live VASSAL module through the bridge, keeps the sequence of play (5.0), offers
-the legal actions from ava_actions, executes an action for either side, and lets a human and the
-AI take turns chit by chit.
+It drives the live VASSAL module through the AI bridge and runs the whole sequence of play
+(rules 4.0 - 18.1) so that the human only ever has to do what a player really decides:
 
-    python ava_control.py --ai Axis              # you play Soviet, the AI plays Axis
-    python ava_control.py --ai Soviet --port 8770
-    python ava_control.py --ai both              # AI vs AI, useful to watch
+    * deploy (the app places your units legally; you may rearrange, then press Next)
+    * the 15.1 surprise attack, if you are the Axis (right-click / Fight, then Next)
+    * your own activations: drag your activated units, then attack, then press Next
+    * your reinforcements (drag them, or press Next and the app places them)
+    * whether to play a held Manstein / Zhukov interrupt (buttons) when one is possible
 
-Then open http://127.0.0.1:8770/ for the control panel:
+Everything else - chit selection, drawing, the AI's activations, supply checks, fortresses,
+the End Phase, city control and victory points - happens by itself when you press Next.
 
-    [AI ON/OFF] [Draw chit / Next] [AI takes its activation] [End turn] [Show my options]
+    python ava_control.py                      # human side from the VASSAL seat / I=Axis button
+    python ava_control.py --human Soviet       # you play the Soviet, the AI the Axis
+    python ava_control.py --ai both            # AI vs AI: each Next plays one chit
+
+A control panel is served on http://127.0.0.1:8770/ (the module's toolbar buttons and
+right-click menus talk to the same endpoints).
 
 Endpoints (JSON):
-    GET  /state                 phase, turn, current chit, whose decision it is
+    GET  /state                 turn, chit, whose decision it is, what the app is waiting for
     GET  /options?side=Axis     the legal actions for that side right now
+    GET  /attacks?side=&map=&x=&y=      right-click support
+    POST /attack-targets        two-stage right-click attack (marked attackers)
     POST /act                   {"action": {...}} execute a human action (validated)
-    POST /next                  advance the sequence (draw chit / end activation / end turn)
-    POST /ai/step               let the AI take one action
-    POST /ai/activation         let the AI play out the whole current activation
-    POST /ai/toggle             {"side": "Axis", "on": true}
-
-Rules of engagement (from the rulebook, not invented here):
-  * 4.0(2) the Soviet sets up first
-  * 15.1 the Axis surprise attack happens before turn 1, combat only, rivers ignored
-  * 5.0   draw a chit, its owner acts, repeat, then the End Phase advances the turn
-  * 18.1  Leningrad: 54 VP, ends after the Turn 9 Supply Check
+    POST /next                  continue the game until the human has a decision to make
+    POST /config                {"human": "Axis"|"Soviet"|"Solo"|"AI"}
+    POST /manstein, /zhukov     play a held interrupt chit
 """
 import argparse
+import contextlib
 import json
 import os
 import sys
-import time
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,235 +49,225 @@ import ava_leningrad as A         # noqa: E402
 from ava_ai import DEFAULT_WEIGHTS, Policy   # noqa: E402
 
 DISPLAY = A.DISPLAY
-TURN_MARKER = "Turn Marker"
+SIDES = ("Axis", "Soviet")
+STATE_PROPERTY = "AiState"
+ARMY_CHOICE = ("34A", "3SA", "52A", "54A")          # 18.1: one more each turn from turn 4
+SOV_REINF = "Sov Reinforcement"
+LOG_FILE = os.path.join(HERE, "ava_ai_sidecar.log")
+
+
+def other(side):
+    return "Soviet" if side == "Axis" else "Axis"
+
+
+def fresh_state():
+    return {
+        "v": 2,
+        "human": None,                              # Axis / Soviet / Solo / AI
+        "setup": {"Soviet": False, "Axis": False},  # 4.0 done per side
+        "review": None,                             # side whose setup the human is adjusting
+        "surprise": "pending",                      # 15.1: pending / human / done
+        "selTurn": 0,                               # turn whose Selection Phase was done
+        "held": {"Axis": None, "Soviet": None},     # 6.3 Manstein / 18.1 Zhukov chits in hand
+        "zhukov": 0,                                # turn Zhukov's Command was declared (0 = not)
+        "armies": [],                               # 18.1 Soviet army chits made available
+        "act": None,                                # the chit being resolved right now
+        "control": {},                              # 3.4 city / supply-hex control changes
+        "track": [],                                # units moved off the turn track (3PzG)
+        "over": None,                               # final result once the game has ended
+    }
 
 
 class Controller:
-    def __init__(self, ai_sides, human_side=None, live=True):
-        self.ai = set(ai_sides)                    # subset of {"Axis", "Soviet"}
-        self.human = human_side
+    def __init__(self, ai_sides=None, human_side=None, live=True, load_config=False, free=False):
+        self.lock = threading.RLock()
+        self.free = free            # script mode: the caller sequences the game itself
+        self._depth = 0
         self.live = live
         self.game = A.Leningrad()
-        self.policy = Policy(DEFAULT_WEIGHTS)      # untrained heuristic, per instruction
-        # live play: attacks are resolved by this controller (module die, then losses/retreats)
-        self.policy.resolver = lambda view, attackers, target: self.execute_attack(
-            view, [u.id for u in attackers], target)
-        self.surprise_done = False
+        self.policy = Policy(DEFAULT_WEIGHTS)
+        self.policy.resolver = self._ai_resolver
+        self.st = fresh_state()
+        self._raw_state = None
+        self._has_prop = None
+        self._explicit = ai_sides is not None or human_side is not None
         self.log = []
         self.guard = True
-        self._suspend = 0          # controller-driven moves are not 'drags'
-        self.moved = set()          # own registry: units that moved this activation
-        self.attacked = set()       # own registry: units that attacked this activation
-        self.attacked_hexes = set()      # 10.1: a hex may be attacked once per combat segment
-        self.attacked_unit_ids = set()   # 10.1: a unit may attack one hex per segment
-        self.just_retreated = set()      # 10.3: these units do not defend again this segment
-        self.pending_advance = []        # 10.7: advance offered after a combat
-        self.pending_losses = None       # 10.5: step losses the owning player must place
-        self.setup_state = 0
-        self.held_axis = False       # 6.3: Manstein selected but held in hand
-        self.manstein_used = False
+        self.last_positions = {}
+        self._legal_cache = {}
+        self.reset_registry()
         self.config_path = os.path.join(HERE, "control_config.json")
-        try:
-            with open(self.config_path, encoding="utf-8") as f:
-                saved = json.load(f)
-            self.human = saved.get("human", self.human)
-            self.ai = set(saved.get("ai", self.ai))
-        except Exception:
-            pass
+        human = human_side
+        if human is None and ai_sides is not None:
+            ai = set(ai_sides)
+            human = "AI" if ai == set(SIDES) else ("Solo" if not ai else other(next(iter(ai))))
+        if human is None and load_config:
+            try:
+                with open(self.config_path, encoding="utf-8-sig") as f:
+                    human = json.load(f).get("human")
+            except Exception:
+                human = None
+        self._apply_sides(human)
 
-    # ---------------------------------------------------------------- who plays what
-    def configure(self, human_side=None, ai_sides=None):
-        """Pick the human's side; the AI takes the other by default (or both if Solo)."""
-        if human_side in ("Axis", "Soviet", "Solo"):
-            self.human = human_side
-            if ai_sides is None:
-                self.ai = set() if human_side == "Solo" else {"Axis", "Soviet"} - {human_side}
-        if ai_sides is not None:
-            self.ai = set(ai_sides)
-        try:
-            with open(self.config_path, "w", encoding="utf-8") as f:
-                json.dump({"human": self.human, "ai": sorted(self.ai)}, f)
-        except Exception:
-            pass
-        r = self.ensure_game()
-        self.say(f"configured: human={self.human}, ai={sorted(self.ai)}")
-        return {"ok": True, "state": r}
-
-    def ensure_game(self):
-        """
-        One VASSAL window can only move pieces of its own seat. For hotseat play the controller
-        therefore runs the window as Solo and keeps track of which side the human commands; the
-        AI plays the other side through the same window. Strict two-seat play (a second window
-        seated as the AI side) is what the in-module buttons and the plugin enforcement are for.
-        """
-        info = self.info()
-        human = self.human if self.human in ("Axis", "Soviet") else "Solo"
-        if not info.get("gameStarted"):
-            self.game.b.new_game(boards={"Maps": "Leningrad"}, side="Solo")
-            self.game = A.Leningrad()
-            self.policy.resolver = lambda view, attackers, target: self.execute_attack(
-                view, [u.id for u in attackers], target)
-            self.human = human
-            self.say(f"Leningrad game started (Solo seat so the AI can move its side); you are {human}")
-        elif info.get("mySide") not in ("Solo", None):
-            self.game.b.claim_side("Solo")
-            self.human = human
-            self.say(f"re-seated as Solo; you are {human}")
+    # ================================================================ sides
+    def _apply_sides(self, human):
+        if human in ("both", "none", None) and self._explicit and human is not None:
+            human = "AI"
+        if human not in ("Axis", "Soviet", "Solo", "AI"):
+            human = None
+        self.human = human
+        if human in SIDES:
+            self.ai = {other(human)}
+        elif human == "Solo":
+            self.ai = set()
+        elif human == "AI":
+            self.ai = set(SIDES)
         else:
-            self.human = human
-        self.ai = set() if human == "Solo" else {"Axis", "Soviet"} - {human}
-        return self.state()
+            self.ai = {"Soviet"}          # until we know better: you play the Axis
+        self.st["human"] = human
 
-    # ---------------------------------------------------------------- move guard
-    def start_guard(self):
-        """Watch the board and revert illegal hand-dragged moves (the plugin cannot block a
-        drag yet, so the guard reverts it immediately and says why in the chat)."""
-        if getattr(self, "_guard_started", False):
+    def human_sides(self):
+        if self.human in SIDES:
+            return {self.human}
+        if self.human == "Solo":
+            return set(SIDES)
+        if self.human is None:
+            return {"Axis"}
+        return set()
+
+    def configure(self, human_side=None, ai_sides=None):
+        """Pick the human's side; the AI takes the other (Solo: you play both, AI: none)."""
+        with self._op():
+            if ai_sides is not None and human_side is None:
+                ai = set(ai_sides)
+                human_side = "AI" if ai == set(SIDES) else ("Solo" if not ai else other(next(iter(ai))))
+            self._apply_sides(human_side)
+            try:
+                with open(self.config_path, "w", encoding="utf-8") as f:
+                    json.dump({"human": self.human, "ai": sorted(self.ai)}, f)
+            except Exception:
+                pass
+            if self.info().get("gameStarted"):
+                self._ensure_seat()
+            who = {"AI": "nobody (AI plays both sides)", "Solo": "both sides"}.get(self.human, self.human)
+            self.say(f"You play: {who}. AI plays: {', '.join(sorted(self.ai)) or 'nothing'}. "
+                     f"Press Next to continue.")
+            return {"ok": True, "human": self.human, "ai": sorted(self.ai)}
+
+    # ================================================================ locking + state
+    @contextlib.contextmanager
+    def _op(self):
+        """Every entry point runs under one lock: buttons, HTTP calls, right-clicks and the
+        move guard used to change the board at the same time."""
+        with self.lock:
+            self._depth += 1
+            try:
+                if self._depth == 1:
+                    self._sync_state()
+                yield self
+            finally:
+                self._depth -= 1
+                if self._depth == 0:
+                    try:
+                        self._update_control()
+                    except Exception:
+                        pass
+                    self._save_state()
+                    try:
+                        self.last_positions = self._positions()
+                    except Exception:
+                        pass
+
+    def suspended(self):
+        """Compatibility: older scripts wrap controller-driven moves in this."""
+        return self._op()
+
+    def _read_prop(self):
+        try:
+            for p in self.game.b.properties() or []:
+                if p.get("name") == STATE_PROPERTY:
+                    self._has_prop = True
+                    return p.get("value") or ""
+        except Exception:
+            return None
+        self._has_prop = False
+        return None
+
+    def _sync_state(self):
+        """Pick up the game's own copy of the state: a loaded save, a new game, an undo."""
+        if not self.info().get("gameStarted"):
             return
-        self._guard_started = True
-        self.last_positions = self._positions()
-        threading.Thread(target=self._guard_loop, daemon=True).start()
+        raw = self._read_prop()
+        if raw is None:                                   # module without the property
+            if self._raw_state is None:
+                self._raw_state = ""
+                self._infer_state()
+            return
+        if raw == self._raw_state:
+            return
+        self._raw_state = raw
+        if raw:
+            try:
+                st = fresh_state()
+                st.update(json.loads(raw))
+                self.st = st
+            except Exception:
+                self._infer_state()
+        else:
+            self._infer_state()                           # a new game: nothing stored yet
+        if not self._explicit and self.st.get("human"):
+            self._apply_sides(self.st["human"])
+        else:
+            self.st["human"] = self.human
+        self._publish_control()
+        self.reset_registry()
 
-    def _positions(self):
+    def _save_state(self):
+        if not self.info().get("gameStarted"):
+            return
+        raw = json.dumps(self.st, separators=(",", ":"), sort_keys=True)
+        if raw == self._raw_state:
+            return
+        if self._has_prop:
+            try:
+                self.game.b.set_property(STATE_PROPERTY, raw)
+            except Exception:
+                return
+        self._raw_state = raw
+
+    def _infer_state(self):
+        """No stored state (a game from an older module): read what we can off the board."""
+        human = self.st.get("human") or self.human
+        st = fresh_state()
+        st["human"] = human
         try:
             v = self.view()
         except Exception:
-            return {}
-        return {p.id: p.hex for p in v.pieces if p.hex}
-
-    def _guard_loop(self):
-        while True:
-            try:
-                if getattr(self, "guard", True):
-                    self._check_drag()
-            except Exception:
-                pass
-            time.sleep(1.0)
-
-    def _revert(self, piece_id, hexname):
-        try:
-            self.game.b.move(piece_id, location=hexname, map=A.MAP, board=A.BOARD)
-            return True
-        except Exception as exc:
-            self.say(f"guard: could not revert {piece_id}: {exc}")
-            return False
-
-    class _Suspended:
-        def __init__(self, ctl):
-            self.ctl = ctl
-
-        def __enter__(self):
-            self.ctl._suspend += 1
-            return self.ctl
-
-        def __exit__(self, *exc):
-            self.ctl._suspend -= 1
-            return False
-
-    def suspended(self):
-        return Controller._Suspended(self)
-
-    def _check_drag(self):
-        now = self._positions()
-        prev = getattr(self, "last_positions", {})
-        if not prev:
-            self.last_positions = now
+            self.st = st
             return
-        view = self.view()
-        chit = self.current_chit()
-        whose = self.side_to_act()
-        for pid, dst in now.items():
-            src = prev.get(pid)
-            if src is None or src == dst:
-                continue
-            piece = view.by_id.get(pid)
-            if piece is None or piece.kind not in ("unit", "hq"):
-                continue
-            if self.human not in ("Axis", "Soviet") or piece.side != self.human:
-                continue
-            # (a) you may only move your pieces during your own activation (8.1)
-            if getattr(self, "_suspend", 0) > 0:
-                return
-            if chit is None:
-                # 5.0: units only move during your own activation; outside one, nothing moves.
-                # Deployment is the only exception, and that is detected from the board itself
-                # (setup piles), not from a flag that resets whenever the sidecar restarts.
-                try:
-                    deployed = not self.setup_needed()
-                except Exception:
-                    deployed = bool(getattr(self, "setup_done", False))
-                if deployed and self._revert(pid, src):
-                    self.say(f"guard: reverted {piece.label} {src} -> {dst} "
-                             f"(units may only move in their own activation, 9.0)")
-                continue
-            if whose not in (self.human, "both"):
-                if self._revert(pid, src):
-                    self.say(f"guard: reverted {piece.label} {src} -> {dst} (not your activation, 8.1)")
-            else:
-                # your own activation: that drag was legal, so it enters our registry
-                if pid not in self.moved:
-                    self.moved.add(pid)
-        # (b) stacking 3.1 - never more than two, never both sides
-        view = self.view()
-        for h in list({p.hex for p in view.pieces if p.hex and p.kind in ("unit", "hq")}):
-            at = view.at(h)
-            if len(at) <= A.STACK_LIMIT and len({p.side for p in at}) <= 1:
-                continue
-            victim = next((p for p in at if p.side == self.human and p.id in prev), None)
-            if victim is not None and prev[victim.id] != h:
-                if self._revert(victim.id, prev[victim.id]):
-                    self.say(f"guard: stacking violation at {h} reverted ({victim.label}, 3.1)")
-        self.last_positions = self._positions()
+        for side in SIDES:
+            st["setup"][side] = not self._piled(v, side)
+        turn = v.turn() or 1
+        cup = (v.cup() or {}).get("count", 0)
+        cur = v.current_chit()
+        used = [c for c in v.chits() if c.box in A.USED_CHITS.values()]
+        started = turn > 1 or cup or cur is not None or used
+        st["surprise"] = "done" if started else "pending"
+        if cup or cur is not None or used:
+            st["selTurn"] = turn
+        man = self._chit(v, "Manstein")
+        if man is not None and st["selTurn"] == turn and man.box == A.CHIT_POOL["Axis"]:
+            st["held"]["Axis"] = "Manstein"
+        st["armies"] = [c.code for c in v.chits("Soviet") if c.code in ARMY_CHOICE
+                        and c.box != A.AVAILABLE_BOX["Soviet"]]
+        self.st = st
+        self.game.control = None
 
-    # ---------------------------------------------------------------- in-module buttons
-
-    def poll_buttons(self):
-        """The module's toolbar buttons push commands into /api/ai/command; act on them."""
-        while True:
-            try:
-                r = self.game.b._get("/ai/command")
-                cmd = (r or {}).get("command")
-                if cmd:
-                    self.dispatch_button(cmd)
-            except Exception:
-                pass
-            time.sleep(1.0)
-
-    def dispatch_button(self, cmd):
-        cmd = str(cmd).upper()
-        if cmd == "AI_ACT":
-            self.ai_step()
-        elif cmd == "NEXT":
-            self.next_step()
-        elif cmd == "END_TURN":
-            self.end_turn()
-        elif cmd == "OPTIONS":
-            side = self.human if self.human in ("Axis", "Soviet") else (self.side_to_act() or "Soviet")
-            opts = self.legal_options(side)
-            lines = [f"legal options for {side}: {len(opts)}"]
-            for a in opts[:14]:
-                bits = [a["type"]]
-                for k in ("label", "to", "target", "column", "mp"):
-                    if k in a:
-                        bits.append(f"{k}={a[k]}")
-                lines.append("  " + ", ".join(bits))
-            for line in lines:
-                self.say(line)
-        elif cmd == "SETUP":
-            self.do_setup()
-        elif cmd == "I_AXIS":
-            self.configure("Axis")
-        elif cmd == "I_SOVIET":
-            self.configure("Soviet")
-        elif cmd == "QUIT":
-            self.say("quit requested from the module - stopping the AI sidecar")
-            os._exit(0)
-
-    # ---------------------------------------------------------------- helpers
+    # ================================================================ board helpers
     def say(self, text):
         self.log.append(text)
         try:
-            with open(os.path.join(HERE, "ava_ai_sidecar.log"), "a", encoding="utf-8") as f:
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
                 f.write(text + "\n")
         except Exception:
             pass
@@ -285,7 +278,8 @@ class Controller:
         print(text, flush=True)
 
     def view(self):
-        return self.game.view()
+        v = self.game.view()
+        return v
 
     def info(self):
         try:
@@ -299,695 +293,887 @@ class Controller:
     def current_chit(self):
         return self.view().current_chit()
 
+    @staticmethod
+    def _chit(v, code):
+        for c in v.chits():
+            if code in ((c.code or "") + " " + (c.name or "")):
+                return c
+        return None
+
     def chit_side(self, chit):
         if chit is None:
             return None
+        if chit.code == "Manstein" or "Manstein" in (chit.name or ""):
+            return "Axis"
         if chit.side:
             return chit.side
-        if chit.code == "Supply Check" or "Supply Check" in chit.name:
+        if chit.code == "Supply Check" or "Supply Check" in (chit.name or ""):
             return "both"
         return None
 
+    @staticmethod
+    def _piled(v, side):
+        """4.0: the module sets each formation down in one pile on its HQ hex; after a legal
+        deployment no hex holds more than the stacking limit (3.1)."""
+        counts = {}
+        for u in v.units(side, "map", kinds=("unit", "hq")):
+            counts[u.hex] = counts.get(u.hex, 0) + 1
+        return any(n > A.STACK_LIMIT for n in counts.values())
+
+    def setup_needed(self):
+        v = self.view()
+        return any(self._piled(v, s) for s in SIDES)
+
+    def _positions(self):
+        v = self.view()
+        out = {}
+        for p in v.pieces:
+            if p.kind in ("unit", "hq"):
+                out[p.id] = (p.raw.get("map"), p.hex, p.box)
+        return out
+
+    def _ensure_seat(self):
+        """One VASSAL window can only move its own seat's pieces, so the app plays from the
+        Solo seat and remembers which side is yours. If you took Axis or Soviet in VASSAL's
+        wizard, that is taken as your side."""
+        info = self.info()
+        if not info.get("gameStarted"):
+            return False
+        seat = info.get("mySide")
+        if seat in SIDES and not self._explicit and seat != self.human:
+            self._apply_sides(seat)                  # the side you sat down as in VASSAL
+        if seat != "Solo":
+            try:
+                self.game.b.claim_side("Solo")
+                self.say(f"(the app now sits in VASSAL's Solo seat so the AI can move its own "
+                         f"pieces - you still play {self.human})")
+            except Exception as exc:
+                self.say(f"could not take the Solo seat: {exc}")
+                return False
+        return True
+
+    def state(self):
+        with self._op():
+            started = self.info().get("gameStarted")
+            v = self.view() if started else None
+            chit = v.current_chit() if v else None
+            act = self.st.get("act") or {}
+            return {
+                "gameStarted": started,
+                "turn": (v.turn() or 1) if v else None,
+                "currentChit": chit.name if chit else None,
+                "currentChitSide": self.chit_side(chit) if chit else None,
+                "nextDecision": self.side_to_act(),
+                "waitingFor": self._waiting_for(),
+                "aiSides": sorted(self.ai),
+                "humanSide": self.human,
+                "cup": ((v.cup() or {}).get("count", 0) if v else 0),
+                "surprise": self.st.get("surprise"),
+                "setup": self.st.get("setup"),
+                "held": self.st.get("held"),
+                "stage": act.get("stage"),
+                "pendingLosses": (self.pending_losses or {}).get("count", 0),
+                "pendingAdvance": [p.get("label") for p in self.pending_advance],
+                "over": self.st.get("over"),
+                "guard": self.guard,
+                "ruleset": E.rules_version(),
+            }
+
     def side_to_act(self):
-        """Whose decision is it right now?"""
         if not self.info().get("gameStarted"):
             return None
         chit = self.current_chit()
         if chit is None:
             return "draw"
-        if self.chit_side(chit) == "both" or "Supply" in chit.name:
-            return "both"
-        return self.chit_side(chit)
+        side = self.chit_side(chit)
+        return "both" if side == "both" else side
 
-    def state(self):
-        v = self.view() if self.info().get("gameStarted") else None
-        chit = self.current_chit() if v else None
-        return {
-            "gameStarted": self.info().get("gameStarted"),
-            "turn": self.turn() if v else None,
-            "currentChit": (chit.name if chit else None),
-            "currentChitSide": self.chit_side(chit) if chit else None,
-            "nextDecision": self.side_to_act(),
-            "aiSides": sorted(self.ai),
-            "humanSide": self.human,
-            "cup": (v.cup()["count"] if v and v.cup() else 0),
-            "surpriseDone": self.surprise_done,
-            "guard": getattr(self, "guard", True),
-            "ruleset": E.rules_version(),
-        }
+    def _waiting_for(self):
+        st = self.st
+        if st.get("over"):
+            return "game over"
+        if st.get("review"):
+            return f"{st['review']} setup - press Next when done"
+        if st.get("surprise") == "human":
+            return "your surprise attack - press Next when done"
+        act = st.get("act") or {}
+        return {"human": "your activation - move, attack, then Next",
+                "place": "your reinforcements - drag them or press Next",
+                "ask": "interrupt decision - Manstein/Zhukov button or Next"}.get(act.get("stage"))
 
-    # ---------------------------------------------------------------- sequence of play
-    def draw_chit(self):
-        """5.0(2): draw the top chit of the cup."""
-        if self.current_chit() is not None:
-            return {"ok": False, "error": "a chit is already drawn - end that activation first"}
-        cid = self.game.draw_chit()
-        if cid is None:
-            return {"ok": False, "error": "the cup is empty - end the turn"}
-        self.reset_registry()
+    # ================================================================ registry
+    def reset_registry(self):
+        self.moved = set()
+        self.attacked = set()
+        self.attacked_hexes = set()
+        self.attacked_unit_ids = set()
+        self.just_retreated = set()
+        self.pending_advance = []
+        self.pending_losses = None
+        self._legal_cache = {}
+
+    # ================================================================ the director
+    def next_step(self):
+        """Next: play on until a human decision is needed (AI vs AI: one chit per press)."""
+        with self._op():
+            if not self._ensure_seat():
+                return {"ok": False, "error": "no game is open - start the Leningrad scenario in VASSAL"}
+            return self._run()
+
+    def _run(self, max_steps=400):
+        watch = not self.human_sides()
+        last = {"ok": True}
+        for _ in range(max_steps):
+            try:
+                r = self._step()
+            except Exception as exc:
+                import traceback
+                traceback.print_exc()
+                act = self.st.get("act")
+                if act is not None:
+                    act["errors"] = act.get("errors", 0) + 1
+                    if act["errors"] >= 2:
+                        self.say(f"!! {act.get('name')}: error again ({exc}) - the rest of this "
+                                 f"chit is skipped so the game can go on.")
+                        try:
+                            self._finish_chit()
+                        except Exception:
+                            self.st["act"] = None
+                        continue
+                self.say(f"!! app error: {exc} - press Next to try again")
+                return {"ok": False, "error": str(exc)}
+            last = r
+            if r.get("wait") or r.get("over") or not r.get("ok", True):
+                break
+            if watch and r.get("chitDone"):
+                break
+        return last
+
+    def _wait(self, text, **extra):
+        self.say(text)
+        out = {"ok": True, "wait": True, "message": text}
+        out.update(extra)
+        return out
+
+    def _step(self):
+        st = self.st
+        if st.get("over"):
+            self.say(f"The game is over: {st['over'].get('text')}")
+            return {"ok": True, "over": True, "result": st["over"]}
         v = self.view()
-        chit = v.by_id.get(cid)
-        self.say(f"chit drawn: {chit.name if chit else cid}")
-        return {"ok": True, "chit": chit.name if chit else cid, "side": self.chit_side(chit)}
+
+        # ---- 4.0 deployment, the Soviet first
+        for side in ("Soviet", "Axis"):
+            if st["setup"].get(side):
+                continue
+            if side not in self.human_sides():
+                if self._piled(v, side):
+                    out = self.deploy_side(side)
+                    if self._piled(self.view(), side):
+                        return {"ok": False, "error": f"4.0: the {side} deployment failed: {out}"}
+                st["setup"][side] = True
+                return {"ok": True, "step": f"{side} deployed"}
+            if st.get("review") != side:
+                if self._piled(v, side):
+                    self.deploy_side(side)
+                st["review"] = side
+                return self._wait(
+                    f"4.0 SETUP: your {side} units have been placed on legal start hexes. You may "
+                    f"drag any of them to another hex of the same formation's deployment zone "
+                    f"(max 2 per hex, HQs stay on their HQ hex). Press Next when you are happy.")
+            bad = self._deployment_violations(side)
+            if bad:
+                return self._wait("4.0: your setup breaks the deployment rules: "
+                                  + " | ".join(bad[:5]) + " - fix it, then press Next.")
+            st["setup"][side] = True
+            st["review"] = None
+            self.say(f"4.0: {side} setup accepted.")
+            return {"ok": True, "step": "setup accepted"}
+
+        turn = v.turn() or 1
+
+        # ---- 15.1 the surprise attack, before turn 1
+        if turn == 1 and st.get("surprise") != "done" and st.get("selTurn") != 1:
+            if "Axis" not in self.human_sides():
+                self.reset_registry()
+                self._ai_surprise()
+                st["surprise"] = "done"
+                self.reset_registry()
+                return {"ok": True, "step": "surprise attack", "chitDone": True}
+            if st.get("surprise") == "pending":
+                st["surprise"] = "human"
+                self.reset_registry()
+                opts = self.surprise_attack_options()
+                listing = ", ".join(f"{o['target']} ({o['column']})" for o in opts) or "none"
+                return self._wait(
+                    "15.1 SURPRISE ATTACK: before turn 1 your Panzergruppe (4PzG formation) "
+                    "units attack - no movement, rivers ignored. Right-click one of your Panzer "
+                    "units to mark it, then right-click the Soviet unit, or press Fight to pick "
+                    f"from the list. Possible targets: {listing}. Press Next when you are done.")
+            self._settle_human_combat()
+            st["surprise"] = "done"
+            self.reset_registry()
+            self.say("15.1: the surprise attack is over. Turn 1 begins.")
+            return {"ok": True}
+
+        chit = v.current_chit()
+        if chit is None:
+            cup = (v.cup() or {}).get("count", 0)
+            if st.get("selTurn") != turn:
+                if cup:
+                    st["selTurn"] = turn          # chits already in the cup (loaded game)
+                    return {"ok": True}
+                self.do_selection()
+                return {"ok": True, "step": "selection"}
+            if cup:
+                d = self.draw_chit()
+                return {"ok": d.get("ok", False), "step": "draw", "error": d.get("error")}
+            # 7.3: a Manstein chit still in hand is played immediately before the End Phase
+            if st["held"].get("Axis"):
+                return self._play_manstein("7.3: every chit is drawn - Manstein is played now, before the End Phase.")
+            if st["held"].get("Soviet"):
+                return self._play_zhukov("18.1: the held Soviet Reinforcements chit is played before the End Phase.")
+            return self._end_phase()
+        return self._resolve_chit(v, chit)
+
+    # ---------------------------------------------------------------- one chit
+    def _resolve_chit(self, v, chit):
+        st = self.st
+        act = st.get("act")
+        if not act or act.get("id") != chit.id:
+            code = chit.code or chit.name
+            act = {"id": chit.id, "code": code, "name": chit.name,
+                   "side": self.chit_side(chit), "stage": "new"}
+            st["act"] = act
+            self.reset_registry()
+            who = {"both": "both sides", None: "?"}.get(act["side"], act["side"])
+            self.say(f"--- chit drawn: {chit.name} ({who}) ---")
+        if act["stage"] in ("new", "ask"):
+            r = self._interrupts(v, chit, act)
+            if r is not None:
+                return r
+            act["stage"] = "go"
+        name = chit.name or ""
+        if "Supply" in name:
+            return self._supply_check()
+        if "Reinforcement" in name:
+            return self._reinforcements(act)
+        return self._activation(act)
+
+    def _finish_chit(self):
+        chit = self.current_chit()
+        if chit is not None:
+            side = self.chit_side(chit)
+            self.game.finish_chit(chit, "Soviet" if side in ("both", None) else side)
+        self.st["act"] = None
+        self.reset_registry()
+        return {"ok": True, "chitDone": True}
 
     def end_activation(self):
-        """7.1(4): the used chit goes face up to its used box."""
-        chit = self.current_chit()
-        if chit is None:
-            return {"ok": False, "error": "no current chit"}
-        if "Manstein" in ((chit.code or "") + " " + chit.name):
-            self.game.finish_chit(chit, "Axis")
-            self.held_axis = False
-            self.reset_registry()
-            self.say("7.3: Manstein chit placed in the Used Axis Chits")
-            return {"ok": True, "finished": chit.name}
-        side = self.chit_side(chit) or self.human or "Soviet"
-        if side == "both":
-            self.game.finish_chit(chit, "Soviet")
-        else:
-            self.game.finish_chit(chit, side)
-        self.just_retreated = set()
-        self.reset_registry()
-        return {"ok": True, "finished": chit.name}
+        """Compatibility: older scripts end a chit by hand."""
+        with self._op():
+            if self.current_chit() is None:
+                return {"ok": False, "error": "no current chit"}
+            name = self.current_chit().name
+            self._finish_chit()
+            return {"ok": True, "finished": name}
 
-    def end_turn(self):
-        """5.0(5): advance the turn marker one space."""
+    # ---------------------------------------------------------------- 7.3 / 18.1 interrupts
+    def _interrupts(self, v, chit, act):
+        """A held Manstein (7.3) or Zhukov's held Reinforcements (18.1) may replace the chit
+        just drawn; the drawn chit goes back into the cup."""
+        st = self.st
+        if act.get("interrupt"):
+            return None
+        code = act["code"]
+        held = st["held"]
+        # Zhukov's Command first: Manstein may never cancel it, the reverse is allowed
+        if held.get("Soviet") and code not in (SOV_REINF,):
+            if "Soviet" in self.ai:
+                if act["side"] == "Axis" and code not in ("Axis Reinforcement",):
+                    return self._play_zhukov(f"18.1 Zhukov's Command: the Soviet cancels {chit.name} "
+                                             f"and plays the Soviet Reinforcements instead.")
+            elif act["stage"] == "new":
+                act["stage"] = "ask"
+                return self._wait(f"{chit.name} was drawn. You hold the Soviet Reinforcements "
+                                  f"(Zhukov's Command, 18.1): press Zhukov to play it instead "
+                                  f"({chit.name} goes back into the cup), or Next to go on.")
+            else:
+                return None
+        if held.get("Axis") and E.interrupt_cancellable(code, bool(st.get("zhukov"))):
+            if "Axis" in self.ai:
+                # the AI keeps Manstein for the Soviet Reinforcements chit (or the end of turn)
+                if code in (SOV_REINF, "Soviet Reinforcement"):
+                    return self._play_manstein(f"7.3: the Axis plays Manstein - {chit.name} goes back into the cup.")
+            elif act["side"] == "Soviet" and act["stage"] == "new":
+                act["stage"] = "ask"
+                return self._wait(f"The Soviet drew {chit.name}. You hold Manstein: press Manstein "
+                                  f"to play him now (4PzG activates, {chit.name} goes back into "
+                                  f"the cup, 7.3), or press Next to let it happen.")
+        return None
+
+    def play_manstein(self):
+        """The Manstein button."""
+        with self._op():
+            if not self._ensure_seat():
+                return {"ok": False, "error": "no game open"}
+            st = self.st
+            if "Axis" not in self.human_sides():
+                return self._say_err("Manstein belongs to the AI's side.")
+            if not st["held"].get("Axis"):
+                return self._say_err("You do not hold Manstein right now (6.3: he is held only "
+                                     "after you select him, and only until he is played).")
+            act = st.get("act") or {}
+            chit = self.current_chit()
+            cup = (self.view().cup() or {}).get("count", 0)
+            if chit is not None and act.get("stage") not in ("new", "ask"):
+                return self._say_err("Manstein interrupts a chit just after it is drawn (7.3) - "
+                                     "wait for the next draw.")
+            if chit is None and cup:
+                return self._say_err("Manstein can interrupt a chit once one is drawn (7.3). "
+                                     "Press Next to draw.")
+            self._play_manstein("7.3: you play Manstein.")
+            return self._run()
+
+    def play_zhukov(self):
+        """The Zhukov button."""
+        with self._op():
+            if not self._ensure_seat():
+                return {"ok": False, "error": "no game open"}
+            st = self.st
+            if "Soviet" not in self.human_sides():
+                return self._say_err("Zhukov's Command belongs to the AI's side.")
+            if not st["held"].get("Soviet"):
+                return self._say_err("You do not hold the Soviet Reinforcements chit (18.1 Zhukov's "
+                                     "Command lets you hold it from the turn after an Axis unit "
+                                     "reaches a hex next to Leningrad).")
+            act = st.get("act") or {}
+            if self.current_chit() is not None and act.get("stage") not in ("new", "ask"):
+                return self._say_err("Zhukov's Command interrupts a chit just after it is drawn.")
+            self._play_zhukov("18.1: you play the held Soviet Reinforcements.")
+            return self._run()
+
+    def _say_err(self, text):
+        self.say(text)
+        return {"ok": False, "error": text}
+
+    def _play_manstein(self, text):
         v = self.view()
+        man = self._chit(v, "Manstein")
+        if man is None:
+            self.st["held"]["Axis"] = None
+            return {"ok": False, "error": "Manstein chit not found"}
+        drawn = v.current_chit()
+        if drawn is not None and drawn.id != man.id:
+            self.game.chit_to_cup(drawn)
+        self.game.b.move(man.id, map=A.ACTIVATIONS, location=A.CURRENT_CHIT)
+        self.st["held"]["Axis"] = None
+        self.st["act"] = {"id": man.id, "code": "Manstein", "name": man.name, "side": "Axis",
+                          "stage": "go", "interrupt": True}
+        self.reset_registry()
+        self.say(text + " The 4PzG HQ activates.")
+        return {"ok": True, "step": "manstein"}
+
+    def _play_zhukov(self, text):
+        v = self.view()
+        sr = self._chit(v, SOV_REINF)
+        if sr is None:
+            self.st["held"]["Soviet"] = None
+            return {"ok": False, "error": "Soviet Reinforcement chit not found"}
+        drawn = v.current_chit()
+        if drawn is not None and drawn.id != sr.id:
+            self.game.chit_to_cup(drawn)
+        self.game.b.move(sr.id, map=A.ACTIVATIONS, location=A.CURRENT_CHIT)
+        self.st["held"]["Soviet"] = None
+        self.st["act"] = {"id": sr.id, "code": SOV_REINF, "name": sr.name, "side": "Soviet",
+                          "stage": "go", "interrupt": True}
+        self.reset_registry()
+        self.say(text)
+        return {"ok": True, "step": "zhukov"}
+
+    def manstein_held(self):
+        return bool(self.st["held"].get("Axis"))
+
+    # ---------------------------------------------------------------- 6.0 selection
+    def _selectable(self, v, side, turn):
+        if side == "Axis":
+            pool = ["4PzG", "16A", "18A", "Manstein"]
+            if turn >= 4:
+                pool.append("Axis Reinforcement")
+            return pool
+        pool = ["8A", "11A"]
+        if turn >= 2:
+            pool.append("27A")
+        if turn >= 3:
+            pool.append("23A")
+        if turn >= 4:
+            pool.append(SOV_REINF)
+            # 18.1 / turn track: "Soviet Army x1" on turns 4, 5, 6 and 7 - one more army chit
+            # of the Soviet player's choice becomes available each of those turns
+            armies = list(self.st.get("armies") or [])
+            while len(armies) < min(len(ARMY_CHOICE), turn - 3):
+                left = [c for c in ARMY_CHOICE if c not in armies]
+                on_map = [c for c in left if v.hq(c) is not None]
+                armies.append((on_map or left)[0])
+            self.st["armies"] = armies
+            pool += armies
+        return pool
+
+    def do_selection(self):
+        """6.0: each side puts its turn-track number of chits in the cup; Manstein is held in
+        hand (6.3); Supply Check always goes in; the Reinforcements chit is mandatory (6.2)."""
+        with self._op():
+            st = self.st
+            v = self.view()
+            turn = v.turn() or 1
+            self.recycle_used_chits()
+            v = self.view()
+            # 18.1 Zhukov's Command: declared when an Axis unit is next to Leningrad
+            if not st.get("zhukov") and turn > 1 and E.zhukov_available(v):
+                st["zhukov"] = turn
+                self.say("18.1: an Axis unit stands next to Leningrad - the Soviet declares "
+                         "Zhukov's Command (from next turn the Soviet Reinforcements chit may be held).")
+            st["held"] = {"Axis": None, "Soviet": None}
+            summary = {}
+            for side in SIDES:
+                row = A.TURN_TRACK[turn]
+                limit = row["ger"] if side == "Axis" else row["su"]
+                pool = self._selectable(v, side, turn)
+                mandatory = [c for c in pool if c.endswith("Reinforcement")]
+                rest = [c for c in pool if c not in mandatory]
+                # chits whose HQ is on the map first (13.0: an absent HQ gives no activation)
+                rest.sort(key=lambda c: 0 if (c == "Manstein" or v.hq(E.INTERRUPT_HQ.get(c, c))) else 1)
+                picks = (mandatory + rest)[:limit]
+                chosen = []
+                for code in picks:
+                    chit = next((c for c in v.chits(side) if c.code == code), None)
+                    if chit is None:
+                        continue
+                    if code == "Manstein":
+                        self.game.b.move(chit.id, map=A.ACTIVATIONS, location=A.CHIT_POOL["Axis"])
+                        st["held"]["Axis"] = "Manstein"
+                        chosen.append("Manstein (held in hand, 6.3)")
+                        continue
+                    if (code == SOV_REINF and st.get("zhukov") and st["zhukov"] < turn):
+                        st["held"]["Soviet"] = SOV_REINF
+                        chosen.append("Soviet Reinforcements (held - Zhukov's Command)")
+                        continue
+                    self.game.chit_to_cup(chit)
+                    chosen.append(code)
+                summary[side] = chosen
+            supply = self._chit(self.view(), "Supply Check")
+            if supply is not None and supply.box not in (A.CUP, A.CURRENT_CHIT):
+                self.game.chit_to_cup(supply)
+            st["selTurn"] = turn
+            cup = (self.view().cup() or {}).get("count", 0)
+            self.say(f"=== TURN {turn} ({A.TURN_TRACK[turn]['date']}) - Selection Phase ===")
+            for side in SIDES:
+                if side in self.human_sides():
+                    self.say(f"6.2: your {side} chits: {', '.join(summary[side])}")
+                else:
+                    self.say(f"6.2: the {side} selects {len(summary[side])} chit(s)")
+            self.say(f"6.2: {cup} chits are in the cup (with the Supply Check).")
+            return {"ok": True, "selection": summary, "cup": cup}
+
+    def recycle_used_chits(self):
+        """7.1: drawn chits come back for the next Selection Phase."""
+        for side in SIDES:
+            for c in self.view().chits():
+                if c.side == side and c.box == A.USED_CHITS.get(side):
+                    try:
+                        self.game.b.move(c.id, map=A.ACTIVATIONS, location=A.CHIT_POOL[side])
+                    except Exception:
+                        pass
+        sc = self._chit(self.view(), "Supply Check")
+        if sc is not None and sc.box in A.USED_CHITS.values():
+            try:
+                self.game.b.move(sc.id, map=A.ACTIVATIONS, location=A.CHIT_POOL["Axis"])
+            except Exception:
+                pass
+
+    def draw_chit(self):
+        """5.0(2): draw a chit at random from the cup."""
+        with self._op():
+            if self.current_chit() is not None:
+                return {"ok": False, "error": "a chit is already drawn"}
+            cid = self.game.draw_chit()
+            if cid is None:
+                return {"ok": False, "error": "the cup is empty"}
+            v = self.view()
+            chit = v.by_id.get(cid)
+            return {"ok": True, "chit": chit.name if chit else cid, "side": self.chit_side(chit)}
+
+    # ---------------------------------------------------------------- 5.0(5) End Phase
+    def end_turn(self):
+        """The End turn button: play out the rest of the turn (never skips chits)."""
+        with self._op():
+            if not self._ensure_seat():
+                return {"ok": False, "error": "no game open"}
+            start = self.turn()
+            last = {"ok": True}
+            for _ in range(60):
+                if self.turn() != start or self.st.get("over"):
+                    break
+                last = self._run()
+                if last.get("wait") or not last.get("ok", True):
+                    break
+            return last
+
+    def _end_phase(self):
+        v = self.view()
+        turn = v.turn() or 1
+        if turn >= A.LAST_TURN:
+            return self._game_over()
         marker = next((p for p in v.pieces if p.kind == "turn"), None)
         if marker is None:
             return {"ok": False, "error": "no turn marker found"}
-        turn = self.turn()
-        if turn >= A.LAST_TURN:
-            return {"ok": False, "error": "turn 9 is the last turn"}
         y = A.TURN_MARKER_Y0 + turn * A.TURN_ROW_HEIGHT
         self.game.b.move(marker.id, map=DISPLAY, x=marker.raw["x"], y=y)
-        self.say(f"--- turn {turn + 1} ---")
-        return {"ok": True, "turn": turn + 1}
+        self.st["held"] = {"Axis": None, "Soviet": None}
+        self.st["act"] = None
+        self.reset_registry()
+        self.say(f"=== End Phase: the turn marker moves to turn {turn + 1} ===")
+        self._turn_track_arrivals(turn + 1)
+        return {"ok": True, "step": "end phase", "chitDone": True}
 
-    def available_chits(self, side):
-        """Every chit of this side that is not already in the cup, drawn or used. In the module
-        most chits sit loose on the Leningrad Display, only the reinforcement chits start in a
-        box, so filtering by box alone found nothing."""
+    def _turn_track_arrivals(self, turn):
+        """5.0(5): Axis units on the turn space just entered go to the Axis Available box
+        (18.1: the three 3PzG units sit on turn 7)."""
         v = self.view()
-        skip = {A.CUP, A.CURRENT_CHIT, A.USED_CHITS.get(side)}
-        return [c for c in v.chits() if c.side == side and c.box not in skip]
-
-    def allowed_codes(self, side, turn):
-        if side == "Axis":
-            codes = ["4PzG", "16A", "18A", "Manstein"]
-            if turn >= 4:
-                codes.append("Axis Reinforcement")
-        else:
-            codes = ["8A", "11A"]
-            if turn >= 2:
-                codes.append("27A")
-            if turn >= 3:
-                codes.append("23A")
-            if turn >= 4:
-                codes.append("Sov Reinforcement")
-                codes += ["34A", "3SA", "52A", "54A"]
-        return codes
-
-    def recycle_used_chits(self):
-        """7.1: drawn chits cannot be used again until next turn's Selection Phase."""
-        for side in ("Axis", "Soviet"):
-            used = [c for c in self.view().chits()
-                    if c.side == side and c.box == A.USED_CHITS.get(side)]
-            for c in used:
-                try:
-                    self.game.b.move(c.id, map=A.ACTIVATIONS, location=A.CHIT_POOL[side])
-                except Exception:
-                    pass
-
-    def do_selection(self):
-        """6.2: each side puts the turn-track number of chits into the cup."""
-        turn = self.turn()
-        self.recycle_used_chits()
-        placed = {}
-        for side in ("Axis", "Soviet"):
-            limit = A.TURN_TRACK[turn]["ger"] if side == "Axis" else A.TURN_TRACK[turn]["su"]
-            haves = {c.code: c for c in self.available_chits(side)}
-            order = [c for c in self.allowed_codes(side, turn) if c in haves]
-            mandatory = [c for c in order if c.endswith("Reinforcement")][:1]
-            rest = [c for c in order if c not in mandatory]
-            picks = list(mandatory)
-            if side == "Soviet" and turn >= 4:
-                armies = [c for c in rest if c in ("34A", "3SA", "52A", "54A")]
-                if armies and len(picks) < limit:
-                    picks.append(armies[0])
-            for c in rest:
-                if len(picks) >= limit:
-                    break
-                if c not in picks:
-                    picks.append(c)
-            if side == "Axis" and "Manstein" in haves and "Manstein" not in picks and len(picks) < limit:
-                picks.append("Manstein")
-            n = 0
-            held = 0
-            for code in picks[:limit]:
-                chit = haves.get(code)
-                if chit is None:
-                    continue
-                if code == "Manstein":
-                    # 6.3: an interrupt chit is held in hand instead of the cup,
-                    # but it still counts against the German total
-                    try:
-                        self.game.b.move(chit.id, map=A.ACTIVATIONS, location=A.CHIT_POOL["Axis"])
-                        self.held_axis = True
-                        held += 1
-                        self.say("6.3: Manstein selected - held in hand, not placed in the cup")
-                    except Exception as exc:
-                        self.say(f"could not hold Manstein: {exc}")
-                    continue
-                try:
-                    self.game.chit_to_cup(chit)
-                    n += 1
-                except Exception as exc:
-                    self.say(f"could not place {code}: {exc}")
-            placed[side] = {"cup": n, "held": held}
-        # 6.2: "The Supply Check command chit is always placed in the cup."
-        supply = next((c for c in self.view().chits() if "Supply" in ((c.code or "") + " " + (c.name or ""))), None)
-        if supply is not None and supply.box not in (A.CUP, A.CURRENT_CHIT):
-            try:
-                self.game.chit_to_cup(supply)
-                self.say("6.2: Supply Check chit placed in the cup")
-            except Exception as exc:
-                self.say(f"could not place Supply Check: {exc}")
-        cup = self.view().cup()
-        self.say(f"selection (6.2): Axis {placed['Axis']}, Soviet {placed['Soviet']}, cup {cup['count'] if cup else 0}")
-        return {"ok": True, "selection": placed, "cup": cup["count"] if cup else 0}
-
-    def next_step(self):
-        """Deploy (Soviet first), run the surprise attack, draw, or end an activation."""
-        if not self.info().get("gameStarted"):
-            return {"ok": False, "error": "no game open"}
-        if not getattr(self, "setup_done", False):
-            if self.setup_needed():
-                return self.do_setup()
-            self.setup_done = True          # already deployed: do not ask again after a restart
-        turn = self.turn()
-        if turn == 1 and not self.surprise_done:
-            if "Axis" in self.ai:
-                return self.run_surprise_attack()
-            if not getattr(self, "surprise_prompted", False):
-                self.surprise_prompted = True
-                hints = {}
-                for a in self.surprise_attack_options():
-                    for h in (a.get("hexes") or []):
-                        hints[h] = hints.get(h, 0) + 1
-                listing = ", ".join(f"{h} ({n})" for h, n in sorted(hints.items())) if hints else "none"
-                self.say("15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer "
-                         "stack to pick its target yourself, OR press Next once more and the app "
-                         f"will resolve the remaining surprise attacks for you. Attack hexes: {listing}")
-                return {"ok": True, "surpriseAttack": "yours", "rule": "15.1",
-                        "note": "right-click a Panzer stack to choose targets; press Next to auto-resolve the rest"}
-            # Next here means: finish the surprise attack now (15.1), never skip it
-            return self.run_surprise_attack()
-        if self.current_chit() is not None:
-            return self.end_activation()
-        cup = self.view().cup()
-        if not cup or not cup.get("count"):
-            if self.manstein_held():
-                return self.execute_action({"type": "play_interrupt"})
-            if getattr(self, "selection_turn", None) != turn:
-                self.selection_turn = turn
-                return self.do_selection()
-            return {"ok": False, "error": "cup is empty - end the turn"}
-        return self.draw_chit()
-
-    # ---------------------------------------------------------------- 4.0 deployment
-    def deploy_side(self, side, scenario="Leningrad"):
-        with self.suspended():
-            return self._deploy_side(side, scenario)
-
-    def _deploy_side(self, side, scenario="Leningrad"):
-        """4.0(2): put one side's units into their deployment zones. The module sets every
-        formation up piled on its HQ hex and expects the players to spread them out."""
-        dep = E.Deployment()
-        v = self.view()
-        units = [u for u in v.units(None, "map", kinds=("unit", "hq")) if u.side == side]
-        if not units:
-            return {"ok": True, "side": side, "moved": 0}
-        vars = [E.UnitVar(u.id, u.name, u.side, u.kind, u.hex,
-                          E.formation_of(u.name, u.side, u.hex, dep.zones), u) for u in units]
-        plan = dep.solve(vars)
-        moved = 0
-        for uid, hexname in plan.items():
-            v2 = self.view()
-            piece = v2.by_id.get(uid)
-            if piece is None or piece.hex == hexname:
+        lo = A.TURN_MARKER_Y0 + (turn - 1) * A.TURN_ROW_HEIGHT - A.TURN_ROW_HEIGHT / 2
+        hi = lo + A.TURN_ROW_HEIGHT
+        moved = []
+        for p in v.pieces:
+            if p.kind not in ("unit", "hq") or p.side != "Axis" or p.hex or p.box:
+                continue
+            raw = p.raw or {}
+            if raw.get("map") != DISPLAY:
                 continue
             try:
-                self.game.b.move(piece.id, location=hexname, map=A.MAP, board=A.BOARD)
-                moved += 1
-            except Exception as exc:
-                self.say(f"deploy {piece.label} -> {hexname} failed: {exc}")
-        self.say(f"setup (4.0 #2): {side} deployed, {moved} units placed")
-        return {"ok": True, "side": side, "moved": moved, "rule": "4.0(2)"}
+                y = float(raw.get("y"))
+            except (TypeError, ValueError):
+                continue
+            if lo <= y < hi:
+                self.game.b.move(p.id, map=DISPLAY, location=A.AVAILABLE_BOX["Axis"])
+                moved.append(p.label)
+                self.st["track"].append(p.id)
+        if moved:
+            self.say(f"5.0(5): {', '.join(moved)} move from the turn track to the Axis Available box.")
 
-    def setup_needed(self):
-        """
-        Only run the deployment phase if a side still sits in its setup piles. The module sets
-        every formation down stacked on its HQ hex; after deployment no hex may hold more than
-        the stacking limit (3.1), so a pile is the signal that setup has not happened.
-        """
+    def end_turn_marker_only(self):
+        """Compatibility for scripts: advance the turn marker (End Phase)."""
+        with self._op():
+            return self._end_phase()
+
+    # ---------------------------------------------------------------- 16.0 victory
+    def _breakthrough_hexes(self, v):
+        hm = v.game.hexmap
+        return [h for h in hm.pos if hm.supply(h) == "soviet" and hm.in_play(h)]
+
+    def score(self):
         v = self.view()
-        for side in ("Axis", "Soviet"):
-            counts = {}
-            for u in v.units(side, "map", kinds=("unit", "hq")):
-                counts[u.hex] = counts.get(u.hex, 0) + 1
-            if any(n > A.STACK_LIMIT for n in counts.values()):
-                return True
-        return False
+        return E.vp_score(v, breakthrough_hexes=self._breakthrough_hexes(v))
 
-    def do_setup(self):
-        """
-        4.0(2): the Soviet sets up first, then the Axis. The AI only places its OWN units;
-        the human's setup is not automated - you place your side in VASSAL and press Next.
-        """
-        order = ["Soviet", "Axis"]
-        i = getattr(self, "setup_state", 0)
-        if i >= len(order):
-            self.setup_done = True
-            return {"ok": True, "setupDone": True, "rule": "4.0(2)"}
-        side = order[i]
-        self.setup_state = i + 1
-        note = {"rule": "4.0(2) Soviet sets up first",
-                "progress": f"{self.setup_state}/2"}
-        if side in self.ai:
-            out = self.deploy_side(side)
-            out["rule"] = "4.0(2)"
-            if self.setup_state >= len(order):
-                self.setup_done = True
-            return {"ok": True, "deployed": out, "progress": f"{self.setup_state}/2",
-                    "rule": "4.0(2) Soviet sets up first"}
-        self.say(f"setup (4.0 #2): {side} is YOUR side - place your units in VASSAL, then press Next")
-        if self.setup_state >= len(order):
-            self.setup_done = True
-        note.update({"awaiting": side, "deployYourself": True})
-        return note
+    def _game_over(self):
+        s = self.score()
+        target = E.vp_target("Leningrad")
+        winner = "AXIS" if s["total"] >= target else "SOVIET"
+        parts = [f"cities {sum(x[1] for x in s['major_cities'])}",
+                 f"Stand Fast {sum(x[1] for x in s['stand_fast'])}",
+                 f"German mech on map {s['german_mech']}",
+                 f"Soviet mech eliminated {s['soviet_mech_dead']}",
+                 f"breakthrough {sum(x[1] for x in s['breakthrough'])}"]
+        text = f"Axis {s['total']} VP (needs {target}) - {winner} WINS"
+        self.st["over"] = {"text": text, "vp": s["total"], "winner": winner}
+        self.say("=" * 20 + f" GAME OVER (18.1: after the turn {A.LAST_TURN} Supply Check) " + "=" * 20)
+        self.say(f"{text}. ({'; '.join(parts)})")
+        return {"ok": True, "over": True, "result": self.st["over"], "score": s}
 
-    # ---------------------------------------------------------------- 15.1 surprise attack
-    def run_surprise_attack(self):
-        v = self.view()
-        sa = E.surprise_attack(v)
-        performed = 0
-        for code, data in sa.items():
-            for target in data["targets"]:
-                view = self.view()
-                attackers = [u for u in data["units"] if u.hex
-                             and target in view.game.hexmap.neighbours(u.hex)
-                             and view.by_id.get(u.id)]
-                if not attackers:
-                    continue
-                self.execute_attack(view, [u.id for u in attackers], target, ignore_rivers=True)
-                performed += 1
-        self.surprise_done = True
-        self.say(f"--- surprise attack (15.1): {performed} combats, no movement segment ---")
-        return {"ok": True, "combats": performed}
-
-    # ---------------------------------------------------------------- action execution
-    def _advance_candidates(self, unit, dest):
-        """10.7: hexes a mechanized unit may enter as its second advance hex."""
-        hm = self.view().game.hexmap
-        out = []
-        for n in hm.neighbours(dest):
-            if n not in hm.pos or hm.is_water(n):
-                continue
-            try:
-                river = E._river(hm, dest, n)
-                bridged = bool(E._road(hm, dest, n) or E._rail(hm, dest, n))
-            except Exception:
-                river, bridged = "", True
-            if river == "major" and not bridged:
-                continue
-            if self.view().stack_room(n, unit.side) <= 0:
-                continue
-            out.append(n)
-        return out
-
-    def execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
-        with self.suspended():
-            return self._execute_attack(view, attacker_ids, target, ignore_rivers)
-
-    def _execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
-        """Resolve one attack on the live game with the full combat rules (10.1-10.7)."""
-        attackers = [view.by_id[i] for i in attacker_ids if i in view.by_id]
-        if not attackers:
-            return {"ok": False, "error": "no attackers"}
-        if target in self.attacked_hexes:
-            return {"ok": False, "error": f"{target} was already attacked this combat segment (10.1)"}
-        spent = [a for a in attackers if a.id in self.attacked_unit_ids]
-        if spent:
-            return {"ok": False, "error": "already attacked this segment: "
-                                          + ", ".join(a.label for a in spent) + " (10.1)"}
-        combat = E.plan_combat(view, attackers, target, ignore_rivers=ignore_rivers,
-                               excluded_from_defense=self.just_retreated)
-        if combat.cancelled:
-            return {"ok": False, "error": "attack cancelled below 1:1 (10.3(4))"}
-        die = self.game.roll()
-        result, def_steps, def_retreat = E.resolve_combat(combat, die)
-        self.say(f"combat {target}: {combat.attack_total:g} vs {combat.defense_total} "
-                 f"on {combat.column_name}, die {die} -> {result}")
-        self.attacked_hexes.add(target)
-        self.attacked_unit_ids.update(a.id for a in attackers)
-
-        defenders = [d for d in combat.defenders if d.hex]
-        defender_side = defenders[0].side if defenders else (
-            "Soviet" if self.human == "Axis" else "Axis")
-
-        # 14.2: fortress steps absorb combat losses before the defenders do
-        if def_steps:
-            fort = next((p for p in view.at(target) if p.kind == "fort"), None)
-            if fort is not None:
-                try:
-                    fsteps = int(E.fortress_steps(self.view(), target))
-                except Exception:
-                    fsteps = 1 if not getattr(fort, "flipped", False) else 0
-                absorbed = min(def_steps, max(0, fsteps))
-                for i in range(absorbed):
-                    try:
-                        if i == 0 and not getattr(fort, "flipped", False):
-                            self.game.flip(fort)
-                        elif getattr(fort, "flipped", False):
-                            self.game.to_available(fort)
-                        else:
-                            self.game.eliminate(fort)
-                    except Exception as exc:
-                        self.say(f"14.2: fortress step failed: {exc}")
-                def_steps -= absorbed
-                if absorbed:
-                    self.say(f"14.2: fortress in {target} absorbs {absorbed} step loss(es)")
-
-        # 10.5: the owning player decides how to take step losses
-        if def_steps:
-            if defender_side == self.human:
-                self.pending_losses = {"hex": target, "side": defender_side,
-                                       "count": def_steps,
-                                       "units": [d.id for d in defenders]}
-                self.say(f"10.5: you must take {def_steps} step loss(es) in {target}. Right-click "
-                         f"one of your units there and choose 'Take step loss' - flip a full unit "
-                         f"or eliminate a reduced one.")
-            else:
-                for how, u in E.step_loss_plan(view, defenders, def_steps):
-                    self.apply_loss(u, how)
-
-        # 10.6: retreats, including the EZOC step loss
-        if def_retreat:
-            for d in list(defenders):
-                if not d.hex:
-                    continue
-                rp = E.retreat_plan(self.view(), d, def_retreat)
-                if rp["step_losses"]:
-                    for how, u in E.step_loss_plan(self.view(), [d], rp["step_losses"]):
-                        self.apply_loss(u, how)
-                    self.say(f"10.6(4): {d.label} takes a step loss for retreating through an EZOC")
-                if rp["eliminated"] or not d.hex:
-                    self.apply_loss(d, "eliminate")
-                    self.say(f"  {d.label} destroyed in the retreat")
-                else:
-                    self.game.move(d, rp["path"][-1])
-                    self.just_retreated.add(d.id)
-                    self.say(f"  {d.label} retreats to {rp['path'][-1]}")
-
-        atk = E.attacker_losses(result)
-        if atk:
-            attacker_side = attackers[0].side if attackers else self.human
-            alive = [a for a in attackers if a.hex]
-            if attacker_side == self.human and alive:
-                self.pending_losses = {"side": attacker_side, "count": atk, "hex": None,
-                                       "units": [a.id for a in alive]}
-                self.say(f"10.5: your attack cost {atk} step loss(es). Right-click one of the "
-                         f"attacking units and choose 'Take step loss'.")
-            else:
-                for how, u in E.step_loss_plan(view, alive, atk):
-                    self.apply_loss(u, how)
-
-        # 10.7: advance after combat if the defending hex is vacated
-        vacated = not [p for p in self.view().at(target) if p.kind in ("unit", "hq", "fort")]
-        if vacated:
-            pend = []
-            for a in attackers:
-                if not a.hex:
-                    continue
-                limit = E.max_advance(self.view().game.hexmap, a, a.hex, target)
-                pend.append({"unit": a.id, "label": a.label, "to": target,
-                             "extra": max(0, limit - 1)})
-            if pend:
-                # keep every combat's offer; the segment ends with one flat list
-                self.pending_advance.extend(pend)
-                names = ", ".join(p["label"] for p in pend)
-                self.say(f"10.7: {target} is empty - you may advance ({names}). Right-click an "
-                         f"attacking unit and choose 'Advance into {target}'.")
-        return {"ok": True, "result": result, "die": die,
-                "defSteps": def_steps, "defRetreat": def_retreat}
-
-    def apply_loss(self, unit, how):
+    def _publish_control(self, v=None):
+        """The rules engine and the AI read control from game.control, and treat it as the
+        whole map: give them start-of-game control (3.4) overlaid with every change."""
         try:
-            if how == "flip" and (not unit.stats or unit.stats.get("has_reduced_side", True)):
-                self.game.flip(unit)
+            v = v or self.view()
+            base = dict(E.initial_control(v))
+        except Exception:
+            base = {}
+        base.update(self.st.get("control") or {})
+        self.game.control = base
+        return base
+
+    def _update_control(self):
+        """3.4: a major city or town is controlled by the side whose unit last entered it.
+        Supply source hexes are tracked the same way for breakthrough (16.3)."""
+        if not self.info().get("gameStarted"):
+            return
+        v = self.view()
+        hm = v.game.hexmap
+        ctrl = self.st["control"]
+        self._publish_control(v)
+        changed = []
+        for u in v.units(None, "map"):
+            h = u.hex
+            if not h or not (hm.is_city(h) or h in v.major_city_hexes() or hm.supply(h)):
+                continue
+            now = E.control_of(v, h)
+            if now != u.side:
+                ctrl[h] = u.side
+                if h in v.major_city_hexes():
+                    changed.append(f"{h}")
+        self._publish_control(v)
+        if changed:
+            self.say(f"3.4: {', '.join(changed)} now controlled by the side that entered it.")
+
+    # ---------------------------------------------------------------- 11.0 supply
+    def _supply_check(self):
+        v = self.view()
+        turn = v.turn() or 1
+        act = self.st.get("act") or {}
+        done = act.setdefault("done", [])
+        if "losses" not in done:
+            done.append("losses")             # each part runs once, even if a later part fails
+            self._supply_losses(v, turn)
+        if turn >= 4 and "fort" not in done:
+            done.append("fort")
+            self._build_fortress()
+        if turn >= 6 and "standfast" not in done:
+            done.append("standfast")
+            self._remove_stand_fast()
+        self._finish_chit()
+        if turn >= A.LAST_TURN:
+            return self._game_over()
+        return {"ok": True, "chitDone": True}
+
+    def _supply_losses(self, v, turn):
+        checks = E.supply_check(v)
+        self.say(f"11.0 SUPPLY CHECK (turn {turn}): Soviet first.")
+        for side in ("Soviet", "Axis"):
+            if side == "Axis" and turn < 4:
+                self.say("15.1: Axis units do not check supply on turns 1-3.")
+                continue
+            lost = [u for u in checks.get(side, []) if u.hex]
+            for u in lost:
+                self.apply_loss(u, "eliminate" if u.flipped else "flip", supply=True)
+            if lost:
+                self.say(f"11.1: {side} units out of supply take a step loss: "
+                         + ", ".join(f"{u.label} ({u.hex})" for u in lost))
             else:
-                if E.broken_unit_goes_to(unit) == "available":
-                    self.game.to_available(unit)
-                else:
-                    self.game.eliminate(unit)
+                self.say(f"11.1: all {side} units are in supply.")
+
+    def _remove_stand_fast(self):
+        """16.2: from turn 6 the Soviet may remove one Stand Fast marker per map per Supply
+        Check (it only ever gives the Axis bonus VP, so the AI always does). The module's
+        marker has no 'send to box' command, so it is moved off the map to the Soviet box."""
+        if "Soviet" in self.human_sides() and "Soviet" not in self.ai:
+            pass                      # a human Soviet gets the same (always beneficial) removal
+        v = self.view()
+        for h in E.stand_fast_hexes(v):
+            if E.can_remove_stand_fast(v, h):
+                m = next((p for p in v.pieces if p.kind == "standfast" and p.hex == h), None)
+                if m is None:
+                    continue
+                try:
+                    self.game.b.move(m.id, map=DISPLAY, location=A.AVAILABLE_BOX["Soviet"])
+                    self.say(f"16.2: the Soviet removes the Stand Fast marker from {h}.")
+                except Exception as exc:
+                    self.say(f"16.2: could not remove the Stand Fast marker in {h}: {exc}")
+                return
+
+    def _build_fortress(self):
+        """14.1 / 18.1: one fortress step per Supply Check from turn 4, at most three hexes."""
+        v = self.view()
+        options = E.fortress_build_options(v)
+        if not options:
+            return
+        # flip an existing +1 marker first, else a new marker where the Axis is closest
+        existing = [p for p in v.pieces if p.kind == "fort" and p.hex in options and not p.flipped]
+        if existing:
+            self.game.flip(existing[0])
+            self.say(f"14.1: the Soviet strengthens the fortress in {existing[0].hex} to +2.")
+            return
+        fort = next((p for p in v.pieces if p.kind == "fort" and not p.hex
+                     and p.box in (A.AVAILABLE_BOX["Soviet"], None)), None)
+        if fort is None:
+            return
+        axis = [u.hex for u in v.units("Axis", "map") if u.hex]
+        hm = v.game.hexmap
+
+        def dist(h):
+            try:
+                return min(hm.distance(h, a) for a in axis) if axis else 0
+            except Exception:
+                return 0
+        target = sorted(options, key=dist)[0]
+        try:
+            self.game.move(fort, target, force=True)
+            self.say(f"14.1: the Soviet builds a fortress (+1) in {target}.")
         except Exception as exc:
-            self.say(f"  loss on {unit.label} failed: {exc}")
+            self.say(f"14.1: fortress build failed: {exc}")
 
-    def execute_action(self, action):
-        with self.suspended():
-            return self._execute_action(action)
-
-    def _execute_action(self, action):
-        """Carry out one action dict from ava_actions on the live game."""
-        kind = action.get("type")
+    # ---------------------------------------------------------------- 12.0 reinforcements
+    def _reinforcements(self, act):
+        st = self.st
         v = self.view()
-        if kind in ("stay", "no_attack", "end_selection", "end_supply", "skip_reinforcements"):
-            return {"ok": True, "noop": kind}
-        if kind == "play_interrupt":
-            man = None
-            for c in v.chits():
-                name = (c.code or "") + " " + (c.name or "")
-                if "Manstein" in name:
-                    man = c
-                    break
-            if man is None:
-                return {"ok": False, "error": "Manstein chit not found"}
-            drawn = self.current_chit()
-            if drawn is not None:
-                self.game.chit_to_cup(drawn)          # 7.3: the drawn chit returns to the cup
-                self.say(f"7.3: {drawn.name} returned to the cup")
-            self.game.b.move(man.id, map=A.ACTIVATIONS, location=A.CURRENT_CHIT)
-            self.held_axis = False
-            self.reset_registry()
-            self.say("7.3: playing Manstein - activate the German 4PzG HQ")
-            return {"ok": True, "interrupt": "Manstein", "activating": "4PzG"}
-        if kind == "select_chit":
-            chit = next((c for c in v.chits() if c.name == action["chit"] or c.code == action["chit"]), None)
-            if chit is None:
-                return {"ok": False, "error": "chit not found"}
-            self.game.chit_to_cup(chit)
-            return {"ok": True}
-        if kind == "move":
-            unit = v.by_id.get(action["unit"])
-            if unit is None:
-                return {"ok": False, "error": "unit not found"}
-            if unit.id in self.moved or unit.id in self.attacked:
-                return {"ok": False, "error": f"{unit.label} already acted in this activation (own registry)"}
-            legal = {a["to"] for a in AC.movement_actions(v, unit) if a["type"] == "move"}
-            if action["to"] not in legal:
-                return {"ok": False, "error": f"{action['to']} is not a legal destination (9.2/9.3)"}
-            self.game.move(unit, action["to"])
-            self.moved.add(unit.id)
-            return {"ok": True}
-        if kind == "attack":
-            if all(i in self.attacked for i in action["attackers"]):
-                return {"ok": False, "error": "those units already attacked (own registry)"}
-            r = self.execute_attack(v, action["attackers"], action["target"],
-                                    ignore_rivers=bool(action.get("surprise")))
-            if r.get("ok"):
-                self.attacked.update(action["attackers"])
-            return r
-        if kind in ("advance", "advance_pick"):
-            pend = None
-            if action.get("unit"):
-                pend = next((p for p in self.pending_advance if p["unit"] == action["unit"]), None)
-            if pend is None and action.get("name"):
-                u = self._unit_mark(action.get("name"), action.get("map") or "Maps",
-                                    action.get("x"), action.get("y"))
-                if u is not None:
-                    pend = next((p for p in self.pending_advance if p["unit"] == u.id), None)
-            if pend is None:
-                return {"ok": False, "error": "no advance is pending for that unit (10.7)"}
-            unit = v.by_id.get(pend["unit"])
-            if unit is None or not unit.hex:
-                return {"ok": False, "error": "that unit cannot advance"}
-            dest = action.get("to") or pend.get("to")
-            if pend.get("stage") == 2:
-                if dest not in (pend.get("candidates") or []):
-                    return {"ok": False, "error": f"{dest} is not a legal second advance hex"}
-            elif dest != pend.get("to"):
-                return {"ok": False, "error": f"the first advance hex must be {pend.get('to')}"}
-            if self.view().stack_room(dest, unit.side) <= 0:
-                return {"ok": False, "error": f"{dest} is full for an advance (3.1)"}
-            self.game.move(unit, dest)
-            self.moved.add(unit.id)
-            self.pending_advance = [p for p in self.pending_advance if p["unit"] != unit.id]
-            self.say(f"10.7: {unit.label} advances into {dest}")
-            # mechanized may enter one further hex unless the first hex capped it
-            if pend.get("stage") != 2 and pend.get("extra"):
-                cands = self._advance_candidates(unit, dest)
-                if cands:
-                    self.pending_advance.append({"unit": unit.id, "label": unit.label,
-                                                 "to": None, "stage": 2, "candidates": cands})
-                    self.say(f"10.7: mechanized - {unit.label} may advance one more hex: "
-                             + ", ".join(sorted(cands)))
-            return {"ok": True, "advanced": dest,
-                    "second": [p.get("candidates") for p in self.pending_advance
-                               if p["unit"] == unit.id]}
-        if kind == "step_loss_pick":
-            loss = self.pending_losses
-            if not loss or not loss.get("count"):
-                return {"ok": False, "error": "no step losses are pending (10.5)"}
-            unit = None
-            if action.get("unit"):
-                unit = v.by_id.get(action["unit"])
-            elif action.get("name"):
-                unit = self._unit_mark(action.get("name"), action.get("map") or "Maps",
-                                       action.get("x"), action.get("y"))
-            if unit is None:
-                return {"ok": False, "error": "that unit is not on the board"}
-            if loss.get("units") and unit.id not in loss["units"]:
-                return {"ok": False, "error": f"{unit.label} is not taking these losses"}
-            if loss.get("hex") and unit.hex != loss["hex"]:
-                return {"ok": False, "error": f"that unit is not in {loss['hex']}"}
-            effect = "eliminate" if unit.flipped else "flip"
-            self.apply_loss(unit, effect)
-            loss["count"] -= 1
-            if loss["count"] <= 0:
-                self.pending_losses = None
-                self.say("10.5: step losses taken")
-            else:
-                self.say(f"10.5: {unit.label} took a step loss - {loss['count']} still to place")
-            return {"ok": True, "remaining": (self.pending_losses or {}).get("count", 0)}
-        if kind == "end_activation":
-            return self.end_activation()
-        if kind == "step_loss":
-            unit = v.by_id.get(action["unit"])
-            if unit is None:
-                return {"ok": False, "error": "unit not found"}
-            self.apply_loss(unit, action.get("effect", "flip"))
-            return {"ok": True}
-        if kind == "place_reinforcement":
-            unit = v.by_id.get(action["unit"])
-            if unit is None:
-                return {"ok": False, "error": "unit not found"}
-            legal = {a["to"] for a in AC.reinforcement_actions(v, unit.side, 6) if a["type"] == "place_reinforcement"}
-            if action["to"] not in legal:
-                return {"ok": False, "error": "not a legal railway deployment hex (12.1)"}
-            self.game.move(unit, action["to"])
-            return {"ok": True}
-        if kind == "build_fortress":
-            fort = next((p for p in v.pieces if p.kind == "fort" and p.box == A.AVAILABLE_BOX["Soviet"]), None)
-            if fort is None:
-                return {"ok": False, "error": "no fortress marker available"}
-            self.game.move(fort, action["hex"])
-            return {"ok": True}
-        if kind == "remove_stand_fast":
-            marker = next((p for p in v.pieces if p.kind == "standfast" and p.hex == action["hex"]), None)
-            if marker is None:
-                return {"ok": False, "error": "no Stand Fast marker there"}
-            self.game.to_available(marker)
-            return {"ok": True}
-        if kind == "end_turn":
-            return self.end_turn()
-        return {"ok": False, "error": f"cannot execute action type {kind!r} yet"}
+        turn = v.turn() or 1
+        side = act["side"] or ("Axis" if (act["code"] or "").startswith("Axis") else "Soviet")
+        due = E.reinforcements_due(turn, side)
+        box = A.AVAILABLE_BOX[side]
+        waiting = [p for p in v.pieces if p.kind in ("unit", "hq") and p.side == side and p.box == box]
+        if side == "Axis":
+            track = [p for p in waiting if p.id in (st.get("track") or [])]
+            due += len(track)               # 18.1: the 3PzG units enter with the turn 7 reinforcements
+        if due <= 0 or not waiting:
+            self.say(f"12.0: no {side} reinforcements this turn.")
+            return self._finish_chit()
+        hexes = E.reinforcement_hexes(v, side)
+        if not hexes:
+            self.say(f"12.1: no railroad hex can receive {side} reinforcements - they are lost.")
+            return self._finish_chit()
+        if side not in self.human_sides():
+            if act.get("aiRan"):
+                return self._finish_chit()
+            act["aiRan"] = True
+            n = self._place_reinforcements(side, due)
+            self.say(f"12.0: the {side} brings in {n} reinforcement(s).")
+            return self._finish_chit()
+        if act.get("stage") != "place":
+            act["stage"] = "place"
+            act["due"] = min(due, len(waiting))
+            act["avail"] = [p.id for p in waiting]
+            return self._wait(
+                f"12.0 YOUR REINFORCEMENTS: bring in {act['due']} unit(s) from your Available "
+                f"box. Drag each onto a railroad hex that traces along the railroad to your supply "
+                f"source and is not in an enemy ZOC: {', '.join(hexes[:18])}"
+                f"{' ...' if len(hexes) > 18 else ''}. Press Next when done - any still due "
+                f"are placed for you.")
+        placed = [i for i in act.get("avail", []) if (self.view().by_id.get(i) and self.view().by_id[i].hex)]
+        left = act["due"] - len(placed)
+        if left > 0:
+            n = self._place_reinforcements(side, left)
+            self.say(f"12.0: {n} more reinforcement(s) placed for you.")
+        return self._finish_chit()
 
-    # ---------------------------------------------------------------- AI
-    def ai_step(self, side=None):
-        with self.suspended():
-            return self._ai_step(side)
+    def _place_reinforcements(self, side, count):
+        placed = 0
+        for _ in range(count):
+            v = self.view()
+            box = A.AVAILABLE_BOX[side]
+            waiting = [p for p in v.pieces if p.kind in ("unit", "hq") and p.side == side and p.box == box]
+            if not waiting:
+                break
+            track = set(self.st.get("track") or [])
+            waiting.sort(key=lambda p: (p.id not in track, -((p.attack or 0) + (p.defense or 0))))
+            unit = waiting[0]
+            hexes = [h for h in E.reinforcement_hexes(v, side) if v.stack_room(h, side) > 0]
+            if not hexes:
+                break
+            dest = self.policy.choose_reinforcement_hex(self.game, v, side, hexes) or hexes[0]
+            try:
+                self.game.b.move(unit.id, location=dest, map=A.MAP, board=A.BOARD)
+                placed += 1
+                self.say(f"  12.1: {unit.label} enters at {dest}")
+            except Exception as exc:
+                self.say(f"  reinforcement {unit.label} failed: {exc}")
+                break
+        return placed
 
-    def _ai_step(self, side=None):
-        """Let the AI take one decision from the current action menu."""
-        side = side or self.side_to_act()
-        chit_now = self.current_chit()
-        if (self.manstein_held() and "Axis" in self.ai
-                and chit_now is not None and self.chit_side(chit_now) == "Soviet"
-                and "Reinforcement" in (chit_now.name or "")):
-            return self.execute_action({"type": "play_interrupt"})
-        if side not in self.ai:
-            return {"ok": False, "error": f"{side} is not AI-controlled"}
-        v = self.view()
-        chit = self.current_chit()
-        # activation: move every activated unit, then attack
-        if chit is not None and self.chit_side(chit) == side:
-            code = chit.code or chit.name
-            hq = v.hq(E.INTERRUPT_HQ.get(code, code))     # 7.3: Manstein activates 4PzG
-            if hq is None:
-                return {"ok": False, "error": f"no HQ for chit {code}"}
-            units, spare = E.activated_units(v, hq, E.MAX_MECH_ACTIVATION if side == "Axis" else None)
-            active = [hq] + units
-            self.policy.activate(self.game, v, hq, active)
-            self.moved.update(u.id for u in active)
-            self.say(f"AI {side}: {code} activation done")
-            return {"ok": True, "activation": code}
-        if chit is not None and "Supply" in chit.name:
-            for s in ("Soviet", "Axis"):
-                if s in self.ai:
-                    for action in AC.supply_actions(self.view(), s):
-                        if action["type"] in ("build_fortress", "remove_stand_fast"):
-                            self.execute_action(action)
-            return {"ok": True, "supply": True}
-        if chit is not None and "Reinforcement" in chit.name:
-            side2 = self.chit_side(chit)
-            if side2 in self.ai:
-                n = E.reinforcements_due(self.turn(), side2)
-                choices = AC.reinforcement_actions(self.view(), side2, n)
-                for c in choices[:n]:
-                    if c["type"] == "place_reinforcement":
-                        self.execute_action(c)
-                self.say(f"AI {side2}: reinforcements placed")
-                return {"ok": True, "reinforcements": n}
-        return {"ok": False, "error": "no AI decision available in this state"}
-
-    def manstein_held(self):
-        """6.3: Manstein is held only once he has been selected and sits in the Axis hand."""
-        for c in self.view().chits():
-            if "Manstein" in ((c.code or "") + " " + (c.name or "")):
-                return c.box == A.CHIT_POOL["Axis"]
-        return bool(getattr(self, "held_axis", False))
-
-    def activation_units(self, side):
-        """The HQ chit's activated units for this side, from the live board."""
+    # ---------------------------------------------------------------- 8.0 activation
+    def activation_units(self, side=None):
         v = self.view()
         chit = self.current_chit()
         if chit is None:
             return None, []
         code = chit.code or chit.name
-        hq = v.hq(E.INTERRUPT_HQ.get(code, code))       # 7.3: Manstein -> 4PzG
-        if hq is None:
+        hq = v.hq(E.INTERRUPT_HQ.get(code, code))
+        if hq is None or not hq.hex:
             return None, []
+        units, spare = E.activated_units(v, hq, E.MAX_MECH_ACTIVATION if hq.side == "Axis" else None)
+        return hq, [hq] + list(units)
+
+    def _activation(self, act):
+        v = self.view()
+        side = act["side"]
+        code = act["code"]
+        hq = v.hq(E.INTERRUPT_HQ.get(code, code))
+        if hq is None or not hq.hex:
+            self.say(f"13.0: the {E.INTERRUPT_HQ.get(code, code)} HQ is not on the map - no activation.")
+            return self._finish_chit()
         units, spare = E.activated_units(v, hq, E.MAX_MECH_ACTIVATION if side == "Axis" else None)
-        return hq, [hq] + units
+        active = [hq] + list(units)
+        if side not in self.human_sides():
+            if act.get("aiRan"):
+                return self._finish_chit()    # it already ran (an error came after it)
+            act["aiRan"] = True
+            self.say(f"AI {side}: the {hq.label} at {hq.hex} activates {len(active)} unit(s).")
+            self.policy.activate(self.game, v, hq, active)
+            self.pending_advance = []
+            self.pending_losses = None
+            self.say(f"AI {side}: {code} activation done.")
+            return self._finish_chit()
+        if act.get("stage") != "human":
+            act["stage"] = "human"
+            act["units"] = [u.id for u in active]
+            act["start"] = {u.id: u.hex for u in active}
+            act["combat"] = False
+            self.reset_registry()
+            names = ", ".join(f"{u.label} ({u.hex})" for u in active)
+            return self._wait(
+                f"YOUR ACTIVATION - {act['name']}: the {hq.label} at {hq.hex} activates "
+                f"{len(active)} unit(s): {names}. 1) MOVE: drag them (the app checks each move "
+                f"and undoes illegal ones). 2) ATTACK: right-click your units to mark them, then "
+                f"right-click the enemy, or press Fight. Once you attack, movement is over. "
+                f"Press Next when you are done.")
+        self._settle_human_combat()
+        self.say(f"{act['name']}: your activation is over.")
+        return self._finish_chit()
 
-    def reset_registry(self):
-        self.moved.clear()
-        self.attacked.clear()
-        self.attacked_hexes.clear()
-        self.attacked_unit_ids.clear()
-        self.just_retreated.clear()
-        self.pending_advance = []
+    def _settle_human_combat(self):
+        """End of a human combat segment: step losses still owed are taken for you (10.5),
+        advances not taken are given up (10.7 is optional)."""
+        loss = self.pending_losses
+        if loss and loss.get("count"):
+            v = self.view()
+            units = [v.by_id[i] for i in loss.get("units", []) if i in v.by_id and v.by_id[i].hex]
+            for how, u in E.step_loss_plan(v, units, loss["count"]):
+                self.apply_loss(u, how)
+                self.say(f"10.5: {u.label} takes the step loss you still owed")
         self.pending_losses = None
+        self.pending_advance = []
 
+    def _legal_moves(self, uid):
+        """Hexes a unit may end its move in this activation, from where it started (9.2/9.3).
+        Stacking is checked separately, against the board at the end of each move (3.1)."""
+        if uid in self._legal_cache:
+            return self._legal_cache[uid]
+        act = self.st.get("act") or {}
+        start = (act.get("start") or {}).get(uid)
+        v = self.view()
+        u = v.by_id.get(uid)
+        if u is None or start is None:
+            return set()
+        import copy
+        ghost = copy.copy(u)
+        ghost.hex = start
+        out = set(v.reachable(ghost, ignore_stacking=True).keys())
+        try:
+            out |= set(E.reachable_strategic(v, ghost).keys())
+        except Exception:
+            pass
+        out.add(start)
+        self._legal_cache[uid] = out
+        return out
+
+    # ---------------------------------------------------------------- 15.1 surprise attack
     def surprise_attack_options(self):
-        """15.1: every legal surprise attack by the Panzergruppe HQs already on the map."""
+        """15.1: every legal surprise attack by the Panzergruppe formation on the map."""
         v = self.view()
         sa = E.surprise_attack(v)
         out = []
         for code, data in sa.items():
             for target in data["targets"]:
-                attackers = [u for u in data["units"] if u.hex
+                if target in self.attacked_hexes:
+                    continue
+                attackers = [u for u in data["units"] if u.hex and u.id not in self.attacked_unit_ids
                              and target in v.game.hexmap.neighbours(u.hex)]
                 if not attackers:
                     continue
@@ -1003,115 +1189,659 @@ class Controller:
                             "column": combat.column_name, "surprise": True, "rule": "15.1"})
         return out
 
+    def _ai_surprise(self):
+        """15.1 for the AI: plan the attacks with the policy's own combat values, best first,
+        each unit attacking once (10.1), then take the ground (10.7)."""
+        self.say("15.1 SURPRISE ATTACK: the Axis Panzergruppe attacks before turn 1.")
+        v = self.view()
+        sa = E.surprise_attack(v)
+        units = {u.id: u for d in sa.values() for u in d["units"] if u.hex}
+        plans = []
+        for d in sa.values():
+            for target in d["targets"]:
+                att = [u for u in units.values() if target in v.game.hexmap.neighbours(u.hex)]
+                if not att:
+                    continue
+                combat = E.plan_combat(v, att, target, ignore_rivers=True)
+                if combat.cancelled:
+                    continue
+                plans.append((self.policy.attack_value(combat), target))
+        plans.sort(key=lambda t: -t[0])
+        done = 0
+        for ev, target in plans:
+            if ev <= self.policy.w.get("attack_threshold", 0):
+                continue
+            v = self.view()
+            att = [v.by_id[i] for i in units if i in v.by_id and v.by_id[i].hex
+                   and i not in self.attacked_unit_ids
+                   and target in v.game.hexmap.neighbours(v.by_id[i].hex)]
+            if not att or v.occupant_side(target) != "Soviet":
+                continue
+            r = self.execute_attack(v, [u.id for u in att], target, ignore_rivers=True)
+            if r.get("ok"):
+                done += 1
+                self._ai_advance(att, target)
+        self.pending_advance = []
+        self.say(f"15.1: {done} surprise attack(s) made. Turn 1 begins.")
+
+    def _ai_advance(self, attackers, target):
+        """10.7 for the AI: let the policy decide who takes the vacated hex."""
+        v = self.view()
+        if v.at(target):
+            return
+        try:
+            f = self.policy._fields(self.game, v, attackers[0].side)
+            self.policy._advance(self.game, v, [v.by_id[a.id] for a in attackers if a.id in v.by_id], target, f)
+        except Exception as exc:
+            self.say(f"(AI advance skipped: {exc})")
+
+    def run_surprise_attack(self):
+        """Compatibility: the AI's surprise attack."""
+        with self._op():
+            self._ai_surprise()
+            self.st["surprise"] = "done"
+            self.reset_registry()
+            return {"ok": True}
+
+    # ---------------------------------------------------------------- 4.0 deployment
+    def deploy_side(self, side, scenario="Leningrad"):
+        with self._op():
+            return self._deploy_side(side, scenario)
+
+    def _deploy_side(self, side, scenario="Leningrad"):
+        """4.0(2): put one side's units into their deployment zones."""
+        dep = E.Deployment()
+        v = self.view()
+        units = [u for u in v.units(None, "map", kinds=("unit", "hq")) if u.side == side]
+        if not units:
+            return {"ok": True, "side": side, "moved": 0}
+        vars_ = [E.UnitVar(u.id, u.name, u.side, u.kind, u.hex,
+                           E.formation_of(u.name, u.side, u.hex, dep.zones), u) for u in units]
+        plan = dep.solve(vars_)
+        moved, errors = 0, []
+        for uid, hexname in plan.items():
+            piece = self.view().by_id.get(uid)
+            if piece is None or piece.hex == hexname:
+                continue
+            try:
+                self.game.b.move(piece.id, location=hexname, map=A.MAP, board=A.BOARD)
+                moved += 1
+            except Exception as exc:
+                errors.append(f"{piece.label}: {exc}")
+        self.say(f"4.0: {side} deployed ({moved} units placed in their deployment zones).")
+        if errors:
+            self.say("4.0: some units could not be placed: " + "; ".join(errors[:5]))
+        return {"ok": not errors, "side": side, "moved": moved, "errors": errors}
+
+    def _deployment_violations(self, side):
+        dep = E.Deployment()
+        units = [u for u in dep.build(self.view()) if u.side == side]
+        return dep.violations(units)
+
+    def do_setup(self):
+        """Compatibility: run the deployment steps."""
+        return self.next_step()
+
+    # ================================================================ combat
+    def _ai_resolver(self, view, attackers, target):
+        return self.execute_attack(view, [u.id for u in attackers], target)
+
+    def _advance_candidates(self, unit, dest):
+        """10.7: hexes a mechanized unit may enter as its second advance hex."""
+        v = self.view()
+        hm = v.game.hexmap
+        out = []
+        for n in hm.neighbours(dest):
+            if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
+                continue
+            try:
+                river = E._river(hm, dest, n)
+                bridged = bool(E._road(hm, dest, n) or E._rail(hm, dest, n))
+            except Exception:
+                river, bridged = "", True
+            if river == "major" and not bridged:
+                continue
+            if v.occupant_side(n) not in (None, unit.side) or v.stack_room(n, unit.side) <= 0:
+                continue
+            out.append(n)
+        return out
+
+    def execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
+        with self._op():
+            return self._execute_attack(view, attacker_ids, target, ignore_rivers)
+
+    def _execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
+        """Resolve one attack on the live game with the full combat rules (10.1-10.8)."""
+        view = self.view()
+        attackers = [view.by_id[i] for i in attacker_ids if i in view.by_id and view.by_id[i].hex]
+        if not attackers:
+            return {"ok": False, "error": "no attackers"}
+        attacker_side = attackers[0].side
+        human_attacks = attacker_side in self.human_sides()
+        if target in self.attacked_hexes:
+            return {"ok": False, "error": f"{target} was already attacked this combat segment (10.1)"}
+        spent = [a for a in attackers if a.id in self.attacked_unit_ids]
+        if spent:
+            return {"ok": False, "error": "already attacked this segment: "
+                                          + ", ".join(a.label for a in spent) + " (10.1)"}
+        if human_attacks and self.pending_losses and self.pending_losses.get("count"):
+            self._settle_human_combat()
+        combat = E.plan_combat(view, attackers, target, ignore_rivers=ignore_rivers,
+                               excluded_from_defense=self.just_retreated)
+        if combat.cancelled:
+            return {"ok": False, "error": "attack cancelled below 1:1 (10.3(4))"}
+        die = self.game.roll()
+        if die is None:
+            return {"ok": False, "error": "the module's die did not answer"}
+        result, def_steps, def_retreat = E.resolve_combat(combat, die)
+        self.say(f"COMBAT {target}: {'+'.join(a.label for a in attackers)} "
+                 f"{combat.attack_total:g} vs {combat.defense_total} -> {combat.column_name}, "
+                 f"die {die} -> {result}")
+        self.attacked_hexes.add(target)
+        self.attacked_unit_ids.update(a.id for a in attackers)
+        act = self.st.get("act")
+        if human_attacks and act and act.get("stage") == "human":
+            act["combat"] = True              # 5.0(4): the movement segment is over
+
+        defenders = [d for d in combat.defenders if d.hex]
+        defender_side = defenders[0].side if defenders else other(attacker_side)
+
+        # 14.2: fortress steps absorb combat losses before the defenders do
+        if def_steps:
+            fort = next((p for p in view.pieces if p.kind == "fort" and p.hex == target), None)
+            if fort is not None:
+                try:
+                    fsteps = int(E.fortress_steps(fort))
+                except Exception:
+                    fsteps = 2 if getattr(fort, "flipped", False) else 1
+                absorbed = min(def_steps, max(0, fsteps))
+                for _ in range(absorbed):
+                    f2 = next((p for p in self.view().pieces if p.kind == "fort" and p.hex == target), None)
+                    if f2 is None:
+                        break
+                    try:
+                        if E.fortress_steps(f2) >= 2:
+                            self.game.flip(f2)
+                        else:
+                            self.game.eliminate(f2)
+                    except Exception as exc:
+                        self.say(f"14.2: fortress step failed: {exc}")
+                def_steps -= absorbed
+                if absorbed:
+                    self.say(f"14.2: the fortress in {target} absorbs {absorbed} step loss(es)")
+
+        # 10.5: step losses - the owner picks; the AI's are picked by the rules engine, and
+        # a human's are picked for them while the AI is the attacker (it cannot wait mid-turn)
+        if def_steps and defenders:
+            plan = E.step_loss_plan(self.view(), [self.view().by_id.get(d.id, d) for d in defenders], def_steps)
+            for how, u in plan:
+                self.apply_loss(u, how)
+            if defender_side in self.human_sides():
+                self.say(f"10.5: your units in {target} lose {def_steps} step(s): "
+                         + ", ".join(f"{u.label} {'eliminated' if how != 'flip' else 'reduced'}" for how, u in plan))
+
+        # 10.6: retreats, with the EZOC step loss
+        if def_retreat:
+            for d in list(defenders):
+                d = self.view().by_id.get(d.id)
+                if d is None or not d.hex:
+                    continue
+                rp = E.retreat_plan(self.view(), d, def_retreat)
+                if rp["step_losses"]:
+                    for how, u in E.step_loss_plan(self.view(), [d], rp["step_losses"]):
+                        self.apply_loss(u, how)
+                    self.say(f"10.6(4): {d.label} takes a step loss retreating through an enemy ZOC")
+                d2 = self.view().by_id.get(d.id)
+                if rp["eliminated"] or d2 is None or not d2.hex:
+                    if d2 is not None and d2.hex:
+                        self.apply_loss(d2, "eliminate")
+                    self.say(f"  {d.label} is destroyed in the retreat (10.6)")
+                else:
+                    self.game.move(d2, rp["path"][-1], "retreat", force=True)
+                    self.just_retreated.add(d.id)
+                    self.say(f"  {d.label} retreats to {rp['path'][-1]}")
+
+        atk = E.attacker_losses(result)
+        if atk:
+            alive = [a for a in (self.view().by_id.get(x.id) for x in attackers) if a and a.hex]
+            if human_attacks and alive:
+                self.pending_losses = {"side": attacker_side, "count": atk, "hex": None,
+                                       "units": [a.id for a in alive]}
+                self.say(f"10.5: your attack costs {atk} step loss(es). Right-click one of the "
+                         f"attacking units and choose 'Take step loss' (or press Next and the "
+                         f"app picks).")
+            else:
+                for how, u in E.step_loss_plan(self.view(), alive, atk):
+                    self.apply_loss(u, how)
+
+        # 10.7: advance after combat if the hex is now empty
+        vacated = not [p for p in self.view().pieces
+                       if p.hex == target and p.kind in ("unit", "hq", "fort")]
+        if vacated and human_attacks:
+            pend = []
+            for a in attackers:
+                a2 = self.view().by_id.get(a.id)
+                if not a2 or not a2.hex:
+                    continue
+                limit = E.max_advance(self.view().game.hexmap, a2, a2.hex, target)
+                pend.append({"unit": a.id, "label": a.label, "to": target,
+                             "extra": max(0, (limit or 1) - 1)})
+            if pend:
+                self.pending_advance.extend(pend)
+                self.say(f"10.7: {target} is empty - you may advance "
+                         f"({', '.join(p['label'] for p in pend)}): right-click a unit and "
+                         f"choose 'Advance into {target}'.")
+        return {"ok": True, "result": result, "die": die,
+                "defSteps": def_steps, "defRetreat": def_retreat}
+
+    def apply_loss(self, unit, how, supply=False):
+        """10.5 step loss. Eliminated: Soviet foot/HQ back to Available, the rest to the
+        Eliminated box (10.8); supply eliminations always to Eliminated (11.1)."""
+        try:
+            has_reduced = not unit.stats or unit.stats.get("has_reduced_side", True)
+            if how == "flip" and not unit.flipped and has_reduced:
+                self.game.flip(unit)
+            else:
+                if not supply and E.broken_unit_goes_to(unit) == "available":
+                    self.game.to_available(unit)
+                else:
+                    self.game.eliminate(unit)
+        except Exception as exc:
+            self.say(f"  loss on {unit.label} failed: {exc}")
+
+    # ================================================================ human actions
+    def _human_combat_open(self, side):
+        st = self.st
+        if st.get("surprise") == "human" and side == "Axis":
+            return "surprise"
+        act = st.get("act") or {}
+        if act.get("stage") == "human" and act.get("side") == side:
+            return "activation"
+        return None
+
+    def execute_action(self, action):
+        with self._op():
+            return self._execute_action(action or {})
+
+    def _execute_action(self, action):
+        kind = action.get("type")
+        v = self.view()
+        if kind in ("stay", "no_attack", "end_selection", "end_supply", "skip_reinforcements"):
+            return {"ok": True, "noop": kind}
+        if kind == "play_interrupt":
+            return self._play_manstein("7.3: Manstein is played.")
+        if kind == "attack":
+            side = action.get("side")
+            if side is None:
+                u0 = v.by_id.get((action.get("attackers") or [None])[0])
+                side = u0.side if u0 else None
+            mode = self._human_combat_open(side) if side in self.human_sides() else "ai"
+            if self.free and mode is None:
+                mode = "ai"
+            if mode is None:
+                return self._say_err("You can only attack during your own activation (or the "
+                                     "Axis surprise attack before turn 1).")
+            if mode == "activation":
+                _, active = self.activation_units(side)
+                ok_ids = {u.id for u in active}
+                bad = [i for i in action["attackers"] if i not in ok_ids]
+                if bad:
+                    return self._say_err("Only units activated by this HQ may attack (8.1).")
+            if mode == "surprise":
+                allowed = {u.id for d in E.surprise_attack(v).values() for u in d["units"]}
+                if any(i not in allowed for i in action["attackers"]):
+                    return self._say_err("15.1: only 4PzG formation units attack in the surprise attack.")
+            r = self._execute_attack(v, action["attackers"], action["target"],
+                                     ignore_rivers=(mode == "surprise" or bool(action.get("surprise"))))
+            if r.get("ok"):
+                self.attacked.update(action["attackers"])
+            else:
+                self.say(f"Attack refused: {r.get('error')}")
+            return r
+        if kind in ("advance", "advance_pick"):
+            return self._advance_action(v, action)
+        if kind == "step_loss_pick":
+            return self._step_loss_action(v, action)
+        if kind == "end_activation":
+            return self.next_step()
+        if kind == "end_turn":
+            return self.end_turn()
+        if kind == "move":
+            unit = v.by_id.get(action.get("unit"))
+            if unit is None:
+                return {"ok": False, "error": "unit not found"}
+            act = self.st.get("act") or {}
+            if self._human_combat_open(unit.side) != "activation" or unit.id not in (act.get("units") or []):
+                return {"ok": False, "error": f"{unit.label} is not activated right now"}
+            if act.get("combat"):
+                return {"ok": False, "error": "movement is over once you have attacked"}
+            if action["to"] not in self._legal_moves(unit.id) or v.stack_room(action["to"], unit.side) <= 0:
+                return {"ok": False, "error": f"{action['to']} is not a legal destination (9.2/9.3/3.1)"}
+            self.game.move(unit, action["to"], "move")
+            self.moved.add(unit.id)
+            return {"ok": True}
+        if kind == "step_loss":
+            unit = v.by_id.get(action.get("unit"))
+            if unit is None:
+                return {"ok": False, "error": "unit not found"}
+            self.apply_loss(unit, action.get("effect", "flip"))
+            return {"ok": True}
+        return {"ok": False, "error": f"cannot execute action type {kind!r}"}
+
+    def _advance_action(self, v, action):
+        pend = None
+        if action.get("unit"):
+            pend = next((p for p in self.pending_advance if p["unit"] == action["unit"]), None)
+        if pend is None and action.get("name"):
+            u = self._unit_mark(action.get("name"), action.get("map") or "Maps",
+                                action.get("x"), action.get("y"))
+            if u is not None:
+                pend = next((p for p in self.pending_advance if p["unit"] == u.id), None)
+        if pend is None:
+            return {"ok": False, "error": "no advance is pending for that unit (10.7)"}
+        unit = v.by_id.get(pend["unit"])
+        if unit is None or not unit.hex:
+            return {"ok": False, "error": "that unit cannot advance"}
+        dest = action.get("to") or pend.get("to")
+        if pend.get("stage") == 2:
+            if dest not in (pend.get("candidates") or []):
+                return {"ok": False, "error": f"{dest} is not a legal second advance hex"}
+        elif dest != pend.get("to"):
+            return {"ok": False, "error": f"the first advance hex must be {pend.get('to')}"}
+        if v.occupant_side(dest) not in (None, unit.side) or v.stack_room(dest, unit.side) <= 0:
+            return {"ok": False, "error": f"{dest} is full (3.1)"}
+        self.game.move(unit, dest, "advance", force=True)
+        self.moved.add(unit.id)
+        self.pending_advance = [p for p in self.pending_advance if p["unit"] != unit.id]
+        self.say(f"10.7: {unit.label} advances into {dest}")
+        if pend.get("stage") != 2 and pend.get("extra"):
+            cands = self._advance_candidates(unit, dest)
+            if cands:
+                self.pending_advance.append({"unit": unit.id, "label": unit.label,
+                                             "to": None, "stage": 2, "candidates": cands})
+                self.say(f"10.7: {unit.label} is mechanized and may advance one more hex: "
+                         + ", ".join(sorted(cands)) + " (right-click it)")
+        return {"ok": True, "advanced": dest}
+
+    def _step_loss_action(self, v, action):
+        loss = self.pending_losses
+        if not loss or not loss.get("count"):
+            return {"ok": False, "error": "no step losses are pending (10.5)"}
+        unit = None
+        if action.get("unit"):
+            unit = v.by_id.get(action["unit"])
+        elif action.get("name"):
+            unit = self._unit_mark(action.get("name"), action.get("map") or "Maps",
+                                   action.get("x"), action.get("y"))
+        if unit is None:
+            return {"ok": False, "error": "that unit is not on the board"}
+        if loss.get("units") and unit.id not in loss["units"]:
+            return {"ok": False, "error": f"{unit.label} is not taking these losses"}
+        self.apply_loss(unit, "eliminate" if unit.flipped else "flip")
+        loss["count"] -= 1
+        if loss["count"] <= 0:
+            self.pending_losses = None
+            self.say("10.5: step losses taken")
+        else:
+            self.say(f"10.5: {unit.label} took a step loss - {loss['count']} still to take")
+        return {"ok": True, "remaining": (self.pending_losses or {}).get("count", 0)}
+
+    # ================================================================ move guard
+    def start_guard(self):
+        if getattr(self, "_guard_started", False):
+            return
+        self._guard_started = True
+        threading.Thread(target=self._guard_loop, daemon=True).start()
+
+    def _guard_loop(self):
+        while True:
+            time.sleep(0.8)
+            try:
+                if self.guard:
+                    self._guard_tick()
+            except Exception:
+                pass
+
+    def _guard_tick(self):
+        with self._op():
+            if not self.info().get("gameStarted"):
+                return
+            now = self._positions()
+            prev = self.last_positions
+            if not prev:
+                return
+            changed = [(pid, prev[pid], now[pid]) for pid in now if pid in prev and prev[pid] != now[pid]]
+            if not changed:
+                return
+            v = self.view()
+            for pid, src, dst in changed:
+                piece = v.by_id.get(pid)
+                if piece is None:
+                    continue
+                ok, why = self._drag_allowed(v, piece, src, dst)
+                if ok:
+                    if self._human_combat_open(piece.side) == "activation":
+                        self.moved.add(pid)
+                    continue
+                if self._revert(pid, src):
+                    where = dst[1] or dst[2] or "there"
+                    self.say(f"Move undone: {piece.label} back to {src[1] or src[2]} - {why}")
+                v = self.view()
+
+    def _drag_allowed(self, v, piece, src, dst):
+        st = self.st
+        side = piece.side
+        if st.get("over"):
+            return False, "the game is over"
+        if side in self.ai:
+            return False, "that unit belongs to the AI's side"
+        if st.get("review") == side or not st["setup"].get(side):
+            return True, ""                                   # 4.0: checked when you press Next
+        act = st.get("act") or {}
+        dest = dst[1]
+        if act.get("stage") == "human" and act.get("side") == side:
+            if act.get("combat"):
+                return False, "your movement segment ended when you attacked (5.0 #4)"
+            if piece.id not in (act.get("units") or []):
+                return False, f"{piece.label} is not activated by this HQ (8.1/8.2)"
+            if not dest:
+                return False, "units move from hex to hex (9.1)"
+            if dest not in self._legal_moves(piece.id):
+                return False, (f"{dest} is beyond {piece.label}'s movement allowance from "
+                               f"{act['start'].get(piece.id)} (9.2 TEC costs, +2 MP to enter/"
+                               f"leave enemy ZOC, rivers, 9.3 strategic movement)")
+            occ = v.at(dest)
+            if any(p.side != side for p in occ):
+                return False, f"{dest} holds enemy units (3.1)"
+            if len(occ) > A.STACK_LIMIT:
+                return False, f"{dest} would hold {len(occ)} units - the limit is {A.STACK_LIMIT} (3.1)"
+            return True, ""
+        if act.get("stage") == "place" and act.get("side") == side:
+            if piece.id not in (act.get("avail") or []) or not dest:
+                return False, "only units from your Available box enter now (12.1)"
+            if dest not in E.reinforcement_hexes(v, side):
+                return False, f"{dest} is not a railroad hex your reinforcements can reach (12.1)"
+            occ = v.at(dest)
+            if any(p.side != side for p in occ) or len(occ) > A.STACK_LIMIT:
+                return False, f"{dest} is full (3.1)"
+            placed = [i for i in act.get("avail", []) if v.by_id.get(i) and v.by_id[i].hex]
+            if len(placed) > act.get("due", 0):
+                return False, f"only {act.get('due')} reinforcement(s) this turn (12.2)"
+            return True, ""
+        return False, "units only move during their own side's activation (5.0)"
+
+    def _revert(self, pid, src):
+        mp, hexname, box = src
+        try:
+            if hexname:
+                self.game.b.move(pid, location=hexname, map=A.MAP, board=A.BOARD)
+            elif box:
+                self.game.b.move(pid, map=mp or DISPLAY, location=box)
+            else:
+                return False
+            return True
+        except Exception as exc:
+            self.say(f"(could not undo that move: {exc})")
+            return False
+
+    # ================================================================ buttons
+    def poll_buttons(self):
+        """The module's toolbar buttons push commands into /api/ai/command; act on them."""
+        while True:
+            try:
+                r = self.game.b._get("/ai/command")
+                cmd = (r or {}).get("command")
+                if cmd:
+                    self.dispatch_button(cmd)
+            except Exception:
+                pass
+            time.sleep(0.4)
+
+    def dispatch_button(self, cmd):
+        cmd = str(cmd).upper()
+        try:
+            if cmd in ("NEXT", "AI_ACT"):
+                self.next_step()
+            elif cmd == "END_TURN":
+                self.end_turn()
+            elif cmd == "MANSTEIN":
+                self.play_manstein()
+            elif cmd == "ZHUKOV":
+                self.play_zhukov()
+            elif cmd == "OPTIONS":
+                self.show_options()
+            elif cmd in ("SETUP",):
+                self.next_step()
+            elif cmd == "I_AXIS":
+                self.configure("Axis")
+            elif cmd == "I_SOVIET":
+                self.configure("Soviet")
+            elif cmd == "QUIT":
+                self.say("Quit AI pressed - the AI sidecar stops. Start it again with AVA AI.bat.")
+                os._exit(0)
+        except Exception as exc:
+            self.say(f"!! {cmd} failed: {exc}")
+
+    def show_options(self):
+        with self._op():
+            w = self._waiting_for()
+            self.say(f"Now: {w or 'press Next to continue'}")
+            side = next(iter(self.human_sides()), "Axis")
+            mode = self._human_combat_open(side)
+            if mode:
+                atts = self.attacks_only(side)
+                if atts:
+                    self.say(f"Attacks you can make ({len(atts)}): " + "; ".join(
+                        f"{a['target']} by {'+'.join(a['labels'])} at {a['column']}" for a in atts[:10]))
+                if mode == "activation":
+                    act = self.st.get("act") or {}
+                    left = [i for i in act.get("units", []) if i not in self.moved and i not in self.attacked]
+                    v = self.view()
+                    self.say("Not yet moved: " + ", ".join(v.by_id[i].label for i in left if i in v.by_id))
+            return {"ok": True}
+
+    # ================================================================ queries for the UI
+    def legal_options(self, side):
+        with self._op():
+            mode = self._human_combat_open(side)
+            if mode == "surprise":
+                return self.surprise_attack_options()
+            if mode != "activation":
+                return [{"type": "next", "note": self._waiting_for() or "press Next"}]
+            v = self.view()
+            hq, active = self.activation_units(side)
+            out = []
+            act = self.st.get("act") or {}
+            if not act.get("combat"):
+                for u in active:
+                    if u.id in self.moved or u.id in self.attacked:
+                        continue
+                    for h in sorted(self._legal_moves(u.id)):
+                        if h != u.hex and v.stack_room(h, u.side) > 0:
+                            out.append({"type": "move", "unit": u.id, "label": u.label, "to": h})
+            out += self.attacks_only(side)
+            out.append({"type": "end_activation", "side": side, "rule": "5.0"})
+            return out
+
     def attacks_only(self, side):
         """Just the attacks - no movement enumeration, so a right-click answers fast."""
+        mode = self._human_combat_open(side)
+        if mode == "surprise":
+            return self.surprise_attack_options()
+        if mode != "activation":
+            return []
         v = self.view()
-        chit = self.current_chit()
-        if (chit is None and side == "Axis" and self.human == "Axis"
-                and self.turn() == 1 and not self.surprise_done):
-            # 10.1 applies during the surprise attack too: one attack per hex per segment
-            return [a for a in self.surprise_attack_options()
-                    if a.get("target") not in self.attacked_hexes]
         hq, active = self.activation_units(side)
         if hq is None:
             return []
         fresh = [u for u in active
-                 if u.id not in self.attacked and u.id not in self.attacked_unit_ids]
+                 if u.id not in self.attacked and u.id not in self.attacked_unit_ids and u.hex]
         if not fresh:
             return []
         out = [a for a in AC.attack_actions(v, fresh) if a["type"] == "attack"]
-        # 10.1: a hex may be attacked only once per combat segment
         return [a for a in out if a.get("target") not in self.attacked_hexes]
 
     def attacks_from_click(self, side, map_name, x, y):
-        """
-        Right-click support. The click is about the UNIT under the cursor, not a hex:
-          your own unit  -> the attacks it can make
-          an enemy unit  -> the attacks that can be made against it
-        Falls back to the nearest hex only when the click missed every counter.
-        """
-        v = self.view()
-        clicked = None
-        for p in v.pieces:
-            raw = p.raw or {}
-            if raw.get("map") != map_name:
-                continue
-            try:
-                px, py = float(raw.get("x")), float(raw.get("y"))
-            except (TypeError, ValueError):
-                continue
-            if abs(px - x) < 2 and abs(py - y) < 2:
-                clicked = p
-                break
-
-        acts = self.attacks_only(side)
-        note = ""
-        if clicked is not None and clicked.kind in ("unit", "hq"):
-            hexname = clicked.hex
-            if clicked.side == side:
-                role = "attacker"
-                mine = [a for a in acts if clicked.id in (a.get("attackers") or [])]
+        """Right-click: your unit -> its attacks/advance/loss menu; an enemy unit -> attacks on it."""
+        with self._op():
+            side = self._click_side(side)
+            clicked = self._unit_at(map_name, x, y)
+            acts = self.attacks_only(side)
+            note = ""
+            if clicked is not None and clicked.kind in ("unit", "hq"):
+                hexname = clicked.hex
+                if clicked.side == side:
+                    role = "attacker"
+                    mine = [a for a in acts if clicked.id in (a.get("attackers") or [])]
+                else:
+                    role = "target"
+                    mine = [a for a in acts if a.get("target") == hexname]
+                label = clicked.label
             else:
-                role = "target"
-                mine = [a for a in acts if a.get("target") == hexname]
-            label = clicked.label
-        else:
-            grid = self.game.b.grid(map_name)
-            if not grid:
-                return {"error": "no grid for map"}
-            best = min(grid, key=lambda h: (h["x"] - x) ** 2 + (h["y"] - y) ** 2)
-            hexname = best["name"]
-            role = "hex"
-            label = f"hex {hexname}"
-            mine = [a for a in acts if hexname in (a.get("hexes") or [])]
-            if not mine:
-                mine = [a for a in acts if a.get("target") == hexname]
+                grid = self.game.b.grid(map_name)
+                if not grid:
+                    return {"error": "no grid for map"}
+                best = min(grid, key=lambda h: (h["x"] - x) ** 2 + (h["y"] - y) ** 2)
+                hexname = best["name"]
+                role = "hex"
+                label = f"hex {hexname}"
+                mine = [a for a in acts if hexname in (a.get("hexes") or [])] or \
+                       [a for a in acts if a.get("target") == hexname]
+            if not mine and not self._human_combat_open(side):
+                note = self._waiting_for() or "it is not your activation - press Next"
+            advance_to, advance_options, take_loss = None, [], 0
+            if clicked is not None:
+                for p in self.pending_advance:
+                    if p["unit"] == clicked.id:
+                        if p.get("stage") == 2:
+                            advance_options = sorted(p.get("candidates") or [])
+                        else:
+                            advance_to = p.get("to")
+                        break
+                loss = self.pending_losses
+                if loss and loss.get("count") and clicked.id in (loss.get("units") or []):
+                    take_loss = loss["count"]
+            return {"piece": label, "hex": hexname, "role": role, "own": role == "attacker",
+                    "attacks": mine, "note": note,
+                    "advanceTo": advance_to, "advanceOptions": advance_options,
+                    "takeLoss": take_loss}
 
-        if not mine:
-            if self.turn() == 1 and not self.surprise_done and self.human == "Axis":
-                note = "15.1: only Panzergruppe (4PzG) units may attack in the surprise attack"
-                hints = {}
-                for a in self.surprise_attack_options():
-                    for h in (a.get("hexes") or []):
-                        hints[h] = hints.get(h, 0) + 1
-                if hints:
-                    listing = ", ".join(f"{h} ({n})" for h, n in sorted(hints.items()))
-                    self.say(f"15.1: {label} cannot attack right now. "
-                             f"Panzer stacks with attacks: {listing}")
-            else:
-                note = "this unit has no legal attack right now (8.1 / 10.1)"
-
-        try:
-            with open(os.path.join(HERE, "ava_ai_sidecar.log"), "a", encoding="utf-8") as f:
-                f.write(f"click map={map_name} x={x} y={y} -> unit {label} ({role}), "
-                        f"{len(mine)} attack(s)\n")
-        except Exception:
-            pass
-        advance_to = None
-        advance_options = []
-        take_loss = 0
-        if clicked is not None:
-            for p in self.pending_advance:
-                if p["unit"] == clicked.id:
-                    if p.get("stage") == 2:
-                        advance_options = sorted(p.get("candidates") or [])
-                    else:
-                        advance_to = p.get("to")
-                    break
-            loss = self.pending_losses
-            if loss and loss.get("count") and clicked.id in (loss.get("units") or []):
-                take_loss = loss["count"]
-        return {"piece": label, "hex": hexname, "role": role, "own": role == "attacker",
-                "attacks": mine, "note": note,
-                "advanceTo": advance_to, "advanceOptions": advance_options,
-                "takeLoss": take_loss}
-
+    def _click_side(self, side):
+        """The plugin sends its guess of your side; with Solo (you play both) the side that is
+        acting right now is the one that clicks."""
+        if self.human == "Solo":
+            act = self.st.get("act") or {}
+            if self.st.get("surprise") == "human":
+                return "Axis"
+            if act.get("side") in SIDES:
+                return act["side"]
+        if self.human in SIDES:
+            return self.human
+        return side if side in SIDES else "Axis"
 
     def _unit_at(self, map_name, x, y):
-        """Resolve a clicked counter to the live piece by its own map position."""
         try:
-            x = float(x)
-            y = float(y)
+            x, y = float(x), float(y)
         except (TypeError, ValueError):
             return None
         for p in self.view().pieces:
@@ -1127,10 +1857,9 @@ class Controller:
         return None
 
     def _unit_mark(self, name, map_name, x, y):
-        """Resolve a marked counter: name AND position, because stacked units share a position."""
+        """A marked counter: name AND position, because stacked units share a position."""
         try:
-            x = float(x)
-            y = float(y)
+            x, y = float(x), float(y)
         except (TypeError, ValueError):
             return None
         near = None
@@ -1151,144 +1880,124 @@ class Controller:
         return near
 
     def attacks_with_marks(self, side, map_name, x, y, marks):
-        """
-        Two-stage attack: the player marks the units that attack, then right-clicks the enemy
-        unit. Build the combat from exactly those marked units (10.1: any activated units
-        adjacent to the target may attack), and say precisely why if it is not legal.
-        """
-        v = self.view()
-        target_unit = self._unit_at(map_name, x, y)
-        if target_unit is None or target_unit.side == side:
-            hexname = target_unit.hex if target_unit is not None else None
-            return {"error": "right-click an enemy unit when attackers are marked",
-                    "target": hexname}
-        hexname = target_unit.hex
-        marked = []
-        bad = []
-        for m in marks or []:
-            if isinstance(m, dict):
-                nm, mx, my = m.get("name"), m.get("x"), m.get("y")
-            elif isinstance(m, (list, tuple)) and len(m) >= 3:
-                nm, mx, my = m[0], m[1], m[2]
-            elif isinstance(m, (list, tuple)) and len(m) == 2:
-                nm, mx, my = None, m[0], m[1]
+        """Two-stage attack: marked attackers, then the enemy unit right-clicked."""
+        with self._op():
+            side = self._click_side(side)
+            v = self.view()
+            target_unit = self._unit_at(map_name, x, y)
+            if target_unit is None or target_unit.side == side:
+                return {"error": "right-click an enemy unit when attackers are marked",
+                        "target": target_unit.hex if target_unit is not None else None}
+            hexname = target_unit.hex
+            marked, bad = [], []
+            for m in marks or []:
+                if isinstance(m, dict):
+                    nm, mx, my = m.get("name"), m.get("x"), m.get("y")
+                elif isinstance(m, (list, tuple)) and len(m) >= 3:
+                    nm, mx, my = m[0], m[1], m[2]
+                else:
+                    continue
+                u = self._unit_mark(nm, map_name, mx, my)
+                if u is None:
+                    bad.append("a marked counter is not on the board")
+                elif u.side != side:
+                    bad.append(f"{u.label} is not yours")
+                elif u.id not in {x.id for x in marked}:
+                    marked.append(u)
+            if not marked:
+                return {"target": hexname, "options": [], "note": "; ".join(bad) or "no units marked yet"}
+            mode = self._human_combat_open(side)
+            if mode == "surprise":
+                allowed = {u.id: u for d in E.surprise_attack(v).values() for u in d["units"]}
+            elif mode == "activation":
+                _, active = self.activation_units(side)
+                allowed = {u.id: u for u in active}
             else:
-                continue
-            u = self._unit_mark(nm, map_name, mx, my)
-            if u is None:
-                bad.append("a marked counter is not on the board")
-                continue
-            if u.side != side:
-                bad.append(f"{u.label} is not yours")
-                continue
-            marked.append(u)
-        seen_ids = set()
-        seen_label = set()
-        unique = []
-        for u in marked:
-            sig = (u.label, u.hex)
-            if u.id in seen_ids or sig in seen_label:
-                continue
-            seen_ids.add(u.id)
-            seen_label.add(sig)
-            unique.append(u)
-        marked = unique
-        if not marked:
-            return {"target": hexname, "options": [],
-                    "note": "; ".join(bad) or "no units marked yet"}
+                return {"target": hexname, "options": [],
+                        "note": self._waiting_for() or "it is not your activation"}
+            legal = []
+            for u in marked:
+                if u.id not in allowed:
+                    bad.append(f"{u.label} is not activated right now")
+                elif u.id in self.attacked_unit_ids:
+                    bad.append(f"{u.label} has already attacked (10.1)")
+                elif u.hex not in v.game.hexmap.neighbours(hexname):
+                    bad.append(f"{u.label} is not adjacent to {hexname}")
+                else:
+                    legal.append(u)
+            if hexname in self.attacked_hexes:
+                bad.append(f"{hexname} was already attacked this segment (10.1)")
+                legal = []
+            if not legal:
+                return {"target": hexname, "options": [], "note": "; ".join(bad)}
+            surprise = mode == "surprise"
+            combat = E.plan_combat(v, legal, hexname, ignore_rivers=surprise,
+                                   excluded_from_defense=self.just_retreated)
+            if combat.cancelled:
+                return {"target": hexname, "options": [],
+                        "note": f"{combat.attack_total:g} vs {combat.defense_total} is below 1:1 after terrain - not allowed (10.3)"}
+            option = {"type": "attack", "side": side, "target": hexname,
+                      "attackers": [u.id for u in legal], "labels": [u.label for u in legal],
+                      "hexes": sorted({u.hex for u in legal}),
+                      "attack_total": combat.attack_total, "defense_total": combat.defense_total,
+                      "column": combat.column_name, "surprise": surprise,
+                      "rule": "15.1" if surprise else "10.1-10.4"}
+            return {"target": hexname, "options": [option], "note": "; ".join(bad)}
 
-        # who is allowed to fight right now?
-        surprise = (self.turn() == 1 and not self.surprise_done and self.human == "Axis")
-        if surprise:
-            allowed = {}
-            for code, data in E.surprise_attack(v).items():
-                for u in data["units"]:
-                    allowed[u.id] = u
-        else:
-            hq, active = self.activation_units(side)
-            allowed = {u.id: u for u in active}
+    # ---- compatibility with older scripts
+    @property
+    def surprise_done(self):
+        return self.st.get("surprise") == "done"
 
-        legal = []
-        for u in marked:
-            if u.id not in allowed:
-                bad.append(f"{u.label} is not activated right now")
-            elif u.hex not in v.game.hexmap.neighbours(hexname):
-                bad.append(f"{u.label} is not adjacent to {hexname}")
-            else:
-                legal.append(u)
-        if not legal:
-            return {"target": hexname, "options": [], "note": "; ".join(bad)}
+    @surprise_done.setter
+    def surprise_done(self, value):
+        self.st["surprise"] = "done" if value else "pending"
 
-        combat = E.plan_combat(v, legal, hexname, ignore_rivers=surprise)
-        if combat.cancelled:
-            return {"target": hexname, "options": [],
-                    "note": f"{combat.attack_total:g} vs {combat.defense_total} would be below 1:1 (10.3)"}
-        option = {"type": "attack", "side": side, "target": hexname,
-                  "attackers": [u.id for u in legal], "labels": [u.label for u in legal],
-                  "hexes": sorted({u.hex for u in legal}),
-                  "attack_total": combat.attack_total, "defense_total": combat.defense_total,
-                  "column": combat.column_name, "surprise": surprise,
-                  "rule": "15.1" if surprise else "10.1-10.4"}
-        return {"target": hexname, "options": [option], "note": "; ".join(bad)}
+    @property
+    def selection_turn(self):
+        return self.st.get("selTurn")
 
-    def legal_options(self, side):
-        """Every action still available to this side right now, honouring our own registry of
-        what has already moved or attacked in this activation."""
-        v = self.view()
-        chit = self.current_chit()
-        if (chit is None and side == "Axis" and self.human == "Axis"
-                and self.turn() == 1 and not self.surprise_done):
-            return self.surprise_attack_options()
-        pre = []
-        if side == "Axis" and self.manstein_held():
-            cup = v.cup()
-            end_phase = chit is None and (not cup or not cup.get("count"))
-            if chit is not None or end_phase:
-                pre.append({"type": "play_interrupt", "side": "Axis", "chit": "Manstein",
-                            "rule": "7.3", "endPhase": end_phase})
-        if chit is None:
-            return pre + [{"type": "draw_chit", "side": side, "rule": "5.0(2)"}]
-        if "Supply" in chit.name:
-            return pre + AC.supply_actions(v, side)
-        if "Reinforcement" in chit.name:
-            return pre + AC.reinforcement_actions(v, side, E.reinforcements_due(self.turn(), side))
-        hq, active = self.activation_units(side)
-        if hq is None:
-            return []
-        out = [{"type": "activate", "side": side, "hq": hq.id, "rule": "8.1"}]
-        for u in active:
-            if u.id in self.moved or u.id in self.attacked:
-                continue
-            out += AC.movement_actions(v, u)
-        fresh = [u for u in active if u.id not in self.attacked]
-        if fresh:
-            out += [a for a in AC.attack_actions(v, fresh) if a["type"] == "attack"]
-        out.append({"type": "end_activation", "side": side, "rule": "5.0"})
-        return out
+    @selection_turn.setter
+    def selection_turn(self, value):
+        self.st["selTurn"] = value or 0
+
+    @property
+    def setup_done(self):
+        return all(self.st["setup"].values())
+
+    @setup_done.setter
+    def setup_done(self, value):
+        self.st["setup"] = {s: bool(value) for s in SIDES}
+
+    def ai_step(self, side=None):
+        """Compatibility: let the AI resolve the current chit."""
+        return self.next_step()
 
 
 # ---------------------------------------------------------------------- HTTP control panel
-PAGE = """<!doctype html><html><head><title>AVA AI control</title>
+PAGE = """<!doctype html><html><head><title>AVA - AI control</title>
 <style>body{font:14px system-ui;margin:20px;max-width:980px}button,select{font-size:15px;padding:7px 10px;margin:3px}
-pre{background:#f4f4f4;padding:10px;overflow:auto;max-height:420px}.box{border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0}</style></head><body>
-<h2>AVA - AI control</h2>
+pre{background:#f4f4f4;padding:10px;overflow:auto;max-height:420px}.box{border:1px solid #ccc;border-radius:8px;padding:10px;margin:8px 0}
+#wait{font-size:16px;font-weight:600;color:#8a3b00}</style></head><body>
+<h2>A Victory Awaits - AI control</h2>
 <div class="box"><b>1. Who am I?</b><br>
-<select id="myside"><option>Axis</option><option>Soviet</option><option>Solo</option></select>
-<button onclick="cfg()">This is me &mdash; AI takes the other side</button>
-<span id="who"></span></div>
-<div class="box"><b>2. Play</b><br>
-<button onclick="post('/next',{})">Next: setup / draw / end activation</button>
-<button onclick="post('/ai/activation',{})">AI takes its activation</button>
+<select id="myside"><option>Axis</option><option>Soviet</option><option value="Solo">Both (no AI)</option><option value="AI">Neither (AI vs AI)</option></select>
+<button onclick="cfg()">Set</button> <span id="who"></span></div>
+<div class="box"><b>2. Play</b> <span id="wait"></span><br>
+<button onclick="post('/next',{})">Next</button>
+<button onclick="post('/manstein',{})">Manstein</button>
+<button onclick="post('/zhukov',{})">Zhukov</button>
 <button onclick="post('/act',{action:{type:'end_turn'}})">End turn</button>
-<button onclick="opts()">Show my options</button><button onclick="post('/guard',{on:!st.guard})">Guard on/off</button></div>
+<button onclick="opts()">Show my options</button></div>
 <div class="box"><b>3. State</b><pre id="state">...</pre></div>
 <pre id="out"></pre>
 <script>
+let st={};
 function cfg(){post('/config',{human:document.getElementById('myside').value});}
-function opts(){const s=document.getElementById('myside').value;fetch('/options?side='+s).then(r=>r.json()).then(j=>document.getElementById('out').textContent=JSON.stringify(j,null,1));}
-function load(){fetch('/state').then(r=>r.json()).then(s=>{document.getElementById('state').textContent=JSON.stringify(s,null,1);document.getElementById('who').textContent=' you are: '+(s.humanSide||'?')+', AI: '+(s.aiSides.join(',')||'none');});}
+function opts(){fetch('/options?side='+(st.humanSide||'Axis')).then(r=>r.json()).then(j=>document.getElementById('out').textContent=JSON.stringify(j,null,1));}
+function load(){fetch('/state').then(r=>r.json()).then(s=>{st=s;document.getElementById('state').textContent=JSON.stringify(s,null,1);document.getElementById('who').textContent=' you: '+(s.humanSide||'?')+' | AI: '+(s.aiSides.join(',')||'none');document.getElementById('wait').textContent=s.waitingFor?('- waiting for: '+s.waitingFor):'';});}
 function post(u,b){fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)}).then(r=>r.json()).then(j=>{document.getElementById('out').textContent=JSON.stringify(j,null,1);load();});}
-load();setInterval(load,4000);
+load();setInterval(load,3000);
 </script></body></html>"""
 
 
@@ -1298,7 +2007,7 @@ def serve(ctl, port):
             pass
 
         def _send(self, obj, code=200):
-            body = json.dumps(obj).encode()
+            body = json.dumps(obj, default=str).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -1306,55 +2015,55 @@ def serve(ctl, port):
             self.wfile.write(body)
 
         def do_GET(self):
-            if self.path.startswith("/attacks"):
+            try:
                 from urllib.parse import urlparse, parse_qs
                 q = parse_qs(urlparse(self.path).query)
-                return self._send(ctl.attacks_from_click(
-                    (q.get("side") or ["Axis"])[0], (q.get("map") or ["Maps"])[0],
-                    float((q.get("x") or [0])[0]), float((q.get("y") or [0])[0])))
-            if self.path.startswith("/state"):
-                return self._send(ctl.state())
-            if self.path.startswith("/options"):
-                side = "Axis" if "Axis" in self.path else "Soviet"
-                return self._send({"side": side, "options": ctl.legal_options(side)})
-            if self.path == "/" or self.path.startswith("/index"):
-                body = PAGE.encode()
-                self.send_response(200)
-                self.send_header("Content-Type", "text/html; charset=utf-8")
-                self.send_header("Content-Length", str(len(body)))
-                self.end_headers()
-                self.wfile.write(body)
-                return
-            self._send({"error": "unknown"}, 404)
+                if self.path.startswith("/attacks"):
+                    return self._send(ctl.attacks_from_click(
+                        (q.get("side") or ["Axis"])[0], (q.get("map") or ["Maps"])[0],
+                        float((q.get("x") or [0])[0]), float((q.get("y") or [0])[0])))
+                if self.path.startswith("/state"):
+                    return self._send(ctl.state())
+                if self.path.startswith("/options"):
+                    side = (q.get("side") or ["Axis"])[0]
+                    return self._send({"side": side, "options": ctl.legal_options(side)})
+                if self.path == "/" or self.path.startswith("/index"):
+                    body = PAGE.encode()
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/html; charset=utf-8")
+                    self.send_header("Content-Length", str(len(body)))
+                    self.end_headers()
+                    self.wfile.write(body)
+                    return
+                self._send({"error": "unknown"}, 404)
+            except Exception as exc:
+                self._send({"error": str(exc)}, 500)
 
         def do_POST(self):
-            n = int(self.headers.get("Content-Length") or 0)
-            body = json.loads(self.rfile.read(n) or b"{}")
-            if self.path.startswith("/guard"):
-                ctl.guard = bool(body.get("on", True))
-                return self._send({"ok": True, "guard": ctl.guard})
-            if self.path.startswith("/config"):
-                return self._send(ctl.configure(body.get("human"), body.get("ai")))
-            if self.path.startswith("/setup"):
-                return self._send(ctl.do_setup())
-            if self.path.startswith("/attack-targets"):
-                return self._send(ctl.attacks_with_marks(
-                    body.get("side") or "Axis", body.get("map") or "Maps",
-                    body.get("x"), body.get("y"), body.get("marks") or []))
-            if self.path.startswith("/next"):
-                return self._send(ctl.next_step())
-            if self.path.startswith("/act"):
-                return self._send(ctl.execute_action(body.get("action", {})))
-            if self.path.startswith("/ai/toggle"):
-                side = body.get("side")
-                if body.get("on"):
-                    ctl.ai.add(side)
-                else:
-                    ctl.ai.discard(side)
-                return self._send({"ok": True, "aiSides": sorted(ctl.ai)})
-            if self.path.startswith("/ai/activation") or self.path.startswith("/ai/step"):
-                return self._send(ctl.ai_step())
-            self._send({"error": "unknown"}, 404)
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                body = json.loads(self.rfile.read(n) or b"{}")
+                p = self.path
+                if p.startswith("/guard"):
+                    ctl.guard = bool(body.get("on", True))
+                    return self._send({"ok": True, "guard": ctl.guard})
+                if p.startswith("/config"):
+                    return self._send(ctl.configure(body.get("human"), body.get("ai")))
+                if p.startswith("/attack-targets"):
+                    return self._send(ctl.attacks_with_marks(
+                        body.get("side") or "Axis", body.get("map") or "Maps",
+                        body.get("x"), body.get("y"), body.get("marks") or []))
+                if p.startswith("/next") or p.startswith("/setup") or p.startswith("/ai/"):
+                    return self._send(ctl.next_step())
+                if p.startswith("/manstein"):
+                    return self._send(ctl.play_manstein())
+                if p.startswith("/zhukov"):
+                    return self._send(ctl.play_zhukov())
+                if p.startswith("/act"):
+                    return self._send(ctl.execute_action(body.get("action", {})))
+                self._send({"error": "unknown"}, 404)
+            except Exception as exc:
+                self._send({"error": str(exc)}, 500)
 
     print(f"control panel: http://127.0.0.1:{port}/", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), H).serve_forever()
@@ -1363,26 +2072,32 @@ def serve(ctl, port):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--ai", default="", help="Axis, Soviet or both")
-    ap.add_argument("--human", default=None)
+    ap.add_argument("--human", default=None, help="Axis, Soviet, Solo (both) or AI (neither)")
     ap.add_argument("--port", type=int, default=8770)
     a = ap.parse_args()
-    sides = set()
+    ai = None
     if a.ai.strip():
-        sides = {"Axis", "Soviet"} if a.ai.strip().lower() == "both" else {a.ai.strip().title()}
-    ctl = Controller(sides, a.human)
-    # a queued press left over from an earlier session must not fire by itself
-    try:
+        ai = set(SIDES) if a.ai.strip().lower() == "both" else {a.ai.strip().title()}
+    ctl = Controller(ai, a.human, load_config=(ai is None and a.human is None))
+    try:                     # a button press left over from an earlier session must not fire
         for _ in range(50):
             r = ctl.game.b._get("/ai/command")
             if not (r or {}).get("command"):
                 break
-        print("stale button presses drained", flush=True)
     except Exception:
         pass
     threading.Thread(target=ctl.poll_buttons, daemon=True).start()
     ctl.start_guard()
-    print("ruleset", E.rules_version(), "| AI:", sorted(ctl.ai) or "none", flush=True)
-    print(json.dumps(ctl.state(), indent=1), flush=True)
+    print("ruleset", E.rules_version(), "| human:", ctl.human, "| AI:", sorted(ctl.ai) or "none", flush=True)
+    try:
+        if ctl.info().get("gameStarted"):
+            with ctl._op():
+                ctl._ensure_seat()
+                ctl.say(f"AI sidecar ready. You play {ctl.human}; the AI plays "
+                        f"{', '.join(sorted(ctl.ai)) or 'nothing'}. "
+                        f"{ctl._waiting_for() or 'Press Next to continue.'}")
+    except Exception:
+        pass
     serve(ctl, a.port)
 
 

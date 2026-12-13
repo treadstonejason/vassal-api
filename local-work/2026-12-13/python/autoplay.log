@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "C:\Users\Evgenii\Desktop\ava ai\unpacked\bridge\AVA-AI-Bridge\python\autoplay.py", line 226, in main
+    player.run()
+  File "C:\Users\Evgenii\Desktop\ava ai\unpacked\bridge\AVA-AI-Bridge\python\autoplay.py", line 152, in run
+    self.consume_advances()
+  File "C:\Users\Evgenii\Desktop\ava ai\unpacked\bridge\AVA-AI-Bridge\python\autoplay.py", line 129, in consume_advances
+    result = self.ctl.execute_action(action)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Evgenii\Desktop\ava ai\unpacked\bridge\AVA-AI-Bridge\python\ava_control.py", line 739, in execute_action
+    return self._execute_action(action)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\Evgenii\Desktop\ava ai\unpacked\bridge\AVA-AI-Bridge\python\ava_control.py", line 811, in _execute_action
+    self.game.move(unit, dest)
+  File "C:\Users\Evgenii\Desktop\ava ai\unpacked\bridge\AVA-AI-Bridge\python\ava_leningrad.py", line 627, in move
+    raise ValueError(f"{hexname} already holds {STACK_LIMIT} units (3.1)")
+ValueError: 0728 already holds 2 units (3.1)

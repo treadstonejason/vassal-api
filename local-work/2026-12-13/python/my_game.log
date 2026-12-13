@@ -1,0 +1,1427 @@
+=== MY GAME: every order is the commander's ===
+########## SURPRISE ATTACK (15.1) ##########
+    SURPRISE 0628 by ['4Pz3M', '4Pz36M', '4PzTot', '4Pz8Pz']: die 4 -> 3RR
+    ADVANCE 4Pz3M -> 0628
+    SURPRISE 0830 by ['4Pz6Pz', '4Pz1Pz']: die 6 -> 1RR
+    ADVANCE 4Pz6Pz -> 0830
+    SURPRISE 0427 by ['4Pz290']: die 6 -> R
+    ADVANCE 4Pz290 -> 0427
+
+########## TURN 1 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 3, "held": 1}, "Soviet": {"cup": 2, "held": 0}}, "cup": 6}
+    DRAW Supply Check Chit (both)
+    SUPPLY Axis exempt (15.1)
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 11 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 10 units
+    ATTACK 0427 by ['8A125', '8A202', '8A67', '8A10'] 2-1 die 5 -> R
+    ADVANCE 8A125 -> 0427
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at 0226, 12 units
+    MOVE 4Pz36M 0528->0729
+    MOVE 4Pz3M 0628->0828
+    MOVE 4Pz269 0429->0630
+    MOVE 18A1 0225->0226
+    MOVE 18A11 0225->0227
+    MOVE 18A21 0325->0225
+    MOVE 18A58 0325->0225
+    MOVE 18A61 0326->0325
+    MOVE 18A217 0326->0325
+    MOVE 18A291 0327->0529
+    MOVE 4Pz290 0327->0529
+    ATTACK 0427 by ['18A61', '18A217', '18A291', '4Pz290'] 6-1 die 5 -> 1RR
+    ADVANCE 18A61 -> 0427
+    ATTACK 0627 by ['4Pz3M'] 5-1 die 6 -> 4RR
+    ADVANCE 4Pz3M -> 0627
+    ATTACK 0324 by ['18A1', '18A11', '18A21', '18A58'] 3-1 die 3 -> RR
+    ADVANCE 18A1 -> 0324
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at 0332, 12 units
+    MOVE 16A235 0332->0632
+    MOVE 16A12 0730->0830
+    MOVE 16A30 0730->0630
+    MOVE 16A32 0731->0730
+    MOVE 16A121 0731->0730
+    MOVE 16A122 0732->0731
+    MOVE 16A123 0732->0731
+    MOVE 16A126 0733->0633
+    MOVE 4Pz269 0630->0732
+    MOVE 18A291 0529->0630
+    MOVE 4Pz290 0529->0631
+    ATTACK 0833 by ['16A122', '16A123', '16A126'] 3-1 die 1 -> -
+    ATTACK 0831 by ['16A12', '16A30', '16A32', '16A121'] 3-1 die 4 -> R
+    ADVANCE 16A12 -> 0831
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at 0429, 19 units
+    MOVE 4PzTot 0629->0831
+    MOVE 4Pz8Pz 0629->0830
+    MOVE 4Pz1Pz 0729->0929
+    MOVE 4Pz36M 0729->0929
+    MOVE 4Pz6Pz 0830->0729
+    MOVE 4Pz3M 0627->1228
+    MOVE 16A30 0630->0830
+    MOVE 18A291 0630->0729
+    MOVE 18A11 0227->0630
+    MOVE 18A217 0325->0326
+    MOVE 18A61 0427->0528
+    MOVE 16A235 0632->0732
+    MOVE 16A32 0730->0630
+    MOVE 16A121 0730->0631
+    MOVE 16A122 0731->0730
+    MOVE 16A123 0731->0730
+    MOVE 4Pz290 0631->0731
+    MOVE 16A12 0831->0731
+    ATTACK 0728 by ['4PzTot', '4Pz8Pz', '4Pz1Pz', '4Pz36M'] 9-1 die 1 -> 1RR
+    ADVANCE 4PzTot -> 0728
+    ATTACK 0930 by ['4Pz6Pz', '16A12'] 5-1 die 6 -> 1RR
+    ADVANCE 4Pz6Pz -> 0930
+    ATTACK 0526 by ['18A61', '4Pz3M'] 2-1 die 2 -> -
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at 0429, 14 units
+    MOVE 4Pz8Pz 0830->1030
+    MOVE 4PzTot 0728->0828
+    MOVE 16A30 0830->0930
+    MOVE 16A121 0631->0831
+    MOVE 18A291 0729->0830
+    MOVE 18A11 0630->0831
+    MOVE 16A32 0630->0830
+    MOVE 18A217 0326->0528
+    MOVE 18A61 0528->0728
+    MOVE 16A122 0730->0729
+    MOVE 16A123 0730->0729
+    MOVE 4Pz290 0731->0730
+    MOVE 16A12 0731->0730
+    ATTACK 0829 by ['4Pz8Pz', '16A30', '18A291', '4PzTot'] 3-1 die 2 -> R
+    ADVANCE 4Pz8Pz -> 0829
+    END PHASE -> turn 2
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 3, "held": 1}, "Soviet": {"cup": 3, "held": 0}}, "cup": 7}
+    DRAW Supply Check Chit (both)
+    SUPPLY Axis exempt (15.1)
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 11 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 10 units
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at 0226, 5 units
+    MOVE 18A21 0225->0326
+    MOVE 18A58 0225->0326
+    MOVE 18A1 0324->0226
+    MOVE 18A217 0528->0829
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at 0332, 6 units
+    MOVE 16A126 0633->0733
+    MOVE 4Pz269 0732->0731
+    MOVE 16A235 0732->0731
+    MOVE 4Pz290 0730->0728
+    MOVE 16A12 0730->0732
+    ATTACK 0833 by ['4Pz269', '16A235'] 3-1 die 2 -> -
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at 0429, 17 units
+    MOVE 4PzTot 0828->1229
+    MOVE 4Pz8Pz 0829->1030
+    MOVE 16A121 0831->0730
+    MOVE 18A11 0831->0730
+    MOVE 18A291 0830->0831
+    MOVE 16A32 0830->0831
+    MOVE 18A61 0728->0829
+    MOVE 4Pz290 0728->0830
+    MOVE 16A122 0729->0830
+    MOVE 16A123 0729->0728
+    MOVE 18A217 0829->0728
+    MOVE 18A21 0326->0528
+    MOVE 18A58 0326->0528
+    MOVE 18A1 0226->0428
+    MOVE 4Pz269 0731->0729
+    MOVE 16A235 0731->0729
+    ATTACK 0928 by ['4PzTot', '4Pz8Pz', '18A217'] 5-1 die 5 -> 1RR
+    ADVANCE 4PzTot -> 0928
+    ATTACK 0832 by ['16A121', '18A11', '4Pz269', '16A235'] 3-1 die 1 -> -
+    ATTACK 0426 by ['18A21', '18A58'] 1.5-1 die 6 -> R
+    ADVANCE 18A21 -> 0426
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at 0429, 15 units
+    MOVE 18A61 0829->1030
+    MOVE 16A121 0730->1129
+    MOVE 18A11 0730->1129
+    MOVE 18A291 0831->0829
+    MOVE 16A32 0831->0829
+    MOVE 4Pz290 0830->1130
+    MOVE 16A122 0830->1130
+    MOVE 16A123 0728->1229
+    MOVE 18A217 0728->1229
+    MOVE 18A58 0528->1029
+    MOVE 18A1 0428->0830
+    MOVE 4Pz269 0729->1029
+    MOVE 16A235 0729->0830
+    MOVE 18A21 0426->0427
+    ATTACK 0525 by ['18A21'] 2-1 die 5 -> R
+    ADVANCE 18A21 -> 0525
+    END PHASE -> turn 3
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 3, "held": 1}, "Soviet": {"cup": 4, "held": 0}}, "cup": 8}
+    DRAW Supply Check Chit (both)
+    SUPPLY Axis exempt (15.1)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 9 units
+    ATTACK 0732 by ['11A33', '11A126', '11A128'] 2-1 die 5 -> R
+    ADVANCE 11A33 -> 0732
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 12 units
+    ATTACK 0525 by ['8A23T', '8A202', '8A67', '8A10', '8A125'] 1.5-1 die 6 -> R
+    ADVANCE 8A23T -> 0525
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at 0226, 2 units
+    MOVE 18A21 0426->0427
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at 0332, 3 units
+    MOVE 16A126 0733->0633
+    MOVE 16A12 0632->0730
+    ATTACK 0732 by ['16A126', '16A12'] 2-1 die 3 -> -
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at 0429, 7 units
+    MOVE 18A291 0829->1329
+    MOVE 16A32 0829->1329
+    MOVE 18A1 0830->1031
+    MOVE 16A235 0830->1031
+    MOVE 18A21 0427->0629
+    MOVE 16A12 0730->0830
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at 0429, 3 units
+    MOVE 18A21 0629->0829
+    MOVE 16A12 0830->1128
+    END PHASE -> turn 4
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 5, "held": 0}}, "cup": 10}
+    DRAW Supply Check Chit (both)
+    SUPPLY 4Pz3M -> flip
+    SUPPLY 16A123 -> flip
+    SUPPLY 18A217 -> flip
+    SUPPLY 18A291 -> flip
+    SUPPLY 16A32 -> flip
+    FORTRESS built in 1419 (14.1)
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 12 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at None, 1 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: [('34A HQ', '0129'), ('52A HQ', '0129'), ('54A HQ', '0130'), ('3SA HQ', '0130'), ('177', '0133'), ('237', '0133')]
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at 0226, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at 0332, 2 units
+    MOVE 16A126 0633->0733
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at 0429, 2 units
+    MOVE 18A21 0829->1128
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: [('96', '0225'), ('206', '0225')]
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at 0429, 1 units
+    END PHASE -> turn 5
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 5, "held": 0}}, "cup": 10}
+    DRAW Supply Check Chit (both)
+    SUPPLY 34A HQ -> flip
+    SUPPLY 52A HQ -> flip
+    SUPPLY 54A HQ -> flip
+    SUPPLY 3SA HQ -> flip
+    SUPPLY 177 -> flip
+    SUPPLY 237 -> flip
+    SUPPLY 4PzG HQ -> flip
+    SUPPLY 18A HQ -> flip
+    SUPPLY 16A HQ -> flip
+    SUPPLY 4Pz1Pz -> flip
+    SUPPLY 4Pz36M -> flip
+    SUPPLY 4Pz3M -> eliminate
+    SUPPLY 4Pz6Pz -> flip
+    SUPPLY 16A30 -> flip
+    SUPPLY 4Pz8Pz -> flip
+    SUPPLY 18A61 -> flip
+    SUPPLY 4PzTot -> flip
+    SUPPLY 16A121 -> flip
+    SUPPLY 18A11 -> flip
+    SUPPLY 4Pz290 -> flip
+    SUPPLY 16A122 -> flip
+    SUPPLY 16A123 -> eliminate
+    SUPPLY 18A217 -> eliminate
+    SUPPLY 18A58 -> flip
+    SUPPLY 4Pz269 -> flip
+    SUPPLY 18A291 -> eliminate
+    SUPPLY 16A32 -> eliminate
+    SUPPLY 18A1 -> flip
+    SUPPLY 16A235 -> flip
+    SUPPLY 16A12 -> flip
+    SUPPLY 18A21 -> eliminate
+    SUPPLY 16A126 -> flip
+    SUPPLY 96 -> flip
+    SUPPLY 206 -> flip
+    FORTRESS built in 1419 (14.1)
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 12 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 3 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: [('168', '0230'), ('245', '0230'), ('272', '0231'), ('281', '0231'), ('292', '0327'), ('26', '0327')]
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at 0226, 3 units
+    MOVE 96 0225->0326
+    MOVE 206 0225->0326
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at 0332, 2 units
+    MOVE 16A126 0733->0633
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at 0429, 3 units
+    MOVE 96 0326->0427
+    MOVE 206 0326->0427
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: [('251', '0225'), ('254', '0225')]
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at 0429, 3 units
+    MOVE 96 0427->0527
+    MOVE 206 0427->0527
+    END PHASE -> turn 6
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 5, "held": 0}}, "cup": 10}
+    DRAW Supply Check Chit (both)
+    SUPPLY 4PzG HQ -> eliminate
+    SUPPLY 18A HQ -> eliminate
+    SUPPLY 16A HQ -> eliminate
+    SUPPLY 4Pz1Pz -> eliminate
+    SUPPLY 4Pz36M -> eliminate
+    SUPPLY 4Pz6Pz -> eliminate
+    SUPPLY 16A30 -> eliminate
+    SUPPLY 4Pz8Pz -> eliminate
+    SUPPLY 18A61 -> eliminate
+    SUPPLY 4PzTot -> eliminate
+    SUPPLY 16A121 -> eliminate
+    SUPPLY 18A11 -> eliminate
+    SUPPLY 4Pz290 -> eliminate
+    SUPPLY 16A122 -> eliminate
+    SUPPLY 18A58 -> eliminate
+    SUPPLY 4Pz269 -> eliminate
+    SUPPLY 18A1 -> eliminate
+    SUPPLY 16A235 -> eliminate
+    SUPPLY 16A12 -> eliminate
+    SUPPLY 16A126 -> eliminate
+    SUPPLY 251 -> flip
+    SUPPLY 254 -> flip
+    SUPPLY 96 -> eliminate
+    SUPPLY 206 -> eliminate
+    FORTRESS built in 3603 (14.1)
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 12 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 9 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: [('250', '0233'), ('254', '0233'), ('257', '0326'), ('269', '0326'), ('201', '0329'), ('265', '0329')]
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: [('207', '0431'), ('281', '0431')]
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+    END PHASE -> turn 7
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 5, "held": 0}}, "cup": 10}
+    DRAW Supply Check Chit (both)
+    SUPPLY 251 -> eliminate
+    SUPPLY 254 -> eliminate
+    SUPPLY 207 -> flip
+    SUPPLY 281 -> flip
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 14 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 15 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: [('358', '0225'), ('249', '0225'), ('313', '0325'), ('1GV', '0325'), ('2GV', '0332'), ('3GV', '0332')]
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: [('285', '0515')]
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+    END PHASE -> turn 8
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    SUPPLY 207 -> eliminate
+    SUPPLY 281 -> eliminate
+    SUPPLY 285 -> flip
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 17 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: [('1Mal', '0331'), ('25C', '0331'), ('20NKVD', '0428'), ('21NKVD', '0428')]
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+    END PHASE -> turn 9
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    SUPPLY 285 -> eliminate
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)
+  ACTIVATION 18A chit: HQ 18A HQ at None, 1 units
+    DRAW 16A chit (Axis)
+  ACTIVATION 16A chit: HQ 16A HQ at None, 1 units
+    DRAW 4PzG chit (Axis)
+  ACTIVATION 4PzG chit: HQ 4PzG HQ at None, 1 units
+    DRAW Axis Reinforcement chit (Axis)
+    REINFORCE Axis: []
+    Manstein interrupt played before the End Phase (7.3)
+  ACTIVATION Manstein chit: HQ 4PzG HQ at None, 1 units
+
+########## TURN 9 ##########
+    SELECTION {"ok": true, "selection": {"Axis": {"cup": 4, "held": 1}, "Soviet": {"cup": 6, "held": 0}}, "cup": 11}
+    DRAW Supply Check Chit (both)
+    DRAW 23A chit (Soviet)
+  ACTIVATION 23A chit: HQ 23A HQ at 3702, 7 units
+    DRAW 27A chit (Soviet)
+  ACTIVATION 27A chit: HQ 27A HQ at 1419, 2 units
+    DRAW 11A chit (Soviet)
+  ACTIVATION 11A chit: HQ 11A HQ at 1231, 8 units
+    DRAW 8A chit (Soviet)
+  ACTIVATION 8A chit: HQ 8A HQ at 0724, 16 units
+    DRAW 34A Chit (Soviet)
+  ACTIVATION 34A Chit: HQ 34A HQ at 0129, 21 units
+    DRAW Sov Reinforcement chit (Soviet)
+    REINFORCE Soviet: []
+    DRAW 18A chit (Axis)

@@ -1,0 +1,19 @@
+﻿
+=== steer ready: I will make every choice from here ===
+>> bad json: ﻿ (Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0))
+>> {"cmd":"move","unit":"4Pz3M","to":"0628"}
+   {"moved": "4Pz3M", "to": "0628"}
+>> {"cmd":"move","unit":"4Pz36M","to":"0628"}
+   {"moved": "4Pz36M", "to": "0628"}
+>> {"cmd":"move","unit":"4Pz6Pz","to":"0830"}
+   {"moved": "4Pz6Pz", "to": "0830"}
+>> {"cmd":"move","unit":"4Pz1Pz","to":"0830"}
+   {"moved": "4Pz1Pz", "to": "0830"}
+>> {"cmd":"state"}
+   {"turn": 1, "chit": null, "chitSide": null, "cup": 0, "heldManstein": false, "pendingAdvance": [], "pendingLosses": 0}
+>> {"cmd":"select"}
+   {"selection": {"ok": true, "selection": {"Axis": {"cup": 3, "held": 1}, "Soviet": {"cup": 2, "held": 0}}, "cup": 6}}
+>> {"cmd":"draw"}
+   {"draw": {"ok": true, "chit": "Supply Check Chit", "side": "both"}}
+>> {"cmd":"state"}
+   {"turn": 1, "chit": "Supply Check Chit", "chitSide": "both", "cup": 5, "heldManstein": true, "pendingAdvance": [], "pendingLosses": 0}

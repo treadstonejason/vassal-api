@@ -1,0 +1,37 @@
+=== acceptance test through the button endpoints ===
+
+--- turn 1: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": "exempt (15.1)"}
+    END PHASE -> turn 2
+
+--- turn 2: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": "exempt (15.1)"}
+    END PHASE -> turn 3
+
+--- turn 3: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": "exempt (15.1)"}
+    END PHASE -> turn 4
+
+--- turn 4: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": [], "fortress": "1231"}
+    END PHASE -> turn 5
+
+--- turn 5: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": [], "fortress": "1231"}
+    END PHASE -> turn 6
+
+--- turn 6: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": [], "fortress": "1419"}
+    END PHASE -> turn 7
+
+--- turn 7: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": []}
+    END PHASE -> turn 8
+
+--- turn 8: cup 0 chit None ---
+    supply applied automatically: {"Soviet": [], "Axis": []}
+    END PHASE -> turn 9
+
+=== DONE: turn 9, calls 612, errors 0 ===
+Axis VP 16 (target 54)
+{"major_cities": [["0130", 10, true]], "stand_fast": [], "german_mech": 6, "soviet_mech_dead": 0, "breakthrough": [], "total": 16}

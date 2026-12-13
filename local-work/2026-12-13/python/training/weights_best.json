@@ -1,0 +1,32 @@
+{
+ "axis": {
+  "advance_bias": 2.2883,
+  "attack_threshold": -0.9568,
+  "def_step_value": 2.3683,
+  "loss_weight": 0.3701,
+  "objective": 1.5248,
+  "retreat_value": 2.756,
+  "stack": -1.982,
+  "stay": 0.1925,
+  "supply": 0.7306,
+  "terrain": 0.5721,
+  "threat": 2.243,
+  "zoc_penalty": -0.9374
+ },
+ "soviet": {
+  "advance_bias": -3.2052,
+  "attack_threshold": -1.7675,
+  "def_step_value": 1.87,
+  "loss_weight": 1.7632,
+  "objective": 1.8228,
+  "retreat_value": 3.8796,
+  "stack": 1.017,
+  "stay": 0.2248,
+  "supply": -0.2691,
+  "terrain": 0.9134,
+  "threat": 1.0386,
+  "zoc_penalty": 0.8366
+ },
+ "generation": 19,
+ "note": ""
+}

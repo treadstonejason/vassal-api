@@ -1,0 +1,520 @@
+﻿"""
+ava_sim.py - fast in-process simulator of the Leningrad scenario.
+
+It reuses ava_engine for every rule (movement, ZOC, command range, supply, combat, retreat,
+advance, reinforcement placement, victory points) so a policy trained here is playing the same
+rules as the real bot. The only thing that changes is the backend: SimView stands in for the
+live VASSAL View, and there is no HTTP, no Swing and no rendering, which is what makes it fast.
+
+Deliberate simplifications, all in the parts the rulebook makes the players decide anyway:
+  * the Manstein chit is treated as an ordinary 4PzG activation (no held interrupt)
+  * fortresses are not built (14.0) - documented, not silent
+  * the optional Reserve/OKH rules are not used (18.1 says OKH is out for Leningrad)
+"""
+import random
+import re
+
+import ava_leningrad as A
+import ava_engine as E
+
+DX, DY = 68.6, 78.0            # the module's calibrated grid
+ENEMY = E.enemy_of
+
+
+def build_hexmap(terrain=None):
+    """Rebuild the exact module hex grid from the terrain csv (same x/y as VASSAL)."""
+    terrain = terrain or A.load_terrain()
+    grid = [{"name": h, "x": int(r["x"]), "y": int(r["y"])} for h, r in terrain.items()]
+    return A.HexMap(grid, DX, DY, terrain)
+
+
+class SimView(A.View):
+    """The subset of View that ava_engine uses, backed by the simulator's piece list."""
+
+    def __init__(self, game):
+        self.game = game
+        self.info = {"mySide": None, "gameStarted": True}
+        self.me = None
+        self.pieces = game.pieces
+        self.decks = []
+        self.by_id = game.by_id
+
+    def turn(self):
+        return self.game.turn
+
+    def major_city_hexes(self):
+        return set(self.game.major)      # geography, not control
+
+
+class SimGame:
+    _SHARED = {}
+
+    def __init__(self, seed=0):
+        self.rng = random.Random(seed)
+        shared = SimGame._SHARED
+        if not shared:
+            shared["terrain"] = A.load_terrain()
+            shared["hm"] = build_hexmap(shared["terrain"])
+            shared["stats"] = A.load_unit_stats()
+            shared["zones"] = A.load_deployment()
+            shared["rows"] = list(SimGame._rows())
+        self.terrain = shared["terrain"]
+        self.hm = shared["hm"]
+        self.hexmap = self.hm          # ava_engine reaches this as view.game.hexmap
+        self.unit_stats = shared["stats"]
+        self.zones = shared["zones"]
+        self._rows_cache = shared["rows"]
+        self.turn = 1
+        self.pieces = []
+        self.by_id = {}
+        self.control = {}
+        self.eliminated = []
+        self.log = []
+        self._nid = 0
+        self.major = sorted(h for h, r in self.terrain.items()
+                            if (r.get("terrain") or "") == "major_city"
+                            and A._yes(r.get("in_play")))
+        self.cup = []
+        self._setup()
+
+    # ---------------------------------------------------------------- setup
+    def _new_piece(self, row):
+        name, side, kind = row["name"], row["side"], row["kind"]
+        stats = (self.unit_stats.get((side, name)) or self.unit_stats.get(name))
+        if not stats:
+            return None
+        self._nid += 1
+        p = A.Piece(id=f"p{self._nid}", name=name, kind=kind, side=side,
+                    hex=row["start"] if row["start"].isdigit() and len(row["start"]) == 4 else None,
+                    box=None, flipped=False, stats=stats)
+        return p
+
+    def _setup(self):
+        on_map, available, track = [], {"Axis": [], "Soviet": []}, {}
+        for row in self._rows_cache:
+            p = self._new_piece(row)
+            if p is None:
+                continue
+            self.pieces.append(p)
+            self.by_id[p.id] = p
+            start = row["start"]
+            if p.hex:
+                on_map.append(p)
+            elif "turn track" in start:
+                turn_no = int(re.search(r"turn (\d+)\)", start).group(1))
+                track.setdefault(turn_no, []).append(p)
+            else:
+                p.box = A.AVAILABLE_BOX[p.side]
+                available[p.side].append(p)
+        self.available = available
+        self.track = track
+        # 4.0 Preparing for Play: a setup phase, in which the SOVIET sets up first and the
+        # Axis second (4.0 #2). Each side resolves its own deployment zones before the other
+        # side's are resolved, so a policy can later be given the zones of its opponent.
+        dep = E.Deployment(self.zones)
+        vars = [E.UnitVar(p.id, p.name, p.side, p.kind, p.hex,
+                          E.formation_of(p.name, p.side, p.hex, self.zones), p) for p in on_map]
+        self.deployment_order = ["Soviet", "Axis"]
+        for side in self.deployment_order:
+            plan = dep.solve([v for v in vars if v.side == side])
+            for v in vars:
+                if v.id in plan:
+                    v.piece.hex = plan[v.id]
+            self.log.append(f"--- setup: {side} deploys (4.0 #2) ---")
+        self.control = E.initial_control(self.view())
+        # 16.2 the three Leningrad hexes start with a Stand Fast marker
+        for h in ("3602", "3603", "3702"):
+            self._nid += 1
+            sf = A.Piece(id=f"p{self._nid}", name="Sov Stand Fast", kind="standfast",
+                         side="Soviet", hex=h, box=None, flipped=False)
+            self.pieces.append(sf)
+            self.by_id[sf.id] = sf
+        # 16.3 capturing a Soviet supply source is worth VPs to the Axis
+        self.breakthrough = [h for h in self.hm.pos if self.hm.supply(h) == "soviet"]
+        self.just_retreated = set()
+        self.zhukov = False
+        self.held = {"Axis": None, "Soviet": None}
+        self.attacked_hexes = set()       # 10.1 per combat segment
+        self.attacked_unit_ids = set()    # 10.1 per combat segment
+        self.used = []
+        self.scenario = "Leningrad"
+        self.axis_target = E.vp_target(self.scenario)
+        self.vp_start = self.vp_score()["total"]
+
+    def vp_score(self):
+        return E.vp_score(self.view(), breakthrough_hexes=self.breakthrough)
+
+    @staticmethod
+    def _rows():
+        import csv
+        import os
+        path = os.path.join(A.DATA, "leningrad_units.csv")
+        with open(path, newline="", encoding="utf-8") as f:
+            return list(csv.DictReader(f))
+
+    # ---------------------------------------------------------------- queries
+    def view(self):
+        v = SimView(self)
+        return v
+
+    def alive(self, side=None):
+        return [p for p in self.pieces if p.hex and (side is None or p.side == side)]
+
+    def units_of(self, side):
+        return [p for p in self.pieces if p.hex and p.side == side
+                and p.kind in ("unit", "hq")]
+
+    def hq_of(self, side, code):
+        for p in self.pieces:
+            if p.hex and p.kind == "hq" and p.side == side and p.code == code:
+                return p
+        return None
+
+    def set_control(self, hexname, side):
+        if hexname in self.control:
+            self.control[hexname] = side
+        elif hexname in self.major:
+            self.control[hexname] = side
+
+    # ---------------------------------------------------------------- movement
+    def move(self, piece, dest, why=""):
+        src = piece.hex
+        piece.hex = dest
+        self.set_control(dest, piece.side)
+        self.log.append(f"{piece.label} {src}->{dest} {why}".strip())
+
+    # ---------------------------------------------------------------- losses
+    def remove(self, piece, supply=False):
+        if piece.hex is None:                 # already gone: never double-count a loss
+            return
+        piece.hex = None
+        if supply or E.broken_unit_goes_to(piece) == "eliminated":
+            piece.box = A.ELIMINATED_BOX
+            self.eliminated.append(piece)
+        else:
+            piece.box = A.AVAILABLE_BOX[piece.side]
+            self.available[piece.side].append(piece)
+
+    def validate(self):
+        """Every position the sim reaches must be legal under 3.1: max 2 units, one side."""
+        problems = []
+        by_hex = {}
+        for p in self.pieces:
+            if p.hex and p.kind in ("unit", "hq"):     # markers do not count for stacking
+                by_hex.setdefault(p.hex, []).append(p)
+        for h, ps in by_hex.items():
+            if h not in self.hm.pos:
+                problems.append(f"{h}: off the map")
+                continue
+            if self.hm.is_water(h):
+                problems.append(f"{h}: unit in water")
+            if len(ps) > A.STACK_LIMIT:
+                problems.append(f"{h}: {len(ps)} units (limit {A.STACK_LIMIT})")
+            if len({p.side for p in ps}) > 1:
+                problems.append(f"{h}: both sides stacked")
+        return problems
+
+    def apply_losses(self, view, units, steps):
+        """Rule 10.5 default plan: flip a full unit, then eliminate a reduced one. A unit with
+        no reduced side is eliminated instead of flipped."""
+        for how, u in E.step_loss_plan(view, units, steps):
+            if how == "flip" and (not u.stats or u.stats.get("has_reduced_side", True)):
+                u.flipped = True
+            else:
+                how = "eliminate"
+                self.remove(u)
+            self.log.append(f"  loss {u.label} ({how})")
+
+    def fortress_absorb(self, target, steps):
+        """14.2: a fortress can take step losses from a combat result. The defender spends
+        them there first, since a marker is worth less than a step of troops."""
+        left = steps
+        for p in list(self.pieces):
+            if left <= 0:
+                break
+            if p.kind != "fort" or p.hex != target:
+                continue
+            if p.flipped:
+                p.flipped = False        # +2 side down to +1
+            else:
+                p.hex = None             # 14.3: an eliminated marker never returns
+            left -= 1
+            self.log.append(f"  fortress at {target} takes a step")
+        return left
+
+    # ---------------------------------------------------------------- combat
+    def resolve_attack(self, view, attackers, target, die, ignore_rivers=False):
+        # 10.3: units that already retreated this segment do not defend again
+        if target in self.attacked_hexes:
+            return None
+        if any(a.id in self.attacked_unit_ids for a in attackers):
+            return None
+        combat = E.plan_combat(view, attackers, target, ignore_rivers=ignore_rivers,
+                               excluded_from_defense=self.just_retreated)
+        if combat.cancelled or not combat.defenders:
+            return None
+        result, def_steps, def_retreat = E.resolve_combat(combat, die)
+        self.log.append(f"  combat {target}: {combat.attack_total:g} vs {combat.defense_total} "
+                        f"on {combat.column_name} -> {result}"
+                        + (" (rivers ignored)" if ignore_rivers else ""))
+        defenders = [d for d in combat.defenders if d.hex]
+        if def_steps:
+            left = self.fortress_absorb(target, def_steps)
+            if left:
+                self.apply_losses(view, defenders, left)
+        if def_retreat:
+            for d in list(defenders):
+                if not d.hex:
+                    continue
+                rp = E.retreat_plan(view, d, def_retreat)
+                if rp["step_losses"]:
+                    self.apply_losses(view, [d], rp["step_losses"])
+                if rp["eliminated"] or not d.hex:
+                    self.remove(d)
+                    self.log.append(f"  retreat {d.label} destroyed")
+                else:
+                    self.move(d, rp["path"][-1], "retreat")
+                    self.just_retreated.add(d.id)
+        aloss = E.attacker_losses(result)
+        if aloss:
+            self.apply_losses(view, [a for a in attackers if a.hex], aloss)
+        self.attacked_hexes.add(target)
+        self.attacked_unit_ids.update(a.id for a in attackers)
+        return combat
+
+    # ---------------------------------------------------------------- phases
+    def selectable_pool(self, side):
+        """The chits this side may put in the cup this turn (6.2), before any policy picks."""
+        if side == "Axis":
+            pool = ["4PzG", "16A", "18A", "Manstein"]
+            if self.turn >= 4:
+                pool.append("Axis Reinforcement")
+        else:
+            pool = ["8A", "11A"]
+            if self.turn >= 2:
+                pool.append("27A")
+            if self.turn >= 3:
+                pool.append("23A")
+            if self.turn >= 4:
+                pool.append("Soviet Reinforcement")
+                pool += ["34A", "3SA", "52A", "54A"]   # 18.1: selectable before those HQs arrive
+        # 8.1 / 12.1: a chit for an HQ that is not on the map cannot be selected
+        ARMY_CHOICE = ("34A", "3SA", "52A", "54A")
+        def selectable(code):
+            if code.endswith("Reinforcement"):
+                return True
+            if code in ARMY_CHOICE:
+                return True      # 18.1: these army chits are selectable from turn 4 anyway
+            return self.hq_of(side, E.INTERRUPT_HQ.get(code, code)) is not None
+        return [c for c in pool if selectable(c)]
+
+    def selection(self, side, policies=None):
+        row = A.TURN_TRACK[self.turn]
+        limit = row["ger"] if side == "Axis" else row["su"]
+        pool = self.selectable_pool(side)
+        policy = (policies or {}).get(side)
+        choose = getattr(policy, "choose_chits", None)
+        chosen = choose(self, side, pool, limit) if choose else self.default_chits(pool, limit)
+        return list(chosen)[:limit]
+
+    @staticmethod
+    def default_chits(pool, limit):
+        """Mandatory chit first (6.2), then the rest in the printed order."""
+        mandatory = [c for c in pool if c.endswith("Reinforcement")]
+        order = mandatory + [c for c in pool if c not in mandatory]
+        return order[:limit]
+
+    def begin_turn(self, policies=None):
+        # 5.0(5): units sitting on the turn space being entered go to their Available box
+        for p in self.track.pop(self.turn, []):
+            p.box = A.AVAILABLE_BOX[p.side]
+            self.available[p.side].append(p)
+        self.cup = (self.selection("Axis", policies) + self.selection("Soviet", policies)
+                    + ["Supply Check"])
+        # 6.3 / 7.3 / 18.1: interrupt chits are held in hand instead of going into the cup
+        self.held = {"Axis": None, "Soviet": None}
+        if "Manstein" in self.cup:
+            self.cup.remove("Manstein")
+            self.held["Axis"] = "Manstein"
+        if self.zhukov and "Soviet Reinforcement" in self.cup:
+            self.cup.remove("Soviet Reinforcement")
+            self.held["Soviet"] = "Soviet Reinforcement"
+        self.rng.shuffle(self.cup)
+        self.used = []
+
+    def resolve_chit(self, chit, policies):
+        self.just_retreated = set()          # a combat segment is one activation
+        self.attacked_hexes = set()         # 10.1: one attack per hex per segment
+        self.attacked_unit_ids = set()      # 10.1: one attack per unit per segment
+        if self.try_interrupt(chit, policies):
+            return
+        self.do_chit(chit, policies)
+
+    def try_interrupt(self, chit, policies):
+        """7.3 Manstein replaces a drawn chit (which returns to the cup) and activates 4PzG.
+        18.1 Zhukov's Command lets the Soviet do the same with its held Reinforcements chit,
+        and Manstein may not cancel it."""
+        if self.held.get("Soviet"):
+            self.held["Soviet"] = None
+            self.cup.append(chit)
+            self.log.append("  Zhukov's Command: Soviet Reinforcements as an interrupt (18.1)")
+            self.do_reinforcements("Soviet", policies)
+            return True
+        if self.held.get("Axis") and E.interrupt_cancellable(chit, self.zhukov):
+            self.held["Axis"] = None
+            self.cup.append(chit)
+            self.log.append("  Manstein interrupt (7.3)")
+            self.activate_hq("Axis", E.INTERRUPT_HQ["Manstein"], policies)
+            return True
+        return False
+
+    def do_chit(self, chit, policies):
+        self.used.append(chit)
+        if chit == "Supply Check":
+            self.do_supply()
+            return
+        if chit.endswith("Reinforcement"):
+            self.do_reinforcements("Axis" if chit.startswith("Axis") else "Soviet", policies)
+            return
+        side = "Axis" if chit in ("4PzG", "16A", "18A", "Manstein", "Guderian") else "Soviet"
+        self.activate_hq(side, E.INTERRUPT_HQ.get(chit, chit), policies)
+
+    def activate_hq(self, side, hq_code, policies):
+        hq = self.hq_of(side, hq_code)
+        if hq is None:
+            return
+        view = self.view()
+        mech_limit = E.MAX_MECH_ACTIVATION if side == "Axis" else None
+        active, spare = E.activated_units(view, hq, mech_limit)
+        # 13.0: the HQ is a combat unit and moves and fights with its own activation. Without
+        # this it sits in its deployment hex while its units walk out of command range and
+        # become permanently unactivatable.
+        policies[side].activate(self, view, hq, [hq] + list(active))
+
+    def do_supply(self):
+        view = self.view()
+        losses = E.supply_check(view)
+        for side in ("Soviet", "Axis"):
+            for u in losses[side]:
+                if u.hex:
+                    self.apply_losses(view, [u], 1)
+                    self.log.append(f"  supply loss {u.label} ({side})")
+        # 11.3 / 14.1 / 18.1: during each Supply Check from turn 4 the Soviet builds
+        # FORTRESS_STEPS_PER_CHECK["Leningrad"] = 1 step, in a friendly major city with an LOC
+        if self.turn >= 4:
+            for _ in range(E.FORTRESS_STEPS_PER_CHECK[self.scenario]):
+                options = E.fortress_build_options(self.view(), self.scenario)
+                if not options:
+                    break
+                self.build_fortress_step(options[0])
+        # 16.2: from turn 6 the Soviet may remove one Stand Fast marker per map per check
+        if self.turn >= 6:
+            for h in E.stand_fast_hexes(self.view()):
+                if E.can_remove_stand_fast(self.view(), h):
+                    self.remove_stand_fast(h)
+                    break
+
+    def build_fortress_step(self, hexname):
+        """14.1 #4/#5: place a marker on its +1 side, or flip a +1 marker to its +2 side."""
+        for p in self.pieces:
+            if p.kind == "fort" and p.hex == hexname:
+                if not p.flipped:
+                    p.flipped = True
+                    self.log.append(f"  fortress {hexname} -> +2 side")
+                return
+        self._nid += 1
+        p = A.Piece(id=f"f{self._nid}", name="Leningrad Fort", kind="fort", side="Soviet",
+                    hex=hexname, box=None, flipped=False)
+        self.pieces.append(p)
+        self.by_id[p.id] = p
+        self.log.append(f"  fortress built at {hexname} (+1 side)")
+
+    def remove_stand_fast(self, hexname):
+        for p in self.pieces:
+            if p.kind == "standfast" and p.hex == hexname:
+                p.hex = None
+                self.log.append(f"  Stand Fast marker removed at {hexname} (16.2)")
+                return
+
+    def do_reinforcements(self, side, policies):
+        n = min(E.reinforcements_due(self.turn, side), len(self.available[side]))
+        if n <= 0:
+            return
+        view = self.view()
+        hexes = E.reinforcement_hexes(view, side)
+        if not hexes:
+            return
+        policy = policies[side]
+        for _ in range(n):
+            if not self.available[side]:
+                break
+            view = self.view()
+            pick = getattr(policy, "choose_reinforcement_hex", None)
+            dest = pick(self, view, side, hexes) if pick else None
+            if dest is None or view.stack_room(dest, side) <= 0:
+                dest = self.rng.choice([h for h in hexes if view.stack_room(h, side) > 0] or hexes)
+            p = self.available[side].pop(0)
+            p.box = None
+            p.hex = dest
+            self.set_control(dest, side)
+            self.log.append(f"  reinforcement {p.label} -> {dest}")
+
+    # ---------------------------------------------------------------- game
+    def play(self, axis_policy, soviet_policy, on_turn=None):
+        policies = {"Axis": axis_policy, "Soviet": soviet_policy}
+        self.run_surprise_attack()            # 15.1, before turn 1
+        while self.turn <= E.last_turn(self.scenario):
+            self.begin_turn(policies)
+            while self.cup:
+                chit = self.cup.pop(0)
+                self.declare_zhukov()
+                self.resolve_chit(chit, policies)
+            if self.held.get("Axis"):         # 7.3: played before the End Phase if unused
+                self.held["Axis"] = None
+                self.activate_hq("Axis", E.INTERRUPT_HQ["Manstein"], policies)
+            if self.turn == E.last_turn(self.scenario):
+                break
+            self.turn += 1
+            if on_turn:
+                on_turn(self)
+        return self.vp_score()
+
+    def declare_zhukov(self):
+        """18.1: Zhukov's Command is declared once an Axis unit is adjacent to Leningrad."""
+        if not self.zhukov and E.zhukov_available(self.view()):
+            self.zhukov = True
+            self.log.append("  Zhukov's Command declared (18.1)")
+
+    def run_surprise_attack(self):
+        """15.1: before turn 1 the Axis fights one combat segment alone - no movement segment,
+        only units whose formation matches an activated Panzergruppe HQ, rivers ignored."""
+        sa = E.surprise_attack(self.view())
+        if not sa:
+            return
+        self.log.append("--- surprise attack (15.1) ---")
+        self.attacked_hexes = set()
+        self.attacked_unit_ids = set()
+        committed = set()          # 10.1: an activated unit attacks a single hex
+        for code, data in sa.items():
+            units = [u for u in data["units"] if u.hex]
+            for target in data["targets"]:
+                if target in self.attacked_hexes:
+                    continue
+                view = self.view()
+                if view.occupant_side(target) != "Soviet":
+                    continue
+                attackers = [u for u in units if u.hex
+                             and u.id not in committed
+                             and u.id not in self.attacked_unit_ids
+                             and target in self.hm.neighbours(u.hex)]
+                if not attackers:
+                    continue
+                combat = self.resolve_attack(view, attackers, target,
+                                            self.rng.randint(1, 6), ignore_rivers=True)
+                if combat is not None:
+                    committed.update(u.id for u in attackers)
+
+    def result(self):
+        vp = self.vp_score()
+        return vp["total"], E.axis_wins(vp["total"], target=self.axis_target)
+

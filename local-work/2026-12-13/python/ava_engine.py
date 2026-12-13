@@ -1,0 +1,1215 @@
+"""
+ava_engine.py - the AVA rules engine on top of ava_leningrad.py.
+
+Everything here is a rules fact or a plan: what the rulebook allows, and what would
+happen if a decision were made. Deliberately no strategy - choosing which unit takes a
+step loss, or which hex to advance into, is left to the caller (or a future AI), but the
+*legality* of every answer is checked here.
+
+Rule numbers refer to the AVA rulebook (AVA_Rules_080322.pdf). Everything implemented in
+this file was read out of that rulebook, not inferred from the module.
+
+    from ava_leningrad import Leningrad
+    import ava_engine as E
+    g = Leningrad(); v = g.view()
+
+    d = E.Deployment()
+    d.violations(v)                 # [] when the setup is legal
+    plan = d.solve(v)               # {piece id: hex}
+    d.apply(g, plan)                # actually move the pieces
+
+    E.command_range_hexes(v, "0724")            # 8.2, a path not a radius
+    E.reachable_strategic(v, unit)              # 9.3
+    E.supply_check(v)                           # 11.0
+    E.plan_combat(v, attackers, "0725")         # 10.2-10.4
+    E.vp_score(v)                               # 16.1-16.3
+"""
+from collections import deque
+from dataclasses import dataclass, field
+
+from ava_leningrad import (COMMAND_RANGE, CRT, CRT_COLUMNS, ELIMINATED_BOX, AVAILABLE_BOX,
+                           SIDES, STACK_LIMIT, TEC, TURN_TRACK, _yes, load_deployment)
+
+# ------------------------------------------------------------------ rulebook constants
+MAX_MECH_ACTIVATION = 10        # 17.5 a German HQ may activate at most 10 mechanized units
+AXIS_SUPPLY_FROM_TURN = 4       # 15.1 Axis units do not check supply on turns 1-3
+AXIS_LOC_FROM_RAIL = 6          # 3.3 Axis LOC may run 6 hexes past an eligible railroad hex
+COMMAND_RANGE_HEXES = COMMAND_RANGE   # 8.2 = 4 hexes (3 intervening)
+
+LENINGRAD_CITIES = ("3602", "3603", "3702")   # 16.2 the Leningrad major city hexes
+
+VP_MAJOR_CITY = 10              # 16.1
+VP_MAJOR_CITY_NO_LOC = 5
+VP_GERMAN_MECH_ON_BOARD = 1     # 16.1
+VP_SOVIET_MECH_DEAD = 1         # 16.1
+VP_STAND_FAST = 5               # 16.2
+VP_STAND_FAST_NO_LOC = 2
+VP_BREAKTHROUGH = 10            # 16.3
+VP_BREAKTHROUGH_NO_LOC = 5
+AXIS_VP_TO_WIN_LENINGRAD = 54   # 18.1
+
+# Which face of a control marker means which side. Verified against rule 3.4: at the start
+# of play the hexes east of the red start line are Soviet-controlled and those west are
+# Axis-controlled, so the initial level of the Konigsberg/Kaunas/Tallinn/Riga markers gives
+# the Axis face. See check_control_levels().
+CONTROL_LEVEL_SIDE = {0: "Axis", 1: "Soviet"}
+
+
+# ------------------------------------------------------------------ small helpers
+def enemy_of(side):
+    return "Soviet" if side == "Axis" else "Axis"
+
+
+def _river(hm, a, b):
+    return (hm.side(a, b).get("river") or "").strip().lower()
+
+
+def _road(hm, a, b):
+    return _yes(hm.side(a, b).get("road"))
+
+
+def _rail(hm, a, b):
+    return _yes(hm.side(a, b).get("railroad"))
+
+
+def _start_line(hm, a, b):
+    return _yes(hm.side(a, b).get("start_line"))
+
+
+def _formations():
+    return load_deployment()
+
+
+def formation_of(name, side, start_hex=None, zones=None):
+    """
+    Which deployment formation a piece belongs to (rule 4.0).
+    Soviet unit names carry their army ('Sov 8A23T'), German ones their formation
+    ('16A12'), and a Panzergruppe prints as '4PzG' on its HQ but '4Pz' on its units.
+    Anything left over is matched by where the module sets it up.
+    """
+    zones = zones if zones is not None else _formations()
+    label = name[4:] if name.startswith("Sov ") else name
+    prefixes = []
+    for f in zones:
+        prefixes.append((f[:-1] if f.endswith("G") else f, f))
+    for prefix, f in sorted(prefixes, key=lambda t: -len(t[0])):
+        if label.startswith(prefix):
+            return f
+    if start_hex:
+        for f, z in zones.items():
+            if start_hex in set(z["area"]) | set(z["range"]) | set(z["hex"]) | {z["hq"]}:
+                return f
+    return None
+
+
+# ------------------------------------------------------------------ 8.2 command range
+def command_range_hexes(view, hq_hex, n=COMMAND_RANGE_HEXES):
+    """
+    Rule 8.2: command range is a *path* of at most n hexes that cannot cross impassable
+    terrain or all-sea hexsides. Enemy units, ZOC, supply and rivers do not block it.
+    Returns {hex: distance}.
+    """
+    hm = view.game.hexmap
+    dist = {hq_hex: 0}
+    q = deque([hq_hex])
+    while q:
+        h = q.popleft()
+        if dist[h] >= n:
+            continue
+        for nb in hm.neighbours(h):
+            if nb in dist or hm.is_water(nb):
+                continue
+            dist[nb] = dist[h] + 1
+            q.append(nb)
+    return dist
+
+
+def activated_units(view, hq, mech_limit=None):
+    """
+    Rule 8.1/8.2: every non-HQ unit inside the HQ's command range. Rule 17.5 caps a German
+    HQ at 10 mechanized units; when that bites, the mechanized units are returned
+    separately so the caller can choose which ten to activate (None = no cap).
+    Returns (units, spare_mechanized).
+    """
+    if hq is None or not hq.hex:
+        return [], []
+    reach = command_range_hexes(view, hq.hex)
+    inside = [u for u in view.units(hq.side, "map", kinds=("unit",))
+              if u.hex in reach]
+    mech = [u for u in inside if _is_mech(u)]
+    if mech_limit is None or len(mech) <= mech_limit:
+        return inside, []
+    keep = mech[:mech_limit]
+    spare = mech[mech_limit:]
+    return [u for u in inside if u not in spare], spare
+
+
+def _is_mech(unit):
+    return bool(unit.stats and unit.stats.get("mechanized"))
+
+
+# ------------------------------------------------------------------ 9.3 strategic movement
+def reachable_strategic(view, unit):
+    """
+    Rule 9.3: along roads only, 1/2 MP per hex, the unit must start on a road, must stay on
+    it the whole way, and neither its starting hex nor any hex it enters may be in an enemy
+    ZOC. Railroads cannot be used. Returns {hex: MP spent} (MP in whole/half units).
+    """
+    hm = view.game.hexmap
+    if not unit.hex or not unit.movement:
+        return {}
+    ezoc = view.enemy_zoc(unit.side)
+    if unit.hex in ezoc:
+        return {}
+    enemy = {p.hex for p in view.units(enemy_of(unit.side), "map")}
+    allow = 2 * unit.movement                 # half-MP units
+    best = {unit.hex: 0}
+    q = deque([unit.hex])
+    while q:
+        h = q.popleft()
+        for n in hm.neighbours(h):
+            if n in best or not _road(hm, h, n):
+                continue
+            if n in enemy or hm.is_water(n) or not hm.in_play(n):
+                continue
+            if n in ezoc:
+                continue
+            if unit.side == "Soviet" and _start_line(hm, h, n):
+                continue
+            total = best[h] + 1
+            if total > allow:
+                continue
+            best[n] = total
+            q.append(n)
+    return {h: c / 2.0 for h, c in best.items()
+            if h == unit.hex or view.stack_room(h, unit.side) > 0}
+
+
+# ------------------------------------------------------------------ 3.3 line of communications
+class Supply:
+    """
+    Rule 3.3 lines of communications, and 11.0 supply checks.
+
+    Soviet: any length of contiguous hexes from a Soviet supply source, never across the red
+    start line. Axis: uninterrupted railroad from an Axis supply source, then up to 6 further
+    hexes. Both: may not enter an enemy-occupied hex, may not pass through a hex in an enemy
+    ZOC unless a friendly unit is in it, may not enter lake/sea.
+    """
+
+    def __init__(self, view, side, reinforcement=False, soviet_road=False):
+        self.view = view
+        self.side = side
+        self.reinforcement = reinforcement      # 12.1: EZOC blocks even with friends in it
+        self.soviet_road = soviet_road          # optional 17.4
+        self.hm = view.game.hexmap
+        self.enemy_hexes = {p.hex for p in view.units(enemy_of(side), "map")}
+        self.friendly_hexes = {p.hex for p in view.units(side, "map")}
+        self.ezoc = view.enemy_zoc(side)
+        want = "axis" if side == "Axis" else "soviet"
+        self.sources = [h for h in self.hm.pos if self.hm.supply(h) == want]
+        self.reach = set()
+        if self.sources:
+            self.reach = self._axis_reach() if side == "Axis" else self._soviet_reach()
+        self.dist = self._dist_field() if self.sources else {}
+        # 3.3: an LOC may ENTER a hex in an enemy ZOC (it may not be passed *through* unless a
+        # friendly unit holds it). So a hex in an EZOC can still be the destination of a trace.
+        self.terminal = set()
+        if self.reach:
+            for h in self.ezoc:
+                if h in self.reach or h in self.enemy_hexes or self.hm.is_water(h):
+                    continue
+                if any(n in self.reach for n in self.hm.neighbours(h)):
+                    self.terminal.add(h)
+
+    def passable(self, h):
+        if h not in self.hm.pos or self.hm.is_water(h):
+            return False
+        if h in self.enemy_hexes:
+            return False
+        if h in self.ezoc:
+            if self.reinforcement:
+                return False                # 12.1: the reinforcement LOC never enters an EZOC
+            if h not in self.friendly_hexes:
+                return False
+        return True
+
+    def _dist_field(self):
+        """Hex distance back to the nearest supply source, for retreat direction (10.6 #6)."""
+        dist = {s: 0 for s in self.sources if self.passable(s)}
+        q = deque(dist)
+        while q:
+            h = q.popleft()
+            for n in self.hm.neighbours(h):
+                if n in dist or not self.passable(n):
+                    continue
+                if self.side == "Soviet" and _start_line(self.hm, h, n):
+                    continue
+                dist[n] = dist[h] + 1
+                q.append(n)
+        return dist
+
+    def _soviet_reach(self):
+        seen = {h for h in self.sources if self.passable(h)}
+        q = deque(seen)
+        while q:
+            h = q.popleft()
+            for n in self.hm.neighbours(h):
+                if n in seen or not self.passable(n):
+                    continue
+                if _start_line(self.hm, h, n):        # 3.3 Soviet LOC may not cross it
+                    continue
+                seen.add(n)
+                q.append(n)
+        return seen
+
+    def _axis_rail_set(self):
+        """Hexes reachable from an Axis supply source along uninterrupted railroad."""
+        seen = set()
+        q = deque()
+        for s in self.sources:
+            if self.passable(s):
+                seen.add(s)
+                q.append(s)
+        while q:
+            h = q.popleft()
+            for n in self.hm.neighbours(h):
+                if n in seen or not self.passable(n) or not _rail(self.hm, h, n):
+                    continue
+                seen.add(n)
+                q.append(n)
+        return seen
+
+    def _axis_reach(self):
+        rail = self._axis_rail_set()
+        if not rail:
+            return set()
+        seen = dict((h, 0) for h in rail)
+        q = deque(rail)
+        while q:
+            h = q.popleft()
+            if seen[h] >= AXIS_LOC_FROM_RAIL:
+                continue
+            for n in self.hm.neighbours(h):
+                if n in seen or not self.passable(n):
+                    continue
+                seen[n] = seen[h] + 1
+                q.append(n)
+        return set(seen)
+
+    def traced(self, hexname):
+        return hexname in self.reach or hexname in self.terminal
+
+    def in_supply(self, unit):
+        return bool(unit.hex) and self.traced(unit.hex)
+
+
+def supply_check(view):
+    """
+    Rule 11.0: every unit that cannot trace an LOC when the Supply Check chit is drawn takes
+    a step loss. Soviet units check first (11.1 #2). Axis units do not check on turns 1-3
+    (15.1). Returns {"Soviet": [...], "Axis": [...]} of units that will take a loss.
+    """
+    turn = view.turn() or 1
+    out = {"Axis": [], "Soviet": []}
+    for side in ("Soviet", "Axis"):                  # Soviet first, per 11.1
+        if side == "Axis" and turn < AXIS_SUPPLY_FROM_TURN:
+            continue
+        s = Supply(view, side)
+        out[side] = [u for u in view.units(side, "map") if not s.in_supply(u)]
+    return out
+
+
+# ------------------------------------------------------------------ 10.2-10.4 combat
+@dataclass
+class Attack:
+    unit: object
+    printed: int
+    strength: float          # after the 10.3 river halving
+    halved: bool
+    across_river: str = ""
+
+
+@dataclass
+class Combat:
+    target: str
+    defenders: list
+    attacks: list
+    attack_total: float
+    defense_total: int
+    shifts: int
+    column: int = None
+    cancelled: bool = False
+    fortress: bool = False
+    note: str = ""
+
+    @property
+    def column_name(self):
+        return None if self.column is None else CRT_COLUMNS[self.column]
+
+    def results(self):
+        """{result: probability} for one die, or {} when the attack is cancelled."""
+        if self.cancelled or self.column is None:
+            return {}
+        out = {}
+        for die in range(1, 7):
+            r = CRT[die][self.column]
+            out[r] = out.get(r, 0) + 1 / 6
+        return out
+
+
+def odds_column_exact(attack_total, defense_total, shifts=0):
+    """
+    Rule 10.3: total attack strength / total defense strength, nearest ratio rounding down in
+    the defender's favour, then shifted left by the terrain shifts; below 1:1 the attack is
+    cancelled and above 10:1 it is resolved on the 10:1 column.
+    Halves are kept exact (rule 10.3 example: 5 + 1.5 + 1.5 = 8).
+    """
+    att2 = int(round(attack_total * 2))          # attack strength in halves
+    if defense_total <= 0:
+        idx = len(CRT_COLUMNS) - 1
+    else:
+        if att2 < 2 * defense_total:             # worse than 1:1
+            return None
+        if att2 < 3 * defense_total:             # 1:1
+            idx = 0
+        elif att2 < 4 * defense_total:           # 1.5:1
+            idx = 1
+        else:
+            idx = min(att2 // (2 * defense_total), 10)
+    idx -= shifts
+    return idx if idx >= 0 else None
+
+
+def plan_combat(view, attackers, target_hex, ignore_rivers=False,
+                excluded_from_defense=(), defenders=None):
+    """
+    Rule 10.2-10.3: combine the attacking units (halving those attacking across a river
+    hexside, bridge or no bridge), combine the defending stack's defense, apply the terrain
+    shifts of the defending hex, and find the CRT column.
+    `excluded_from_defense` holds ids of units that already retreated this segment (10.3).
+    `ignore_rivers` is for the surprise attack (15.1), where rivers are ignored.
+    """
+    hm = view.game.hexmap
+    if defenders is None:
+        defenders = view.at(target_hex)
+    defense_total = sum((d.defense or 0) for d in defenders if d.id not in excluded_from_defense)
+    defense_total += fortress_defense(view, target_hex)      # 14.2: one defence per step
+    attacks = []
+    for a in attackers:
+        printed = a.attack or 0
+        river = _river(hm, a.hex, target_hex) if a.hex else ""
+        halved = bool(river) and not ignore_rivers
+        attacks.append(Attack(a, printed, printed / 2.0 if halved else float(printed),
+                              halved, river))
+    attack_total = sum(x.strength for x in attacks)
+    shifts = hm.defense_shifts(target_hex)
+    column = odds_column_exact(attack_total, defense_total, shifts)
+    fort = any(p.kind == "fort" for p in view.at(target_hex, kinds=("fort",)))
+    c = Combat(target_hex, list(defenders), attacks, attack_total, defense_total,
+               shifts, column, column is None, fort)
+    if any(x.halved for x in attacks):
+        c.note = "attack strength halved across a river hexside (10.3)"
+    return c
+
+
+def resolve_combat(combat, die):
+    """
+    Rule 10.4: cross-reference the die on the CRT. Returns (result, defender_step_losses,
+    defender_retreat_hexes). Fortress hexes convert retreats into step losses (14.2).
+    The attacker's own losses are returned separately by attacker_losses().
+    """
+    if combat.cancelled or combat.column is None:
+        return "cancelled", 0, 0
+    result = CRT[die][combat.column]
+    if combat.fortress and result not in ("-",) and not result.startswith("A"):
+        return result, _fortress_steps(result), 0
+    steps, retreats = _decode_result(result)
+    return result, steps, retreats
+
+
+def _decode_result(result):
+    """A2 / - / R / RR / xRR (10.4)."""
+    if result == "-":
+        return 0, 0
+    if result.startswith("A"):
+        return 0, 0
+    if result == "R":
+        return 0, 1
+    if result.endswith("RR"):
+        steps = int(result[:-2]) if result[:-2] else 0
+        return steps, 2
+    return 0, 0
+
+
+def _fortress_steps(result):
+    """Rule 14.2: R becomes one step loss, RR two, 1RR three. No retreat."""
+    if result == "R":
+        return 1
+    if result.endswith("RR"):
+        return 2 + (int(result[:-2]) if result[:-2] else 0)
+    return 0
+
+
+def attacker_losses(result):
+    """Rule 10.4: 'Ax' means the attacker takes x step losses."""
+    if result.startswith("A") and len(result) > 1 and result[1:].isdigit():
+        return int(result[1:])
+    return 0
+
+
+def commit_combat(view, combat, die, ignore_rivers=False):
+    """
+    Everything a resolved combat does, as a plan - nothing is executed:
+    defender step losses, retreats (with their own losses), attacker step losses, and which
+    hexes the attackers may advance into (10.5-10.7).
+    """
+    result, def_steps, def_retreat = resolve_combat(combat, die)
+    plan = {
+        "result": result,
+        "defender_steps": def_steps,
+        "defender_retreats": [],
+        "attacker_steps": attacker_losses(result),
+        "advance": [],
+    }
+    if result != "cancelled" and def_retreat:
+        for d in combat.defenders:
+            rp = retreat_plan(view, d, def_retreat)
+            plan["defender_retreats"].append(rp)
+    if result != "cancelled" and def_steps:
+        plan["defender_steps"] = def_steps
+    if result != "cancelled":
+        for a in combat.attacks:
+            limit = max_advance(view.game.hexmap, a.unit, a.unit.hex, combat.target)
+            plan["advance"].append((a.unit, limit))
+    return plan
+
+
+# ------------------------------------------------------------------ 10.6 retreats
+def retreat_plan(view, unit, hexes):
+    """
+    Rule 10.6. Greedy legality: not off the map, not all-sea, not across a hexside prohibited
+    to normal movement, and for the *second* hex not across an unbridged major river.
+    A retreating unit that enters an enemy ZOC takes one step loss, one that would end
+    overstacked must retreat further, and one that cannot retreat is eliminated. Units
+    retreat towards the shortest line of communications (scored, not proven optimal).
+    """
+    hm = view.game.hexmap
+    supply = Supply(view, unit.side)
+    out = {"unit": unit, "path": [], "step_losses": 0, "eliminated": False}
+    cur = unit.hex
+    if not cur:
+        out["eliminated"] = True
+        return out
+    for step in range(hexes):
+        options = []
+        for n in hm.neighbours(cur):
+            if n not in hm.pos or hm.is_water(n):
+                continue
+            if unit.side == "Soviet" and _start_line(hm, cur, n):
+                continue
+            if any(p.side != unit.side for p in view.at(n)):
+                continue
+            if step == 1 and _river(hm, cur, n) == "major" and not _road(hm, cur, n) \
+                    and not _rail(hm, cur, n):
+                continue
+            occupied = len(view.at(n))
+            room = view.stack_room(n, unit.side)
+            in_ezoc = n in supply.ezoc
+            traced = supply.traced(n)
+            score = (0 if traced else 1, 1 if in_ezoc else 0, 0 if room > 0 else 1, occupied)
+            options.append((score, n))
+        if not options:
+            out["eliminated"] = True
+            return out
+        options.sort()
+        best = options[0][1]
+        if best in supply.ezoc:
+            out["step_losses"] += 1
+        out["path"].append(best)
+        cur = best
+    # 10.6(5): a retreat may not end in violation of stacking; retreat further if possible
+    extra = 0
+    while view.stack_room(cur, unit.side) <= 0 and extra < 6:
+        options = [n for n in hm.neighbours(cur)
+                   if n in hm.pos and not hm.is_water(n)
+                   and view.stack_room(n, unit.side) > 0
+                   and not any(p.side != unit.side for p in view.at(n))]
+        if not options:
+            out["eliminated"] = True
+            return out
+        cur = options[0]
+        out["path"].append(cur)
+        extra += 1
+    return out
+
+
+# ------------------------------------------------------------------ 10.5 step losses
+def step_loss_plan(view, units, steps, prefer=None):
+    """
+    Rule 10.5: the owning player decides. This returns a *legal* default plan - flip
+    full-strength units first, then eliminate - and the caller may override it.
+    Returns [("flip"|"eliminate", unit), ...].
+    """
+    order = list(units)
+    if prefer:
+        order.sort(key=prefer)
+    plan = []
+    left = steps
+    # 10.5: a unit's flip state changes as the losses are assigned, so the plan must track
+    # the *virtual* state - twice on one full unit flips it and then eliminates it.
+    state = {id(u): bool(u.flipped) for u in order}
+    for u in order:
+        if left <= 0:
+            break
+        if not state[id(u)]:
+            plan.append(("flip", u))
+            state[id(u)] = True
+            left -= 1
+    for u in order:
+        if left <= 0:
+            break
+        if state[id(u)]:
+            plan.append(("eliminate", u))
+            state[id(u)] = False
+            left -= 1
+    return plan
+
+
+def broken_unit_goes_to(unit):
+    """
+    Rule 10.8: Soviet foot units and HQ units return to the Soviet Available box; every other
+    unit, and anything lost to a supply check, goes to the Eliminated box.
+    """
+    if unit.side == "Soviet" and (unit.kind == "hq" or not _is_mech(unit)):
+        return "available"
+    return "eliminated"
+
+
+# ------------------------------------------------------------------ 10.7 advance after combat
+ADVANCE_CAPPING_TERRAIN = ("major_city", "city", "mountain", "light_woods", "heavy_woods", "marsh")
+
+
+def max_advance(hm, unit, from_hex, first_hex):
+    """
+    Rule 10.7: foot one hex; mechanized up to two, but only one if the first hex entered is a
+    major city, city, mountain, light or heavy woods, or marsh hex, or is entered across a
+    minor or major river hexside.
+    """
+    base = 2 if _is_mech(unit) else 1
+    if from_hex and first_hex:
+        terrain = hm.terrain_of(first_hex)
+        if terrain in ADVANCE_CAPPING_TERRAIN or hm.is_city(first_hex):
+            return 1
+        if _river(hm, from_hex, first_hex):
+            return 1
+    return base
+
+
+# ------------------------------------------------------------------ 12.0 reinforcements
+def reinforcement_hexes(view, side):
+    """
+    Rule 12.1: deploy to a railroad hex that is not in an enemy ZOC and can trace a line of
+    communications solely along contiguous railroad hexes back to a friendly supply source.
+    """
+    hm = view.game.hexmap
+    enemy = {p.hex for p in view.units(enemy_of(side), "map")}
+    ezoc = view.enemy_zoc(side)
+    supply = Supply(view, side)
+    if not supply.sources:
+        return []
+    rail = set()
+    q = deque()
+    for s in supply.sources:
+        if s in hm.pos and not hm.is_water(s):
+            rail.add(s); q.append(s)
+    while q:
+        h = q.popleft()
+        for n in hm.neighbours(h):
+            if n in rail or hm.is_water(n) or not _rail(hm, h, n):
+                continue
+            rail.add(n); q.append(n)
+    out = sorted(n for n in rail
+                 if n not in enemy and n not in ezoc and hm.in_play(n))
+    # 2.1: Soviet units may not cross the red start line, and that includes arriving there
+    if side == "Soviet":
+        east = east_of_start_line(view)
+        out = [h for h in out if h in east]
+    return out
+
+
+def reinforcements_due(turn, side):
+    """Rule 12.2 / the scenario turn track: how many units a Reinforcements chit brings."""
+    row = TURN_TRACK.get(turn) or {}
+    reinf = row.get("reinf")
+    if not reinf:
+        return 0
+    return reinf.get("ger" if side == "Axis" else "su", 0)
+
+
+# ------------------------------------------------------------------ 15.1 surprise attack
+def surprise_attack(view):
+    """
+    Rule 15.1: before turn 1 the Axis activates every Panzergruppe HQ and fights one combat
+    segment - no movement, only units of the matching formation, rivers ignored.
+    Returns {hq_code: {"hq", "units", "targets", "combats"}}.
+    """
+    out = {}
+    for hq in view.hqs("Axis", "map"):
+        code = hq.code or ""
+        if not code.endswith("G"):
+            continue
+        units = [u for u in view.units("Axis", "map")
+                 if formation_of(u.name, u.side) == code]
+        targets = []
+        for u in units:
+            for n in view.game.hexmap.neighbours(u.hex):
+                if view.occupant_side(n) == "Soviet" and n not in targets:
+                    targets.append(n)
+        combats = {}
+        for t in targets:
+            attackers = [u for u in units if t in view.game.hexmap.neighbours(u.hex)]
+            combats[t] = plan_combat(view, attackers, t, ignore_rivers=True)
+        out[code] = {"hq": hq, "units": units, "targets": targets, "combats": combats}
+    return out
+
+
+# ------------------------------------------------------------------ 18.1 Zhukov's Command
+def zhukov_available(view):
+    """
+    Rule 18.1: the Soviet may declare Zhukov's Command once an Axis unit is adjacent to
+    Leningrad. While declared the Soviet may hold the Reinforcements chit in hand as an
+    interrupt; the Manstein interrupt cannot cancel it.
+    """
+    hm = view.game.hexmap
+    for u in view.units("Axis", "map"):
+        if not u.hex:
+            continue
+        near = set(hm.neighbours(u.hex)) | {u.hex}
+        if near & set(LENINGRAD_CITIES):
+            return True
+    return False
+
+
+# ------------------------------------------------------------------ 7.3 interrupt commands
+INTERRUPT_HQ = {"Manstein": "4PzG", "Guderian": "2PzG"}   # 7.3
+
+
+def interrupt_cancellable(chit_code, zhukov=False):
+    """
+    Rule 7.3 / 18.1: Manstein may replace any drawn chit except the Soviet Reinforcements
+    chit while Zhukov's Command is in effect. Both spellings of the chit are accepted, because
+    the module, the scenario lists and the simulator do not agree on one.
+    """
+    if zhukov and chit_code in ("Sov Reinforcement", "Soviet Reinforcement"):
+        return False
+    return True
+
+
+# ------------------------------------------------------------------ 16.x victory points
+def _land_components(view, cut_start_line=True):
+    """Connected groups of in-play land hexes, optionally cut along the red start line."""
+    hm = view.game.hexmap
+    land = [h for h in hm.pos if hm.in_play(h) and not hm.is_water(h)]
+    adj = {}
+    for h in land:
+        for n in hm.neighbours(h):
+            if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
+                continue
+            if cut_start_line and _start_line(hm, h, n):
+                continue
+            adj.setdefault(h, set()).add(n)
+    comps, seen = [], set()
+    for h in land:
+        if h in seen:
+            continue
+        comp = set()
+        q = deque([h])
+        seen.add(h)
+        while q:
+            c = q.popleft()
+            comp.add(c)
+            for n in adj.get(c, ()):
+                if n not in seen:
+                    seen.add(n)
+                    q.append(n)
+        comps.append(comp)
+    return comps
+
+
+def east_of_start_line(view):
+    """
+    Rule 3.4: at the start of play every major city and town hex east of the red start line
+    is Soviet-controlled and every one west of it is Axis-controlled. The side of the line is
+    found by cutting the land map along the start-line hexsides: the eastern component is the
+    one containing the highest hex columns.
+    """
+    comps = _land_components(view)
+    if len(comps) < 2:
+        return set()
+    return set(max(comps, key=lambda c: max(int(h[:2]) for h in c)))
+
+
+def initial_control(view):
+    """
+    {major city hex: side} as it stands at the start of play (rule 3.4). Cached on the game
+    because it never changes and computing it means a flood fill of the whole map.
+    """
+    game = view.game
+    cached = getattr(game, "_initial_control_cache", None)
+    if cached is None:
+        if not hasattr(game, "_east_cache"):
+            game._east_cache = east_of_start_line(view)
+        east = game._east_cache
+        cached = {h: ("Soviet" if h in east else "Axis") for h in view.major_city_hexes()}
+        game._initial_control_cache = cached
+    return cached
+
+
+def control_of(view, hexname):
+    """
+    Rule 3.4 control of one hex, in order of authority: the simulator's live control map,
+    then a control marker a player has actually set, then the start-of-game position.
+    """
+    ctrl = getattr(view.game, "control", None)
+    if isinstance(ctrl, dict) and hexname in ctrl:
+        return ctrl[hexname]
+    return control_side(view, hexname) or initial_control(view).get(hexname)
+
+
+def control_side(view, hexname):
+    """
+    Which side a control marker shows. The module's control markers start inactive
+    (_Level = -1) and are flipped by hand, so this returns None until a player has set one -
+    callers should fall back to initial_control() (3.4) or supply control themselves.
+    """
+    for p in view.pieces:
+        if p.kind == "control" and p.hex == hexname:
+            raw = (p.raw or {}).get("properties", {}).get("_Level")
+            try:
+                level = int(raw)
+            except (TypeError, ValueError):
+                return None
+            if level < 0:
+                return None
+            return CONTROL_LEVEL_SIDE.get(level)
+    return None
+
+
+def vp_score(view, control=None, breakthrough_hexes=()):
+    """
+    Rules 16.1-16.3, Axis points only:
+      10 VP per major city controlled with an LOC to the Axis map edge, 5 without
+      +5 / +2 per major city with a Stand Fast marker
+      1 VP per full-strength German mechanized unit still on the board
+      1 VP per Soviet mechanized unit in the Eliminated box
+      10 / 5 per Soviet supply source hex controlled (breakthrough)
+    Control comes from the control markers when a player has set them, otherwise from
+    rule 3.4 via initial_control(); `control` overrides both, as {hex: "Axis"|"Soviet"}.
+    """
+    axis_supply = Supply(view, "Axis")
+    control = dict(control or {})
+
+    def side_of(h):
+        if h in control:
+            return control[h]
+        return control_of(view, h)
+
+    cities = view.major_city_hexes() | set(control)
+    out = {"major_cities": [], "stand_fast": [], "german_mech": 0, "soviet_mech_dead": 0,
+           "breakthrough": [], "total": 0}
+    for h in sorted(cities):
+        if side_of(h) != "Axis":
+            continue
+        has_loc = axis_supply.traced_to_edge(h)              # 16.1: to the friendly map edge
+        vp = VP_MAJOR_CITY if has_loc else VP_MAJOR_CITY_NO_LOC
+        out["major_cities"].append((h, vp, has_loc))
+        out["total"] += vp
+    for p in view.pieces:
+        if p.kind == "standfast" and p.hex and side_of(p.hex) == "Axis":
+            has_loc = axis_supply.traced_to_edge(p.hex)
+            vp = VP_STAND_FAST if has_loc else VP_STAND_FAST_NO_LOC
+            out["stand_fast"].append((p.hex, vp, has_loc))
+            out["total"] += vp
+    for u in view.units("Axis", "map"):
+        if _is_mech(u) and not u.flipped:
+            out["german_mech"] += 1
+    out["total"] += out["german_mech"] * VP_GERMAN_MECH_ON_BOARD
+    for u in view.units("Soviet", "eliminated"):
+        if _is_mech(u):
+            out["soviet_mech_dead"] += 1
+    out["total"] += out["soviet_mech_dead"] * VP_SOVIET_MECH_DEAD
+    controlled = [h for h in breakthrough_hexes if side_of(h) == "Axis"]
+    if controlled:      # 16.3 scores controlling *at least one* Soviet supply source
+        has_loc = any(axis_supply.traced(h) for h in controlled)
+        vp = VP_BREAKTHROUGH if has_loc else VP_BREAKTHROUGH_NO_LOC
+        out["breakthrough"].append((controlled[0], vp, has_loc))
+        out["total"] += vp
+    return out
+
+
+def axis_wins(vp, scenario="Leningrad", target=None):
+    """16.4 / 18.1: the Axis needs the win line or more; `target` covers optional rule 17.1
+    (VP bidding), where the bid replaces the printed line."""
+    return vp >= (target if target is not None else vp_target(scenario))
+
+
+# ------------------------------------------------------------------ 4.0 deployment
+@dataclass
+class UnitVar:
+    id: str
+    name: str
+    side: str
+    kind: str
+    hex: str
+    formation: str = None
+    piece: object = None
+
+
+class Deployment:
+    """
+    Rule 4.0 setup. Three kinds of zone (verified against leningrad_deployment.csv):
+      area  - every hex in the block must contain at least one unit of the formation
+      range - units must set up in these hexes, but not every hex need be filled
+      hex   - at least one and up to two units of the formation must be in the hex
+      hq    - the formation's HQ sets up in this hex
+    Plus: never more than two units in a hex (3.1), and never Axis and Soviet together.
+    """
+
+    def __init__(self, zones=None):
+        self.zones = zones if zones is not None else load_deployment()
+
+    # -- building the unit list from a live view or plain tuples
+    def build(self, view):
+        out = []
+        for p in view.units(None, "map", kinds=("unit", "hq")):
+            f = formation_of(p.name, p.side, p.hex, self.zones)
+            out.append(UnitVar(p.id, p.name, p.side, p.kind, p.hex, f, p))
+        return out
+
+    def from_rows(self, rows, view=None):
+        """rows: [(id, name, side, kind, hex)] - for testing without a bridge."""
+        return [UnitVar(r[0], r[1], r[2], r[3], r[4],
+                        formation_of(r[1], r[2], r[4], self.zones),
+                        view.by_id.get(r[0]) if view else None) for r in rows]
+
+    # -- zone queries
+    def valid_hexes(self, formation):
+        z = self.zones.get(formation)
+        if not z:
+            return set()
+        out = set(z["area"]) | set(z["range"]) | set(z["hex"])
+        if z.get("hq"):
+            out.add(z["hq"])
+        return out
+
+    def required(self, formation):
+        """{hex: min_units} for the area and single-hex zones."""
+        z = self.zones.get(formation) or {}
+        req = {h: 1 for h in z.get("area", [])}
+        for h in z.get("hex", []):
+            req[h] = max(req.get(h, 0), 1)
+        return req
+
+    # -- checking
+    def violations(self, view_or_units):
+        units = self.build(view_or_units) if hasattr(view_or_units, "pieces") else list(view_or_units)
+        out = []
+        by_hex = {}
+        for u in units:
+            by_hex.setdefault(u.hex, []).append(u)
+        for h, us in by_hex.items():
+            if len(us) > STACK_LIMIT:
+                out.append(f"{h}: {len(us)} units, stacking limit is {STACK_LIMIT} (3.1)")
+            sides = {u.side for u in us}
+            if len(sides) > 1:
+                out.append(f"{h}: both sides stacked ({', '.join(sorted(sides))}) - illegal (3.1)")
+        seen_formations = set()
+        for u in units:
+            if u.formation is None:
+                out.append(f"{u.name} at {u.hex}: no deployment zone for this unit (4.0)")
+                continue
+            seen_formations.add(u.formation)
+            allowed = self.valid_hexes(u.formation)
+            if u.hex not in allowed:
+                out.append(f"{u.name} at {u.hex}: outside {u.formation}'s deployment zone "
+                           f"(4.0): allowed {sorted(allowed)}"[:240])
+        for f in seen_formations:
+            z = self.zones.get(f) or {}
+            here = [u for u in units if u.formation == f]
+            for h, need in self.required(f).items():
+                have = sum(1 for u in here if u.hex == h)
+                if have < need:
+                    kind = "area hex must contain at least one unit" if h in z.get("area", []) \
+                        else "deployment hex needs 1-2 units"
+                    out.append(f"{f}: {h} has {have} unit(s), {kind} (4.0)")
+                if h in z.get("hex", []) and have > 2:
+                    out.append(f"{f}: {h} has {have} units, a deployment hex takes at most 2 (4.0)")
+            hq_hex = z.get("hq")
+            hqs = [u for u in here if u.kind == "hq"]
+            if hq_hex and hqs and hqs[0].hex != hq_hex:
+                out.append(f"{f}: HQ is at {hqs[0].hex}, its deployment hex is {hq_hex} (4.0 #4)")
+        return out
+
+    # -- solving
+    def solve(self, view_or_units):
+        """
+        Legal start position: satisfies every zone minimum, the 2-unit stacking limit, and
+        keeps units on their own side. Returns {unit id: hex}. Greedy: required hexes first
+        (scarcest first), then fill remaining capacity, preferring hexes a unit already
+        occupies so the fewest pieces move.
+        """
+        units = self.build(view_or_units) if hasattr(view_or_units, "pieces") else list(view_or_units)
+        plan = {}
+        occupied = {}
+        by_formation = {}
+        for u in units:
+            by_formation.setdefault(u.formation, []).append(u)
+
+        for f in sorted(by_formation, key=lambda x: (x is None, x)):
+            group = by_formation[f]
+            if f is None:
+                continue
+            z = self.zones[f]
+            # the HQ's deployment hex holds the HQ, not spare combat units, unless that hex
+            # is also part of the formation's area/range/hex zones
+            zone_hexes = set(z["area"]) | set(z["range"]) | set(z["hex"])
+            capacity = {h: 2 for h in zone_hexes}
+            req = self.required(f)
+            hq_hex = z.get("hq")
+            unplaced = []
+            for u in group:
+                if u.kind == "hq" and hq_hex:
+                    plan[u.id] = hq_hex
+                    occupied[hq_hex] = occupied.get(hq_hex, 0) + 1
+                else:
+                    unplaced.append(u)
+            # required hexes, scarcest first (fewest legal units for them)
+            for h in sorted(req, key=lambda x: (x == hq_hex, x)):
+                need = req[h]
+                here = [u for u in unplaced if u.hex == h]
+                for u in here[:need]:
+                    plan[u.id] = h
+                    occupied[h] = occupied.get(h, 0) + 1
+                    unplaced.remove(u)
+                if req[h] - len([u for u in here[:need]]) > 0:
+                    missing = req[h] - len([u for u in here[:need]])
+                    for u in list(unplaced):
+                        if missing <= 0 or occupied.get(h, 0) >= 2:
+                            break
+                        plan[u.id] = h
+                        occupied[h] = occupied.get(h, 0) + 1
+                        unplaced.remove(u)
+                        missing -= 1
+            # everything else: keep the current hex if legal, else any hex with room
+            for u in list(unplaced):
+                if u.hex in capacity and occupied.get(u.hex, 0) < 2:
+                    plan[u.id] = u.hex
+                    occupied[u.hex] = occupied.get(u.hex, 0) + 1
+                    unplaced.remove(u)
+            for u in list(unplaced):
+                for h in sorted(capacity):
+                    if occupied.get(h, 0) < 2:
+                        plan[u.id] = h
+                        occupied[h] = occupied.get(h, 0) + 1
+                        unplaced.remove(u)
+                        break
+            if unplaced:
+                raise ValueError(f"{f}: no legal deployment hex left for "
+                                 f"{[u.name for u in unplaced]} (4.0)")
+        return plan
+
+    def moves(self, units, plan):
+        """Only the moves that actually change a hex, as [(unit, from, to)]."""
+        out = []
+        for u in units:
+            if u.id in plan and plan[u.id] != u.hex:
+                out.append((u, u.hex, plan[u.id]))
+        return out
+
+    def apply(self, game, plan, force=False):
+        """
+        Execute a solved deployment. Refreshes the view between moves so the stacking guard
+        in Leningrad.move() sees reality rather than a stale snapshot.
+        """
+        moved = []
+        by_id = {p.id: p for p in game.view().pieces}
+        for uid, hexname in plan.items():
+            p = by_id.get(uid)
+            if p is None or p.hex == hexname:
+                continue
+            game.move(p, hexname, force=force)
+            moved.append((p.label, p.hex, hexname))
+            by_id = {q.id: q for q in game.view().pieces}
+        return moved
+
+
+def check_control_levels(view):
+    """
+    The raw _Level of every control marker. The module ships them inactive (-1) and expects a
+    player to flip them by hand, so they cannot be trusted as a control map until a game has
+    been played into; rules 3.4 (initial_control) is the reliable starting point.
+    """
+    out = {}
+    for p in view.pieces:
+        if p.kind == "control" and p.hex:
+            raw = (p.raw or {}).get("properties", {}).get("_Level")
+            try:
+                out[p.hex] = int(raw)
+            except (TypeError, ValueError):
+                out[p.hex] = None
+    return out
+
+# ================================================================== 3.4 / 16.1 map edge
+def map_edge_hexes(view):
+    """In-play land hexes on the boundary of the play area, i.e. the printed map edge."""
+    hm = view.game.hexmap
+    out = set()
+    for h in hm.pos:
+        if not hm.in_play(h) or hm.is_water(h):
+            continue
+        if any((n not in hm.pos) or (not hm.in_play(n)) for n in hm.neighbours(h)):
+            out.add(h)
+    return out
+
+
+def _traced_to_edge(self, hexname):
+    """
+    Rule 16.1: a valid LOC to the friendly map edge. Every Axis LOC begins at an Axis supply
+    source, and those are printed on the map edge (selftest asserts it), so tracing to a
+    source is tracing to the edge.
+    """
+    return self.traced(hexname)
+
+
+Supply.traced_to_edge = _traced_to_edge
+
+
+# ================================================================== 14.0 fortresses
+FORTRESS_STEPS_PER_CHECK = {"Leningrad": 1, "Kiev": 1, "campaign": 2,   # 14.1(3)/18.1/18.3
+                           "Smolensk": 0, "Smolensk-short": 0}
+FORTRESS_MAX_HEXES = {"Leningrad": 3, "Kiev": 3, "campaign": 6,          # 14.0/18.1/18.3
+                      "Smolensk": 0, "Smolensk-short": 0}
+MAX_FORTRESS_STEPS_PER_HEX = 2                                 # 14.1(6)
+
+
+def fortress_steps(piece):
+    """A marker on its +1 side is one step, on its +2 side two (14.1 #4/#5)."""
+    return 2 if piece.flipped else 1
+
+
+def fortress_steps_at(view, hexname):
+    return sum(fortress_steps(p) for p in view.pieces
+               if p.kind == "fort" and p.hex == hexname)
+
+
+def fortress_defense(view, hexname):
+    """14.2: each step of a fortress marker has a defence strength of 1."""
+    return fortress_steps_at(view, hexname)
+
+
+def fortresses_on_map(view):
+    return {p.hex for p in view.pieces if p.kind == "fort" and p.hex}
+
+
+def can_build_fortress(view, hexname, scenario="Leningrad"):
+    """14.1: a friendly major city that can trace an LOC, never adjacent to an enemy unit."""
+    hm = view.game.hexmap
+    if control_of(view, hexname) != "Soviet":
+        return False
+    if hm.terrain_of(hexname) != "major_city":
+        return False
+    if any(p.hex in hm.neighbours(hexname) for p in view.units("Axis", "map")):
+        return False
+    if not Supply(view, "Soviet").traced(hexname):
+        return False
+    if fortress_steps_at(view, hexname) >= MAX_FORTRESS_STEPS_PER_HEX:
+        return False
+    return True
+
+
+def fortress_build_options(view, scenario="Leningrad"):
+    """Legal hexes for the next fortress step, hexes already fortified first."""
+    return sorted((h for h in view.major_city_hexes() if can_build_fortress(view, h, scenario)),
+                  key=lambda h: -fortress_steps_at(view, h))
+
+
+# ================================================================== 16.2 Stand Fast
+def stand_fast_hexes(view):
+    return [p.hex for p in view.pieces if p.kind == "standfast" and p.hex]
+
+
+def can_remove_stand_fast(view, hexname):
+    """16.2: from turn 6, one marker per map per Supply Check, from a Soviet-controlled major
+    city that can trace an LOC."""
+    if (view.turn() or 1) < 6:
+        return False
+    if control_of(view, hexname) != "Soviet":
+        return False
+    return Supply(view, "Soviet").traced(hexname)
+
+
+# ================================================================== 11.2 / 8.3 / 17.1
+def can_voluntarily_remove(view, unit):
+    """11.2: the Axis may pull a unit off the map into its Available box if it has an LOC."""
+    return bool(unit.hex) and unit.side == "Axis" and Supply(view, "Axis").traced(unit.hex)
+
+
+def unit_nationality(piece):
+    """8.3: only Germans and Soviets are on the Leningrad map; Rumanians appear in the
+    campaign and are recognised by their R / RUM unit-id prefix."""
+    if piece.side == "Axis":
+        label = (piece.label or "")
+        if label.startswith("RUM") or (label.startswith("R") and label[1:2].isdigit()):
+            return "Rumanian"
+        return "German"
+    return "Soviet"
+
+
+def hq_can_activate(hq, unit):
+    """8.3: an Axis HQ may activate only units of its own nationality."""
+    if hq.side != "Axis":
+        return True
+    return unit_nationality(hq) == unit_nationality(unit)
+
+
+SCENARIO_LINES = {
+    # scenario: (Axis VP needed, last turn)   -- 18.1 / 18.2 / 18.3 / 16.4
+    "Leningrad":      (54, 9),      # 18.1
+    "Smolensk-short": (60, 6),      # 18.2 short game
+    "Smolensk":       (85, 9),      # 18.2 full game
+    "Kiev":           (52, 9),      # 18.3
+    "campaign":       (191, 9),     # 16.4
+}
+
+
+def vp_target(scenario="Leningrad"):
+    """18.1 / 18.2 / 18.3 / 16.4: every scenario has its own win line."""
+    if scenario not in SCENARIO_LINES:
+        raise KeyError(f"no VP line recorded for {scenario!r}; known: {sorted(SCENARIO_LINES)}")
+    return SCENARIO_LINES[scenario][0]
+
+
+def last_turn(scenario="Leningrad"):
+    """The turn whose Supply Check ends the game."""
+    return SCENARIO_LINES[scenario][1]
+
+
+def rules_version():
+    """
+    Fingerprint of every rules-bearing file. Training records it and playoff refuses weights
+    from a different fingerprint, because a weight vector learned under different rules is not
+    comparable - and a rule fix mid-run silently invalidates the whole run.
+    """
+    import hashlib
+    import os
+    here = os.path.dirname(os.path.abspath(__file__))
+    files = [os.path.join(here, n) for n in
+             ("ava_engine.py", "ava_leningrad.py", "ava_sim.py", "ava_ai.py")]
+    data = os.path.join(os.path.dirname(here), "data")
+    files += sorted(os.path.join(data, n) for n in os.listdir(data) if n.endswith(".csv"))
+    h = hashlib.sha256()
+    for path in files:
+        with open(path, "rb") as f:
+            h.update(os.path.basename(path).encode())
+            h.update(f.read())
+    return h.hexdigest()[:16]

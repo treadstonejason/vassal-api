@@ -1,0 +1,3633 @@
+Leningrad game started (Solo seat so the AI can move its side); you are Soviet
+configured: human=Soviet, ai=['Axis']
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis deployed, 23 units placed
+re-seated as Solo; you are Axis
+configured: human=Axis, ai=['Soviet']
+legal options for Axis: 1
+  draw_chit
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis deployed, 23 units placed
+configured: human=Axis, ai=['Soviet']
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+Leningrad game started (Solo seat so the AI can move its side); you are Axis
+configured: human=Axis, ai=['Soviet']
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+selection (6.2): Axis 4, Soviet 2, cup 6
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: Manstein chit
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+guard: stacking violation at 0225 reverted (18A HQ, 3.1)
+guard: stacking violation at 0226 reverted (18A1, 3.1)
+selection (6.2): Axis 4, Soviet 2, cup 6
+configured: human=Axis, ai=['Soviet']
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+could not hold Manstein: [404] Location 'LeninGerU' not found on map 'Activations'.
+selection (6.2): Axis {'cup': 3, 'held': 0}, Soviet {'cup': 2, 'held': 0}, cup 5
+chit drawn: 11A chit
+7.3: 11A chit returned to the cup
+7.3: playing Manstein - activate the German 4PzG HQ
+configured: human=Axis, ai=['Soviet']
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+7.3: Supply Check Chit returned to the cup
+7.3: playing Manstein - activate the German 4PzG HQ
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+setup (4.0 #2): Soviet deployed, 0 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: YOU conduct the surprise attack now - activate every Panzergruppe HQ on the map, resolve one combat segment (no movement), rivers are ignored. Options lists the legal surprise attacks. Press Next when done.
+legal options for Axis: 1
+  draw_chit
+setup (4.0 #2): Soviet deployed, 0 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: YOU conduct the surprise attack now - activate every Panzergruppe HQ on the map, resolve one combat segment (no movement), rivers are ignored. Options lists the legal surprise attacks. Press Next when done.
+setup (4.0 #2): Soviet deployed, 0 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: YOU conduct the surprise attack now - only Panzergruppe (4PzG) units may attack, one combat segment, no movement, rivers ignored. Right-click a Panzer stack (or press Fight) to pick an attack. Press Next again when you are done with the surprise attack.
+chit drawn: Supply Check Chit
+setup (4.0 #2): Soviet deployed, 0 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you.
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you.
+attacks request map=Maps x=516.0 y=2288.0 -> hex 0729, 3 attack(s)
+attacks request map=Maps x=678.0 y=3042.0 -> hex 1035, 0 attack(s)
+attacks request map=Maps x=678.0 y=3025.0 -> hex 1035, 0 attack(s)
+attacks request map=Maps x=645.0 y=3002.0 -> hex 0835, 0 attack(s)
+attacks request map=Maps x=642.0 y=3002.0 -> hex 0835, 0 attack(s)
+attacks request map=Maps x=310.0 y=2249.0 -> hex 0429, 0 attack(s)
+attacks request map=Maps x=379.0 y=2210.0 -> hex 0528, 2 attack(s)
+attacks request map=Maps x=310.0 y=2171.0 -> hex 0428, 2 attack(s)
+attacks request map=Maps x=447.0 y=2249.0 -> hex 0629, 2 attack(s)
+attacks request map=Maps x=516.0 y=2288.0 -> hex 0729, 3 attack(s)
+attacks request map=Maps x=710.0 y=2950.0 -> hex 1035, 0 attack(s)
+attacks request map=Maps x=685.0 y=3021.0 -> hex 1035, 0 attack(s)
+attacks request map=Maps x=516.0 y=2288.0 -> hex 0729, 3 attack(s)
+attacks request map=Maps x=722.0 y=2717.0 -> hex 1035, 0 attack(s)
+15.1: no attacks from 1035. Panzergruppe hexes that can attack right now: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+attacks request map=Maps x=447.0 y=2171.0 -> hex 0628, 0 attack(s)
+15.1: no attacks from 0628. Panzergruppe hexes that can attack right now: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+attacks request map=Maps x=379.0 y=2132.0 -> hex 0527, 0 attack(s)
+15.1: no attacks from 0527. Panzergruppe hexes that can attack right now: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+attacks request map=Maps x=516.0 y=2210.0 -> hex 0728, 0 attack(s)
+15.1: no attacks from 0728. Panzergruppe hexes that can attack right now: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+attacks request map=Maps x=584.0 y=2327.0 -> hex 0830, 0 attack(s)
+15.1: no attacks from 0830. Panzergruppe hexes that can attack right now: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+attacks request map=Maps x=447.0 y=2171.0 -> hex 0628, 1 attack(s)
+attacks request map=Maps x=379.0 y=2132.0 -> hex 0527, 1 attack(s)
+attacks request map=Maps x=516.0 y=2210.0 -> hex 0728, 1 attack(s)
+attacks request map=Maps x=584.0 y=2327.0 -> hex 0830, 1 attack(s)
+attacks request map=Maps x=310.0 y=2093.0 -> hex 0427, 1 attack(s)
+attacks request map=Maps x=516.0 y=2210.0 -> hex 0728, 1 attack(s)
+attacks request map=Maps x=447.0 y=2249.0 -> hex 0629, 2 attack(s)
+attacks request map=Maps x=447.0 y=2249.0 -> hex 0629, 2 attack(s)
+attacks request map=Maps x=447.0 y=2249.0 -> hex 0629, 2 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+15.1: 4PzG HQ cannot attack right now. Panzer stacks with attacks: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+click map=Maps x=310.0 y=2249.0 -> unit 4PzG HQ (attacker), 0 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=310.0 y=2171.0 -> unit 4Pz290 (attacker), 2 attack(s)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+click map=Maps x=447.0 y=2249.0 -> unit 4PzTot (attacker), 2 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+click map=Maps x=447.0 y=2249.0 -> unit 4PzTot (attacker), 2 attack(s)
+click map=Maps x=447.0 y=2249.0 -> unit 4PzTot (attacker), 2 attack(s)
+click map=Maps x=516.0 y=2210.0 -> unit 11A2T (target), 1 attack(s)
+click map=Maps x=516.0 y=2210.0 -> unit 11A2T (target), 1 attack(s)
+combat 0728: 30 vs 4 on 6-1, die 5 -> 1RR
+  11A2T retreats to 0627
+  11A128 retreats to 0726
+click map=Maps x=447.0 y=2249.0 -> unit 4PzTot (attacker), 1 attack(s)
+click map=Maps x=447.0 y=2249.0 -> unit 4PzTot (attacker), 1 attack(s)
+click map=Maps x=447.0 y=2249.0 -> unit 4PzTot (attacker), 1 attack(s)
+click map=Maps x=584.0 y=2327.0 -> unit 11A5 (attacker), 0 attack(s)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 2 attack(s)
+click map=Maps x=310.0 y=2171.0 -> unit 4Pz290 (attacker), 2 attack(s)
+click map=Maps x=310.0 y=2171.0 -> unit 4Pz290 (attacker), 2 attack(s)
+click map=Maps x=310.0 y=2171.0 -> unit 4Pz290 (attacker), 2 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 2 attack(s)
+click map=Maps x=379.0 y=2132.0 -> unit 8A90 (target), 1 attack(s)
+combat 0527: 13 vs 2 on 6-1, die 3 -> RR
+  8A90 retreats to 0525
+10.7: 0527 is empty - you may advance (4Pz290, 4Pz3M, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0527'.
+click map=Maps x=310.0 y=2171.0 -> unit 4Pz290 (attacker), 1 attack(s)
+click map=Maps x=379.0 y=2132.0 -> unit 4Pz269 (attacker), 3 attack(s)
+click map=Maps x=310.0 y=2171.0 -> unit 4Pz290 (attacker), 1 attack(s)
+click map=Maps x=379.0 y=2210.0 -> unit 4Pz36M (attacker), 1 attack(s)
+click map=Maps x=379.0 y=2132.0 -> unit 4Pz269 (attacker), 3 attack(s)
+click map=Maps x=379.0 y=2132.0 -> unit 4Pz269 (attacker), 3 attack(s)
+click map=Maps x=447.0 y=2015.0 -> unit 4Pz36M (attacker), 3 attack(s)
+guard: reverted 4Pz6Pz 0728 -> 0729 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz6Pz 0728 -> 0828 (units may only move in their own activation, 9.0)
+=== autoplay: I am playing both sides; watch the board ===
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis deployed, 23 units placed
+combat 0527: 26 vs 2 on 10+, die 3 -> 2RR
+  8A90 retreats to 0525
+10.7: 0527 is empty - you may advance (4Pz1Pz, 4Pz3M, 4Pz6Pz, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0527'.
+combat 0728: 20 vs 4 on 4-1, die 2 -> R
+  11A2T retreats to 0727
+  11A128 retreats to 0828
+10.7: 0728 is empty - you may advance (4Pz8Pz, 4Pz269, 4PzTot, 4Pz290). Right-click an attacking unit and choose 'Advance into 0728'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+7.3: playing Manstein - activate the German 4PzG HQ
+activation for Axis failed: Axis is not AI-controlled
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+--- end phase: now turn 2 ---
+--- turn 3 ---
+--- end phase: now turn 3 ---
+--- turn 4 ---
+--- end phase: now turn 4 ---
+=== autoplay: I am playing both sides; watch the board ===
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis deployed, 23 units placed
+combat 0527: 26 vs 2 on 10+, die 5 -> 3RR
+  8A90 retreats to 0525
+10.7: 0527 is empty - you may advance (4Pz1Pz, 4Pz3M, 4Pz6Pz, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0527'.
+combat 0728: 20 vs 4 on 4-1, die 4 -> RR
+  11A2T retreats to 0627
+  11A128 retreats to 0726
+10.7: 0728 is empty - you may advance (4Pz8Pz, 4Pz269, 4PzTot, 4Pz290). Right-click an attacking unit and choose 'Advance into 0728'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+10.7: 4Pz8Pz advances into 0728
+10.7: 4Pz269 advances into 0728
+autoplay stopped: 0728 already holds 2 units (3.1)
+=== game over: Axis 16 VP (target 54) -> SOVIET WINS ===
+=== autoplay: I am playing both sides; watch the board ===
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis deployed, 23 units placed
+combat 0527: 26 vs 2 on 10+, die 3 -> 2RR
+  8A90 retreats to 0525
+10.7: 0527 is empty - you may advance (4Pz1Pz, 4Pz3M, 4Pz6Pz, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0527'.
+combat 0728: 20 vs 4 on 4-1, die 2 -> R
+  11A2T retreats to 0727
+  11A128 retreats to 0828
+10.7: 0728 is empty - you may advance (4Pz8Pz, 4Pz269, 4PzTot, 4Pz290). Right-click an attacking unit and choose 'Advance into 0728'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+10.7: 4Pz1Pz advances into 0527
+10.7 advance skipped: 'Controller' object has no attribute '_advance_candidates'
+10.7: 4Pz6Pz advances into 0527
+10.7 advance skipped: 'Controller' object has no attribute '_advance_candidates'
+10.7: 4Pz8Pz advances into 0728
+10.7: 4Pz269 advances into 0728
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+=== autoplay: I am playing both sides; watch the board ===
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis deployed, 23 units placed
+combat 0527: 26 vs 2 on 10+, die 2 -> 2RR
+  8A90 retreats to 0525
+10.7: 0527 is empty - you may advance (4Pz1Pz, 4Pz3M, 4Pz6Pz, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0527'.
+combat 0728: 20 vs 4 on 4-1, die 5 -> RR
+  11A2T retreats to 0627
+  11A128 retreats to 0726
+10.7: 0728 is empty - you may advance (4Pz8Pz, 4Pz269, 4PzTot, 4Pz290). Right-click an attacking unit and choose 'Advance into 0728'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+10.7: 4Pz1Pz advances into 0527
+10.7: mechanized - 4Pz1Pz may advance one more hex: 0428, 0526
+10.7: 4Pz3M advances into 0527
+10.7: mechanized - 4Pz3M may advance one more hex: 0428, 0526
+10.7: 4Pz8Pz advances into 0728
+10.7: 4Pz269 advances into 0728
+10.7: 4Pz1Pz advances into 0428
+10.7: 4Pz3M advances into 0428
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+--- end phase: now turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+--- end phase: now turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+--- end phase: now turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 2 units out of supply
+14.1 Soviet builds a fortress step in 1231
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 6 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+12.0 Axis places 2 reinforcement(s)
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+--- end phase: now turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 28 units out of supply
+14.1 Soviet builds a fortress step in 1231
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 6 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+12.0 Axis places 2 reinforcement(s)
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+--- end phase: now turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 28 units out of supply
+14.1 Soviet builds a fortress step in 1419
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 6 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+12.0 Axis places 2 reinforcement(s)
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+--- end phase: now turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 4 units out of supply
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 6 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+12.0 Axis places 1 reinforcement(s)
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+--- end phase: now turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 3 units out of supply
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 4 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+--- end phase: now turn 9 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 1 units out of supply
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+=== game over: Axis 5 VP (target 54) -> SOVIET WINS ===
+combat 0628: 24 vs 4 on 6-1, die 4 -> 1RR
+  8A67 retreats to 0526
+  8A90 retreats to 0626
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 2 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 1 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+combat 0628: 24 vs 4 on 6-1, die 5 -> 1RR
+  8A67 retreats to 0526
+  8A90 retreats to 0626
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 4 -> RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 5 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+10.7: 4Pz3M advances into 0628
+10.7: mechanized - 4Pz3M may advance one more hex: 0528, 0627, 0727
+10.7: 4Pz36M advances into 0628
+10.7: mechanized - 4Pz36M may advance one more hex: 0528, 0627, 0727
+10.7: 4Pz6Pz advances into 0830
+10.7: mechanized - 4Pz6Pz may advance one more hex: 0729, 0929
+10.7: 4Pz1Pz advances into 0830
+10.7: mechanized - 4Pz1Pz may advance one more hex: 0729, 0929
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 18A chit
+combat 0628: 24 vs 2 on 10+, die 3 -> 2RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 5 -> RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 5 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+10.7: 4Pz3M advances into 0628
+10.7: mechanized - 4Pz3M may advance one more hex: 0528, 0627, 0727
+10.7: 4Pz36M advances into 0628
+10.7: mechanized - 4Pz36M may advance one more hex: 0528, 0627, 0727
+10.7: 4Pz6Pz advances into 0830
+10.7: mechanized - 4Pz6Pz may advance one more hex: 0729, 0929
+10.7: 4Pz1Pz advances into 0830
+10.7: mechanized - 4Pz1Pz may advance one more hex: 0729, 0929
+10.7: 4Pz290 advances into 0427
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 18A chit
+combat 0427: 6 vs 3 on 2-1, die 3 -> -
+chit drawn: 16A chit
+combat 0728: 4.5 vs 2 on 1.5-1, die 3 -> -
+chit drawn: 4PzG chit
+combat 0728: 10 vs 2 on 4-1, die 1 -> -
+combat 0829: 8 vs 2 on 3-1, die 1 -> -
+--- turn 2 ---
+7.3: playing Manstein - activate the German 4PzG HQ
+combat 0728: 24 vs 2 on 9-1, die 6 -> 3RR
+  11A179 retreats to 0627
+10.7: 0728 is empty - you may advance (4PzTot, 4Pz8Pz, 4Pz3M, 4Pz36M, 16A12). Right-click an attacking unit and choose 'Advance into 0728'.
+10.7: 4PzTot advances into 0728
+combat 0831: 25 vs 4 on 6-1, die 3 -> RR
+  11A23 retreats to 0932
+  11A188 retreats to 1032
+10.7: 0831 is empty - you may advance (16A30, 16A32, 16A121, 4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0831'.
+10.7: 4Pz8Pz advances into 0728
+combat 0426: 15 vs 3 on 4-1, die 2 -> R
+  8A202 retreats to 0525
+10.7: 0426 is empty - you may advance (18A21, 18A58, 18A61, 18A217, 4Pz290). Right-click an attacking unit and choose 'Advance into 0426'.
+10.7: 16A30 advances into 0831
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+--- turn 4 ---
+--- turn 5 ---
+--- turn 6 ---
+--- turn 7 ---
+--- turn 8 ---
+--- turn 9 ---
+combat 0628: 24 vs 2 on 10+, die 4 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+10.7: 4Pz3M advances into 0628
+10.7: mechanized - 4Pz3M may advance one more hex: 0528, 0627, 0727
+combat 0830: 16 vs 4 on 4-1, die 6 -> 1RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+10.7: 4Pz6Pz advances into 0830
+10.7: mechanized - 4Pz6Pz may advance one more hex: 0729, 0929
+combat 0427: 3 vs 2 on 1.5-1, die 6 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+10.7: 4Pz290 advances into 0427
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+combat 0427: 7 vs 3 on 2-1, die 5 -> R
+  4Pz290 retreats to 0327
+10.7: 0427 is empty - you may advance (8A125, 8A202, 8A67, 8A10). Right-click an attacking unit and choose 'Advance into 0427'.
+10.7: 8A125 advances into 0427
+chit drawn: 18A chit
+combat 0427: 12 vs 2 on 6-1, die 5 -> 1RR
+  8A125 retreats to 0627
+10.7: 0427 is empty - you may advance (18A61, 18A217, 18A291, 4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+10.7: 18A61 advances into 0427
+combat 0627: 5 vs 0 on 10+, die 6 -> 4RR
+  8A125 retreats to 0525
+10.7: 0627 is empty - you may advance (4Pz3M). Right-click an attacking unit and choose 'Advance into 0627'.
+10.7: 4Pz3M advances into 0627
+10.7: mechanized - 4Pz3M may advance one more hex: 0527, 0626, 0628, 0726, 0727
+combat 0324: 12 vs 2 on 5-1, die 3 -> RR
+  8A28T retreats to 0322
+10.7: 0324 is empty - you may advance (18A1, 18A11, 18A21, 18A58). Right-click an attacking unit and choose 'Advance into 0324'.
+10.7: 18A1 advances into 0324
+chit drawn: 16A chit
+combat 0833: 9 vs 2 on 4-1, die 1 -> -
+combat 0831: 12 vs 4 on 3-1, die 4 -> R
+  11A23 retreats to 0931
+  11A188 retreats to 0931
+10.7: 0831 is empty - you may advance (16A12, 16A30, 16A32, 16A121). Right-click an attacking unit and choose 'Advance into 0831'.
+10.7: 16A12 advances into 0831
+chit drawn: 4PzG chit
+combat 0728: 27 vs 2 on 9-1, die 1 -> 1RR
+  11A179 retreats to 0627
+10.7: 0728 is empty - you may advance (4PzTot, 4Pz8Pz, 4Pz1Pz, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0728'.
+10.7: 4PzTot advances into 0728
+combat 0930: 11 vs 2 on 5-1, die 6 -> 1RR
+  11A184 retreats to 1032
+10.7: 0930 is empty - you may advance (4Pz6Pz, 16A12). Right-click an attacking unit and choose 'Advance into 0930'.
+10.7: 4Pz6Pz advances into 0930
+10.7: mechanized - 4Pz6Pz may advance one more hex: 0831, 1030, 1031
+combat 0526: 8 vs 3 on 2-1, die 2 -> -
+7.3: playing Manstein - activate the German 4PzG HQ
+combat 0829: 18.5 vs 3 on 5-1, die 2 -> R
+10.6(4): 11A84 takes a step loss for retreating through an EZOC
+  11A84 retreats to 0928
+10.7: 0829 is empty - you may advance (4Pz8Pz, 16A30, 18A291, 4PzTot). Right-click an attacking unit and choose 'Advance into 0829'.
+10.7: 4Pz8Pz advances into 0829
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0833: 6 vs 2 on 3-1, die 2 -> -
+chit drawn: 4PzG chit
+combat 0928: 17 vs 3 on 5-1, die 5 -> 1RR
+  11A5 retreats to 0827
+  11A84 retreats to 0926
+10.7: 0928 is empty - you may advance (4PzTot, 4Pz8Pz, 18A217). Right-click an attacking unit and choose 'Advance into 0928'.
+10.7: 4PzTot advances into 0928
+10.7: mechanized - 4PzTot may advance one more hex: 0828, 0829, 0927, 1028, 1029
+combat 0832: 12 vs 4 on 3-1, die 1 -> -
+combat 0426: 6 vs 3 on 1.5-1, die 6 -> R
+  8A202 retreats to 0425
+10.7: 0426 is empty - you may advance (18A21, 18A58). Right-click an attacking unit and choose 'Advance into 0426'.
+10.7: 18A21 advances into 0426
+7.3: playing Manstein - activate the German 4PzG HQ
+combat 0525: 3 vs 1 on 2-1, die 5 -> R
+  8A125 retreats to 0524
+10.7: 0525 is empty - you may advance (18A21). Right-click an attacking unit and choose 'Advance into 0525'.
+10.7: 18A21 advances into 0525
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+combat 0732: 6 vs 3 on 2-1, die 5 -> R
+  16A12 retreats to 0632
+10.7: 0732 is empty - you may advance (11A33, 11A126, 11A128). Right-click an attacking unit and choose 'Advance into 0732'.
+10.7: 11A33 advances into 0732
+chit drawn: 8A chit
+combat 0525: 6.5 vs 3 on 1.5-1, die 6 -> R
+10.6(4): 18A21 takes a step loss for retreating through an EZOC
+  18A21 retreats to 0426
+10.7: 0525 is empty - you may advance (8A23T, 8A202, 8A67, 8A10, 8A125). Right-click an attacking unit and choose 'Advance into 0525'.
+10.7: 8A23T advances into 0525
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0732: 4.5 vs 2 on 2-1, die 3 -> -
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+chit drawn: 27A chit
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 34A Chit
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+=== autoplay: I am playing both sides; watch the board ===
+combat 0628: 24 vs 2 on 10+, die 4 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 2 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 4 -> -
+--- surprise attack (15.1): 6 combats, no movement segment ---
+10.7: 4Pz3M advances into 0628
+10.7: mechanized - 4Pz3M may advance one more hex: 0528, 0627, 0727
+10.7: 4Pz36M advances into 0628
+10.7: mechanized - 4Pz36M may advance one more hex: 0528, 0627, 0727
+10.7: 4Pz6Pz advances into 0830
+10.7: mechanized - 4Pz6Pz may advance one more hex: 0729
+10.7: 4Pz1Pz advances into 0830
+10.7: mechanized - 4Pz1Pz may advance one more hex: 0729
+10.7: 4Pz3M advances into 0528
+10.7: 4Pz36M advances into 0528
+10.7: 4Pz6Pz advances into 0729
+10.7: 4Pz1Pz advances into 0729
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+--- end phase: now turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+--- end phase: now turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+--- end phase: now turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 1 units out of supply
+14.1 Soviet builds a fortress step in 1231
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 6 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+12.0 Axis places 2 reinforcement(s)
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+--- end phase: now turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 Supply Check chit drawn - both sides check supply
+11.1 supply check: Axis has 28 units out of supply
+14.1 Soviet builds a fortress step in 1231
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+12.0 Soviet places 6 reinforcement(s)
+chit drawn: 18A chit
+AI Axis: 18A activation done
+chit drawn: 16A chit
+AI Axis: 16A activation done
+chit drawn: 4PzG chit
+AI Axis: 4PzG activation done
+chit drawn: Axis Reinforcement chit
+12.0 Axis places 2 reinforcement(s)
+7.3: playing Manstein - activate the German 4PzG HQ
+AI Axis: Manstein activation done
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+--- end phase: now turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 24 vs 2 on 10+, die 5 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 2 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 5 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+guard: reverted 4PzG HQ 0429 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0433 -> 0533 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0533 -> 0633 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0733 -> 0633 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 6 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 6 -> 1RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 6 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+guard: reverted 4PzG HQ 0429 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0533 -> 0633 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0631: 12 vs 2 on 6-1, die 4 -> 1RR
+  34A HQ retreats to 0431
+10.7: 0631 is empty - you may advance (16A12, 16A30, 16A32, 16A121). Right-click an attacking unit and choose 'Advance into 0631'.
+10.7: 16A12 advances into 0631
+10.7: 16A30 advances into 0631
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+guard: reverted 4PzG HQ 0630 -> 0831 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0632: 18 vs 1 on 10+, die 4 -> 3RR
+  34A HQ retreats to 0533
+10.7: 0632 is empty - you may advance (16A32, 16A121, 16A122, 16A123, 16A12, 16A30). Right-click an attacking unit and choose 'Advance into 0632'.
+10.7: 16A32 advances into 0632
+10.7: 16A121 advances into 0632
+guard: reverted 16A32 0731 -> 0632 (units may only move in their own activation, 9.0)
+guard: reverted 16A121 0731 -> 0632 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0733 -> 0833 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 4PzG HQ 0630 -> 0831 (units may only move in their own activation, 9.0)
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0633: 8 vs 1 on 7-1, die 5 -> 2RR
+  34A HQ retreats to 0533
+10.7: 0633 is empty - you may advance (16A HQ, 16A122, 16A123, 16A126). Right-click an attacking unit and choose 'Advance into 0633'.
+10.7: 16A HQ advances into 0633
+10.7: 16A122 advances into 0633
+chit drawn: 4PzG chit
+combat 0533: 3 vs 1 on 3-1, die 6 -> RR
+  34A HQ retreats to 0333
+10.7: 0533 is empty - you may advance (16A122). Right-click an attacking unit and choose 'Advance into 0533'.
+10.7: 16A122 advances into 0533
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+guard: reverted 4PzG HQ 0730 -> 0831 (units may only move in their own activation, 9.0)
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+combat 0532: 8 vs 1 on 8-1, die 6 -> 3RR
+  loss on 34A HQ failed: [409] Menu command 'Send to Available Box' is currently disabled.
+10.6(4): 34A HQ takes a step loss for retreating through an EZOC
+  34A HQ retreats to 0333
+10.7: 0532 is empty - you may advance (16A HQ, 16A235, 16A122). Right-click an attacking unit and choose 'Advance into 0532'.
+10.7: 16A HQ advances into 0532
+10.7: 16A235 advances into 0532
+guard: reverted 16A HQ 0633 -> 0532 (units may only move in their own activation, 9.0)
+guard: reverted 16A235 0432 -> 0532 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4PzG HQ 0730 -> 0931 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0532: 8 vs 1 on 8-1, die 3 -> 1RR
+  loss on 34A HQ failed: [409] Menu command 'Send to Available Box' is currently disabled.
+10.6(4): 34A HQ takes a step loss for retreating through an EZOC
+  34A HQ retreats to 0333
+10.7: 0532 is empty - you may advance (16A HQ, 16A122, 16A235). Right-click an attacking unit and choose 'Advance into 0532'.
+10.7: 16A HQ advances into 0532
+10.7: 16A122 advances into 0532
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 4PzG HQ 0730 -> 0931 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 2 -> 1RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 3 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 5 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+guard: reverted 16A HQ 0332 -> 0433 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0433 -> 0533 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0631: 12 vs 1 on 10+, die 4 -> 3RR
+  34A HQ retreats to 0431
+10.7: 0631 is empty - you may advance (16A12, 16A30, 16A32, 16A121). Right-click an attacking unit and choose 'Advance into 0631'.
+10.7: 16A12 advances into 0631
+10.7: 16A30 advances into 0631
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0730 -> 0831 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 4PzG HQ 0730 -> 0931 (not your activation, 8.1)
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 4PzG HQ 0730 -> 0931 (units may only move in their own activation, 9.0)
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4Pz36M 0528 -> 0527 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 3 -> 2RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 1 -> -
+combat 0427: 3 vs 2 on 1.5-1, die 5 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+guard: reverted 16A235 0332 -> 0433 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+guard: reverted 4Pz36M 0528 -> 0527 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+combat 0630: 22 vs 1 on 9-1, die 5 -> 3RR
+  34A HQ placed in LeninSovU (10.8)
+10.6(4): 34A HQ takes a step loss for retreating through an EZOC
+  34A HQ retreats to 0431
+10.7: 0630 is empty - you may advance (4Pz6Pz, 4Pz1Pz, 16A12, 16A30). Right-click an attacking unit and choose 'Advance into 0630'.
+10.7: 4Pz6Pz advances into 0630
+10.7: 4Pz1Pz advances into 0630
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+guard: reverted 4PzG HQ 0528 -> 0527 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0527 -> 0526 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0733 -> 0633 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0527 -> 0526 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+guard: reverted 4PzG HQ 0527 -> 0526 (units may only move in their own activation, 9.0)
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4PzG HQ 0527 -> 0626 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 3 -> 2RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 2 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 4 -> -
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0433 -> 0533 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0433 -> 0533 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 5 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 6 -> 1RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 2 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0332 -> 0433 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+guard: reverted 4PzG HQ 0429 -> 0630 (not your activation, 8.1)
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+guard: reverted 4PzG HQ 0429 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 16A HQ 0533 -> 0633 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0429 -> 0630 (units may only move in their own activation, 9.0)
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 4 -> 2RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 2 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 1 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+guard: reverted 16A HQ 0332 -> 0433 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+guard: reverted 16A HQ 0433 -> 0533 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0633 -> 0733 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+guard: reverted 16A HQ 0733 -> 0633 (not your activation, 8.1)
+guard: reverted 4PzG HQ 0630 -> 0529 (not your activation, 8.1)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 6 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 6 -> 1RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 1 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0433 -> 0533 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+guard: reverted 16A235 0332 -> 0433 (units may only move in their own activation, 9.0)
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0733 -> 0633 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+guard: reverted 16A HQ 0633 -> 0733 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 24 vs 2 on 10+, die 6 -> 4RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 4 -> RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 2 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+guard: reverted 4Pz3M 0429 -> 0528 (units may only move in their own activation, 9.0)
+setup (4.0 #2): Soviet deployed, 1 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 19 vs 2 on 9-1, die 2 -> 1RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 3 -> R
+  11A5 retreats to 0929
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 1 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0332 -> 0433
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0429 -> 0529
+guard: reverted 16A HQ 0332 -> 0433 (not your activation, 8.1)
+guard: reverted 4PzG HQ 0429 -> 0529 (not your activation, 8.1)
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0429 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 2 ---
+guard: reverted 4PzG HQ 0429 -> 0529 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0332 -> 0433
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0429 -> 0529
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+guard: reverted 4PzG HQ 0429 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0433 -> 0533
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0429 -> 0529
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0533 -> 0633
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0533 -> 0633 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4Pz269 0429 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0533 -> 0633
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+guard: reverted 16A HQ 0533 -> 0633 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0533 -> 0633
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 251 0233 -> 0331 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0633 -> 0733
+guard: reverted 16A HQ 0633 -> 0733 (units may only move in their own activation, 9.0)
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 16A235 0332 -> 0433
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+guard: reverted 16A235 0332 -> 0433 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0633 -> 0733
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 24 vs 2 on 10+, die 5 -> 3RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 1 -> -
+combat 0427: 3 vs 2 on 1.5-1, die 6 -> R
+  8A10 retreats to 0526
+10.7: 0427 is empty - you may advance (4Pz290). Right-click an attacking unit and choose 'Advance into 0427'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0332 -> 0433
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0429 -> 0529
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 16A HQ 0332 -> 0433 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0429 -> 0630 (units may only move in their own activation, 9.0)
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0332 -> 0433
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0429 -> 0529
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4Pz269 0429 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+guard: reverted 4Pz269 0429 -> 0529 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0433 -> 0533
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0533 -> 0633
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+guard: reverted 16A HQ 0533 -> 0633 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0533 -> 0633
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 16A235 0332 -> 0433
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+guard: reverted 16A235 0332 -> 0433 (units may only move in their own activation, 9.0)
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0633 -> 0733
+guard: reverted 16A HQ 0633 -> 0733 (units may only move in their own activation, 9.0)
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0126 -> 0226
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0633 -> 0733
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0529 -> 0630
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 254 0327 -> 0331 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+chit drawn: Supply Check Chit
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+MOVE-DEBUG 18A HQ 0226 -> 0126
+chit drawn: 16A chit
+MOVE-DEBUG 16A HQ 0733 -> 0633
+chit drawn: 4PzG chit
+MOVE-DEBUG 4PzG HQ 0630 -> 0529
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+MOVE-DEBUG 4Pz3M 0528 -> 0628
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+guard: reverted 4Pz3M 0528 -> 0628 (units may only move in their own activation, 9.0)
+click map=Maps x=516.0 y=2288.0 -> unit 4Pz6Pz (attacker), 3 attack(s)
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: 0428 (2), 0528 (2), 0629 (2), 0729 (3)
+combat 0628: 24 vs 2 on 10+, die 3 -> 2RR
+  8A67 retreats to 0526
+10.7: 0628 is empty - you may advance (4Pz3M, 4Pz36M, 4PzTot, 4Pz8Pz). Right-click an attacking unit and choose 'Advance into 0628'.
+combat 0830: 16 vs 4 on 4-1, die 4 -> RR
+  11A5 retreats to 0928
+  11A184 retreats to 0930
+10.7: 0830 is empty - you may advance (4Pz6Pz, 4Pz1Pz). Right-click an attacking unit and choose 'Advance into 0830'.
+combat 0427: 3 vs 2 on 1.5-1, die 2 -> A1
+10.5: your attack cost 1 step loss(es). Right-click one of the attacking units and choose 'Take step loss'.
+--- surprise attack (15.1): 6 combats, no movement segment ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': 'exempt (15.1)'}
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+guard: reverted 4PzG HQ 0429 -> 0630 (not your activation, 8.1)
+--- turn 2 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 3, 'held': 0}, cup 7
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': 'exempt (15.1)'}
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 3 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 4, 'held': 0}, cup 8
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': 'exempt (15.1)'}
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 18A chit
+guard: reverted 18A HQ 0226 -> 0126 (units may only move in their own activation, 9.0)
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 4 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': [], 'fortress': '1231'}
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 5 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+guard: reverted 96 0133 -> 0329 (units may only move in their own activation, 9.0)
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': [], 'fortress': '1231'}
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 6 ---
+guard: reverted 4PzG HQ 0630 -> 0529 (units may only move in their own activation, 9.0)
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': [], 'fortress': '1419'}
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 7 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 5, 'held': 0}, cup 10
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': []}
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+guard: reverted 18A HQ 0126 -> 0226 (units may only move in their own activation, 9.0)
+guard: reverted 16A HQ 0733 -> 0633 (units may only move in their own activation, 9.0)
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 8 ---
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 4, 'held': 1}, Soviet {'cup': 6, 'held': 0}, cup 11
+guard: reverted 4PzG HQ 0529 -> 0630 (units may only move in their own activation, 9.0)
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': []}
+chit drawn: 23A chit
+AI Soviet: 23A activation done
+chit drawn: 27A chit
+AI Soviet: 27A activation done
+chit drawn: 11A chit
+AI Soviet: 11A activation done
+chit drawn: 8A chit
+AI Soviet: 8A activation done
+chit drawn: 34A Chit
+AI Soviet: 34A activation done
+chit drawn: Sov Reinforcement chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+chit drawn: Axis Reinforcement chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits
+--- turn 9 ---
+re-seated as Solo; you are Axis
+configured: human=Axis, ai=['Soviet']
+setup (4.0 #2): Soviet deployed, 32 units placed
+setup (4.0 #2): Axis is YOUR side - place your units in VASSAL, then press Next
+guard: reverted 16A235 0332 -> 0730 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz290 0429 -> 0729 (units may only move in their own activation, 9.0)
+15.1: only Panzergruppe (4PzG) units may attack - right-click a Panzer stack to pick its target yourself, OR press Next once more and the app will resolve the remaining surprise attacks for you. Attack hexes: none
+click map=Maps x=318.0 y=2252.0 -> unit 4PzG HQ (attacker), 0 attack(s)
+click map=Maps x=447.0 y=2171.0 -> unit 8A67 (target), 0 attack(s)
+guard: reverted 4Pz269 0429 -> 0629 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz3M 0429 -> 0629 (units may only move in their own activation, 9.0)
+guard: reverted 4PzTot 0429 -> 0629 (units may only move in their own activation, 9.0)
+guard: reverted 4Pz8Pz 0429 -> 0629 (units may only move in their own activation, 9.0)
+configured: human=Axis, ai=['Soviet']
+re-seated as Solo; you are Axis
+configured: human=Axis, ai=['Soviet']
+configured: human=Soviet, ai=['Axis']
+configured: human=Axis, ai=['Soviet']
+setup (4.0 #2): Soviet deployed, 32 units placed
+configured: human=Soviet, ai=['Axis']
+setup (4.0 #2): Axis deployed, 23 units placed
+combat 0527: 26 vs 2 on 10+, die 5 -> 3RR
+10.5: you must take 3 step loss(es) in 0527. Right-click one of your units there and choose 'Take step loss' - flip a full unit or eliminate a reduced one.
+  8A90 retreats to 0525
+10.7: 0527 is empty - you may advance (4Pz1Pz, 4Pz3M, 4Pz6Pz, 4Pz36M). Right-click an attacking unit and choose 'Advance into 0527'.
+combat 0728: 20 vs 4 on 4-1, die 1 -> -
+--- surprise attack (15.1): 6 combats, no movement segment ---
+guard: reverted 8A90 0527 -> 0525 (units may only move in their own activation, 9.0)
+configured: human=Axis, ai=['Soviet']
+6.3: Manstein selected - held in hand, not placed in the cup
+6.2: Supply Check chit placed in the cup
+selection (6.2): Axis {'cup': 3, 'held': 1}, Soviet {'cup': 2, 'held': 0}, cup 6
+chit drawn: Supply Check Chit
+11.0 supply check: {'Soviet': [], 'Axis': 'exempt (15.1)'}
+chit drawn: 11A chit
+chit drawn: 8A chit
+chit drawn: 18A chit
+chit drawn: 16A chit
+chit drawn: 4PzG chit
+7.3: playing Manstein - activate the German 4PzG HQ
+7.3: Manstein chit placed in the Used Axis Chits

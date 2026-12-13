@@ -1,0 +1,18 @@
+stale button presses drained
+ruleset d71d1a5948b8b3b0 | AI: ['Soviet']
+{
+ "gameStarted": true,
+ "turn": 4,
+ "currentChit": "Axis Reinforcement chit",
+ "currentChitSide": "Axis",
+ "nextDecision": "Axis",
+ "aiSides": [
+  "Soviet"
+ ],
+ "humanSide": "Axis",
+ "cup": 0,
+ "surpriseDone": false,
+ "guard": true,
+ "ruleset": "d71d1a5948b8b3b0"
+}
+control panel: http://127.0.0.1:8770/

@@ -47,7 +47,8 @@ def play_one(seed, axis_w, soviet_w, show=False):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--weights", default=os.path.join(HERE, "training", "weights_best.json"))
+    ap.add_argument("--weights", default=None,
+                    help="a weights JSON from train.py (default: the hand-set weights)")
     ap.add_argument("--games", type=int, default=10)
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--default", action="store_true", help="hand-set weights instead of trained")

@@ -911,6 +911,8 @@ class Controller:
         ctrl = self.st["control"]
         self._publish_control(v)
         changed = []
+        names = {p.hex: p.name.split(" Control")[0] for p in v.pieces
+                 if p.kind == "control" and p.hex and " Control" in (p.name or "")}
         for u in v.units(None, "map"):
             h = u.hex
             if not h or not (hm.is_city(h) or h in v.major_city_hexes() or hm.supply(h)):
@@ -918,11 +920,12 @@ class Controller:
             now = E.control_of(v, h)
             if now != u.side:
                 ctrl[h] = u.side
-                if h in v.major_city_hexes():
-                    changed.append(f"{h}")
+                self.game.control[h] = u.side
+                if h in v.major_city_hexes() and h not in [c[1] for c in changed]:
+                    changed.append((u.side, h, names.get(h, "")))
         self._publish_control(v)
-        if changed:
-            self.say(f"3.4: {', '.join(changed)} now controlled by the side that entered it.")
+        for side, h, name in changed:
+            self.say(f"3.4: the {side} now controls {name + ' ' if name else ''}({h}).")
 
     # ---------------------------------------------------------------- 11.0 supply
     def _supply_check(self):

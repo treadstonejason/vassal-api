@@ -24,6 +24,9 @@ DEFAULT_WEIGHTS = {
     "retreat_value": 0.6,  # how much forcing a retreat is worth
     "def_step_value": 1.0,  # how much an enemy step is worth
     "advance_bias": 0.5,    # reward for taking ground after a win
+    "oos_penalty": 8.0,     # cost of ending where no LOC can be traced (11.1: a step per check)
+    "hq_cover": 0.8,        # HQs: reward per friendly unit kept within command range (8.2)
+    "loc_clear": 1.5,       # Axis: bonus for attacking a unit that blocks the railroad LOC (3.3)
 }
 KEYS = sorted(DEFAULT_WEIGHTS)
 
@@ -98,9 +101,35 @@ class Policy:
             cache[key] = base
         enemy = E.enemy_of(side)
         enemy_hexes = [p.hex for p in view.units(enemy, "map") if p.hex]
+        # 3.3 / 11.1: where an LOC can be traced right now. The Axis only checks supply from
+        # turn 4 (15.1), so from turn 3 on it must not outrun its railroad + 6 hexes.
+        try:
+            turn = view.turn() or 1
+        except Exception:
+            turn = 1
+        check = True   # the Axis too, from turn 1: what outruns the railroad early is stranded by turn 4
+        sup = E.Supply(view, side) if check else None
+        # units an HQ should keep within its 4-hex command range (8.2)
+        friends = [p.hex for p in view.units(side, "map", kinds=("unit",)) if p.hex]
+        # 3.3: enemy units whose ZOC stops the Axis railroad trace - where it ends and why
+        blockers = set()
+        if side == "Axis":
+            try:
+                s2 = sup or E.Supply(view, side)
+                rail = s2._axis_rail_set()
+                front = {n for r in rail for n in hm.neighbours(r)
+                         if n not in rail and E._rail(hm, r, n)}
+                enemy_at = {p.hex for p in view.units(enemy, "map") if p.hex}
+                for n in front:
+                    for m in [n] + list(hm.neighbours(n)):
+                        if m in enemy_at:
+                            blockers.add(m)
+            except Exception:
+                blockers = set()
         return {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
                 "objective": base["objective"], "supply": base["supply"],
-                "ezoc": view.enemy_zoc(side)}
+                "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
+                "blockers": blockers}
 
     # ------------------------------------------------------------ move score
     def move_score(self, game, view, unit, hexname, f):
@@ -116,6 +145,12 @@ class Policy:
             score -= w["zoc_penalty"]
         score += w["threat"] * -f["enemy"].get(hexname, 40)
         score += w["supply"] * -f["supply"].get(hexname, 40)
+        loc = f.get("loc")
+        if loc is not None and not loc.traced(hexname):
+            score -= w.get("oos_penalty", 0)
+        if unit.kind == "hq" and f.get("friends"):
+            near = sum(1 for h in f["friends"] if hm.distance(h, hexname) <= E.COMMAND_RANGE_HEXES)
+            score += w.get("hq_cover", 0) * near
         if hexname == unit.hex:
             score += w["stay"]
         return score
@@ -173,6 +208,8 @@ class Policy:
             if combat.cancelled:
                 continue
             ev = self.attack_value(combat)
+            if target in f.get("blockers", ()):
+                ev += self.w.get("loc_clear", 0)
             if ev <= self.w["attack_threshold"]:
                 continue
             plans.append((ev, target, attackers))
@@ -202,7 +239,9 @@ class Policy:
             used_units.update(u.id for u in attackers)
             attacked.add(target)
             view = game.view()
-            self._advance(game, view, attackers, target, f)
+            # the fields (supply trace above all) must see the board after this combat: the
+            # vacated hex was enemy-held a moment ago and could never look supplied
+            self._advance(game, view, attackers, target, self._fields(game, view, side))
         return plans
 
     def _advance(self, game, view, attackers, target, f):

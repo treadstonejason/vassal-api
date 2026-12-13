@@ -7,3 +7,4 @@ python/training_log*.txt
 python/rules_coverage.json
 bridge/aibridge/
 build/
+dist/

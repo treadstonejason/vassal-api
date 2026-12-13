@@ -27,3 +27,10 @@ Caveat: `ava_ai_strong.py` / `tune_ai.py` / `eval_ai.py` were written against th
 `ava_control.py`. They import `Policy` and `dist_field` from `ava_ai`, which still exist on
 the main line, so they should mostly still work, but they have not been retested against the
 reworked director.
+
+## archives/
+
+- `AVA-AI-Bridge(1).zip` and `AVA-AI-Bridge-fixed.zip` - the old uploaded distribution packages that were sitting in the project root and existed nowhere else.
+- `pre-sync-manifest.csv` - SHA-256 of every file in the desktop folder before the GitHub sync.
+
+`GITHUB_SYNC_REPORT.md` and `sync-from-github.ps1` from the project root are also kept here; they were removed from the folder when it was cleaned down to repository content only.

@@ -406,7 +406,7 @@ class SimGame:
                 options = E.fortress_build_options(self.view(), self.scenario)
                 if not options:
                     break
-                self.build_fortress_step(options[0])
+                self.build_fortress_step(E.fortress_choice(self.view(), options))
         # 16.2: from turn 6 the Soviet may remove one Stand Fast marker per map per check
         if self.turn >= 6:
             for h in E.stand_fast_hexes(self.view()):

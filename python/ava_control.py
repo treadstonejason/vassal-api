@@ -1004,25 +1004,17 @@ class Controller:
         options = E.fortress_build_options(v)
         if not options:
             return
-        # flip an existing +1 marker first, else a new marker where the Axis is closest
-        existing = [p for p in v.pieces if p.kind == "fort" and p.hex in options and not p.flipped]
-        if existing:
-            self.game.flip(existing[0])
-            self.say(f"14.1: the Soviet strengthens the fortress in {existing[0].hex} to +2.")
+        target = E.fortress_choice(v, options)
+        existing = next((p for p in v.pieces if p.kind == "fort" and p.hex == target), None)
+        if existing is not None:
+            if not existing.flipped:
+                self.game.flip(existing)
+                self.say(f"14.1: the Soviet strengthens the fortress in {target} to +2.")
             return
         fort = next((p for p in v.pieces if p.kind == "fort" and not p.hex
                      and p.box in (A.AVAILABLE_BOX["Soviet"], None)), None)
         if fort is None:
             return
-        axis = [u.hex for u in v.units("Axis", "map") if u.hex]
-        hm = v.game.hexmap
-
-        def dist(h):
-            try:
-                return min(hm.distance(h, a) for a in axis) if axis else 0
-            except Exception:
-                return 0
-        target = sorted(options, key=dist)[0]
         try:
             self.game.move(fort, target, force=True)
             self.say(f"14.1: the Soviet builds a fortress (+1) in {target}.")

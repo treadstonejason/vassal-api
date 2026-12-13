@@ -1113,6 +1113,26 @@ def fortress_steps_at(view, hexname):
                if p.kind == "fort" and p.hex == hexname)
 
 
+def fortress_choice(view, options):
+    """
+    Where the Soviet builds its fortress step (14.1 / 18.1): strengthen an existing +1
+    marker first, else start one in the city the Axis is closest to. Used by both the live
+    game and the simulator, so the simulator plays against the same defence.
+    """
+    if not options:
+        return None
+    forts = {p.hex: p for p in view.pieces if p.kind == "fort" and p.hex}
+    plus_one = [h for h in options if h in forts and not forts[h].flipped]
+    if plus_one:
+        return sorted(plus_one)[0]
+    hm = view.game.hexmap
+    axis = [u.hex for u in view.units("Axis", "map") if u.hex]
+
+    def dist(h):
+        return min((hm.distance(h, a) for a in axis), default=0)
+    return sorted(options, key=lambda h: (dist(h), h))[0]
+
+
 def fortress_defense(view, hexname):
     """14.2: each step of a fortress marker has a defence strength of 1."""
     return fortress_steps_at(view, hexname)

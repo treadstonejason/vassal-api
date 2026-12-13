@@ -30,6 +30,7 @@ DEFAULT_WEIGHTS = {
     "stray": 0.0,           # cost of a unit ending out of every HQ's command range (8.2)
     "reinf_hq": 12.0,       # reinforcements: arrive within an HQ's command range (8.2/12.1)
     "hq_rescue": 0.6,       # HQs: close on strong units no HQ commands
+    "river_aware": 0,       # distances count an unbridged major river as a detour
     "hq_spread": 0.0,       # HQs: prefer units no other HQ reaches, and units in contact
     "loc_clear": 1.5,       # Axis: bonus for attacking a unit that blocks the railroad LOC (3.3)
     "capture": 5.0,         # value of emptying an enemy-held major city (16.1: 10 VP)
@@ -50,8 +51,51 @@ def _nb(hm):
     return cache
 
 
-def dist_field(hm, sources):
-    """Hex distance from a set of source hexes across passable terrain."""
+RIVER_DETOUR = 4      # an unbridged major river counts as this many extra hexes
+
+
+def _major_cut(hm):
+    """Hexsides across an unbridged major river (9.2: crossing takes a whole movement,
+    never from or into an enemy ZOC; 10.3: attacks across it are halved). Memoised."""
+    cache = getattr(hm, "_ava_cut", None)
+    if cache is None:
+        cache = set()
+        for h in hm.pos:
+            for n in hm.neighbours(h):
+                try:
+                    if E._river(hm, h, n) == "major" and not (E._road(hm, h, n) or E._rail(hm, h, n)):
+                        cache.add((h, n))
+                except Exception:
+                    pass
+        hm._ava_cut = cache
+    return cache
+
+
+def dist_field(hm, sources, rivers=True):
+    """
+    Distance from a set of source hexes across passable terrain. With rivers=True an
+    unbridged major river costs RIVER_DETOUR extra, so a unit on the far bank of the Daugava
+    no longer thinks it is next to Riga and looks for a bridge instead.
+    """
+    if rivers:
+        import heapq
+        nb = _nb(hm)
+        cut = _major_cut(hm)
+        dist = {s: 0 for s in sources if s in hm.pos}
+        pq = [(0, s) for s in dist]
+        heapq.heapify(pq)
+        while pq:
+            d, h = heapq.heappop(pq)
+            if d > dist.get(h, 1e9):
+                continue
+            for n in nb[h]:
+                if hm.is_water(n):
+                    continue
+                nd = d + 1 + (RIVER_DETOUR if (h, n) in cut else 0)
+                if nd < dist.get(n, 1e9):
+                    dist[n] = nd
+                    heapq.heappush(pq, (nd, n))
+        return dist
     nb = _nb(hm)
     dist = {s: 0 for s in sources if s in hm.pos}
     q = deque(dist)
@@ -106,8 +150,9 @@ class Policy:
                       [h for h in view.major_city_hexes() if ctrl.get(h) == "Soviet"]
             own_sources = [h for h in hm.pos
                            if hm.supply(h) == ("axis" if side == "Axis" else "soviet")]
-            base = {"objective": dist_field(hm, targets) if targets else {},
-                    "supply": dist_field(hm, own_sources) if own_sources else {}}
+            ra = bool(self.w.get("river_aware", 1))
+            base = {"objective": dist_field(hm, targets, ra) if targets else {},
+                    "supply": dist_field(hm, own_sources, ra) if own_sources else {}}
             cache[key] = base
         enemy = E.enemy_of(side)
         enemy_hexes = [p.hex for p in view.units(enemy, "map") if p.hex]
@@ -149,14 +194,15 @@ class Policy:
         lost = [p.hex for p in view.units(side, "map", kinds=("unit",))
                 if p.hex and (p.attack or 0) >= 5
                 and not any(hm.distance(q, p.hex) <= E.COMMAND_RANGE_HEXES for q in hq_hexes.values())]
-        lost_field = dist_field(hm, lost) if lost else {}
+        ra = bool(self.w.get("river_aware", 1))
+        lost_field = dist_field(hm, lost, ra) if lost else {}
         # enemy units behind the middle of our army: the rear half of the army hunts them
         sd = base["supply"]
         mine = sorted(sd.get(h, 99) for h in friends)
         median = mine[len(mine) // 2] if mine else 0
         stragglers = [h for h in enemy_hexes if sd.get(h, 99) < median]
-        hunt = dist_field(hm, stragglers) if stragglers else {}
-        return {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
+        hunt = dist_field(hm, stragglers, ra) if stragglers else {}
+        return {"enemy": dist_field(hm, enemy_hexes, ra) if enemy_hexes else {},
                 "objective": base["objective"], "supply": base["supply"],
                 "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
                 "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
@@ -278,7 +324,23 @@ class Policy:
         res = combat.results()
         if not res:
             return ev
-        p_vacate = sum(p for r, p in res.items() if E._decode_result(r)[1] > 0) if not combat.fortress else 0.0
+        if combat.fortress:
+            # 14.2: R/RR/xRR become step losses (fortress steps first, then the defenders) and
+            # nobody retreats; the hex empties only when every step is gone
+            try:
+                fsteps = E.fortress_steps_at(view, target)
+            except Exception:
+                fsteps = 1
+            total = fsteps + sum(1 if getattr(d, "flipped", False) else 2 for d in combat.defenders)
+            ev = 0.0
+            p_vacate = 0.0
+            for r, p in res.items():
+                st = E._fortress_steps(r)
+                ev += p * (w["def_step_value"] * min(st, total) - w["loss_weight"] * E.attacker_losses(r))
+                if st >= total:
+                    p_vacate += p
+        else:
+            p_vacate = sum(p for r, p in res.items() if E._decode_result(r)[1] > 0)
         hm = view.game.hexmap
         ctrl = getattr(view.game, "control", None) or {}
         if target in view.major_city_hexes() and E.control_of(view, target) != side:

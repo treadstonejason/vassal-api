@@ -26,6 +26,7 @@ DEFAULT_WEIGHTS = {
     "advance_bias": 0.5,    # reward for taking ground after a win
     "oos_penalty": 8.0,     # cost of ending where no LOC can be traced (11.1: a step per check)
     "hq_cover": 0.8,        # HQs: reward per friendly unit kept within command range (8.2)
+    "hq_punch": 1.0,        # HQs: weigh units by attack strength (stay with the panzers)
     "hq_spread": 0.0,       # HQs: prefer units no other HQ reaches, and units in contact
     "loc_clear": 1.5,       # Axis: bonus for attacking a unit that blocks the railroad LOC (3.3)
     "capture": 5.0,         # value of emptying an enemy-held major city (16.1: 10 VP)
@@ -117,6 +118,11 @@ class Policy:
         sup = E.Supply(view, side) if check else None
         # units an HQ should keep within its 4-hex command range (8.2)
         friends = [p.hex for p in view.units(side, "map", kinds=("unit",)) if p.hex]
+        # what each hex holds in attack strength: an HQ should stay with its striking power
+        punch = {}
+        for p in view.units(side, "map", kinds=("unit",)):
+            if p.hex:
+                punch[p.hex] = punch.get(p.hex, 0) + (p.attack or 0)
         # 3.3: enemy units whose ZOC stops the Axis railroad trace - where it ends and why
         blockers = set()
         if side == "Axis":
@@ -146,7 +152,7 @@ class Policy:
                 "objective": base["objective"], "supply": base["supply"],
                 "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
                 "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
-                "hunt": hunt, "median": median}
+                "hunt": hunt, "median": median, "punch": punch}
 
     # ------------------------------------------------------------ move score
     def move_score(self, game, view, unit, hexname, f):
@@ -177,12 +183,17 @@ class Policy:
             others = [h for i, h in (f.get("hqs") or {}).items() if i != unit.id]
             engaged = f.get("engaged") or set()
             cover = 0.0
-            for h in f["friends"]:
+            punch = f.get("punch") or {}
+            pw = w.get("hq_punch", 0.0)
+            for h in set(f["friends"]):
                 if hm.distance(h, hexname) > rng:
                     continue
                 alone = not any(hm.distance(o, h) <= rng for o in others)
                 spread = w.get("hq_spread", 1.0)
-                cover += (1.0 if alone else 1.0 - 0.65 * spread) * (1.0 + spread * (h in engaged))
+                n = f["friends"].count(h)
+                # each unit counts once, plus its attack strength when hq_punch is on
+                val = n * (1.0 - pw) + pw * punch.get(h, 0) / 3.0
+                cover += val * (1.0 if alone else 1.0 - 0.65 * spread) * (1.0 + spread * (h in engaged))
             score += w.get("hq_cover", 0) * cover
         if hexname == unit.hex:
             score += w["stay"]

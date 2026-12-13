@@ -27,6 +27,9 @@ DEFAULT_WEIGHTS = {
     "oos_penalty": 8.0,     # cost of ending where no LOC can be traced (11.1: a step per check)
     "hq_cover": 0.8,        # HQs: reward per friendly unit kept within command range (8.2)
     "hq_punch": 1.0,        # HQs: weigh units by attack strength (stay with the panzers)
+    "stray": 0.0,           # cost of a unit ending out of every HQ's command range (8.2)
+    "reinf_hq": 12.0,       # reinforcements: arrive within an HQ's command range (8.2/12.1)
+    "hq_rescue": 0.6,       # HQs: close on strong units no HQ commands
     "hq_spread": 0.0,       # HQs: prefer units no other HQ reaches, and units in contact
     "loc_clear": 1.5,       # Axis: bonus for attacking a unit that blocks the railroad LOC (3.3)
     "capture": 5.0,         # value of emptying an enemy-held major city (16.1: 10 VP)
@@ -142,6 +145,11 @@ class Policy:
         enemy_set = set(enemy_hexes)
         engaged = {h for h in friends if any(n in enemy_set for n in hm.neighbours(h))}
         hq_hexes = {p.id: p.hex for p in view.hqs(side, "map") if p.hex}
+        # strong units no HQ reaches: an HQ should go and pick them up
+        lost = [p.hex for p in view.units(side, "map", kinds=("unit",))
+                if p.hex and (p.attack or 0) >= 5
+                and not any(hm.distance(q, p.hex) <= E.COMMAND_RANGE_HEXES for q in hq_hexes.values())]
+        lost_field = dist_field(hm, lost) if lost else {}
         # enemy units behind the middle of our army: the rear half of the army hunts them
         sd = base["supply"]
         mine = sorted(sd.get(h, 99) for h in friends)
@@ -152,7 +160,7 @@ class Policy:
                 "objective": base["objective"], "supply": base["supply"],
                 "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
                 "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
-                "hunt": hunt, "median": median, "punch": punch}
+                "hunt": hunt, "median": median, "punch": punch, "lost": lost_field}
 
     # ------------------------------------------------------------ move score
     def move_score(self, game, view, unit, hexname, f):
@@ -171,6 +179,11 @@ class Policy:
         loc = f.get("loc")
         if loc is not None and not loc.traced(hexname):
             score -= w.get("oos_penalty", 0)
+        if unit.kind == "unit" and f.get("hqs") and w.get("stray", 0):
+            # 8.2: a unit that ends beyond every HQ's command range is never activated again
+            rng = E.COMMAND_RANGE_HEXES
+            if not any(hm.distance(h, hexname) <= rng for h in f["hqs"].values()):
+                score -= w["stray"] * (1.0 + (unit.attack or 0) / 4.0)
         if f.get("hunt") and unit.kind == "unit" and unit.hex \
                 and f["supply"].get(unit.hex, 99) <= f.get("median", 0):
             # a unit in the rear half of the army closes on the enemy left behind the front
@@ -195,6 +208,17 @@ class Policy:
                 val = n * (1.0 - pw) + pw * punch.get(h, 0) / 3.0
                 cover += val * (1.0 if alone else 1.0 - 0.65 * spread) * (1.0 + spread * (h in engaged))
             score += w.get("hq_cover", 0) * cover
+            if f.get("lost"):
+                score += w.get("hq_rescue", 0) * -f["lost"].get(hexname, 40)
+            if w.get("stray", 0):
+                # units only THIS HQ reaches now and would lose if it moved here
+                lost = 0.0
+                for h in set(f["friends"]):
+                    if not unit.hex or hm.distance(unit.hex, h) > rng or hm.distance(hexname, h) <= rng:
+                        continue
+                    if not any(hm.distance(o, h) <= rng for o in others):
+                        lost += f["friends"].count(h) + punch.get(h, 0) / 4.0
+                score -= w["stray"] * lost
         if hexname == unit.hex:
             score += w["stay"]
         return score
@@ -491,12 +515,20 @@ class Policy:
     # ------------------------------------------------------------ reinforcements
     def choose_reinforcement_hex(self, game, view, side, hexes, f=None):
         f = f or self._fields(game, view, side)
+        hm = view.game.hexmap
+        hqs = list((f.get("hqs") or {}).values())
+        rng = E.COMMAND_RANGE_HEXES
         best = None
         for h in hexes:
             if view.stack_room(h, side) <= 0:
                 continue
             s = (self.w["objective"] * -f["objective"].get(h, 40)
                  + self.w["supply"] * -f["supply"].get(h, 40))
+            # 8.2 / 12.1: a reinforcement placed beyond every HQ's command range is never
+            # activated - it just sits on the railroad for the rest of the game
+            if hqs:
+                d = min(hm.distance(q, h) for q in hqs)
+                s += self.w.get("reinf_hq", 0) * (1.0 if d <= rng else -0.25 * (d - rng))
             if best is None or s > best[0]:
                 best = (s, h)
         return best[1] if best else None

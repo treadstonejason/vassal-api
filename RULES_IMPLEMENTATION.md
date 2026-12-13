@@ -5,6 +5,27 @@ Legend: **✅** implemented · **⚠️** partial / approximation · **❌** not
 Files: `ava_leningrad.py` (library/data), `ava_engine.py` (rules engine), `ava_sim.py` (game loop),
 `ava_ai.py` (policy), bridge plugin (Java, unchanged).
 
+
+## Live play (ava_control.py) - what the game director now does
+
+Checked against all 16 rulebook pages, the Charts & Tables card (CRT) and the Leningrad Display
+(turn track), which the code's tables match exactly.
+
+| Rule | Live play now |
+|---|---|
+| 4.0(2) | Soviet deploys first; AI side solved and placed; the human side is placed legally, may be rearranged, and is validated before play goes on |
+| 5.0 / 7.1 | Selection, random draw from the cup (the deck top was not random), resolution, used box, End Phase; never skips or repeats a chit |
+| 5.0(5) / 18.1 | Axis units on the turn space entered go to Available; the three 3PzG units enter with the turn 7 Axis Reinforcements |
+| 6.2 / 18.1 | Turn-track chit counts; Reinforcements chit mandatory; one more Soviet army chit (34A/3SA/52A/54A) on each of turns 4-7 |
+| 6.3 / 7.3 | Manstein is held in hand (tracked in the game, not by box), offered as an interrupt after each Soviet draw, played before the End Phase if unused |
+| 18.1 Zhukov | Declared when an Axis unit reaches a hex next to Leningrad; from the next turn the Soviet Reinforcements chit is held and may interrupt; Manstein cannot cancel it |
+| 8.1-8.2 / 9.x | Human moves are checked against the activated units, movement allowance (TEC, ZOC, rivers, strategic movement) and stacking; movement ends at the first attack |
+| 10.x | Combat with the module's die; the human picks attacker step losses, advances and mechanized second hexes by right-click |
+| 11.0 / 15.1 / 14.1 / 16.2 | Supply check Soviet first, Axis exempt on turns 1-3, supply eliminations to the Eliminated box; one fortress step per check from turn 4 (max 3 hexes); one Stand Fast removal per check from turn 6 |
+| 3.4 / 16.x | City control follows the last unit in, so captured cities and breakthrough hexes score; the game ends after the turn 9 Supply Check with the 54 VP test |
+
+Still automatic for the human (no dialog yet): chit selection (6.1), supply-check fortress and Stand Fast choices for a human Soviet, and the defender's step-loss choice when the AI attacks (10.5) - the rules engine picks.
+
 ---
 
 ## 1.0 Introduction

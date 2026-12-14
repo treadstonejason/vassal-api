@@ -8,3 +8,4 @@ python/rules_coverage.json
 bridge/aibridge/
 build/
 dist/
+python/training_checkpoint.json

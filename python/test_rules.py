@@ -480,6 +480,47 @@ def more():
     ok("10.6 a retreat never crosses the red start line for a Soviet unit",
        all(not E._start_line(g7.hm, victim.hex, h) for h in rp["path"]))
 
+    # 10.6(3)/(7) and 2.1: hexes beyond the thick black border are "off the map", so a retreat
+    # never enters them. (A user saw a unit retreat across the border in a game played on the
+    # code before the rules audit, whose retreat check had no play-area test.)
+    g7b = SimGame(seed=35)
+    hm7 = g7b.hm
+
+    def off_map_land(h):
+        return [n for n in hm7.neighbours(h) if not hm7.in_play(n) and not hm7.is_water(n)]
+
+    def in_play_land(h):
+        return [n for n in hm7.neighbours(h) if hm7.in_play(n) and not hm7.is_water(n)]
+
+    border = [h for h in sorted(hm7.pos) if hm7.in_play(h) and not hm7.is_water(h) and off_map_land(h)]
+    mover = next(u for u in g7b.units_of("Axis") if u.kind == "unit")
+    home = mover.hex
+    left = []
+    for h in border:
+        if g7b.view().at(h):
+            continue
+        mover.hex = h
+        for k in (1, 2):
+            left += [(h, k, n) for n in E.retreat_plan(g7b.view(), mover, k)["path"]
+                     if not hm7.in_play(n)]
+    mover.hex = home
+    ok("10.6 a retreat from any border hex stays inside the play area",
+       len(border) > 50 and not left, (len(border), left[:3]))
+
+    # ... and a unit whose only open neighbours are off the map is destroyed (10.6(3)/(7)) -
+    # on the black border itself, not the paper's edge (row/column 00 lies beyond the print)
+    spot = next(h for h in border if 2 <= len(in_play_land(h)) <= 4 and not g7b.view().at(h)
+                and all("00" not in (n[:2], n[2:]) for n in off_map_land(h))
+                and not any(g7b.view().at(n) for n in in_play_land(h)))
+    blockers = [u for u in g7b.units_of("Soviet") if u.kind == "unit"][:len(in_play_land(spot))]
+    for u, n in zip(blockers, in_play_land(spot)):
+        u.hex = n
+    mover.hex = spot
+    trapped = [E.retreat_plan(g7b.view(), mover, k) for k in (1, 2)]
+    ok("10.6 a unit that could only retreat off the map is destroyed instead",
+       all(rp["eliminated"] and not rp["path"] for rp in trapped),
+       (spot, off_map_land(spot), [(rp["eliminated"], rp["path"]) for rp in trapped]))
+
     # 10.0 empty hexes cannot be attacked
     g8 = SimGame(seed=36)
     atk = next(u for u in g8.units_of("Axis") if u.kind == "unit")

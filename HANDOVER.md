@@ -43,13 +43,24 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json` |
-| Tests | `python/test_rules.py` (122), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (124), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **Retreat across the black border** (2026-12-14, desktop session; the user saw it in a
+  game): the game ran on code from before the rules audit, whose retreat check had no
+  play-area test - the audit (`d3d6928`) already fixed it. Checked again: the `in_play` marks
+  match the printed thick black border hex for hex, and every path that places a unit checks
+  the play area. Two new `test_rules.py` checks (now 124) that fail on the old code: no retreat
+  from any of the 104 border hexes leaves the play area, and a unit at 0533 whose only open
+  neighbours lie beyond the border is destroyed (10.6(3)/(7)). All suites pass (124 / 46 /
+  audit 8 games, 0 violations). Recorded in `RULES_AUDIT.md` ("Reported from play"). No engine
+  or data change, so the weights fingerprint is unchanged. Found on the way: supply lines are
+  traced outside the play area (section 7, item 3).
 
 * **HQs cannot be dragged during setup** (2026-12-14, desktop session; the user found it):
   in 4.0 setup the move guard let every drag through ("checked at Next"), so HQs could be
@@ -103,7 +114,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 122 rules tests
+python test_rules.py          # 124 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
@@ -182,12 +193,18 @@ lists every toolbar button without clicking one.
    model predate the rules audit (they still work, but were tuned on slightly wrong rules).
 2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
    opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
-3. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
+3. **Supply lines outside the play area** (3.3 + 2.1): `Supply.passable()` in `ava_engine.py`
+   does not check `hm.in_play()`, so an LOC can run round the outside of the black border (at
+   the start: Axis reach 27 off-map hexes, Soviet 508; `_dist_field` for retreat direction too).
+   All supply sources are inside the play area. Passed to the supply-fix session (branch
+   `supply-guard`, which owns `ava_engine.py` right now); see `RULES_AUDIT.md`.
+4. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
    terminal: `git pull`, `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`,
-   then F1 > "Codespaces: Rebuild Container"). After that it updates itself.
-4. The user's dad wants to play: add him as a collaborator on the repo (Settings >
+   then F1 > "Codespaces: Rebuild Container"). After that it updates itself. Until then it
+   runs code from before the rules audit (retreats could leave the play area there).
+5. The user's dad wants to play: add him as a collaborator on the repo (Settings >
    Collaborators), then he opens the Codespaces link from `web/README.md` with his own account.
-5. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
+6. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
    reports only start and end of a drag). Retreat paths are credited.
-6. Optional: rename the branch to `main` - then update the links in `README.md`,
+7. Optional: rename the branch to `main` - then update the links in `README.md`,
    `web/README.md`, `.devcontainer`, `launch/sync-from-github.ps1` and this file.

@@ -418,11 +418,29 @@ class Controller:
         return ""
 
     def _human_takes_losses(self, ids, steps, why):
-        """10.5: the owning player decides how to take step losses - one dialog per step."""
+        """10.5: the owning player decides how to take step losses - one dialog per step, but
+        only where there is a real choice (two or more units, and not every step is lost)."""
+        v = self.view()
+        units = [v.by_id[i] for i in ids if i in v.by_id and v.by_id[i].hex]
+
+        def steps_left(us):
+            return sum(1 if (u.flipped or (u.stats and not u.stats.get("has_reduced_side", True))) else 2
+                       for u in us)
+        if units and (len(units) == 1 or steps >= steps_left(units)):
+            for how, u in E.step_loss_plan(v, units, steps):
+                self.apply_loss(u, how)
+            self.say(f"10.5: {why} " + ("All units there are lost." if steps >= steps_left(units)
+                                       else f"{units[0].label} takes the loss."))
+            return
         for k in range(steps):
             v = self.view()
             units = [v.by_id[i] for i in ids if i in v.by_id and v.by_id[i].hex]
             if not units:
+                return
+            if len(units) == 1:
+                for how, u in E.step_loss_plan(v, units, steps - k):
+                    self.apply_loss(u, how)
+                self.say(f"10.5: {units[0].label} takes the remaining loss(es).")
                 return
             plan = E.step_loss_plan(v, units, 1)
             rec = plan[0][1] if plan else units[0]
@@ -775,7 +793,7 @@ class Controller:
                 left = [c for c in ARMY_CHOICE if c not in armies]
                 on_map = [c for c in left if v.hq(c) is not None and v.hq(c).hex]
                 rec = (on_map or left)[0]
-                if "Soviet" in self.human_sides():
+                if "Soviet" in self.human_sides() and len(left) > 1:
                     pick = self._ask(f"Turn {turn}: a new Soviet army chit",
                                      "18.1: from turn 4, each turn one more Soviet army chit of your "
                                      "choice becomes available for selection.",
@@ -843,8 +861,11 @@ class Controller:
             return {"ok": True, "selection": summary, "cup": cup}
 
     def _ask_chits(self, v, side, turn, pool, limit, recommended):
-        """6.1-6.3: the human picks this turn's chits; the AI's choice is pre-selected."""
+        """6.1-6.3: the human picks this turn's chits; the AI's choice is pre-selected. When
+        every available chit fits (turns 1-3), there is nothing to choose and nothing is asked."""
         n = min(limit, len(pool))
+        if len(pool) <= limit:
+            return list(pool)
         labels = []
         for code in pool:
             if code == "Manstein":

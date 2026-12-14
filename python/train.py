@@ -83,16 +83,35 @@ def main():
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--holdout", type=int, default=40, help="validation games at the end")
     ap.add_argument("--seed", type=int, default=7)
+    ap.add_argument("--resume", action="store_true",
+                    help="continue from training_checkpoint.json (same code fingerprint only)")
     a = ap.parse_args()
 
     rng = random.Random(a.seed)
     base = dict(DEFAULT_WEIGHTS)
     cur = {"Axis": dict(base), "Soviet": dict(base)}
+    ckpt_path = os.path.join(HERE, "training_checkpoint.json")
+    start_gen = 0
+    if a.resume and not os.path.exists(ckpt_path) and os.path.exists(WEIGHTS_FILE):
+        ckpt_path_in = WEIGHTS_FILE           # no checkpoint: start from the validated weights
+    else:
+        ckpt_path_in = ckpt_path
+    if a.resume and os.path.exists(ckpt_path_in):
+        with open(ckpt_path_in, encoding="utf-8") as f:
+            ck = json.load(f)
+        ck.setdefault("Axis", {})
+        ck.setdefault("Soviet", {})
+        if ck.get("fingerprint") == code_fingerprint():
+            cur = {s: {**base, **ck[s]} for s in ("Axis", "Soviet")}
+            start_gen = ck.get("generation", 0)
+            rng = random.Random(a.seed + start_gen)
+        else:
+            print("checkpoint is from different code - starting from the hand-set weights", flush=True)
     history = []
     t0 = time.time()
     deadline = t0 + a.minutes * 60
     log_path = os.path.join(HERE, "training_log.txt")
-    log = open(log_path, "w", encoding="utf-8")
+    log = open(log_path, "a" if a.resume else "w", encoding="utf-8")
 
     def say(text):
         print(text, flush=True)
@@ -101,7 +120,7 @@ def main():
 
     say(f"code fingerprint {code_fingerprint()}  trainable: {', '.join(TRAINABLE)}")
     with Pool(a.workers) as pool:
-        gen = 0
+        gen = start_gen
         while time.time() < deadline:
             gen += 1
             for side in ("Axis", "Soviet"):
@@ -126,6 +145,9 @@ def main():
                                 "best": round(best_s, 2), "accepted": accepted})
                 say(f"gen {gen:3d} {side:6s} incumbent {inc:+7.2f}  best {best_s:+7.2f}  "
                     f"{'ACCEPTED' if accepted else 'kept'}  {time.time() - t0:6.0f}s")
+                with open(ckpt_path, "w", encoding="utf-8") as f:      # resume point
+                    json.dump({"fingerprint": code_fingerprint(), "generation": gen,
+                               "Axis": cur["Axis"], "Soviet": cur["Soviet"]}, f, indent=1)
                 if time.time() >= deadline:
                     break
 

@@ -51,12 +51,22 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Ready line on every game** (2026-12-14, desktop session): `AI sidecar ready (<weights>,
+  <look-ahead>). You play X; the AI plays Y.` used to be posted only if a game was already open
+  when the sidecar started, so on a normal `AVA AI.bat` start it never appeared. Now
+  `_sync_state()` posts it (`_announce_ready()`) the first time each game is seen open: after
+  VASSAL's wizard, after a load, at sidecar start with a game open, and for a new game that
+  replaces an old one (its stored `AiState` is empty). It is not repeated on guard ticks,
+  Next or undo. The wording comes from `ai_notes()`, read when the policies are built
+  (`Controller.notes`), so it names the weights the AI really loaded. Tested against a
+  stand-in bridge (new game, 10 ticks, state changes, undo, close + reopen, replace, start-up
+  with a game open: one line each time, right sides). Not yet seen on a live fresh start.
 * **Desktop folder synced** (2026-12-14, desktop session): `sync-from-github.ps1` run twice,
   `verified byte-identical: 88 / 88`, exit 0; the script now also sits in the `ava ai` root.
   Game started from `AVA AI.bat`: the sidecar reports `trained weights, with look-ahead`; the
   Fight, Next, Clear ATK, Manstein, Zhukov, End turn, Update and Quit AI buttons are on the
   toolbar. Not checked live: movement circles, red crosses. Found: the sidecar's ready line
-  does not appear on a fresh start (section 7, item 2).
+  did not appear on a fresh start (fixed, see above).
 * Old branch `local-work-2026-12-13` archived as the tag `archive/local-work-2026-12-13`.
 * **Rules audit** of the whole rulebook against engine, live game and simulator: 13 fixes
   (Soviet attacks across the start line, reinforcement rail lines through enemy lines,
@@ -100,8 +110,8 @@ python add_ai_bridge.py ../module/AVA-v1_31_3_.vmod ../module/AVA-v1_31_3_-AI.vm
 **The weights fingerprint.** `weights_trained.json` is only used while its `fingerprint`
 matches `code_fingerprint()` (a hash of `ava_engine.py`, `ava_sim.py`, `ava_ai.py`,
 `ava_leningrad.py` and `data/*.csv`). Any edit there makes the AI fall back to hand-set
-weights - the sidecar's `AI sidecar ready (...)` chat line says which it uses (see section 5
-for when that line appears). After such an edit either retrain,
+weights - the sidecar's `AI sidecar ready (...)` chat line, posted when each game opens, says
+which it uses. After such an edit either retrain,
 or, if play is unchanged, check that and re-stamp:
 
 ```
@@ -118,7 +128,9 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `unpacked\bridge\AVA-AI-Bridge\...`), a `web version` folder, and the repo clone in
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
-**Last synced 2026-12-14** by the desktop session, at the commit that wrote this line.
+**Last synced 2026-12-14** by the desktop session, up to the commit that wrote this line
+(files changed after the full sync were copied one by one while VASSAL was open; the module
+file has not changed since).
 
 **To update it:**
 
@@ -127,11 +139,12 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
    sync-from-github.ps1`. It pulls the clone itself and must end with
    `verified byte-identical: N / N` and exit 0. (The script syncs into the folder it sits in,
    so run the copy in `ava ai`, not the one in `github\vassal-api\launch`.)
-3. Start `AVA AI.bat` and start a new Leningrad game. On a fresh start the sidecar starts
-   before any game is open, so its `AI sidecar ready (...)` line does **not** appear (section 7,
-   item 2). To see it, run `AVA AI.bat` again while the game is open: VASSAL is already
-   answering, so only the sidecar restarts (safe - the game state is stored in the game), and
-   the chat then says `AI sidecar ready (trained weights, with look-ahead). You play ...`.
+3. Start `AVA AI.bat` and start a new Leningrad game. Within a second of the game opening the
+   chat says `AI sidecar ready (trained weights, with look-ahead). You play ...`.
+
+Running `AVA AI.bat` again while a game is open is safe: VASSAL is already answering, so only
+the sidecar restarts (the game state is stored in the game) - the way to load a new
+`ava_control.py` or new weights without closing the game.
 
 For a session driving this from a tool: start `AVA AI.bat` by its full path
 (`Start-Process -FilePath "...\AVA AI.bat"`) without `-Wait` - `-Wait` also waits for VASSAL
@@ -155,12 +168,8 @@ lists every toolbar button without clicking one.
 1. **Retrain** the weights under the fixed rules (`train.py --minutes 100`), then refit the
    VP model (`ava_value.py --games 400`) and re-run `bench_search.py`. The current weights and
    model predate the rules audit (they still work, but were tuned on slightly wrong rules).
-2. **Sidecar ready line missing on a fresh start.** `main()` in `python/ava_control.py` posts
-   `AI sidecar ready (<weights>, <look-ahead>) ...` only if a game is already open when the
-   sidecar starts. `AVA AI.bat` (and the web version) start it before the user goes through
-   VASSAL's wizard, so the user never sees which weights the AI uses. Fix: post that line once
-   when the sidecar first sees a started game (e.g. where `_sync_state` picks up a new game),
-   then check it on a fresh `AVA AI.bat` start.
+2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
+   opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
 3. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
    terminal: `git pull`, `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`,
    then F1 > "Codespaces: Rebuild Container"). After that it updates itself.

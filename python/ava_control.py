@@ -62,6 +62,17 @@ def other(side):
     return "Soviet" if side == "Axis" else "Axis"
 
 
+def ai_notes():
+    """(weights, look-ahead) in the words of the ready line - read when the AI's policies are
+    built, so the line says what the AI really plays with."""
+    weights = {"trained": "trained weights",
+               "stale": "HAND-SET weights - weights_trained.json was made for other code; "
+                        "run train.py again",
+               "none": "hand-set weights (no weights_trained.json)"}[trained_status()]
+    look = "with look-ahead" if os.environ.get("AVA_LOOKAHEAD", "1") != "0" else "without look-ahead"
+    return weights, look
+
+
 def fresh_state():
     return {
         "v": 2,
@@ -103,6 +114,8 @@ class Controller:
                 p = Policy(side_weights(s))
             p.resolver = self._ai_resolver
             self.policies[s] = p
+        self.notes = ai_notes()
+        self._ready_said = False        # the open game has had its "AI sidecar ready" line
         self.st = fresh_state()
         self._raw_state = None
         self._has_prop = None
@@ -210,9 +223,26 @@ class Controller:
         return None
 
     def _sync_state(self):
-        """Pick up the game's own copy of the state: a loaded save, a new game, an undo."""
+        """Pick up the game's own copy of the state: a loaded save, a new game, an undo. The
+        first time a game is seen open - at start-up, after VASSAL's wizard, after a load - it
+        gets the "AI sidecar ready" line."""
         if not self.info().get("gameStarted"):
+            self._ready_said = False                     # the next game to open gets the line
             return
+        self._pick_up_state()
+        if not self._ready_said:
+            self._ready_said = True
+            self._announce_ready()
+
+    def _announce_ready(self):
+        """Which weights the AI plays with, who plays what, and what happens next."""
+        self._ensure_seat()                  # the side you sat down as in the wizard counts
+        weights, look = self.notes
+        self.say(f"AI sidecar ready ({weights}, {look}). You play {self.human or 'Axis'}; the "
+                 f"AI plays {', '.join(sorted(self.ai)) or 'nothing'}. "
+                 f"{self._waiting_for() or 'Press Next to continue.'}")
+
+    def _pick_up_state(self):
         raw = self._read_prop()
         if raw is None:                                   # module without the property
             if self._raw_state is None:
@@ -231,6 +261,7 @@ class Controller:
                 self._infer_state()
         else:
             self._infer_state()                           # a new game: nothing stored yet
+            self._ready_said = False                      # (even if no closed moment was seen)
         if not self._explicit and self.st.get("human"):
             self._apply_sides(self.st["human"])
         else:
@@ -2496,21 +2527,12 @@ def main():
         pass
     threading.Thread(target=ctl.poll_buttons, daemon=True).start()
     ctl.start_guard()
-    status = trained_status()
-    weights_note = {"trained": "trained weights",
-                    "stale": "HAND-SET weights - weights_trained.json was made for other code; "
-                             "run train.py again",
-                    "none": "hand-set weights (no weights_trained.json)"}[status]
-    look = "with look-ahead" if os.environ.get("AVA_LOOKAHEAD", "1") != "0" else "without look-ahead"
+    weights_note, look = ctl.notes
     print("ruleset", E.rules_version(), "| human:", ctl.human, "| AI:", sorted(ctl.ai) or "none",
           "|", weights_note, "|", look, flush=True)
     try:
-        if ctl.info().get("gameStarted"):
-            with ctl._op():
-                ctl._ensure_seat()
-                ctl.say(f"AI sidecar ready ({weights_note}, {look}). You play {ctl.human}; the "
-                        f"AI plays {', '.join(sorted(ctl.ai)) or 'nothing'}. "
-                        f"{ctl._waiting_for() or 'Press Next to continue.'}")
+        with ctl._op():         # a game already open gets its "AI sidecar ready" line now;
+            pass                # one opened later gets it from the guard's next tick (_sync_state)
     except Exception:
         pass
     serve(ctl, a.port)

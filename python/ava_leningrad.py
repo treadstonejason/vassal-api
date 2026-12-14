@@ -159,10 +159,42 @@ class HexMap:
         self._terrain_of = {h: (r.get("terrain") or "plains") for h, r in self.terrain.items()}
         self._water = {h: t in ("lake", "sea", "water") for h, t in self._terrain_of.items()}
         self._in_play = {h: _yes(r.get("in_play")) for h, r in self.terrain.items()}
+        self._supply = {h: (r.get("supply") or "").strip().lower() for h, r in self.terrain.items()}
+        self._city = {h: _yes(r.get("city")) for h, r in self.terrain.items()}
         self.hexsides = load_hexsides()
+        self._nb = {}
+        for h, (q, r) in self.axial.items():
+            self._nb[h] = tuple(self.by_axial[(q + a, r + b)] for a, b in self._DIRS
+                                if (q + a, r + b) in self.by_axial)
+
+    @property
+    def hexsides(self):
+        return self._hexsides
+
+    @hexsides.setter
+    def hexsides(self, rows):
+        """{frozenset({a, b}): csv row}. Setting it also parses every hexside once into
+        self._edge, keyed both ways: (river, road, railroad, start_line)."""
+        self._hexsides = rows
+        self._edge = {}
+        for key, r in rows.items():
+            pair = tuple(key)
+            if len(pair) != 2:
+                continue
+            a, b = pair
+            e = ((r.get("river") or "").strip().lower(), _yes(r.get("road")),
+                 _yes(r.get("railroad")), _yes(r.get("start_line")))
+            self._edge[(a, b)] = self._edge[(b, a)] = e
 
     def side(self, a, b):
         return self.hexsides.get(frozenset((a, b)), {})
+
+    NO_EDGE = ("", False, False, False)
+
+    def edge(self, a, b):
+        """The hexside between a and b as (river, road, railroad, start_line):
+        river is 'minor', 'major' or ''; the others are booleans."""
+        return self._edge.get((a, b), self.NO_EDGE)
 
     @classmethod
     def from_bridge(cls, bridge, map_name=MAP, board=BOARD, terrain_csv=None):
@@ -177,8 +209,7 @@ class HexMap:
     _DIRS = [(1, 0), (1, -1), (0, -1), (-1, 0), (-1, 1), (0, 1)]
 
     def neighbours(self, h):
-        q, r = self.axial[h]
-        return [self.by_axial[(q + a, r + b)] for a, b in self._DIRS if (q + a, r + b) in self.by_axial]
+        return self._nb[h]
 
     def distance(self, a, b):
         (q1, r1), (q2, r2) = self.axial[a], self.axial[b]
@@ -230,10 +261,10 @@ class HexMap:
 
     def supply(self, h):
         """'axis', 'soviet' or '' for supply source hexes."""
-        return (self.terrain.get(h, {}).get("supply") or "").strip().lower()
+        return self._supply.get(h, "")
 
     def is_city(self, h):
-        return _yes(self.terrain.get(h, {}).get("city"))
+        return self._city.get(h, False)
 
     def defense_shifts(self, h):
         """Column shifts in the defender's favour for terrain in hex h (TEC)."""
@@ -533,6 +564,9 @@ class View:
         enemy = {p.hex for p in self.units("Soviet" if unit.side == "Axis" else "Axis", "map")}
         best = {unit.hex: 0}
         frontier = [(0, unit.hex)]
+        soviet = unit.side == "Soviet"
+        col = 0 if mech else 1
+        edge = hm.edge
         while frontier:
             spent, h = heapq.heappop(frontier)
             if spent > best.get(h, 1e9):
@@ -540,15 +574,14 @@ class View:
             for n in hm.neighbours(h):
                 if n in enemy or hm.is_water(n) or not hm.in_play(n):
                     continue
-                side = hm.side(h, n)
-                if unit.side == "Soviet" and _yes(side.get("start_line")):
+                river, road, rail, start_line = edge(h, n)
+                if soviet and start_line:
                     continue
                 t = TEC.get(hm.terrain_of(n), TEC["plains"])
                 if t["mp"] is None:
                     continue
-                cost = 1 if _yes(side.get("road")) else t["mp"][0 if mech else 1]
-                river = (side.get("river") or "").strip().lower()
-                bridged = _yes(side.get("road")) or _yes(side.get("railroad"))
+                cost = 1 if road else t["mp"][col]
+                bridged = road or rail
                 if river == "minor" and not bridged:
                     cost += MINOR_RIVER_MP
                 if river == "major" and not bridged:

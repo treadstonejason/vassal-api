@@ -18,6 +18,80 @@ import zipfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLASS_DIR = os.path.join(HERE, "aibridge")
 TAG = "aibridge.AiBridge"
+BADGE_IMAGE = "ai_attacked.png"
+BADGE_FILE = os.path.join(HERE, "assets", BADGE_IMAGE)
+
+# The "Attacked" badge: a Layer trait (VASSAL type emb2) on every unit and HQ. Its right-click
+# menu gets "Mark attacked" (Ctrl+Shift+A, toggles) and "Clear attacked" (Ctrl+Shift+Z); the
+# AI sidecar puts it on every unit that attacks and clears it when the next combat segment
+# starts (10.1). Field order follows VASSAL.counters.Embellishment.myGetType(): activate
+# command/modifiers/key, up x3, down x3, reset command/key/level, draw-underneath, x/y offset,
+# images, level names (empty: a level name would rename the unit), loop, layer name (gives the
+# properties Attacked_Active / Attacked_Level), random key/text, follow property, property name,
+# first level, version, always-active, activate/increase/decrease keystrokes, description,
+# scale, only-property name/state.
+BADGE_TRAIT = ("emb2;Mark attacked;128;A;;128;;;128;;Clear attacked;90,195;-1;false;-27;-27;"
+               + BADGE_IMAGE + ";;true;Attacked;;;false;;1;1;false;65,195;;;"
+               "Attacked this combat segment (AI bridge);1.0;;true")
+BADGE_PROTOTYPES = re.compile(r"^(Axis|Sov)(Unit|HQ)[A-Z]$")
+
+
+def _add_badge(definition):
+    """Insert the badge layer as the innermost trait of a prototype definition
+    ("+/id/type/state"). Innermost, so the states of the traits already there keep their
+    positions: pieces in saved games and in the module's own setups load unchanged, and the
+    new layer simply starts inactive."""
+    if "emb2;Mark attacked;" in definition:
+        return definition
+    m = re.match(r"^(\+/[^/]*/)(.*)$", definition, re.S)
+    if not m:
+        return definition
+    head, rest = m.groups()
+    # split type / state at the first "/" that is not escaped as "\/"
+    i = 0
+    while True:
+        i = rest.find("/", i)
+        if i < 0:
+            return definition
+        if rest[i - 1] != "\\":
+            break
+        i += 1
+    typ, state = rest[:i], rest[i + 1:]
+
+    def insert(chain, token):
+        # the last element (the prototype's placeholder basic piece) follows the deepest
+        # delimiter: k backslashes and a tab. The new trait takes that slot; the basic piece
+        # moves one level deeper.
+        t = chain.rfind("\t")
+        if t < 0:
+            return None
+        k = 0
+        while t - k - 1 >= 0 and chain[t - k - 1] == "\\":
+            k += 1
+        return chain[:t + 1] + token + "\\" * (k + 1) + "\t" + chain[t + 1:]
+
+    typ2 = insert(typ, BADGE_TRAIT)
+    state2 = insert(state, "-1")
+    if typ2 is None or state2 is None or not typ[typ.rfind("\t") + 1:].startswith("piece;"):
+        return definition
+    return head + typ2 + "/" + state2
+
+
+def add_badges(build):
+    count = 0
+
+    def repl(m):
+        nonlocal count
+        if not BADGE_PROTOTYPES.match(m.group(2)):
+            return m.group(0)
+        new = _add_badge(m.group(3))
+        if new != m.group(3):
+            count += 1
+        return m.group(1) + new + m.group(4)
+
+    build = re.sub(r'(<VASSAL\.build\.module\.PrototypeDefinition [^>]*name="([^"]*)"[^>]*>)(.*?)'
+                   r'(</VASSAL\.build\.module\.PrototypeDefinition>)', repl, build, flags=re.S)
+    return build, count
 
 
 def main():
@@ -72,11 +146,13 @@ def main():
             build = (build[:close] + "    <VASSAL.build.module.properties.GlobalProperties>\n        "
                      + prop + "\n    </VASSAL.build.module.properties.GlobalProperties>\n" + build[close:])
 
+        build, badges = add_badges(build)
+
         os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
         tmp = out + ".tmp"
         with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
             for info in zin.infolist():
-                if info.filename.startswith("aibridge/"):
+                if info.filename.startswith("aibridge/") or info.filename == "images/" + BADGE_IMAGE:
                     continue
                 if info.filename == build_name:
                     zout.writestr(info, build.encode("utf-8"))
@@ -84,8 +160,10 @@ def main():
                     zout.writestr(info, zin.read(info.filename))
             for c in classes:
                 zout.write(os.path.join(CLASS_DIR, c), "aibridge/" + c)
+            if os.path.exists(BADGE_FILE):
+                zout.write(BADGE_FILE, "images/" + BADGE_IMAGE)
     os.replace(tmp, out)
-    print(f"Wrote {out}")
+    print(f"Wrote {out} (Attacked badge on {badges} unit/HQ prototypes)")
     print(f"Open it in VASSAL; the chat log will say 'AI Bridge ... listening on http://127.0.0.1:{a.port}/api'.")
 
 

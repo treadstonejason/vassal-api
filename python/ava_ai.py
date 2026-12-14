@@ -94,13 +94,14 @@ def _nb(hm):
 def dist_field(hm, sources):
     """Hex distance from a set of source hexes across passable terrain."""
     nb = _nb(hm)
+    water = hm._water
     dist = {s: 0 for s in sources if s in hm.pos}
     q = deque(dist)
     while q:
         h = q.popleft()
         d = dist[h] + 1
         for n in nb[h]:
-            if n in dist or hm.is_water(n):
+            if n in dist or water.get(n):
                 continue
             dist[n] = d
             q.append(n)

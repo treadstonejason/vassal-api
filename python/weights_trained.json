@@ -59,7 +59,7 @@
   "zhukov_at": 1.0,
   "zoc_penalty": 0.2205
  },
- "fingerprint": "fccc5e4e5b3f62d6",
+ "fingerprint": "ae36451385e08217",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -68,5 +68,12 @@
   "handset_vs_trained_soviet": 40.92,
   "trained_axis_vs_handset": 48.27,
   "trained_vs_trained": 46.12
- }
+ },
+ "restamped": [
+  {
+   "from": "fccc5e4e5b3f62d6",
+   "to": "ae36451385e08217",
+   "why": "speed-ups and the Attacked badge only; trained-weight games verified identical on fixed seeds"
+  }
+ ]
 }

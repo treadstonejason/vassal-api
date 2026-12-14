@@ -26,6 +26,11 @@ final class AiClient {
     return Json.parse(get(path));
   }
 
+  /** A GET that gives up after readTimeoutMs (for menus, which must not wait on a busy AI). */
+  static Object getJson(String path, int readTimeoutMs) throws IOException {
+    return Json.parse(call("GET", path, null, readTimeoutMs));
+  }
+
   static Object postJson(String path, String body) throws IOException {
     return Json.parse(post(path, body));
   }
@@ -38,10 +43,15 @@ final class AiClient {
   }
 
   private static String call(String method, String path, String body) throws IOException {
+    return call(method, path, body, 3600000);  // the AI may be playing, or a dialog may be waiting for you
+  }
+
+  private static String call(String method, String path, String body, int readTimeoutMs)
+      throws IOException {
     final HttpURLConnection c = (HttpURLConnection) new URL(BASE + path).openConnection();
     c.setRequestMethod(method);
     c.setConnectTimeout(2000);
-    c.setReadTimeout(3600000);  // the AI may be playing, or a dialog may be waiting for you
+    c.setReadTimeout(readTimeoutMs);
     if (body != null) {
       c.setDoOutput(true);
       c.setRequestProperty("Content-Type", "application/json");

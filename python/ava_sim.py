@@ -12,6 +12,7 @@ Anything the policy learns here is exactly what it does on the real board.
 
 Not modelled: the optional rules (17.x - Reserve/OKH is out for Leningrad anyway).
 """
+import copy
 import random
 import re
 
@@ -497,10 +498,18 @@ class SimGame:
     # ---------------------------------------------------------------- game
     def play(self, axis_policy, soviet_policy, on_turn=None):
         policies = {"Axis": axis_policy, "Soviet": soviet_policy}
+        self.policies = policies
         self.run_surprise_attack(policies)    # 15.1, before turn 1
+        self.begin_turn(policies)
+        return self.finish(policies, on_turn)
+
+    def finish(self, policies, on_turn=None):
+        """Play on from wherever the game stands - the rest of this turn's cup, its end, and
+        every later turn - and return the final score. play() is the surprise attack, turn 1's
+        chit selection and then this; a look-ahead calls it on a clone() to see where a plan
+        leads."""
         last = E.last_turn(self.scenario)
-        while self.turn <= last:
-            self.begin_turn(policies)
+        while True:
             ended = False
             while self.cup:
                 chit = self.cup.pop(0)
@@ -517,12 +526,41 @@ class SimGame:
             if self.held.get("Soviet"):       # Zhukov: the held Reinforcements, like the live game
                 self.held["Soviet"] = None
                 self.do_reinforcements("Soviet", policies)
-            if self.turn == E.last_turn(self.scenario):
+            if self.turn >= last:
                 break
             self.turn += 1
             if on_turn:
                 on_turn(self)
+            self.begin_turn(policies)
         return self.vp_score()
+
+    def clone(self, seed=None):
+        """An independent copy of the game as it stands, for a look-ahead to play forward.
+        It has its own dice (`seed`), and the chits still in the cup are reshuffled: a player
+        cannot know the order of the draws to come, so neither may a plan that is tried out.
+        The map, unit data and distance caches are shared - they never change."""
+        g = object.__new__(SimGame)
+        g.__dict__.update(self.__dict__)
+        g.rng = random.Random(seed)
+        g.pieces = [copy.copy(p) for p in self.pieces]
+        g.by_id = {p.id: p for p in g.pieces}
+        m = g.by_id
+        g.control = dict(self.control)
+        g.eliminated = [m[p.id] for p in self.eliminated]
+        g.available = {s: [m[p.id] for p in ps] for s, ps in self.available.items()}
+        g.track = {t: [m[p.id] for p in ps] for t, ps in self.track.items()}
+        g.cup = list(self.cup)
+        g.rng.shuffle(g.cup)
+        g.held = dict(self.held)
+        g.used = list(self.used)
+        g.log = []
+        g.just_retreated = set(self.just_retreated)
+        g.attacked_hexes = set(self.attacked_hexes)
+        g.attacked_unit_ids = set(self.attacked_unit_ids)
+        for name in ("track_arrivals", "armies"):
+            if name in self.__dict__:
+                g.__dict__[name] = list(self.__dict__[name])
+        return g
 
     def declare_zhukov(self):
         """18.1: Zhukov's Command is declared once an Axis unit is adjacent to Leningrad."""

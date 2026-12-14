@@ -11,10 +11,18 @@
 3. Press **Next** on the toolbar. From then on the game runs by itself and only stops when
    *you* have something to decide. What it is waiting for is always written in the chat:
    * **Setup** - your units are placed legally for you; drag any you want to change, press Next.
-   * **Surprise attack** (Axis only) - right-click your Panzer units to mark them, then
-     right-click the Soviet unit (or press **Fight** to pick from a list). Press Next when done.
+   * **Surprise attack** (Axis only) - right-click each Panzer unit you want in the attack and
+     choose **Mark attacked**, then right-click the Soviet unit and choose **Attack with marked
+     units** (the same menu lists every other legal attack on it), or press **Fight** to pick
+     from a list. Press Next when done.
    * **Your activation** - drag the activated units (illegal moves are undone with the reason
      in the chat), then attack the same way. Once you attack, movement is over. Press Next.
+   * **The red ATK badge** marks units that have attacked. It is put on every attacker,
+     yours and the AI's, and comes off when that side's next activation starts - so after the
+     AI's turn you can see which of its units made the attacks. **Mark attacked** /
+     **Clear attacked** (Ctrl+Shift+A / Ctrl+Shift+Z) in a unit's own right-click menu set
+     and clear it by hand. The AI's commands are part of VASSAL's normal right-click menu;
+     no second menu opens.
    * **Dialogs** - whenever a decision is yours, a small window asks, with the AI's suggestion
      already ticked (OK takes it): your chits each turn, which unit takes a step loss (yours
      when the AI attacks you, and your own attack losses), who advances into an emptied hex and

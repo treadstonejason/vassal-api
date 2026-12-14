@@ -61,19 +61,19 @@ def enemy_of(side):
 
 
 def _river(hm, a, b):
-    return (hm.side(a, b).get("river") or "").strip().lower()
+    return hm.edge(a, b)[0]
 
 
 def _road(hm, a, b):
-    return _yes(hm.side(a, b).get("road"))
+    return hm.edge(a, b)[1]
 
 
 def _rail(hm, a, b):
-    return _yes(hm.side(a, b).get("railroad"))
+    return hm.edge(a, b)[2]
 
 
 def _start_line(hm, a, b):
-    return _yes(hm.side(a, b).get("start_line"))
+    return hm.edge(a, b)[3]
 
 
 def _formations():
@@ -186,6 +186,15 @@ def reachable_strategic(view, unit):
 
 
 # ------------------------------------------------------------------ 3.3 line of communications
+def _supply_sources(hm, side):
+    """The side's supply source hexes (map geography: computed once per map)."""
+    cache = hm.__dict__.setdefault("_ava_sources", {})
+    if side not in cache:
+        want = "axis" if side == "Axis" else "soviet"
+        cache[side] = [h for h in hm.pos if hm.supply(h) == want]
+    return cache[side]
+
+
 class Supply:
     """
     Rule 3.3 lines of communications, and 11.0 supply checks.
@@ -205,12 +214,16 @@ class Supply:
         self.enemy_hexes = {p.hex for p in view.units(enemy_of(side), "map")}
         self.friendly_hexes = {p.hex for p in view.units(side, "map")}
         self.ezoc = view.enemy_zoc(side)
-        want = "axis" if side == "Axis" else "soviet"
-        self.sources = [h for h in self.hm.pos if self.hm.supply(h) == want]
+        self.sources = _supply_sources(self.hm, side)
+        # passable() as one set: water, enemy-occupied hexes, and enemy-ZOC hexes an LOC may
+        # not pass through (any EZOC for a 12.1 reinforcement trace, else EZOC without friends)
+        blocked = set(self.enemy_hexes)
+        blocked.update(h for h in self.ezoc if reinforcement or h not in self.friendly_hexes)
+        self._blocked = blocked
         self.reach = set()
         if self.sources:
             self.reach = self._axis_reach() if side == "Axis" else self._soviet_reach()
-        self.dist = self._dist_field() if self.sources else {}
+        self._dist = None
         # 3.3: an LOC may ENTER a hex in an enemy ZOC (it may not be passed *through* unless a
         # friendly unit holds it). So a hex in an EZOC can still be the destination of a trace.
         self.terminal = set()
@@ -222,16 +235,16 @@ class Supply:
                     self.terminal.add(h)
 
     def passable(self, h):
-        if h not in self.hm.pos or self.hm.is_water(h):
-            return False
-        if h in self.enemy_hexes:
-            return False
-        if h in self.ezoc:
-            if self.reinforcement:
-                return False                # 12.1: the reinforcement LOC never enters an EZOC
-            if h not in self.friendly_hexes:
-                return False
-        return True
+        # not water, not enemy-occupied, and not an EZOC hex unless a friendly unit is in it
+        # (12.1: a reinforcement LOC never enters an EZOC at all) - see self._blocked
+        return h in self.hm.pos and not self.hm._water.get(h) and h not in self._blocked
+
+    @property
+    def dist(self):
+        """Hex distance back to the nearest supply source (computed on first use)."""
+        if self._dist is None:
+            self._dist = self._dist_field() if self.sources else {}
+        return self._dist
 
     def _dist_field(self):
         """Hex distance back to the nearest supply source, for retreat direction (10.6 #6)."""
@@ -249,14 +262,16 @@ class Supply:
         return dist
 
     def _soviet_reach(self):
-        seen = {h for h in self.sources if self.passable(h)}
+        hm = self.hm
+        passable, edge, nb = self.passable, hm.edge, hm.neighbours
+        seen = {h for h in self.sources if passable(h)}
         q = deque(seen)
         while q:
             h = q.popleft()
-            for n in self.hm.neighbours(h):
-                if n in seen or not self.passable(n):
+            for n in nb(h):
+                if n in seen or not passable(n):
                     continue
-                if _start_line(self.hm, h, n):        # 3.3 Soviet LOC may not cross it
+                if edge(h, n)[3]:                     # 3.3 Soviet LOC may not cross the start line
                     continue
                 seen.add(n)
                 q.append(n)

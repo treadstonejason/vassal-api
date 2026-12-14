@@ -500,6 +500,48 @@ class Controller:
         self.pending_advance = []
         self.pending_losses = None
         self._legal_cache = {}
+        # The Attacked badges of the side that starts an activation come off: its units have not
+        # attacked in this new combat segment (10.1). The other side's stay, so you can still
+        # see which of its units made the attacks you just faced.
+        act = (getattr(self, "st", None) or {}).get("act") or {}
+        if act.get("side") in SIDES:
+            self._clear_badges({act["side"]})
+
+    # ---- the "Attacked" badge (a layer on every unit; see bridge/add_ai_bridge.py)
+    BADGE_PROP = "Attacked_Active"
+
+    @staticmethod
+    def _badge_on(piece):
+        return ((piece.raw or {}).get("properties") or {}).get(Controller.BADGE_PROP) == "true"
+
+    @staticmethod
+    def _has_badge(piece):
+        return Controller.BADGE_PROP in ((piece.raw or {}).get("properties") or {})
+
+    def _badge(self, units):
+        """Put the Attacked badge on units that have just attacked."""
+        for u in units:
+            try:
+                cur = self.view().by_id.get(u.id, u)
+                if self._has_badge(cur) and not self._badge_on(cur):
+                    self.game.b.command(cur.id, "Mark attacked")
+            except Exception:
+                pass                        # a module without the badge layer: nothing to show
+
+    def _clear_badges(self, sides=SIDES):
+        try:
+            for p in self.view().pieces:
+                if p.kind in ("unit", "hq") and p.side in sides and self._badge_on(p):
+                    self.game.b.command(p.id, "Clear attacked")
+        except Exception:
+            pass
+
+    def _marked_units(self, side, view=None):
+        """Your units wearing the Attacked badge that have not attacked yet this segment: the
+        ones you marked (right-click > Mark attacked) to make the next attack."""
+        view = view or self.view()
+        return [p for p in view.units(side, "map")
+                if self._badge_on(p) and p.id not in self.attacked_unit_ids]
 
     # ================================================================ the director
     def next_step(self):
@@ -596,8 +638,9 @@ class Controller:
                 listing = ", ".join(f"{o['target']} ({o['column']})" for o in opts) or "none"
                 return self._wait(
                     "15.1 SURPRISE ATTACK: before turn 1 your Panzergruppe (4PzG formation) "
-                    "units attack - no movement, rivers ignored. Right-click one of your Panzer "
-                    "units to mark it, then right-click the Soviet unit, or press Fight to pick "
+                    "units attack - no movement, rivers ignored. Right-click your Panzer units "
+                    "and choose Mark attacked, then right-click the Soviet unit and choose Attack "
+                    "with marked units (its menu also lists every other attack), or press Fight to pick "
                     f"from the list. Possible targets: {listing}. Press Next when you are done.")
             self._settle_human_combat()
             st["surprise"] = "done"
@@ -940,6 +983,7 @@ class Controller:
         self.st["held"] = {"Axis": None, "Soviet": None}
         self.st["act"] = None
         self.reset_registry()
+        self._clear_badges()                # a new turn: every badge comes off
         self.say(f"=== End Phase: the turn marker moves to turn {turn + 1} ===")
         self._turn_track_arrivals(turn + 1)
         return {"ok": True, "step": "end phase", "chitDone": True}
@@ -1257,8 +1301,9 @@ class Controller:
             return self._wait(
                 f"YOUR ACTIVATION - {act['name']}: the {hq.label} at {hq.hex} activates "
                 f"{len(active)} unit(s): {names}. 1) MOVE: drag them (the app checks each move "
-                f"and undoes illegal ones). 2) ATTACK: right-click your units to mark them, then "
-                f"right-click the enemy, or press Fight. Once you attack, movement is over. "
+                f"and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then "
+                f"right-click the enemy > Attack with marked units, or press Fight. A red ATK badge "
+                f"shows which units have attacked. Once you attack, movement is over. "
                 f"Press Next when you are done.")
         self._settle_human_combat()
         self.say(f"{act['name']}: your activation is over.")
@@ -1428,6 +1473,7 @@ class Controller:
                  f"die {die} -> {result}")
         self.attacked_hexes.add(target)
         self.attacked_unit_ids.update(a.id for a in attackers)
+        self._badge(attackers)
         act = self.st.get("act")
         if human_attacks and act and act.get("stage") == "human":
             act["combat"] = True              # 5.0(4): the movement segment is over
@@ -1880,7 +1926,14 @@ class Controller:
                 label = f"hex {hexname}"
                 mine = [a for a in acts if hexname in (a.get("hexes") or [])] or \
                        [a for a in acts if a.get("target") == hexname]
-            if not mine and not self._human_combat_open(side):
+            marked_option, marked_note = None, ""
+            if role == "target" and clicked is not None:
+                marked = self._marked_units(side)
+                if marked:
+                    r = self._marked_attack(side, clicked, marked)
+                    marked_option = (r.get("options") or [None])[0]
+                    marked_note = r.get("note") or ""
+            if not mine and not marked_option and not self._human_combat_open(side):
                 note = self._waiting_for() or "it is not your activation - press Next"
             advance_to, advance_options, take_loss = None, [], 0
             if clicked is not None:
@@ -1894,8 +1947,11 @@ class Controller:
                 loss = self.pending_losses
                 if loss and loss.get("count") and clicked.id in (loss.get("units") or []):
                     take_loss = loss["count"]
-            return {"piece": label, "hex": hexname, "role": role, "own": role == "attacker",
+            return {"piece": label, "unit": clicked.id if clicked is not None else None,
+                    "hex": hexname, "role": role, "own": role == "attacker",
                     "attacks": mine, "note": note,
+                    "marked": marked_option, "markedNote": marked_note,
+                    "badged": bool(clicked is not None and self._badge_on(clicked)),
                     "advanceTo": advance_to, "advanceOptions": advance_options,
                     "takeLoss": take_loss}
 
@@ -1961,7 +2017,6 @@ class Controller:
             if target_unit is None or target_unit.side == side:
                 return {"error": "right-click an enemy unit when attackers are marked",
                         "target": target_unit.hex if target_unit is not None else None}
-            hexname = target_unit.hex
             marked, bad = [], []
             for m in marks or []:
                 if isinstance(m, dict):
@@ -1978,7 +2033,20 @@ class Controller:
                 elif u.id not in {x.id for x in marked}:
                     marked.append(u)
             if not marked:
-                return {"target": hexname, "options": [], "note": "; ".join(bad) or "no units marked yet"}
+                return {"target": target_unit.hex, "options": [],
+                        "note": "; ".join(bad) or "no units marked yet"}
+            r = self._marked_attack(side, target_unit, marked)
+            if bad:
+                r["note"] = "; ".join([n for n in [r.get("note")] if n] + bad)
+            return r
+
+    def _marked_attack(self, side, target_unit, marked):
+        """The attack on target_unit's hex by exactly the marked units, checked against the
+        rules: {"target", "options": [one attack action] or [], "note": why not}."""
+        with self._op():
+            v = self.view()
+            hexname = target_unit.hex
+            bad = []
             mode = self._human_combat_open(side)
             if mode == "surprise":
                 allowed = {u.id: u for d in E.surprise_attack(v).values() for u in d["units"]}

@@ -9,3 +9,4 @@ bridge/aibridge/
 build/
 dist/
 python/training_checkpoint.json
+python/game_audit.md

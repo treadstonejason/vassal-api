@@ -197,10 +197,13 @@ class AuditedGame(SimGame):
         return score["total"]
 
 
-def run_game(seed):
+def run_game(seed, handset=False):
+    """Each side plays with the weights the live game uses (trained when valid for this code)."""
+    from ava_ai import side_weights
     game = AuditedGame(seed=seed)
-    pol = Policy(DEFAULT_WEIGHTS)
-    game.play(pol, pol)
+    axis = Policy(DEFAULT_WEIGHTS if handset else side_weights("Axis"))
+    soviet = Policy(DEFAULT_WEIGHTS if handset else side_weights("Soviet"))
+    game.play(axis, soviet)
     return game, game.final_audit()
 
 

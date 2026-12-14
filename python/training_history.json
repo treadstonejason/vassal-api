@@ -1,0 +1,212 @@
+[
+ {
+  "gen": 1,
+  "side": "Axis",
+  "incumbent": 38.62,
+  "best": 45.0,
+  "accepted": false
+ },
+ {
+  "gen": 1,
+  "side": "Soviet",
+  "incumbent": -38.62,
+  "best": -38.62,
+  "accepted": false
+ },
+ {
+  "gen": 2,
+  "side": "Axis",
+  "incumbent": 40.75,
+  "best": 44.75,
+  "accepted": true
+ },
+ {
+  "gen": 2,
+  "side": "Soviet",
+  "incumbent": -42.75,
+  "best": -40.38,
+  "accepted": false
+ },
+ {
+  "gen": 3,
+  "side": "Axis",
+  "incumbent": 48.12,
+  "best": 49.5,
+  "accepted": true
+ },
+ {
+  "gen": 3,
+  "side": "Soviet",
+  "incumbent": -45.94,
+  "best": -45.56,
+  "accepted": true
+ },
+ {
+  "gen": 4,
+  "side": "Axis",
+  "incumbent": 46.5,
+  "best": 46.5,
+  "accepted": false
+ },
+ {
+  "gen": 4,
+  "side": "Soviet",
+  "incumbent": -41.62,
+  "best": -40.81,
+  "accepted": true
+ },
+ {
+  "gen": 5,
+  "side": "Axis",
+  "incumbent": 44.56,
+  "best": 48.12,
+  "accepted": false
+ },
+ {
+  "gen": 5,
+  "side": "Soviet",
+  "incumbent": -42.06,
+  "best": -41.38,
+  "accepted": true
+ },
+ {
+  "gen": 6,
+  "side": "Axis",
+  "incumbent": 47.75,
+  "best": 50.19,
+  "accepted": true
+ },
+ {
+  "gen": 6,
+  "side": "Soviet",
+  "incumbent": -47.62,
+  "best": -44.12,
+  "accepted": false
+ },
+ {
+  "gen": 7,
+  "side": "Axis",
+  "incumbent": 46.88,
+  "best": 51.06,
+  "accepted": false
+ },
+ {
+  "gen": 7,
+  "side": "Soviet",
+  "incumbent": -43.56,
+  "best": -43.56,
+  "accepted": false
+ },
+ {
+  "gen": 8,
+  "side": "Axis",
+  "incumbent": 48.56,
+  "best": 49.44,
+  "accepted": false
+ },
+ {
+  "gen": 8,
+  "side": "Soviet",
+  "incumbent": -45.75,
+  "best": -45.12,
+  "accepted": false
+ },
+ {
+  "gen": 9,
+  "side": "Axis",
+  "incumbent": 48.38,
+  "best": 48.38,
+  "accepted": false
+ },
+ {
+  "gen": 9,
+  "side": "Soviet",
+  "incumbent": -45.44,
+  "best": -43.5,
+  "accepted": true
+ },
+ {
+  "gen": 10,
+  "side": "Axis",
+  "incumbent": 49.62,
+  "best": 49.62,
+  "accepted": false
+ },
+ {
+  "gen": 10,
+  "side": "Soviet",
+  "incumbent": -47.0,
+  "best": -46.38,
+  "accepted": false
+ },
+ {
+  "gen": 11,
+  "side": "Axis",
+  "incumbent": 49.25,
+  "best": 49.25,
+  "accepted": false
+ },
+ {
+  "gen": 11,
+  "side": "Soviet",
+  "incumbent": -43.62,
+  "best": -43.62,
+  "accepted": false
+ },
+ {
+  "gen": 12,
+  "side": "Axis",
+  "incumbent": 46.44,
+  "best": 50.06,
+  "accepted": true
+ },
+ {
+  "gen": 12,
+  "side": "Soviet",
+  "incumbent": -43.44,
+  "best": -41.69,
+  "accepted": false
+ },
+ {
+  "gen": 13,
+  "side": "Axis",
+  "incumbent": 47.44,
+  "best": 48.81,
+  "accepted": false
+ },
+ {
+  "gen": 13,
+  "side": "Soviet",
+  "incumbent": -43.69,
+  "best": -41.56,
+  "accepted": true
+ },
+ {
+  "gen": 14,
+  "side": "Axis",
+  "incumbent": 45.56,
+  "best": 49.5,
+  "accepted": false
+ },
+ {
+  "gen": 14,
+  "side": "Soviet",
+  "incumbent": -44.81,
+  "best": -43.75,
+  "accepted": true
+ },
+ {
+  "gen": 15,
+  "side": "Axis",
+  "incumbent": 48.69,
+  "best": 48.81,
+  "accepted": false
+ },
+ {
+  "gen": 15,
+  "side": "Soviet",
+  "incumbent": -47.0,
+  "best": -44.5,
+  "accepted": true
+ }
+]

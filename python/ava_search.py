@@ -26,6 +26,11 @@ SEARCH_VARIANTS = [
     ("one big attack", {"plan_targets": ("set", 1)}),
     ("many attacks", {"plan_targets": ("set", 7), "attack_threshold": ("add", -0.3)}),
     ("maneuver only", {"attack_threshold": ("set", 99.0)}),
+    # 3.3: hold the railroad behind the front against units slipping through to cut it, and
+    # go after any that already have (for the Soviet, with no railroad LOC to guard, this is
+    # just a slightly more careful plan that values reopening its own LOC more)
+    ("guard the railroad", {"rail_guard": ("mul", 3.0), "loc_cut": ("mul", 2.0),
+                            "attack_threshold": ("add", 0.3)}),
 ]
 
 

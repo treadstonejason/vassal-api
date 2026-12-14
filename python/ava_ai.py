@@ -42,6 +42,11 @@ DEFAULT_WEIGHTS = {
     "rear": 1.5,            # enemy units left behind your front: mop them up
     "plan_targets": 4,      # attacks planned (and moved into place) per activation
     "hunt": 1.8,            # rear units: reward for closing on enemy units behind the front
+    "loc_cut": 1.0,         # attacking an enemy unit that cuts our LOC: per unit it reconnects (3.3)
+    "rail_guard": 0.25,     # Axis: per unit kept in supply by guarding a hex where one enemy unit
+                            # within reach would cut the railroad LOC (3.3)
+    "raid": 0.15,           # Soviet: per Axis unit cut off, for heading to a hex that cuts its
+                            # railroad LOC (3.3)
 }
 
 # weights that are structural switches rather than preferences: never mutated or jittered
@@ -134,6 +139,15 @@ def dist_field(hm, sources):
     return dist
 
 
+class _Arrival:
+    """A reinforcement not yet on the map, for scoring where it should arrive."""
+    kind = "unit"
+    hex = None
+
+    def __init__(self, side):
+        self.side = side
+
+
 class Policy:
     def __init__(self, weights=None):
         self.w = dict(DEFAULT_WEIGHTS)
@@ -208,18 +222,108 @@ class Policy:
                 if p.hex and (p.attack or 0) >= 5
                 and not any(hm.distance(q, p.hex) <= E.COMMAND_RANGE_HEXES for q in hq_hexes.values())]
         lost_field = dist_field(hm, lost) if lost else {}
-        # enemy units behind the middle of our army: the rear half of the army hunts them
+        # 3.3: enemy units that cut our LOC right now, and how many of ours each cuts off
+        try:
+            openers = E.loc_openers(view, side, sup) if sup is not None else {}
+        except Exception:
+            openers = {}
+        # enemy units behind the middle of our army: the rear half of the army hunts them,
+        # and those cutting our LOC above all
         sd = base["supply"]
         mine = sorted(sd.get(h, 99) for h in friends)
         median = mine[len(mine) // 2] if mine else 0
-        stragglers = [h for h in enemy_hexes if sd.get(h, 99) < median]
+        stragglers = [h for h in enemy_hexes if sd.get(h, 99) < median or h in openers]
         hunt = dist_field(hm, stragglers) if stragglers else {}
         return {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
                 "objective": base["objective"], "supply": base["supply"],
                 "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
                 "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
                 "hunt": hunt, "median": median, "punch": punch, "lost": lost_field,
-                "enemy_set": enemy_set}
+                "enemy_set": enemy_set, "openers": openers}
+
+    def _loc_fields(self, view, side, f):
+        """
+        3.3 for the movement phase (and reinforcements): where one enemy unit would cut our
+        line of communications, and how badly.
+
+        Axis: its LOC runs along the railroad, and a single Soviet unit standing on it, or next
+        to an empty stretch of it, cuts off everything beyond - often most of the army. Each
+        such hex an enemy unit could reach soon is a danger (units cut off x how soon), and
+        units are rewarded for standing on or next to it (f["guard"]).
+        Soviet: the same hexes are where it should send units to cut the Axis off (f["raid"]).
+        """
+        hm = view.game.hexmap
+        w = self.w
+        if side == "Axis" and w.get("rail_guard", 0):
+            near = f.get("enemy") or {}
+            try:
+                spots = E.loc_cut_values(view, "Axis", f.get("loc"),
+                                         within=lambda h: near.get(h, 99) <= 9)
+            except Exception:
+                spots = {}
+            danger = {}
+            for h, n in spots.items():
+                d = near.get(h, 99)
+                if n >= 2 and d <= 9:
+                    danger[h] = n * (1.0 if d <= 5 else 0.5)
+            # where a unit would guard which danger hexes: in it, or next to it
+            guard = {}
+            for h, v in danger.items():
+                guard.setdefault(h, []).append((h, v, 1.0))
+                for n in hm.neighbours(h):
+                    if n in hm.pos and not hm.is_water(n):
+                        guard.setdefault(n, []).append((h, v, 0.6))
+            friends = f.get("friends") or []
+            f["guard"] = guard
+            f["guards"] = {h: sum(1 for x in friends if hm.distance(x, h) <= 1) for h in danger}
+        if side == "Soviet" and w.get("raid", 0):
+            mine = f.get("friends") or []
+            near = dist_field(hm, mine) if mine else {}
+            try:
+                spots = E.loc_cut_values(view, "Axis", None, within=lambda h: near.get(h, 99) <= 8)
+            except Exception:
+                spots = {}
+            pot = {}
+            for s, n in spots.items():
+                if n < 2:
+                    continue
+                for h, d in self._cone(hm, s, 6).items():
+                    v = n * (1.0 - d / 7.0)
+                    if v > pot.get(h, 0):
+                        pot[h] = v
+            f["raid"] = pot
+        return f
+
+    @staticmethod
+    def _cone(hm, centre, radius):
+        """Hexes within `radius` of `centre` over land, with their distance."""
+        out = {centre: 0}
+        q = deque([centre])
+        while q:
+            h = q.popleft()
+            if out[h] >= radius:
+                continue
+            for n in hm.neighbours(h):
+                if n in out or n not in hm.pos or hm.is_water(n):
+                    continue
+                out[n] = out[h] + 1
+                q.append(n)
+        return out
+
+    def _guard_value(self, view, unit, hexname, f):
+        """How much standing at `hexname` guards the railroad LOC (see _loc_fields): a danger
+        hex already guarded by another unit counts for much less."""
+        guard = f.get("guard")
+        if not guard or hexname not in guard:
+            return 0.0
+        hm = view.game.hexmap
+        total = 0.0
+        for h, v, share in guard[hexname]:
+            others = f["guards"].get(h, 0)
+            if unit.hex and hm.distance(unit.hex, h) <= 1:
+                others -= 1                     # it is one of them already
+            total += v * share / (1.0 + 2.0 * max(0, others))
+        return total
 
     # ------------------------------------------------------------ move score
     def hq_score(self, game, view, unit, hexname, f):
@@ -287,6 +391,10 @@ class Policy:
                 and f["supply"].get(unit.hex, 99) <= f.get("median", 0):
             # a unit in the rear half of the army closes on the enemy left behind the front
             score += w.get("hunt", 0) * -f["hunt"].get(hexname, 40)
+        if f.get("guard"):
+            score += w.get("rail_guard", 0) * self._guard_value(view, unit, hexname, f)
+        if f.get("raid"):
+            score += w.get("raid", 0) * f["raid"].get(hexname, 0.0)
         if hexname == unit.hex:
             score += w["stay"]
         return score
@@ -369,6 +477,8 @@ class Policy:
             ev += w.get("capture", 0) * p_vacate
         if target in f.get("blockers", ()):
             ev += w.get("loc_clear", 0) * p_vacate
+        # 3.3: the unit cuts our LOC - emptying its hex reconnects this many of ours
+        ev += w.get("loc_cut", 0) * p_vacate * (f.get("openers") or {}).get(target, 0)
         # 10.6(7): nowhere to retreat - a retreat result destroys the whole stack
         extra = set()
         for g in ghost_hexes:
@@ -570,7 +680,8 @@ class Policy:
         live = [view.by_id.get(u.id, u) for u in units if u.hex]
         planned = self.plan_attacks(game, view, live, f)
         view = game.view()
-        f = self._fields(game, view, hq.side)
+        f = self._loc_fields(view, hq.side, self._fields(game, view, hq.side))
+        hm = view.game.hexmap
         for u in self.pieces_sorted([p for p in units if p.hex and p.id not in planned]):
             cur = view.by_id.get(u.id, u)
             if not cur.hex:
@@ -582,6 +693,10 @@ class Policy:
                 except Exception:
                     continue            # e.g. the hex filled up meanwhile (3.1): stay put
                 view = game.view()
+                if f.get("guards"):
+                    # the danger hexes it left and the ones it now guards
+                    for h in f["guards"]:
+                        f["guards"][h] += (hm.distance(dest, h) <= 1) - (hm.distance(cur.hex, h) <= 1)
         self.attacks(game)
         self._active_ids = set()
         self._act_hq_hex = None
@@ -593,7 +708,10 @@ class Policy:
 
     # ------------------------------------------------------------ reinforcements
     def choose_reinforcement_hex(self, game, view, side, hexes, f=None):
-        f = f or self._fields(game, view, side)
+        if f is None:
+            f = self._fields(game, view, side)
+            if side == "Axis":
+                f = self._loc_fields(view, side, f)
         hm = view.game.hexmap
         hqs = list((f.get("hqs") or {}).values())
         rng = E.COMMAND_RANGE_HEXES
@@ -603,6 +721,9 @@ class Policy:
                 continue
             s = (self.w["objective"] * -f["objective"].get(h, 40)
                  + self.w["supply"] * -f["supply"].get(h, 40))
+            # 3.3: reinforcements arrive on the railroad - just where a guard is needed
+            if f.get("guard"):
+                s += self.w.get("rail_guard", 0) * self._guard_value(view, _Arrival(side), h, f)
             # 8.2 / 12.1: a reinforcement placed beyond every HQ's command range is never
             # activated - it just sits on the railroad for the rest of the game
             if hqs:

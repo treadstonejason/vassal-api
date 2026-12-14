@@ -56,6 +56,25 @@ AXIS_VP_TO_WIN_LENINGRAD = 54   # 18.1
 
 
 # ------------------------------------------------------------------ small helpers
+def load_ai_deployment(path=None):
+    """
+    data/leningrad_ai_deployment.csv (written by optimize_deployment.py): side, unit, hex -
+    the start hex found best for each unit, as {(side, unit name): hex}. {} when missing.
+    """
+    import csv
+    import os
+    from ava_leningrad import DATA
+    path = path or os.path.join(DATA, "leningrad_ai_deployment.csv")
+    if not os.path.exists(path):
+        return {}
+    out = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row.get("side") and row.get("unit") and row.get("hex"):
+                out[(row["side"], row["unit"])] = row["hex"].strip().zfill(4)
+    return out
+
+
 def enemy_of(side):
     return "Soviet" if side == "Axis" else "Axis"
 
@@ -347,6 +366,175 @@ def supply_check(view):
             continue
         s = Supply(view, side)
         out[side] = [u for u in view.units(side, "map") if not s.in_supply(u)]
+    return out
+
+
+# ------------------------------------------------------------------ 3.3 where an LOC can be cut
+# Not a rule, a plan (for the AI): which hexes matter to a line of communications.
+
+def loc_cut_values(view, side="Axis", sup=None, within=None):
+    """
+    {hex: how many of `side`'s units now in supply would lose their LOC (3.3) if one enemy
+    unit stood in that hex} - for the empty hexes on or next to the railroad the Axis traces
+    along. The enemy unit blocks its own hex and, by its ZOC, every hex around it without an
+    Axis unit in it; a single one behind the front can cut off most of the army.
+
+    Only the Axis: its LOC must run along a railroad, so it has places one unit can cut
+    (the Soviet LOC may run any length over any land). `within(hex)` limits the hexes looked at.
+
+    Fast: each unit's 6-hex trace back to the railroad is worked out once, and for each hex
+    only the railroad is traced again - and the trace of any unit within 6 hexes of the
+    blocked hexes.
+    """
+    if side != "Axis":
+        return {}
+    sup = sup or Supply(view, side)
+    hm = sup.hm
+    rail = sup._axis_rail_set()
+    if not rail:
+        return {}
+    passable = sup.passable
+    # railroad links between the hexes the trace reaches now (it can only lose some)
+    rail_nb = {h: [n for n in hm.neighbours(h) if n in rail and _rail(hm, h, n)] for h in rail}
+
+    def trace_back(start, cut=(), limit=AXIS_LOC_FROM_RAIL):
+        """The railroad hexes within `limit` passable hexes of `start`, and the trace's
+        parent links (to find the path to each)."""
+        parent = {start: None}
+        depth = {start: 0}
+        found = {start} if start in rail else set()
+        q = deque([start])
+        while q:
+            h = q.popleft()
+            d = depth[h]
+            if d >= limit:
+                continue
+            for n in hm.neighbours(h):
+                if n in depth or n in cut or not passable(n):
+                    continue
+                depth[n] = d + 1
+                parent[n] = h
+                if n in rail:
+                    found.add(n)
+                q.append(n)
+        return found, parent
+
+    def limit_for(start, ezoc):
+        # 3.3: an LOC may end in an enemy ZOC hex next to the area it reaches - one hex more
+        return AXIS_LOC_FROM_RAIL + (1 if start in ezoc else 0)
+
+    # each supplied unit: the railroad hexes it can trace back to
+    balls = []
+    for u in view.units(side, "map"):
+        if not u.hex or not sup.in_supply(u):
+            continue
+        found, parent = trace_back(u.hex, limit=limit_for(u.hex, sup.ezoc))
+        if found:
+            balls.append((u.hex, found, parent))
+    if not balls:
+        return {}
+
+    def path_clear(parent, r, cut):
+        while r is not None:
+            if r in cut:
+                return False
+            r = parent[r]
+        return True
+    sources = [s for s in sup.sources if s in rail]
+    friendly, enemy = sup.friendly_hexes, sup.enemy_hexes
+    cands = set(rail)
+    for r in rail:
+        cands.update(hm.neighbours(r))
+    out = {}
+    for c in cands:
+        if c not in hm.pos or hm.is_water(c) or c in enemy or c in friendly:
+            continue
+        if within is not None and not within(c):
+            continue
+        cut = {c} | {n for n in hm.neighbours(c) if n not in friendly and not hm.is_water(n)}
+        if cut & rail:
+            seen = {s for s in sources if s not in cut}
+            q = deque(seen)
+            while q:
+                h = q.popleft()
+                for n in rail_nb[h]:
+                    if n not in seen and n not in cut:
+                        seen.add(n)
+                        q.append(n)
+        else:
+            seen = rail          # the railroad is intact; the 6 hexes beyond it may not be
+        ring = set(hm.neighbours(c))
+        lost = 0
+        for start, found, parent in balls:
+            alive = found & seen
+            if not alive:
+                lost += 1
+                continue
+            if any(path_clear(parent, r, cut) for r in alive):
+                continue
+            # every known path runs through the cut: trace this unit again around it
+            ezoc = sup.ezoc | ring
+            again = trace_back(start, cut, limit_for(start, ezoc))[0]
+            if again.isdisjoint(seen):
+                lost += 1
+        if lost:
+            out[c] = lost
+    return out
+
+
+def loc_openers(view, side, sup=None):
+    """
+    {enemy-held hex: how many of `side`'s units now out of supply would trace an LOC (3.3)
+    again if that hex were emptied} - the enemy units worth attacking to reopen a cut line.
+    Looks at enemy units next to the area the LOC reaches and within 2 hexes of a cut-off
+    unit, and for the Axis also those next to its railroad. When no single hex reopens the
+    line but emptying all of them together would, each gets an equal share.
+    """
+    import copy
+    sup = sup or Supply(view, side)
+    hm = sup.hm
+    cut = [u for u in view.units(side, "map") if u.hex and not sup.in_supply(u)]
+    if not cut or not sup.sources:
+        return {}
+    area = sup.reach | sup.terminal
+    near_rail = set()
+    if side == "Axis":
+        full = sup._axis_rail_set()
+        for r in full:
+            near_rail.add(r)
+            near_rail.update(hm.neighbours(r))
+    cut_hexes = {u.hex for u in cut}
+    cands = set()
+    for e in sup.enemy_hexes:
+        nb = hm.neighbours(e)
+        if not any(n in area for n in nb):
+            continue
+        if any(hm.distance(e, h) <= 2 for h in cut_hexes) or any(n in near_rail for n in nb) \
+                or e in near_rail:
+            cands.add(e)
+    if not cands:
+        return {}
+
+    def regained(gone):
+        others = sup.enemy_hexes - gone
+        s = copy.copy(sup)
+        s.enemy_hexes = others
+        s.ezoc = {n for n in sup.ezoc if any(m in others for m in hm.neighbours(n))}
+        s._blocked = set(others) | {h for h in s.ezoc if h not in sup.friendly_hexes}
+        s.reach = s._axis_reach() if side == "Axis" else s._soviet_reach()
+        s.terminal = {z for z in s.ezoc if z not in s.reach and z not in others
+                      and not hm.is_water(z) and any(n in s.reach for n in hm.neighbours(z))}
+        return sum(1 for u in cut if s.traced(u.hex))
+
+    out = {}
+    for e in cands:
+        n = regained({e})
+        if n:
+            out[e] = n
+    if not out and len(cands) > 1:
+        n = regained(cands)
+        if n:
+            out = {e: n / len(cands) for e in cands}
     return out
 
 
@@ -972,8 +1160,10 @@ class Deployment:
     Plus: never more than two units in a hex (3.1), and never Axis and Soviet together.
     """
 
-    def __init__(self, zones=None):
+    def __init__(self, zones=None, preferred=None):
         self.zones = zones if zones is not None else load_deployment()
+        # the setup optimize_deployment.py found best: {(side, unit name): hex}
+        self.preferred = load_ai_deployment() if preferred is None else preferred
 
     # -- building the unit list from a live view or plain tuples
     def build(self, view):
@@ -1051,10 +1241,36 @@ class Deployment:
     def solve(self, view_or_units):
         """
         Legal start position: satisfies every zone minimum, the 2-unit stacking limit, and
-        keeps units on their own side. Returns {unit id: hex}. Greedy: required hexes first
-        (scarcest first), then fill remaining capacity, preferring hexes a unit already
-        occupies so the fewest pieces move.
+        keeps units on their own side. Returns {unit id: hex}. The optimised setup
+        (data/leningrad_ai_deployment.csv, see optimize_deployment.py) when it covers these
+        units and is legal; otherwise greedy: required hexes first (scarcest first), then fill
+        remaining capacity, preferring hexes a unit already occupies so the fewest pieces move.
         """
+        units = self.build(view_or_units) if hasattr(view_or_units, "pieces") else list(view_or_units)
+        plan = self.preferred_plan(units)
+        if plan is not None:
+            return plan
+        return self.solve_greedy(units)
+
+    def preferred_plan(self, units):
+        """The optimised setup for these units, or None if it lacks any of them or is not
+        legal (4.0) for them."""
+        if not self.preferred or not units:
+            return None
+        plan = {}
+        for u in units:
+            h = self.preferred.get((u.side, u.name))
+            if h is None:
+                return None
+            plan[u.id] = h
+        placed = [UnitVar(u.id, u.name, u.side, u.kind, plan[u.id], u.formation, u.piece)
+                  for u in units]
+        if self.violations(placed):
+            return None
+        return plan
+
+    def solve_greedy(self, view_or_units):
+        """The legal fill-in described in solve(), ignoring the optimised setup."""
         units = self.build(view_or_units) if hasattr(view_or_units, "pieces") else list(view_or_units)
         plan = {}
         occupied = {}

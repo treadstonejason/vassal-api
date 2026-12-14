@@ -115,9 +115,10 @@ Every AI activation is planned with a look-ahead (`ava_search.SearchPolicy`):
 
 1. The sidecar copies the live board into the simulator (`SimGame.from_live`): every unit,
    city control, the chits still in the cup (in an unknown order), held interrupts.
-2. The AI tries 8 plans on copies of that board: its normal play, an all-out attack, a
-   cautious one, a push for the cities, holding the line, one big attack, many attacks and
-   maneuver only. Each is the trained policy with a few preferences turned up or down.
+2. The AI tries 9 plans on copies of that board: its normal play, an all-out attack, a
+   cautious one, a push for the cities, holding the line, one big attack, many attacks,
+   maneuver only and guarding the railroad. Each is the trained policy with a few
+   preferences turned up or down.
 3. Each copy is played on to the end of the turn - the opponent's activations, the Supply
    Check and the rest of the cup included - twice, with different dice and draw orders; every
    plan gets the same dice, so they are compared fairly.
@@ -129,6 +130,32 @@ Every AI activation is planned with a look-ahead (`ava_search.SearchPolicy`):
 
 The chat says which plan it chose. Set `AVA_LOOKAHEAD=0` before starting the sidecar to play
 without it (faster, weaker). `python bench_search.py` measures what it is worth.
+
+### Supply lines (3.3)
+
+The Axis LOC runs along the railroad and then at most 6 hexes; it may not pass through a hex
+in a Soviet ZOC unless an Axis unit is in it. So one Soviet unit that slips behind the front
+and stands on the railroad, or next to an empty stretch of it, cuts off everything beyond -
+often most of the army, a step loss each at the next Supply Check (11.1). The AI knows this:
+
+* `ava_engine.loc_cut_values()` lists the hexes where one enemy unit would cut the Axis line,
+  with how many Axis units each would cut off.
+* The **Axis** rewards units (and reinforcements, which arrive on the railroad) for standing on
+  or next to such a hex while Soviet units are near it (`rail_guard`), and an attack on a unit
+  that has cut the line is worth every unit it reconnects (`loc_cut`, `ava_engine.loc_openers()`).
+* The **Soviet** AI heads for those hexes itself (`raid`), so self-play training and the
+  look-ahead both meet the threat.
+* `python bench_raid.py` plays the Axis against an ordinary Soviet and against one that
+  sends its units round to cut the railroad, and reports Axis supply losses, wins, and how
+  many Axis units one Soviet move could cut off.
+
+### The setup (4.0)
+
+Each side's units are placed by `ava_engine.Deployment.solve()`: the setup found best by
+`python optimize_deployment.py` (stored in `data/leningrad_ai_deployment.csv`) when there is
+one, else a legal fill-in. The optimiser tries swapping units within each formation's zone,
+plays every candidate through the surprise attack and the first turns on the same dice, and
+keeps what the VP model rates better for that side.
 
 ## 3. What the AI can see and do
 

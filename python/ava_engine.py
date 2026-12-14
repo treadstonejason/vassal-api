@@ -31,7 +31,8 @@ from ava_leningrad import (COMMAND_RANGE, CRT, CRT_COLUMNS, ELIMINATED_BOX, AVAI
                            SIDES, STACK_LIMIT, TEC, TURN_TRACK, _yes, load_deployment)
 
 # ------------------------------------------------------------------ rulebook constants
-MAX_MECH_ACTIVATION = 10        # 17.5 a German HQ may activate at most 10 mechanized units
+MAX_MECH_ACTIVATION = None      # 17.5 (OPTIONAL rule, "favors the Soviets"): set to 10 to
+                                # limit a German HQ to 10 mechanized units per activation
 AXIS_SUPPLY_FROM_TURN = 4       # 15.1 Axis units do not check supply on turns 1-3
 AXIS_LOC_FROM_RAIL = 6          # 3.3 Axis LOC may run 6 hexes past an eligible railroad hex
 COMMAND_RANGE_HEXES = COMMAND_RANGE   # 8.2 = 4 hexes (3 intervening)

@@ -1,4 +1,4 @@
-﻿"""
+"""
 ava_sim.py - fast in-process simulator of the Leningrad scenario.
 
 It reuses ava_engine for every rule (movement, ZOC, command range, supply, combat, retreat,
@@ -6,10 +6,11 @@ advance, reinforcement placement, victory points) so a policy trained here is pl
 rules as the real bot. The only thing that changes is the backend: SimView stands in for the
 live VASSAL View, and there is no HTTP, no Swing and no rendering, which is what makes it fast.
 
-Deliberate simplifications, all in the parts the rulebook makes the players decide anyway:
-  * the Manstein chit is treated as an ordinary 4PzG activation (no held interrupt)
-  * fortresses are not built (14.0) - documented, not silent
-  * the optional Reserve/OKH rules are not used (18.1 says OKH is out for Leningrad)
+The simulator and the live game share every decision: chit selection, the surprise attack,
+when Manstein / Zhukov interrupt, where fortresses go, which reinforcements enter and where.
+Anything the policy learns here is exactly what it does on the real board.
+
+Not modelled: the optional rules (17.x - Reserve/OKH is out for Leningrad anyway).
 """
 import random
 import re
@@ -214,15 +215,16 @@ class SimGame:
                 problems.append(f"{h}: both sides stacked")
         return problems
 
-    def apply_losses(self, view, units, steps):
+    def apply_losses(self, view, units, steps, supply=False):
         """Rule 10.5 default plan: flip a full unit, then eliminate a reduced one. A unit with
-        no reduced side is eliminated instead of flipped."""
+        no reduced side is eliminated instead of flipped. Supply eliminations go to the
+        Eliminated box and never return (11.1, 12.3)."""
         for how, u in E.step_loss_plan(view, units, steps):
-            if how == "flip" and (not u.stats or u.stats.get("has_reduced_side", True)):
+            if how == "flip" and not u.flipped and (not u.stats or u.stats.get("has_reduced_side", True)):
                 u.flipped = True
             else:
                 how = "eliminate"
-                self.remove(u)
+                self.remove(u, supply=supply)
             self.log.append(f"  loss {u.label} ({how})")
 
     def fortress_absorb(self, target, steps):
@@ -297,7 +299,15 @@ class SimGame:
                 pool.append("23A")
             if self.turn >= 4:
                 pool.append("Soviet Reinforcement")
-                pool += ["34A", "3SA", "52A", "54A"]   # 18.1: selectable before those HQs arrive
+                # 18.1 / turn track: "Soviet Army x1" on turns 4, 5, 6 and 7 - one more army
+                # chit of the Soviet player's choice each of those turns (cumulative)
+                armies = getattr(self, "armies", [])
+                while len(armies) < min(4, self.turn - 3):
+                    left = [c for c in ("34A", "3SA", "52A", "54A") if c not in armies]
+                    on_map = [c for c in left if self.hq_of("Soviet", c) is not None]
+                    armies.append((on_map or left)[0])
+                self.armies = armies
+                pool += list(armies)
         # 8.1 / 12.1: a chit for an HQ that is not on the map cannot be selected
         ARMY_CHOICE = ("34A", "3SA", "52A", "54A")
         def selectable(code):
@@ -326,9 +336,11 @@ class SimGame:
 
     def begin_turn(self, policies=None):
         # 5.0(5): units sitting on the turn space being entered go to their Available box
+        self.track_arrivals = []
         for p in self.track.pop(self.turn, []):
             p.box = A.AVAILABLE_BOX[p.side]
             self.available[p.side].append(p)
+            self.track_arrivals.append(p.id)
         self.cup = (self.selection("Axis", policies) + self.selection("Soviet", policies)
                     + ["Supply Check"])
         # 6.3 / 7.3 / 18.1: interrupt chits are held in hand instead of going into the cup
@@ -340,6 +352,7 @@ class SimGame:
             self.cup.remove("Soviet Reinforcement")
             self.held["Soviet"] = "Soviet Reinforcement"
         self.rng.shuffle(self.cup)
+        self.cup_total = len(self.cup)
         self.used = []
 
     def resolve_chit(self, chit, policies):
@@ -354,19 +367,30 @@ class SimGame:
         """7.3 Manstein replaces a drawn chit (which returns to the cup) and activates 4PzG.
         18.1 Zhukov's Command lets the Soviet do the same with its held Reinforcements chit,
         and Manstein may not cancel it."""
-        if self.held.get("Soviet"):
+        owner = self.chit_owner(chit)
+        left, total = len(self.cup) + 1, max(1, self.cup_total)
+        if self.held.get("Soviet") and policies["Soviet"].wants_interrupt("Soviet", owner, left, total):
             self.held["Soviet"] = None
-            self.cup.append(chit)
+            self.cup.insert(self.rng.randint(0, len(self.cup)), chit)   # back into the cup (7.3)
             self.log.append("  Zhukov's Command: Soviet Reinforcements as an interrupt (18.1)")
             self.do_reinforcements("Soviet", policies)
             return True
-        if self.held.get("Axis") and E.interrupt_cancellable(chit, self.zhukov):
+        if self.held.get("Axis") and E.interrupt_cancellable(chit, self.zhukov) \
+                and policies["Axis"].wants_interrupt("Axis", owner, left, total):
             self.held["Axis"] = None
-            self.cup.append(chit)
+            self.cup.insert(self.rng.randint(0, len(self.cup)), chit)   # back into the cup (7.3)
             self.log.append("  Manstein interrupt (7.3)")
             self.activate_hq("Axis", E.INTERRUPT_HQ["Manstein"], policies)
             return True
         return False
+
+    @staticmethod
+    def chit_owner(chit):
+        if chit == "Supply Check":
+            return "both"
+        if chit.startswith("Axis") or chit in ("4PzG", "16A", "18A", "Manstein", "Guderian"):
+            return "Axis"
+        return "Soviet"
 
     def do_chit(self, chit, policies):
         self.used.append(chit)
@@ -397,7 +421,7 @@ class SimGame:
         for side in ("Soviet", "Axis"):
             for u in losses[side]:
                 if u.hex:
-                    self.apply_losses(view, [u], 1)
+                    self.apply_losses(view, [u], 1, supply=True)
                     self.log.append(f"  supply loss {u.label} ({side})")
         # 11.3 / 14.1 / 18.1: during each Supply Check from turn 4 the Soviet builds
         # FORTRESS_STEPS_PER_CHECK["Leningrad"] = 1 step, in a friendly major city with an LOC
@@ -437,7 +461,18 @@ class SimGame:
                 return
 
     def do_reinforcements(self, side, policies):
-        n = min(E.reinforcements_due(self.turn, side), len(self.available[side]))
+        arrivals = [i for i in getattr(self, "track_arrivals", []) if self.by_id[i].side == side
+                    and self.by_id[i] in self.available[side]]
+        due = E.reinforcements_due(self.turn, side) + len(arrivals)    # 18.1: 3PzG on top
+        first = list(arrivals)
+        if side == "Soviet":
+            # an army HQ whose chit is selectable: on the map its chit activates troops
+            hq = next((p for p in self.available[side] if p.kind == "hq"
+                       and p.code in getattr(self, "armies", [])), None)
+            if hq is not None:
+                first.append(hq.id)
+        self.available[side] = type(policies[side]).reinforcement_order(self.available[side], first)
+        n = min(due, len(self.available[side]))
         if n <= 0:
             return
         view = self.view()
@@ -462,16 +497,26 @@ class SimGame:
     # ---------------------------------------------------------------- game
     def play(self, axis_policy, soviet_policy, on_turn=None):
         policies = {"Axis": axis_policy, "Soviet": soviet_policy}
-        self.run_surprise_attack()            # 15.1, before turn 1
-        while self.turn <= E.last_turn(self.scenario):
+        self.run_surprise_attack(policies)    # 15.1, before turn 1
+        last = E.last_turn(self.scenario)
+        while self.turn <= last:
             self.begin_turn(policies)
+            ended = False
             while self.cup:
                 chit = self.cup.pop(0)
                 self.declare_zhukov()
                 self.resolve_chit(chit, policies)
+                if self.turn == last and chit == "Supply Check" and "Supply Check" in self.used:
+                    ended = True                # 18.1: the game ends after the turn 9 Supply Check
+                    break
+            if ended:
+                break
             if self.held.get("Axis"):         # 7.3: played before the End Phase if unused
                 self.held["Axis"] = None
                 self.activate_hq("Axis", E.INTERRUPT_HQ["Manstein"], policies)
+            if self.held.get("Soviet"):       # Zhukov: the held Reinforcements, like the live game
+                self.held["Soviet"] = None
+                self.do_reinforcements("Soviet", policies)
             if self.turn == E.last_turn(self.scenario):
                 break
             self.turn += 1
@@ -485,7 +530,17 @@ class SimGame:
             self.zhukov = True
             self.log.append("  Zhukov's Command declared (18.1)")
 
-    def run_surprise_attack(self):
+    def run_surprise_attack(self, policies=None):
+        if policies is not None:
+            self.log.append("--- surprise attack (15.1) ---")
+            self.attacked_hexes, self.attacked_unit_ids = set(), set()
+            policies["Axis"].surprise_attacks(
+                self, lambda view, att, t: self.resolve_attack(view, att, t, self.rng.randint(1, 6),
+                                                               ignore_rivers=True))
+            return
+        self._old_surprise()
+
+    def _old_surprise(self):
         """15.1: before turn 1 the Axis fights one combat segment alone - no movement segment,
         only units whose formation matches an activated Panzergruppe HQ, rivers ignored."""
         sa = E.surprise_attack(self.view())

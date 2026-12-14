@@ -588,9 +588,11 @@ class Controller:
         code = act["code"]
         held = st["held"]
         # Zhukov's Command first: Manstein may never cancel it, the reverse is allowed
+        cup_left = (v.cup() or {}).get("count", 0) + 1
+        cup_total = max(1, st.get("cupTotal") or cup_left)
         if held.get("Soviet") and code not in (SOV_REINF,):
             if "Soviet" in self.ai:
-                if act["side"] == "Axis" and code not in ("Axis Reinforcement",):
+                if self.policy.wants_interrupt("Soviet", act["side"], cup_left, cup_total):
                     return self._play_zhukov(f"18.1 Zhukov's Command: the Soviet cancels {chit.name} "
                                              f"and plays the Soviet Reinforcements instead.")
             elif act["stage"] == "new":
@@ -602,8 +604,7 @@ class Controller:
                 return None
         if held.get("Axis") and E.interrupt_cancellable(code, bool(st.get("zhukov"))):
             if "Axis" in self.ai:
-                # the AI keeps Manstein for the Soviet Reinforcements chit (or the end of turn)
-                if code in (SOV_REINF, "Soviet Reinforcement"):
+                if self.policy.wants_interrupt("Axis", act["side"], cup_left, cup_total):
                     return self._play_manstein(f"7.3: the Axis plays Manstein - {chit.name} goes back into the cup.")
             elif act["side"] == "Soviet" and act["stage"] == "new":
                 act["stage"] = "ask"
@@ -739,11 +740,7 @@ class Controller:
                 row = A.TURN_TRACK[turn]
                 limit = row["ger"] if side == "Axis" else row["su"]
                 pool = self._selectable(v, side, turn)
-                mandatory = [c for c in pool if c.endswith("Reinforcement")]
-                rest = [c for c in pool if c not in mandatory]
-                # chits whose HQ is on the map first (13.0: an absent HQ gives no activation)
-                rest.sort(key=lambda c: 0 if (c == "Manstein" or v.hq(E.INTERRUPT_HQ.get(c, c))) else 1)
-                picks = (mandatory + rest)[:limit]
+                picks = self.policy.choose_chits(self.game, side, pool, limit)
                 chosen = []
                 for code in picks:
                     chit = next((c for c in v.chits(side) if c.code == code), None)
@@ -766,6 +763,7 @@ class Controller:
                 self.game.chit_to_cup(supply)
             st["selTurn"] = turn
             cup = (self.view().cup() or {}).get("count", 0)
+            st["cupTotal"] = cup
             self.say(f"=== TURN {turn} ({A.TURN_TRACK[turn]['date']}) - Selection Phase ===")
             for side in SIDES:
                 if side in self.human_sides():
@@ -1072,9 +1070,12 @@ class Controller:
             waiting = [p for p in v.pieces if p.kind in ("unit", "hq") and p.side == side and p.box == box]
             if not waiting:
                 break
-            track = set(self.st.get("track") or [])
-            waiting.sort(key=lambda p: (p.id not in track, -((p.attack or 0) + (p.defense or 0))))
-            unit = waiting[0]
+            first = list(self.st.get("track") or [])
+            if side == "Soviet":
+                hq = next((p for p in waiting if p.kind == "hq" and p.code in (self.st.get("armies") or [])), None)
+                if hq is not None:
+                    first.append(hq.id)
+            unit = self.policy.reinforcement_order(waiting, first)[0]
             hexes = [h for h in E.reinforcement_hexes(v, side) if v.stack_room(h, side) > 0]
             if not hexes:
                 break
@@ -1204,34 +1205,9 @@ class Controller:
         """15.1 for the AI: plan the attacks with the policy's own combat values, best first,
         each unit attacking once (10.1), then take the ground (10.7)."""
         self.say("15.1 SURPRISE ATTACK: the Axis Panzergruppe attacks before turn 1.")
-        v = self.view()
-        sa = E.surprise_attack(v)
-        units = {u.id: u for d in sa.values() for u in d["units"] if u.hex}
-        plans = []
-        for d in sa.values():
-            for target in d["targets"]:
-                att = [u for u in units.values() if target in v.game.hexmap.neighbours(u.hex)]
-                if not att:
-                    continue
-                combat = E.plan_combat(v, att, target, ignore_rivers=True)
-                if combat.cancelled:
-                    continue
-                plans.append((self.policy.attack_value(combat), target))
-        plans.sort(key=lambda t: -t[0])
-        done = 0
-        for ev, target in plans:
-            if ev <= self.policy.w.get("attack_threshold", 0):
-                continue
-            v = self.view()
-            att = [v.by_id[i] for i in units if i in v.by_id and v.by_id[i].hex
-                   and i not in self.attacked_unit_ids
-                   and target in v.game.hexmap.neighbours(v.by_id[i].hex)]
-            if not att or v.occupant_side(target) != "Soviet":
-                continue
-            r = self.execute_attack(v, [u.id for u in att], target, ignore_rivers=True)
-            if r.get("ok"):
-                done += 1
-                self._ai_advance(att, target)
+        done = self.policy.surprise_attacks(
+            self.game, lambda view, att, t: self.execute_attack(view, [u.id for u in att], t,
+                                                                ignore_rivers=True))
         self.pending_advance = []
         self.say(f"15.1: {done} surprise attack(s) made. Turn 1 begins.")
 

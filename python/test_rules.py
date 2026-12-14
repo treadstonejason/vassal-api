@@ -85,6 +85,14 @@ def integrated():
     games = []
     for seed in (11, 12):
         g = SimGame(seed=seed)
+        # 14.1 legality is judged when a step is built, not at the end of the game (a
+        # fortress may later be reduced and have Axis units next to it)
+        g._fort_checks = []
+
+        def spy(hexname, g=g, orig=g.build_fortress_step):
+            g._fort_checks.append((hexname, E.can_build_fortress(g.view(), hexname)))
+            return orig(hexname)
+        g.build_fortress_step = spy
         pol = Policy(DEFAULT_WEIGHTS)
         vp = g.play(pol, pol)
         games.append((g, vp))
@@ -144,7 +152,7 @@ def integrated():
         ok("14.2 fortress adds defence strength",
            E.fortress_defense(g.view(), h) >= 1, E.fortress_defense(g.view(), h))
         ok("14.2 fortress hex is legal to build in",
-           E.can_build_fortress(g.view(), h) or E.fortress_steps_at(g.view(), h) == 2)
+           bool(g._fort_checks) and all(legal for _, legal in g._fort_checks), g._fort_checks)
 
     # 16.2 Stand Fast markers existed and could be removed from turn 6
     removed = "Stand Fast marker removed" in log
@@ -510,8 +518,13 @@ def more():
     g17.turn = 4; t4 = set(g17.selection("Soviet", pols))
     ok("18.1 command chits become available on their printed turns",
        "27A" in t2 and "23A" in t3 and "Soviet Reinforcement" in t4, (t2, t3, t4))
+    # 18.1 "Starting Turn 4: each turn 1 Soviet Army chit of the Soviet player's choice" makes
+    # the chit AVAILABLE for selection (the total selected is still the SU number); whether to
+    # select it is the player's choice, so the rule is checked on the selectable pool
+    g17.turn = 4
+    pool4 = set(g17.selectable_pool("Soviet"))
     ok("18.1 the Soviet may add one army chit from turn 4",
-       bool(t4 & {"34A", "3SA", "52A", "54A"}), t4)
+       len(pool4 & {"34A", "3SA", "52A", "54A"}) == 1, pool4)
     g19 = SimGame(seed=47)
     pre = [p for p in g19.available["Axis"] if p.label.startswith("3PzG")]
     g19.turn = 7
@@ -584,10 +597,17 @@ def more():
 
     g22.turn = 4
     ok("Leningrad track: Soviet Army chit of choice from turn 4",
-       bool(set(g22.selection("Soviet", pols)) & {"34A", "3SA", "52A", "54A"}))
+       bool(set(g22.selectable_pool("Soviet")) & {"34A", "3SA", "52A", "54A"}))
+    g23 = SimGame(seed=51)
+    counts = []
+    for t in range(1, 10):
+        g23.turn = t
+        counts.append(len(set(g23.selectable_pool("Soviet")) & {"34A", "3SA", "52A", "54A"}))
+    ok("Leningrad track: one more Soviet Army chit on each of turns 4-7 (\"Soviet Army x1\")",
+       counts == [0, 0, 0, 1, 2, 3, 4, 4, 4], counts)
     g22.turn = 1
     ok("Leningrad track: no Army chit choice before turn 4",
-       not (set(g22.selection("Soviet", pols)) & {"34A", "3SA", "52A", "54A"}))
+       not (set(g22.selectable_pool("Soviet")) & {"34A", "3SA", "52A", "54A"}))
     ok("Leningrad track: no Axis Reinforcements chit before turn 4",
        "Axis Reinforcement" not in set(g22.selection("Axis", pols)))
     g22.turn = 4

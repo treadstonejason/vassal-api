@@ -1362,12 +1362,21 @@ class Controller:
 
     # ---------------------------------------------------------------- 8.0 activation
     def activation_units(self, side=None):
+        """The HQ and the units of the current activation. 8.1: units are activated when the
+        chit is drawn - those within the HQ's command range at that moment - and stay activated
+        for the whole activation, movement and combat, wherever the HQ moves afterwards. So
+        once the activation has started this is the list recorded then, not the HQ's range
+        now (which used to drop units the HQ had moved away from, so they could not attack)."""
         v = self.view()
         chit = self.current_chit()
         if chit is None:
             return None, []
         code = chit.code or chit.name
         hq = v.hq(E.INTERRUPT_HQ.get(code, code))
+        act = self.st.get("act") or {}
+        if act.get("units") and act.get("stage") == "human":
+            units = [v.by_id[i] for i in act["units"] if i in v.by_id and v.by_id[i].hex]
+            return hq, units
         if hq is None or not hq.hex:
             return None, []
         units, spare = E.activated_units(v, hq, E.MAX_MECH_ACTIVATION if hq.side == "Axis" else None)

@@ -134,17 +134,27 @@ class AuditedGame(SimGame):
         self._segment_hexes.clear()
         self._advanced.clear()
 
-    def do_chit(self, chit, policies):
+    def _new_activation(self):
         self._moves.clear()
         self._attacks.clear()
         self._segment_hexes.clear()
         self._advanced.clear()
+
+    def do_chit(self, chit, policies):
+        self._new_activation()
         self.turn_log.append(f"  chit {chit}")
         super().do_chit(chit, policies)
 
-    def apply_losses(self, view, units, steps):
+    def activate_hq(self, side, hq_code, policies):
+        # every activation is its own movement and combat segment (8.1, 10.1) - including a
+        # Manstein interrupt, which does not go through do_chit
+        self._new_activation()
+        self.turn_log.append(f"  activation {side} {hq_code}")
+        super().activate_hq(side, hq_code, policies)
+
+    def apply_losses(self, view, units, steps, supply=False):
         self.turn_log.append(f"    losses  {steps} among {[u.label for u in units]}")
-        super().apply_losses(view, units, steps)
+        super().apply_losses(view, units, steps, supply=supply)
 
     # ------------------------------------------------------------- independent VP audit
     def final_audit(self):

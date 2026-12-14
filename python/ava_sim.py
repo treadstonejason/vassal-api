@@ -530,44 +530,14 @@ class SimGame:
             self.zhukov = True
             self.log.append("  Zhukov's Command declared (18.1)")
 
-    def run_surprise_attack(self, policies=None):
-        if policies is not None:
-            self.log.append("--- surprise attack (15.1) ---")
-            self.attacked_hexes, self.attacked_unit_ids = set(), set()
-            policies["Axis"].surprise_attacks(
-                self, lambda view, att, t: self.resolve_attack(view, att, t, self.rng.randint(1, 6),
-                                                               ignore_rivers=True))
-            return
-        self._old_surprise()
-
-    def _old_surprise(self):
-        """15.1: before turn 1 the Axis fights one combat segment alone - no movement segment,
-        only units whose formation matches an activated Panzergruppe HQ, rivers ignored."""
-        sa = E.surprise_attack(self.view())
-        if not sa:
-            return
+    def run_surprise_attack(self, policies):
+        """15.1: before turn 1 the Axis fights one combat segment - no movement, only units
+        of the Panzergruppe formation, rivers ignored. The attacks are the policy's choice."""
         self.log.append("--- surprise attack (15.1) ---")
-        self.attacked_hexes = set()
-        self.attacked_unit_ids = set()
-        committed = set()          # 10.1: an activated unit attacks a single hex
-        for code, data in sa.items():
-            units = [u for u in data["units"] if u.hex]
-            for target in data["targets"]:
-                if target in self.attacked_hexes:
-                    continue
-                view = self.view()
-                if view.occupant_side(target) != "Soviet":
-                    continue
-                attackers = [u for u in units if u.hex
-                             and u.id not in committed
-                             and u.id not in self.attacked_unit_ids
-                             and target in self.hm.neighbours(u.hex)]
-                if not attackers:
-                    continue
-                combat = self.resolve_attack(view, attackers, target,
-                                            self.rng.randint(1, 6), ignore_rivers=True)
-                if combat is not None:
-                    committed.update(u.id for u in attackers)
+        self.attacked_hexes, self.attacked_unit_ids = set(), set()
+        policies["Axis"].surprise_attacks(
+            self, lambda view, att, t: self.resolve_attack(view, att, t, self.rng.randint(1, 6),
+                                                           ignore_rivers=True))
 
     def result(self):
         vp = self.vp_score()

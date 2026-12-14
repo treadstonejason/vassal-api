@@ -119,9 +119,6 @@ def odds_column(attack, defense, shifts=0):
     return idx if idx >= 0 else None
 
 
-def combat_result(column_index, die):
-    return CRT[die][column_index]
-
 
 def result_distribution(column_index):
     """Probability of each result for a column (one six-sided die)."""
@@ -644,12 +641,6 @@ class Leningrad:
     def to_available(self, unit):
         return self.b.command(unit.id, "Send to Available Box")
 
-    def mark_moved(self, unit):
-        return self.b.command(unit.id, "Mark moved")
-
-    def out_of_command(self, unit):
-        return self.b.command(unit.id, "Place OoC Marker")
-
     def place_reinforcement(self, unit, hexname):
         return self.move(unit, hexname)
 
@@ -674,9 +665,6 @@ class Leningrad:
             return None
         self.b.move(pick, map=ACTIVATIONS, location=CURRENT_CHIT)
         return pick
-
-    def toggle_mask(self, chit):
-        return self.b.command(chit.id, "Mask")
 
     def finish_chit(self, chit, side):
         """After resolving (7.1 #4): place the chit face up in the used-chits box."""

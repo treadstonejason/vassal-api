@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 # works whether this file sits next to the library or above the package folder
-for cand in (HERE, os.path.join(HERE, "bridge", "AVA-AI-Bridge", "python")):
+for cand in (HERE,):
     if cand not in sys.path:
         sys.path.insert(0, cand)
 

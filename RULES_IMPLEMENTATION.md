@@ -61,8 +61,8 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 | (4) HQ with a setup code set up on that hex | `deployment.csv` `hq` rows; enforced in `violations()` | ✅ |
 | (5) all units full strength | `flipped=False` at start | ✅ |
 | (6) command chits available at start | `selection()` pools; `AXIS_CHITS`/`SOVIET_CHITS` | ✅ |
-| (7) +1 fortress marker in Brest (0927) | — | ❌ |
-| (8) Stand Fast marker in the appropriate Soviet major cities | The three Leningrad markers are created in `SimGame._setup()`; campaign-wide placement not modelled | ⚠️ |
+| (7) +1 fortress marker in Brest (0927) | Brest is on the Kiev map | — |
+| (8) Stand Fast marker in the appropriate Soviet major cities | The three Leningrad markers (3602, 3603, 3702) | ✅ |
 | (9) control marker in every major city | `initial_control()` | ✅ |
 | (10) turn marker on the first space | `SimGame.turn = 1` | ✅ |
 
@@ -70,27 +70,27 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 
 | Rule | Implementation | Status |
 |---|---|---|
-| (1) Selection Phase — secret selection of chits | `selection()` — counts are right, but the choice is deterministic and there is no secrecy | ⚠️ |
+| (1) Selection Phase — secret selection of chits | Turn-track counts; the AI's picks are not shown to the human; the human's own selection is made automatically (no dialog yet) | ⚠️ |
 | (2) Command Phase — draw one chit, owner active | `begin_turn()` (shuffle), `resolve_chit()` | ✅ |
 | (3) Activation Phase | `E.activated_units()` inside `SimGame.resolve_chit()` | ✅ |
 | (4) Operations Phase — Movement then Combat Segment | `Policy.activate()`: all moves, then `Policy.attacks()` | ✅ |
-| (5) End Phase — advance turn; Axis units on that space to Available | `turn += 1`; the 3PzG group is moved to Available when turn 7 starts | ⚠️ |
+| (5) End Phase — advance turn; Axis units on that space to Available | Turn marker advanced; units on the turn space go to the Axis Available box (3PzG on turn 7) | ✅ |
 
 ## 6.0 Command Selection
 
 | Rule | Implementation | Status |
 |---|---|---|
-| 6.1 General — select the number shown, rest stay face down | No hidden chits; both policies see the whole board | ⚠️ |
-| 6.2 Selection — Soviet = SU, Axis = GER (RUM none here), Supply Check always, Reinforcement once available | `selection()`; the printed GER values equal the number of available Axis chits, so truncating to GER is exactly the "Axis may select all available chits" note. **The Soviet never selects the optional army chits** (18.1 "1 of choice") because the SU limit is always full first | ⚠️ |
-| 6.3 Interrupt chits — Manstein/Guderian held in hand | **Not implemented as an interrupt**; Manstein is treated as a normal 4PzG activation chit | ❌ |
+| 6.1 General — select the number shown, rest stay face down | The AI reads the whole board (it does not peek at the cup); unselected chits stay in their box | ⚠️ |
+| 6.2 Selection — Soviet = SU, Axis = GER, Supply Check always, Reinforcement once available | `choose_chits()` (shared by live and simulator): mandatory Reinforcements first, then the chits whose HQ activates the most units | ✅ |
+| 6.3 Interrupt chits — Manstein held in hand | Held in hand, counted against GER, tracked in the game state | ✅ |
 
 ## 7.0 Resolving Commands
 
 | Rule | Implementation | Status |
 |---|---|---|
-| 7.1 Procedure — draw one by one, resolve, place face up in the used box | Draw and resolve ✅; the used-chit box is not modelled (chits simply leave the cup and return next turn) | ⚠️ |
+| 7.1 Procedure — draw one by one, resolve, place face up in the used box | Random draw from the cup (the bridge lists the cup), resolved, moved to the used box; used chits come back at the next Selection Phase | ✅ |
 | 7.2 Resolution — HQ / Reinforcements / Reserve-OKH / Supply Check | `resolve_chit()`, `do_supply()`, `do_reinforcements()`; Reserve/OKH not used (18.1) | ✅ |
-| 7.3 Interrupt Commands — Manstein activates 4PzG, held chit; played before End Phase if unused | Manstein *does* activate 4PzG when drawn, but it cannot interrupt and is not held in hand | ⚠️ |
+| 7.3 Interrupt Commands — Manstein activates 4PzG, held chit; played before End Phase if unused | The drawn chit goes back into the cup at random; the AI's timing is a trainable weight (`manstein_at`); a human gets a Manstein button; played before the End Phase if unused | ✅ |
 
 ## 8.0 Activation
 
@@ -131,8 +131,8 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 | Rule | Implementation | Status |
 |---|---|---|
 | 11.1 Supply Status — on the chit, units that cannot trace an LOC take a step loss; Soviet first; no effect on strength or movement | `supply_check()` (Axis skipped before turn 4 per 15.1); `SimGame.do_supply()` | ✅ |
-| 11.2 Moving to Available — Axis may voluntarily remove units with an LOC | — | ❌ |
-| 11.3 Fortification construction during a Supply Check | — | ❌ |
+| 11.2 Moving to Available — Axis may voluntarily remove units with an LOC | Not offered (neither to the AI nor in the UI) | ❌ |
+| 11.3 Fortification construction during a Supply Check | One step per Supply Check from turn 4 (18.1), `fortress_choice()` shared by live and simulator | ✅ |
 
 ## 12.0 Reinforcements
 
@@ -152,9 +152,9 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 
 | Rule | Implementation | Status |
 |---|---|---|
-| 14.1 Construction — from turn 4, two steps per Supply Check, max two per hex, LOC required, not adjacent to an enemy | — | ❌ |
-| 14.2 Effects — defence 1/step, EZOC immune, no stacking, only combat losses, R→1 / RR→2 / 1RR→3 step losses | `resolve_combat()`'s fortress conversion is implemented and correct, but no fortress pieces exist, so it never fires | ⚠️ |
-| 14.3 Restrictions — cannot move/attack/retreat/advance, never removed voluntarily, counter-limited | — | ❌ |
+| 14.1 Construction — LOC required, not adjacent to an enemy, max two steps per hex | `can_build_fortress()`; 18.1 overrides the count: one step per check, at most three hexes | ✅ |
+| 14.2 Effects — defence 1/step, EZOC immune, no stacking, only combat losses, R→1 / RR→2 / 1RR→3 step losses | `resolve_combat()` conversion, `fortress_defense()`; steps are stripped before the defenders | ✅ |
+| 14.3 Restrictions — cannot move/attack/retreat/advance, never removed voluntarily, counter-limited | Fortress markers are never moved by the code once placed; only the module's own markers are used | ✅ |
 
 ## 15.0 Special Rules
 
@@ -170,7 +170,7 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 | Rule | Implementation | Status |
 |---|---|---|
 | 16.1 Victory Points — 10 per major city with LOC to the friendly map edge (5 without), 1 per full-strength German mechanized unit on board, 1 per Soviet mechanized unit eliminated | `vp_score()`. "LOC to the map edge" is approximated by the LOC to an Axis supply source | ⚠️ |
-| 16.2 Stand Fast — +5/+2 for a controlled major city with a marker; Leningrad starts with three; from turn 6 one may be removed per map | Marker VPs ✅; **removal from turn 6 not implemented** | ⚠️ |
+| 16.2 Stand Fast — +5/+2 for a controlled major city with a marker; Leningrad starts with three; from turn 6 one may be removed per map | Marker VPs; one removal per Supply Check from turn 6 | ✅ |
 | 16.3 Breakthrough — 10/5 for ≥1 Soviet supply source; +10/5 for a "From Moscow" hex | Implemented as "at least one" source hex; Moscow hexes are on another map | ✅ |
 | 16.4 Determining Victory — after the turn-9 Supply Check; Axis ≥ 191 VP (campaign) | `LAST_TURN = 9`; Leningrad uses 54 VP (18.1) | ✅ |
 
@@ -178,23 +178,23 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 
 | Rule | Implementation | Status |
 |---|---|---|
-| 17.1 VP bidding | — | ❌ |
-| 17.2 Reserve/OKH | — (18.1 makes OKH unavailable; the Reserve chit exists in the lists but is never selected) | ❌ |
-| 17.3 HQ Transfer | — | ❌ |
-| 17.4 Soviet Supply Limitations | — | ❌ |
-| 17.5 Axis Armor Activation Limit — max 10 mechanized units per German HQ activation | `MAX_MECH_ACTIVATION`; `activated_units()` returns the spare mechanized units so the caller picks ten | ✅ |
-| 17.6 Panzergruppe HQ Limitations — second activation needs an LOC, no shared railroad | — | ❌ |
+| 17.1 VP bidding | Optional rule, not used | — |
+| 17.2 Reserve/OKH | Optional rule, not used (18.1: OKH unavailable) | — |
+| 17.3 HQ Transfer | Optional rule, not used | — |
+| 17.4 Soviet Supply Limitations | Optional rule, not used | — |
+| 17.5 Axis Armor Activation Limit | Optional rule, off (`MAX_MECH_ACTIVATION = None`; set to 10 to use it) | — |
+| 17.6 Panzergruppe HQ Limitations | Optional rule, not used | — |
 
 ## 18.0 Individual Scenarios
 
 | Rule | Implementation | Status |
 |---|---|---|
 | 18.1 Chit availability (start and by turn) | `selection()` | ✅ |
-| 18.1 From turn 4, one Soviet Army chit of the player's choice | Army chits are in the pool but the SU limit is filled by the named HQs first, so they are never chosen | ⚠️ |
-| 18.1 Fortresses: one step per Supply Check from turn 4, max three hexes | — | ❌ |
+| 18.1 From turn 4, one Soviet Army chit of the player's choice | One more army chit becomes selectable on each of turns 4-7; the AI selects it when its HQ is on the map and brings that HQ in as a reinforcement | ✅ |
+| 18.1 Fortresses: one step per Supply Check from turn 4, max three hexes | `fortress_choice()` + the three-hex cap in `can_build_fortress()` | ✅ |
 | 18.1 Red Army Strategic Reserve not used; OKH not available | Not modelled (correctly absent) | ✅ |
 | 18.1 3PzG transfer — three units arrive with the Axis Reinforcements on turn 7 | Turn-track group moved to Available when turn 7 begins | ✅ |
-| 18.1 Zhukov's Command | `zhukov_available()` and `interrupt_cancellable()` exist as predicates, but the sim never declares it and Manstein is not an interrupt | ❌ |
+| 18.1 Zhukov's Command | Declared when an Axis unit reaches a hex next to Leningrad; the Soviet Reinforcements chit is held from the next turn and may interrupt; Manstein cannot cancel it | ✅ |
 | 18.1 Soviet Reserves (reduced Reserve activation) | Reserve chit unused | — |
 | 18.1 Victory: Axis wins with 54 VP after the turn-9 Supply Check | `axis_wins()`, `AXIS_VP_TO_WIN_LENINGRAD` | ✅ |
 | 18.2 / 18.3 Smolensk and Kiev | Other maps and unit sets | — |
@@ -217,8 +217,10 @@ Multiplayer campaign and variant, credits — not applicable to a two-player sce
 ## Summary
 
 * **✅ fully implemented:** 53 numbered points, including the entire turn cycle, movement, the combat chain, supply, reinforcements, HQs and the charts.
-* **⚠️ partial / approximation:** 16 points — secrecy of selection (6.1/6.2), used-chit box (7.1), Manstein interrupt (7.3), "prohibited hexside" attack check (10.1), `has_reduced_side` (10.5), retreat direction optimality (10.6), mechanized two-hex advance (10.7), reinforcement LOC strictness (12.1), "LOC to map edge" (16.1), Stand Fast removal from turn 6 (16.2), fortress combat conversion without fortress pieces (14.2), standalone Stand Fast placement (4.0(8)), End-Phase arrivals (5.0(5)), strength transcription (2.2), Soviet army chit of choice (18.1).
-* **❌ not implemented:** 14 points — fortresses (14.1, 14.3), voluntary Axis removal (11.2), fortress construction during supply (11.3), interrupt chits (6.3), optional rules 17.1–17.4, 17.6, Zhukov's Command (18.1), Brest fortress marker (4.0(7)).
+* **⚠️ partial:** the human's chit selection is automatic (6.1/5.0 #1), the AI reads the whole board (6.1),
+  and when the AI attacks a human, the engine picks the human's step losses (10.5).
+* **❌ not implemented:** voluntary Axis removal to the Available box (11.2).
+* **— optional rules** (17.1-17.6) are not used, as 18.1 allows; 17.5 can be switched on.
 * **— not applicable** to Leningrad: 1.1, 8.3, 9.2 mountains, 15.3, 15.4, 18.2, 18.3, 19.x, 20.x, 21.0, 16.3 Moscow hexes.
 
 The three gaps most likely to distort a trained policy: **fortresses** (Soviet defence from turn 4 is weaker than it should be),
@@ -236,11 +238,11 @@ Everything below was **not** implemented in the first audit and now is. Verified
 | Rule | Now | Where |
 |---|---|---|
 | 7.3 Manstein interrupt chit | ✅ held in hand (not in the cup), replaces any drawn chit which returns to the cup, activates 4PzG, and is played before the End Phase if unused | `SimGame.begin_turn / try_interrupt`, `E.interrupt_cancellable` |
-| 18.1 Zhukov's Command | ✅ declared when an Axis unit is adjacent to Leningrad; the Soviet then holds its Reinforcements chit as an interrupt; Manstein cannot cancel it | `SimGame.declare_zhukov`, `E.zhukov_available`, `E.interrupt_cancellable` |
+| 18.1 Zhukov's Command | Declared when an Axis unit reaches a hex next to Leningrad; the Soviet Reinforcements chit is held from the next turn and may interrupt; Manstein cannot cancel it | ✅ |
 | 11.3 / 14.1 fortress construction | ✅ one step per Supply Check from turn 4, in a friendly major city with an LOC, not adjacent to an enemy, max 3 hexes, max 2 steps per hex, +1 then +2 | `SimGame.do_supply / build_fortress_step`, `E.fortress_build_options` |
 | 14.2 fortress effects | ✅ defence 1 per step added to the defence total, retreat results converted to step losses, EZOC has no effect on a fortress hex, no stacking | `E.plan_combat`, `E.resolve_combat`, `E.fortress_defense`, `SimGame.fortress_absorb` |
 | 14.3 fortress restrictions | ✅ cannot move/attack/retreat (not units), removed markers never return | `SimGame.fortress_absorb` |
-| 16.2 Stand Fast removal | ✅ from turn 6, one marker per map per Supply Check from a Soviet-controlled major city with an LOC | `SimGame.do_supply / remove_stand_fast`, `E.can_remove_stand_fast` |
+| 16.2 Stand Fast — +5/+2 for a controlled major city with a marker; Leningrad starts with three; from turn 6 one may be removed per map | Marker VPs; one removal per Supply Check from turn 6 | ✅ |
 | 16.1 LOC to the map edge | ✅ `MapEdge` computed from the play-area boundary; Axis sources verified to lie on it | `E.map_edge_hexes`, `Supply.traced_to_edge` |
 | 10.7 mechanized second-hex advance | ✅ taken when the terrain and stacking allow and the policy values the ground | `Policy._advance` |
 | 10.5 no reduced side | ✅ a step loss eliminates such a unit instead of flipping it | `SimGame.apply_losses` |
@@ -249,7 +251,7 @@ Everything below was **not** implemented in the first audit and now is. Verified
 | 6.2 / 18.1 chit selection | ✅ the player picks which chits go in the cup; the Reinforcement chit is mandatory; from turn 4 the Soviet includes one army chit of its choice | `Policy.choose_chits`, `SimGame.selection` |
 | 7.1 used chits | ✅ recorded face-up in `SimGame.used` and returned to the pool next turn | `SimGame.do_chit` |
 | 8.3 nationality | ✅ nationality derived per unit and checked before an Axis HQ activates it (no Rumanians on this map, so it never bites here) | `E.unit_nationality`, `E.hq_can_activate` |
-| 17.1 VP bidding | ✅ the win line can be overridden per scenario/adjudication | `E.vp_target`, `E.axis_wins(target=...)` |
+| 17.1 VP bidding | Optional rule, not used | — |
 | 4.0(7) Brest fortress marker | — Brest (0927) is not on the Leningrad map | — |
 
 ## Still deliberately not implemented

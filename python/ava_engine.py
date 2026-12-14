@@ -53,7 +53,6 @@ AXIS_VP_TO_WIN_LENINGRAD = 54   # 18.1
 # of play the hexes east of the red start line are Soviet-controlled and those west are
 # Axis-controlled, so the initial level of the Konigsberg/Kaunas/Tallinn/Riga markers gives
 # the Axis face. See check_control_levels().
-CONTROL_LEVEL_SIDE = {0: "Axis", 1: "Soviet"}
 
 
 # ------------------------------------------------------------------ small helpers
@@ -457,32 +456,6 @@ def attacker_losses(result):
         return int(result[1:])
     return 0
 
-
-def commit_combat(view, combat, die, ignore_rivers=False):
-    """
-    Everything a resolved combat does, as a plan - nothing is executed:
-    defender step losses, retreats (with their own losses), attacker step losses, and which
-    hexes the attackers may advance into (10.5-10.7).
-    """
-    result, def_steps, def_retreat = resolve_combat(combat, die)
-    plan = {
-        "result": result,
-        "defender_steps": def_steps,
-        "defender_retreats": [],
-        "attacker_steps": attacker_losses(result),
-        "advance": [],
-    }
-    if result != "cancelled" and def_retreat:
-        for d in combat.defenders:
-            rp = retreat_plan(view, d, def_retreat)
-            plan["defender_retreats"].append(rp)
-    if result != "cancelled" and def_steps:
-        plan["defender_steps"] = def_steps
-    if result != "cancelled":
-        for a in combat.attacks:
-            limit = max_advance(view.game.hexmap, a.unit, a.unit.hex, combat.target)
-            plan["advance"].append((a.unit, limit))
-    return plan
 
 
 # ------------------------------------------------------------------ 10.6 retreats
@@ -1072,17 +1045,6 @@ def check_control_levels(view):
     return out
 
 # ================================================================== 3.4 / 16.1 map edge
-def map_edge_hexes(view):
-    """In-play land hexes on the boundary of the play area, i.e. the printed map edge."""
-    hm = view.game.hexmap
-    out = set()
-    for h in hm.pos:
-        if not hm.in_play(h) or hm.is_water(h):
-            continue
-        if any((n not in hm.pos) or (not hm.in_play(n)) for n in hm.neighbours(h)):
-            out.add(h)
-    return out
-
 
 def _traced_to_edge(self, hexname):
     """
@@ -1102,6 +1064,7 @@ FORTRESS_STEPS_PER_CHECK = {"Leningrad": 1, "Kiev": 1, "campaign": 2,   # 14.1(3
 FORTRESS_MAX_HEXES = {"Leningrad": 3, "Kiev": 3, "campaign": 6,          # 14.0/18.1/18.3
                       "Smolensk": 0, "Smolensk-short": 0}
 MAX_FORTRESS_STEPS_PER_HEX = 2                                 # 14.1(6)
+MAX_FORTRESS_HEXES = 3                                         # 18.1: three hexes at most (Leningrad)
 
 
 def fortress_steps(piece):
@@ -1139,9 +1102,6 @@ def fortress_defense(view, hexname):
     return fortress_steps_at(view, hexname)
 
 
-def fortresses_on_map(view):
-    return {p.hex for p in view.pieces if p.kind == "fort" and p.hex}
-
 
 def can_build_fortress(view, hexname, scenario="Leningrad"):
     """14.1: a friendly major city that can trace an LOC, never adjacent to an enemy unit."""
@@ -1156,6 +1116,12 @@ def can_build_fortress(view, hexname, scenario="Leningrad"):
         return False
     if fortress_steps_at(view, hexname) >= MAX_FORTRESS_STEPS_PER_HEX:
         return False
+    # 18.1: "The maximum number of hexes that can contain a fortress is three" - a new hex
+    # only while fewer than three hold one (an existing +1 may still be flipped to +2)
+    if fortress_steps_at(view, hexname) == 0:
+        fortified = {p.hex for p in view.pieces if p.kind == "fort" and p.hex}
+        if len(fortified) >= MAX_FORTRESS_HEXES:
+            return False
     return True
 
 
@@ -1196,12 +1162,6 @@ def unit_nationality(piece):
         return "German"
     return "Soviet"
 
-
-def hq_can_activate(hq, unit):
-    """8.3: an Axis HQ may activate only units of its own nationality."""
-    if hq.side != "Axis":
-        return True
-    return unit_nationality(hq) == unit_nationality(unit)
 
 
 SCENARIO_LINES = {

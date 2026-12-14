@@ -39,17 +39,25 @@ local web API (`http://127.0.0.1:8765/api`) that lets any program read the game 
 in it, plus a Python toolkit and full map data for the Leningrad scenario.
 
 ```
-AVA-v1_31_3_-AI.vmod          your module with the bridge built in (separate download)
-bridge/                       the plugin: compiled classes, Java source, add_ai_bridge.py
-python/vassal_bridge.py       Python client for the API (any module)
-python/ava_leningrad.py       AVA rules + Leningrad helpers on top of it
-python/example_bot.py         a minimal AI loop to start from
-data/leningrad_terrain.csv    terrain, towns, supply and play area for every hex
-data/leningrad_hexsides.csv   rivers, roads, railroads, start line and scenario border
-data/leningrad_units.csv      every Leningrad unit, with columns for its strengths (fill in)
-data/leningrad_map_check.jpg  the map data drawn over the map, to check it at a glance
-data/leningrad_deployment.csv deployment areas, ranges and hexes, and HQ hexes (re-export from the map page after edits)
-map-editor/                   a local copy of the map data viewer/editor
+module/AVA-v1_31_3_-AI.vmod   the module with the bridge built in (AVA-v1_31_3_.vmod: the original)
+launch/                       AVA AI.bat (start everything), launch_vassal.ps1, Stop AI.bat
+bridge/                       the plugin: Java source, add_ai_bridge.py (builds the -AI module)
+python/ava_control.py         the AI sidecar: runs the game in VASSAL, the AI plays its side
+python/ava_ai.py              the AI itself (one set of weights per side)
+python/ava_engine.py          the rules engine: movement, combat, supply, victory ...
+python/ava_leningrad.py       map, units, tables (TEC, CRT, turn track) and the live board
+python/ava_sim.py             a fast simulator of the same rules, for testing and training
+python/ava_actions.py         the legal options at each decision point (menus, tests)
+python/vassal_bridge.py       Python client for the bridge API (any module)
+python/train.py               self-play training of both sides -> weights_trained.json
+python/playoff.py             the AI plays itself in the simulator and prints the results
+python/autoplay.py            the AI plays both sides in VASSAL (to watch)
+python/test_rules.py          rulebook conformance tests (119)
+python/selftest.py            engine checks against the rulebook's worked examples (46)
+python/audit_game.py          plays whole games and flags any rule broken along the way
+data/                         terrain, hexsides, units and deployment for the Leningrad map
+rules/                        the rulebook (PDF) and its text
+map-editor/                   a viewer/editor for the map data
 ```
 
 ## 1. Set up
@@ -74,16 +82,8 @@ original module. To add the bridge to another version of the module (or any othe
 
 ## 2. Playing against the AI
 
-The AI needs its own VASSAL window, seated as its side, so VASSAL's own rules (who may move
-which pieces, what is masked) apply to it exactly as to a person.
-
-- **Two windows on one computer:** open the AI module twice from the Module Manager. In both,
-  connect to the VASSAL server and join the same private room; take Axis in one and Soviet in
-  the other. The second window's bridge uses port 8766 automatically;
-  `find_bridge("Soviet")` / `Leningrad(side="Soviet")` picks the right one.
-- **Quick testing:** one window seated as Solo can move both sides.
-
-Then run `python example_bot.py --side Soviet` (dry run: prints its plan) or add `--live`.
+See "How to play" at the top. The sidecar (`ava_control.py`, started by `AVA AI.bat`) sits in
+VASSAL's Solo seat, so it can move the AI's pieces, and remembers which side is yours.
 
 ## 3. What the AI can see and do
 

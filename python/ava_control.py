@@ -46,7 +46,7 @@ if HERE not in sys.path:
 import ava_actions as AC          # noqa: E402
 import ava_engine as E            # noqa: E402
 import ava_leningrad as A         # noqa: E402
-from ava_ai import DEFAULT_WEIGHTS, Policy   # noqa: E402
+from ava_ai import Policy, side_weights      # noqa: E402
 
 DISPLAY = A.DISPLAY
 SIDES = ("Axis", "Soviet")
@@ -79,14 +79,15 @@ def fresh_state():
 
 
 class Controller:
-    def __init__(self, ai_sides=None, human_side=None, live=True, load_config=False, free=False):
+    def __init__(self, ai_sides=None, human_side=None, live=True, load_config=False):
         self.lock = threading.RLock()
-        self.free = free            # script mode: the caller sequences the game itself
         self._depth = 0
         self.live = live
         self.game = A.Leningrad()
-        self.policy = Policy(DEFAULT_WEIGHTS)
-        self.policy.resolver = self._ai_resolver
+        # one policy per side: trained weights when weights_trained.json matches this code
+        self.policies = {s: Policy(side_weights(s)) for s in SIDES}
+        for p in self.policies.values():
+            p.resolver = self._ai_resolver
         self.st = fresh_state()
         self._raw_state = None
         self._has_prop = None
@@ -177,10 +178,6 @@ class Controller:
                         self.last_positions = self._positions()
                     except Exception:
                         pass
-
-    def suspended(self):
-        """Compatibility: older scripts wrap controller-driven moves in this."""
-        return self._op()
 
     def _read_prop(self):
         try:
@@ -319,10 +316,6 @@ class Controller:
         for u in v.units(side, "map", kinds=("unit", "hq")):
             counts[u.hex] = counts.get(u.hex, 0) + 1
         return any(n > A.STACK_LIMIT for n in counts.values())
-
-    def setup_needed(self):
-        v = self.view()
-        return any(self._piled(v, s) for s in SIDES)
 
     def _positions(self):
         v = self.view()
@@ -569,15 +562,6 @@ class Controller:
         self.reset_registry()
         return {"ok": True, "chitDone": True}
 
-    def end_activation(self):
-        """Compatibility: older scripts end a chit by hand."""
-        with self._op():
-            if self.current_chit() is None:
-                return {"ok": False, "error": "no current chit"}
-            name = self.current_chit().name
-            self._finish_chit()
-            return {"ok": True, "finished": name}
-
     # ---------------------------------------------------------------- 7.3 / 18.1 interrupts
     def _interrupts(self, v, chit, act):
         """A held Manstein (7.3) or Zhukov's held Reinforcements (18.1) may replace the chit
@@ -592,7 +576,7 @@ class Controller:
         cup_total = max(1, st.get("cupTotal") or cup_left)
         if held.get("Soviet") and code not in (SOV_REINF,):
             if "Soviet" in self.ai:
-                if self.policy.wants_interrupt("Soviet", act["side"], cup_left, cup_total):
+                if self.policies["Soviet"].wants_interrupt("Soviet", act["side"], cup_left, cup_total):
                     return self._play_zhukov(f"18.1 Zhukov's Command: the Soviet cancels {chit.name} "
                                              f"and plays the Soviet Reinforcements instead.")
             elif act["stage"] == "new":
@@ -604,7 +588,7 @@ class Controller:
                 return None
         if held.get("Axis") and E.interrupt_cancellable(code, bool(st.get("zhukov"))):
             if "Axis" in self.ai:
-                if self.policy.wants_interrupt("Axis", act["side"], cup_left, cup_total):
+                if self.policies["Axis"].wants_interrupt("Axis", act["side"], cup_left, cup_total):
                     return self._play_manstein(f"7.3: the Axis plays Manstein - {chit.name} goes back into the cup.")
             elif act["side"] == "Soviet" and act["stage"] == "new":
                 act["stage"] = "ask"
@@ -692,9 +676,6 @@ class Controller:
         self.say(text)
         return {"ok": True, "step": "zhukov"}
 
-    def manstein_held(self):
-        return bool(self.st["held"].get("Axis"))
-
     # ---------------------------------------------------------------- 6.0 selection
     def _selectable(self, v, side, turn):
         if side == "Axis":
@@ -740,7 +721,7 @@ class Controller:
                 row = A.TURN_TRACK[turn]
                 limit = row["ger"] if side == "Axis" else row["su"]
                 pool = self._selectable(v, side, turn)
-                picks = self.policy.choose_chits(self.game, side, pool, limit)
+                picks = self.policies[side].choose_chits(self.game, side, pool, limit)
                 chosen = []
                 for code in picks:
                     chit = next((c for c in v.chits(side) if c.code == code), None)
@@ -782,12 +763,6 @@ class Controller:
                         self.game.b.move(c.id, map=A.ACTIVATIONS, location=A.CHIT_POOL[side])
                     except Exception:
                         pass
-        sc = self._chit(self.view(), "Supply Check")
-        if sc is not None and sc.box in A.USED_CHITS.values():
-            try:
-                self.game.b.move(sc.id, map=A.ACTIVATIONS, location=A.CHIT_POOL["Axis"])
-            except Exception:
-                pass
 
     def draw_chit(self):
         """5.0(2): draw a chit at random from the cup."""
@@ -857,11 +832,6 @@ class Controller:
                 self.st["track"].append(p.id)
         if moved:
             self.say(f"5.0(5): {', '.join(moved)} move from the turn track to the Axis Available box.")
-
-    def end_turn_marker_only(self):
-        """Compatibility for scripts: advance the turn marker (End Phase)."""
-        with self._op():
-            return self._end_phase()
 
     # ---------------------------------------------------------------- 16.0 victory
     def _breakthrough_hexes(self, v):
@@ -1075,11 +1045,11 @@ class Controller:
                 hq = next((p for p in waiting if p.kind == "hq" and p.code in (self.st.get("armies") or [])), None)
                 if hq is not None:
                     first.append(hq.id)
-            unit = self.policy.reinforcement_order(waiting, first)[0]
+            unit = self.policies[side].reinforcement_order(waiting, first)[0]
             hexes = [h for h in E.reinforcement_hexes(v, side) if v.stack_room(h, side) > 0]
             if not hexes:
                 break
-            dest = self.policy.choose_reinforcement_hex(self.game, v, side, hexes) or hexes[0]
+            dest = self.policies[side].choose_reinforcement_hex(self.game, v, side, hexes) or hexes[0]
             try:
                 self.game.b.move(unit.id, location=dest, map=A.MAP, board=A.BOARD)
                 placed += 1
@@ -1117,7 +1087,7 @@ class Controller:
                 return self._finish_chit()    # it already ran (an error came after it)
             act["aiRan"] = True
             self.say(f"AI {side}: the {hq.label} at {hq.hex} activates {len(active)} unit(s).")
-            self.policy.activate(self.game, v, hq, active)
+            self.policies[side].activate(self.game, v, hq, active)
             self.pending_advance = []
             self.pending_losses = None
             self.say(f"AI {side}: {code} activation done.")
@@ -1205,30 +1175,11 @@ class Controller:
         """15.1 for the AI: plan the attacks with the policy's own combat values, best first,
         each unit attacking once (10.1), then take the ground (10.7)."""
         self.say("15.1 SURPRISE ATTACK: the Axis Panzergruppe attacks before turn 1.")
-        done = self.policy.surprise_attacks(
+        done = self.policies["Axis"].surprise_attacks(
             self.game, lambda view, att, t: self.execute_attack(view, [u.id for u in att], t,
                                                                 ignore_rivers=True))
         self.pending_advance = []
         self.say(f"15.1: {done} surprise attack(s) made. Turn 1 begins.")
-
-    def _ai_advance(self, attackers, target):
-        """10.7 for the AI: let the policy decide who takes the vacated hex."""
-        v = self.view()
-        if v.at(target):
-            return
-        try:
-            f = self.policy._fields(self.game, v, attackers[0].side)
-            self.policy._advance(self.game, v, [v.by_id[a.id] for a in attackers if a.id in v.by_id], target, f)
-        except Exception as exc:
-            self.say(f"(AI advance skipped: {exc})")
-
-    def run_surprise_attack(self):
-        """Compatibility: the AI's surprise attack."""
-        with self._op():
-            self._ai_surprise()
-            self.st["surprise"] = "done"
-            self.reset_registry()
-            return {"ok": True}
 
     # ---------------------------------------------------------------- 4.0 deployment
     def deploy_side(self, side, scenario="Leningrad"):
@@ -1264,10 +1215,6 @@ class Controller:
         dep = E.Deployment()
         units = [u for u in dep.build(self.view()) if u.side == side]
         return dep.violations(units)
-
-    def do_setup(self):
-        """Compatibility: run the deployment steps."""
-        return self.next_step()
 
     # ================================================================ combat
     def _ai_resolver(self, view, attackers, target):
@@ -1463,8 +1410,6 @@ class Controller:
                 u0 = v.by_id.get((action.get("attackers") or [None])[0])
                 side = u0.side if u0 else None
             mode = self._human_combat_open(side) if side in self.human_sides() else "ai"
-            if self.free and mode is None:
-                mode = "ai"
             if mode is None:
                 return self._say_err("You can only attack during your own activation (or the "
                                      "Axis surprise attack before turn 1).")
@@ -1932,34 +1877,6 @@ class Controller:
             return {"target": hexname, "options": [option], "note": "; ".join(bad)}
 
     # ---- compatibility with older scripts
-    @property
-    def surprise_done(self):
-        return self.st.get("surprise") == "done"
-
-    @surprise_done.setter
-    def surprise_done(self, value):
-        self.st["surprise"] = "done" if value else "pending"
-
-    @property
-    def selection_turn(self):
-        return self.st.get("selTurn")
-
-    @selection_turn.setter
-    def selection_turn(self, value):
-        self.st["selTurn"] = value or 0
-
-    @property
-    def setup_done(self):
-        return all(self.st["setup"].values())
-
-    @setup_done.setter
-    def setup_done(self, value):
-        self.st["setup"] = {s: bool(value) for s in SIDES}
-
-    def ai_step(self, side=None):
-        """Compatibility: let the AI resolve the current chit."""
-        return self.next_step()
-
 
 # ---------------------------------------------------------------------- HTTP control panel
 PAGE = """<!doctype html><html><head><title>AVA - AI control</title>

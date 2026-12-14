@@ -5,6 +5,8 @@ The policy knows nothing the engine does not tell it. All of its judgement is a 
 of a handful of rulebook features (objective distance, terrain cover, stacking, enemy ZOC,
 supply, threat, and the expected value of a CRT roll). `train.py` evolves those weights.
 """
+import json
+import os
 from collections import deque
 
 import ava_leningrad as A
@@ -26,19 +28,14 @@ DEFAULT_WEIGHTS = {
     "advance_bias": 0.5,    # reward for taking ground after a win
     "oos_penalty": 8.0,     # cost of ending where no LOC can be traced (11.1: a step per check)
     "hq_cover": 0.8,        # HQs: reward per friendly unit kept within command range (8.2)
-    "hq_punch": 1.0,        # HQs: weigh units by attack strength (stay with the panzers)
-    "stray": 0.0,           # cost of a unit ending out of every HQ's command range (8.2)
     "reinf_hq": 12.0,       # reinforcements: arrive within an HQ's command range (8.2/12.1)
     "hq_rescue": 0.6,       # HQs: close on strong units no HQ commands
-    "river_aware": 0,       # distances count an unbridged major river as a detour
     "manstein_at": 1.0,     # Axis plays Manstein on a Soviet draw once this share of the cup is left or less
     "zhukov_at": 1.0,       # Soviet plays held Reinforcements on an Axis draw likewise
-    "hq_mode": 1,           # HQs use hq_score (stay with the army) instead of the unit score
     "hq_abandon": 2.0,      # HQs: cost per unit left behind that no other HQ commands
     "hq_exposed": 3.0,      # HQs: cost of standing next to an enemy unit
     "leash": 1.0,           # units: cost per hex beyond leash_range from their own HQ
     "leash_range": 6,       # ... so the HQ, moving last, can still keep them in range
-    "hq_spread": 0.0,       # HQs: prefer units no other HQ reaches, and units in contact
     "loc_clear": 1.5,       # Axis: bonus for attacking a unit that blocks the railroad LOC (3.3)
     "capture": 5.0,         # value of emptying an enemy-held major city (16.1: 10 VP)
     "trap": 1.0,            # a defender with no retreat is destroyed by R/RR (10.6(7))
@@ -46,7 +43,43 @@ DEFAULT_WEIGHTS = {
     "plan_targets": 4,      # attacks planned (and moved into place) per activation
     "hunt": 1.8,            # rear units: reward for closing on enemy units behind the front
 }
-KEYS = sorted(DEFAULT_WEIGHTS)
+
+WEIGHTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights_trained.json")
+
+
+def code_fingerprint():
+    """
+    A fingerprint of everything a trained weight depends on: the rules engine, the simulator,
+    the policy code and the map/unit data. Comments and formatting do not count; any change
+    to the code or the data does, and weights trained before it are then ignored.
+    """
+    import ast
+    import hashlib
+    here = os.path.dirname(os.path.abspath(__file__))
+    h = hashlib.sha256()
+    for name in ("ava_engine.py", "ava_sim.py", "ava_ai.py", "ava_leningrad.py"):
+        with open(os.path.join(here, name), encoding="utf-8-sig") as f:
+            h.update(ast.dump(ast.parse(f.read())).encode())
+    data = os.path.join(os.path.dirname(here), "data")
+    for name in sorted(os.listdir(data)) if os.path.isdir(data) else []:
+        if name.endswith(".csv"):
+            with open(os.path.join(data, name), "rb") as f:
+                h.update(f.read())
+    return h.hexdigest()[:16]
+
+
+def side_weights(side):
+    """The weights the AI plays `side` with: trained ones when weights_trained.json holds
+    weights for that side made from exactly this code, otherwise the hand-set ones."""
+    w = dict(DEFAULT_WEIGHTS)
+    try:
+        with open(WEIGHTS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+        if data.get("fingerprint") == code_fingerprint() and isinstance(data.get(side), dict):
+            w.update({k: v for k, v in data[side].items() if k in w})
+    except (OSError, ValueError):
+        pass
+    return w
 
 
 def _nb(hm):
@@ -58,51 +91,8 @@ def _nb(hm):
     return cache
 
 
-RIVER_DETOUR = 4      # an unbridged major river counts as this many extra hexes
-
-
-def _major_cut(hm):
-    """Hexsides across an unbridged major river (9.2: crossing takes a whole movement,
-    never from or into an enemy ZOC; 10.3: attacks across it are halved). Memoised."""
-    cache = getattr(hm, "_ava_cut", None)
-    if cache is None:
-        cache = set()
-        for h in hm.pos:
-            for n in hm.neighbours(h):
-                try:
-                    if E._river(hm, h, n) == "major" and not (E._road(hm, h, n) or E._rail(hm, h, n)):
-                        cache.add((h, n))
-                except Exception:
-                    pass
-        hm._ava_cut = cache
-    return cache
-
-
-def dist_field(hm, sources, rivers=True):
-    """
-    Distance from a set of source hexes across passable terrain. With rivers=True an
-    unbridged major river costs RIVER_DETOUR extra, so a unit on the far bank of the Daugava
-    no longer thinks it is next to Riga and looks for a bridge instead.
-    """
-    if rivers:
-        import heapq
-        nb = _nb(hm)
-        cut = _major_cut(hm)
-        dist = {s: 0 for s in sources if s in hm.pos}
-        pq = [(0, s) for s in dist]
-        heapq.heapify(pq)
-        while pq:
-            d, h = heapq.heappop(pq)
-            if d > dist.get(h, 1e9):
-                continue
-            for n in nb[h]:
-                if hm.is_water(n):
-                    continue
-                nd = d + 1 + (RIVER_DETOUR if (h, n) in cut else 0)
-                if nd < dist.get(n, 1e9):
-                    dist[n] = nd
-                    heapq.heappush(pq, (nd, n))
-        return dist
+def dist_field(hm, sources):
+    """Hex distance from a set of source hexes across passable terrain."""
     nb = _nb(hm)
     dist = {s: 0 for s in sources if s in hm.pos}
     q = deque(dist)
@@ -121,18 +111,7 @@ class Policy:
     def __init__(self, weights=None):
         self.w = dict(DEFAULT_WEIGHTS)
         if weights:
-            if isinstance(weights, dict):
-                self.w.update(weights)
-            else:
-                self.w.update(dict(zip(KEYS, weights)))
-
-    # ------------------------------------------------------------ weights as a vector
-    def vector(self):
-        return [self.w[k] for k in KEYS]
-
-    @classmethod
-    def from_vector(cls, vec):
-        return cls(dict(zip(KEYS, vec)))
+            self.w.update(weights)
 
     # ------------------------------------------------------------ fields
     def _fields(self, game, view, side):
@@ -157,9 +136,8 @@ class Policy:
                       [h for h in view.major_city_hexes() if ctrl.get(h) == "Soviet"]
             own_sources = [h for h in hm.pos
                            if hm.supply(h) == ("axis" if side == "Axis" else "soviet")]
-            ra = bool(self.w.get("river_aware", 1))
-            base = {"objective": dist_field(hm, targets, ra) if targets else {},
-                    "supply": dist_field(hm, own_sources, ra) if own_sources else {}}
+            base = {"objective": dist_field(hm, targets) if targets else {},
+                    "supply": dist_field(hm, own_sources) if own_sources else {}}
             cache[key] = base
         enemy = E.enemy_of(side)
         enemy_hexes = [p.hex for p in view.units(enemy, "map") if p.hex]
@@ -202,15 +180,14 @@ class Policy:
         lost = [p.hex for p in view.units(side, "map", kinds=("unit",))
                 if p.hex and (p.attack or 0) >= 5
                 and not any(hm.distance(q, p.hex) <= E.COMMAND_RANGE_HEXES for q in hq_hexes.values())]
-        ra = bool(self.w.get("river_aware", 1))
-        lost_field = dist_field(hm, lost, ra) if lost else {}
+        lost_field = dist_field(hm, lost) if lost else {}
         # enemy units behind the middle of our army: the rear half of the army hunts them
         sd = base["supply"]
         mine = sorted(sd.get(h, 99) for h in friends)
         median = mine[len(mine) // 2] if mine else 0
         stragglers = [h for h in enemy_hexes if sd.get(h, 99) < median]
-        hunt = dist_field(hm, stragglers, ra) if stragglers else {}
-        return {"enemy": dist_field(hm, enemy_hexes, ra) if enemy_hexes else {},
+        hunt = dist_field(hm, stragglers) if stragglers else {}
+        return {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
                 "objective": base["objective"], "supply": base["supply"],
                 "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
                 "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
@@ -258,7 +235,7 @@ class Policy:
     def move_score(self, game, view, unit, hexname, f):
         w = self.w
         hm = view.game.hexmap
-        if unit.kind == "hq" and w.get("hq_mode", 1):
+        if unit.kind == "hq":
             return self.hq_score(game, view, unit, hexname, f)
         score = 0.0
         score += w["objective"] * -f["objective"].get(hexname, 40)
@@ -273,11 +250,6 @@ class Policy:
         loc = f.get("loc")
         if loc is not None and not loc.traced(hexname):
             score -= w.get("oos_penalty", 0)
-        if unit.kind == "unit" and f.get("hqs") and w.get("stray", 0):
-            # 8.2: a unit that ends beyond every HQ's command range is never activated again
-            rng = E.COMMAND_RANGE_HEXES
-            if not any(hm.distance(h, hexname) <= rng for h in f["hqs"].values()):
-                score -= w["stray"] * (1.0 + (unit.attack or 0) / 4.0)
         act = getattr(self, "_act_hq_hex", None)
         if act and unit.kind == "unit" and w.get("leash", 0):
             d = hm.distance(hexname, act)
@@ -288,37 +260,6 @@ class Policy:
                 and f["supply"].get(unit.hex, 99) <= f.get("median", 0):
             # a unit in the rear half of the army closes on the enemy left behind the front
             score += w.get("hunt", 0) * -f["hunt"].get(hexname, 40)
-        if unit.kind == "hq" and f.get("friends"):
-            # 8.1-8.2: a unit no HQ can reach never acts again. Value the units this HQ would
-            # be the only one to command, and those in contact with the enemy most of all, so
-            # the HQs spread out and one stays with the units mopping up behind the front.
-            rng = E.COMMAND_RANGE_HEXES
-            others = [h for i, h in (f.get("hqs") or {}).items() if i != unit.id]
-            engaged = f.get("engaged") or set()
-            cover = 0.0
-            punch = f.get("punch") or {}
-            pw = w.get("hq_punch", 0.0)
-            for h in set(f["friends"]):
-                if hm.distance(h, hexname) > rng:
-                    continue
-                alone = not any(hm.distance(o, h) <= rng for o in others)
-                spread = w.get("hq_spread", 1.0)
-                n = f["friends"].count(h)
-                # each unit counts once, plus its attack strength when hq_punch is on
-                val = n * (1.0 - pw) + pw * punch.get(h, 0) / 3.0
-                cover += val * (1.0 if alone else 1.0 - 0.65 * spread) * (1.0 + spread * (h in engaged))
-            score += w.get("hq_cover", 0) * cover
-            if f.get("lost"):
-                score += w.get("hq_rescue", 0) * -f["lost"].get(hexname, 40)
-            if w.get("stray", 0):
-                # units only THIS HQ reaches now and would lose if it moved here
-                lost = 0.0
-                for h in set(f["friends"]):
-                    if not unit.hex or hm.distance(unit.hex, h) > rng or hm.distance(hexname, h) <= rng:
-                        continue
-                    if not any(hm.distance(o, h) <= rng for o in others):
-                        lost += f["friends"].count(h) + punch.get(h, 0) / 4.0
-                score -= w["stray"] * lost
         if hexname == unit.hex:
             score += w["stay"]
         return score
@@ -505,7 +446,7 @@ class Policy:
         # the AI never attacked at all. HQs are combat units too (13.0) and may join attacks.
         active_ids = getattr(self, "_active_ids", set())
         mine = [u for u in view.units(side, "map", kinds=("unit", "hq"))
-                if u.id in active_ids or getattr(u, "_active", False)]
+                if u.id in active_ids]
         used_units, attacked = set(), set()
         plans = []
         for target in sorted({n for u in mine for n in view.game.hexmap.neighbours(u.hex)
@@ -599,8 +540,6 @@ class Policy:
         self._side_turn = hq.side
         self._active_ids = {u.id for u in units}
         self._act_hq_hex = hq.hex
-        for u in self.pieces_sorted(units):
-            u._active = True
         view = game.view()
         f = self._fields(game, view, hq.side)
         live = [view.by_id.get(u.id, u) for u in units if u.hex]
@@ -621,9 +560,6 @@ class Policy:
         self.attacks(game)
         self._active_ids = set()
         self._act_hq_hex = None
-        for u in units:
-            if hasattr(u, "_active"):
-                del u._active
 
     @staticmethod
     def pieces_sorted(units):
@@ -742,18 +678,3 @@ class Policy:
             picks.append("Manstein")      # counts against GER, held in hand (6.3)
         return picks[:limit]
 
-
-class RandomPolicy(Policy):
-    """A floor to train against: legal moves, no judgement."""
-
-    def choose_move(self, game, view, unit, f=None):
-        opts = list(A.View.reachable(view, unit))
-        if len(opts) < 2:
-            return None
-        return game.rng.choice(opts)
-
-    def attack_value(self, combat):
-        return 0.5 if combat.results() else -1
-
-    def choose_reinforcement_hex(self, game, view, side, hexes, f=None):
-        return game.rng.choice(hexes) if hexes else None

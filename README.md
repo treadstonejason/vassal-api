@@ -1,5 +1,7 @@
 # A Victory Awaits (Leningrad) - play against the AI in VASSAL
 
+> Continuing this project in another chat or on another PC? Read `HANDOVER.md` first.
+
 ## How to play (start here)
 
 1. Double-click **`AVA AI.bat`** (in the `launch` folder of this repo; put it next to

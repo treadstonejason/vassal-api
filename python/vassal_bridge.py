@@ -144,6 +144,15 @@ class Bridge:
         """Send a module-wide hotkey, e.g. "ctrl shift N" or "named:MyGlobalKey"."""
         return self._post("/key", key=key)
 
+    def ask(self, title, message, options, multi=False, min=None, max=None, default=None):
+        """A decision for the human, asked in a modal dialog inside VASSAL. Returns the list of
+        chosen option indices, or None when the dialog was closed without an answer."""
+        r = self._post("/ask", timeout=3600, title=title, message=message, options=list(options),
+                       multi=bool(multi), min=min, max=max, default=list(default or []))
+        if not r or r.get("cancelled"):
+            return None
+        return [int(i) for i in r.get("choice", [])]
+
     def claim_side(self, side):
         return self._post("/side", side=side)
 

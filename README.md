@@ -14,8 +14,12 @@
    * **Surprise attack** (Axis only) - right-click your Panzer units to mark them, then
      right-click the Soviet unit (or press **Fight** to pick from a list). Press Next when done.
    * **Your activation** - drag the activated units (illegal moves are undone with the reason
-     in the chat), then attack the same way. Once you attack, movement is over. Right-click a
-     unit to *Advance into* an emptied hex or *Take step loss* when the chat asks. Press Next.
+     in the chat), then attack the same way. Once you attack, movement is over. Press Next.
+   * **Dialogs** - whenever a decision is yours, a small window asks, with the AI's suggestion
+     already ticked (OK takes it): your chits each turn, which unit takes a step loss (yours
+     when the AI attacks you, and your own attack losses), who advances into an emptied hex and
+     whether a panzer goes a second hex, and as the Soviet: the new army chit, where to build
+     the fortress and whether to remove a Stand Fast marker.
    * **Your reinforcements** - drag them from the Available box to a listed railroad hex, or
      just press Next and they are placed for you.
    * **Manstein / Zhukov** - when you hold an interrupt chit and a chit is drawn, the chat asks;

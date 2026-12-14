@@ -79,8 +79,11 @@ def fresh_state():
 
 
 class Controller:
-    def __init__(self, ai_sides=None, human_side=None, live=True, load_config=False):
+    def __init__(self, ai_sides=None, human_side=None, live=True, load_config=False, dialogs=True):
         self.lock = threading.RLock()
+        # the human's decisions are asked in dialogs inside VASSAL (AVA_NO_DIALOGS=1: take the
+        # app's recommendation instead, e.g. for automated tests)
+        self.dialogs = dialogs and os.environ.get("AVA_NO_DIALOGS") != "1"
         self._depth = 0
         self.live = live
         self.game = A.Leningrad()
@@ -394,6 +397,81 @@ class Controller:
                 "place": "your reinforcements - drag them or press Next",
                 "ask": "interrupt decision - Manstein/Zhukov button or Next"}.get(act.get("stage"))
 
+    # ================================================================ the human's choices
+    def _ask(self, title, message, options, multi=False, min=None, max=None, default=None):
+        """Ask the human in a VASSAL dialog; the recommendation is pre-selected and is also
+        what happens if the dialog is closed or cannot be shown."""
+        default = list(default or [])
+        if not self.dialogs or not options:
+            return default
+        try:
+            r = self.game.b.ask(title, message, options, multi=multi, min=min, max=max, default=default)
+        except Exception as exc:
+            self.say(f"(the dialog could not be shown: {exc} - the recommended choice is used)")
+            return default
+        return default if r is None else r
+
+    def _city_name(self, v, h):
+        for p in v.pieces:
+            if p.kind == "control" and p.hex == h and " Control" in (p.name or ""):
+                return p.name.split(" Control")[0]
+        return ""
+
+    def _human_takes_losses(self, ids, steps, why):
+        """10.5: the owning player decides how to take step losses - one dialog per step."""
+        for k in range(steps):
+            v = self.view()
+            units = [v.by_id[i] for i in ids if i in v.by_id and v.by_id[i].hex]
+            if not units:
+                return
+            plan = E.step_loss_plan(v, units, 1)
+            rec = plan[0][1] if plan else units[0]
+            opts = []
+            for u in units:
+                reducible = not u.flipped and (not u.stats or u.stats.get("has_reduced_side", True))
+                opts.append(f"{'Flip' if reducible else 'Eliminate'} {u.label} at {u.hex}"
+                            + (" (to its reduced side)" if reducible else ""))
+            pick = self._ask(f"Step loss {k + 1} of {steps}", f"{why}\nChoose the unit that takes "
+                             f"step {k + 1} of {steps} (10.5).", opts,
+                             default=[units.index(rec)])
+            u = units[pick[0]] if pick else rec
+            self.apply_loss(u, "eliminate" if u.flipped else "flip")
+            self.say(f"10.5: {u.label} takes a step loss")
+
+    def _human_advance(self, attackers, target):
+        """10.7: after your attack empties the hex, choose who advances (optional), and how far
+        each mechanized unit goes."""
+        v = self.view()
+        alive = [v.by_id[a.id] for a in attackers if a.id in v.by_id and v.by_id[a.id].hex]
+        room = v.stack_room(target, alive[0].side) if alive else 0
+        if not alive or room <= 0:
+            return
+        hm = v.game.hexmap
+        extra = {a.id: max(0, (E.max_advance(hm, a, a.hex, target) or 1) - 1) for a in alive}
+        opts = [f"{a.label} (from {a.hex})" + ("  - mechanized: may go one hex further" if extra[a.id] else "")
+                for a in alive]
+        rec = sorted(range(len(alive)), key=lambda i: -((alive[i].attack or 0) + (alive[i].defense or 0)))[:room]
+        chosen = self._ask(f"Advance into {target}?",
+                           f"{target} is empty. Advance after combat is optional (10.7): tick the "
+                           f"units that move in (at most {room}, the stacking limit).",
+                           opts, multi=True, min=0, max=min(room, len(alive)), default=rec)
+        for i in chosen:
+            u = self.view().by_id.get(alive[i].id)
+            if u is None or not u.hex or self.view().stack_room(target, u.side) <= 0:
+                continue
+            self.game.move(u, target, "advance", force=True)
+            self.say(f"10.7: {u.label} advances into {target}")
+            if extra.get(u.id):
+                cands = self._advance_candidates(u, target)
+                if cands:
+                    pick = self._ask(f"{u.label}: a second hex?",
+                                     f"{u.label} is mechanized and may advance one more hex (10.7).",
+                                     [f"Stay in {target}"] + [f"Advance to {c}" for c in cands], default=[0])
+                    if pick and pick[0] > 0:
+                        u2 = self.view().by_id.get(u.id)
+                        self.game.move(u2, cands[pick[0] - 1], "advance", force=True)
+                        self.say(f"10.7: {u.label} advances on to {cands[pick[0] - 1]}")
+
     # ================================================================ registry
     def reset_registry(self):
         self.moved = set()
@@ -695,8 +773,16 @@ class Controller:
             armies = list(self.st.get("armies") or [])
             while len(armies) < min(len(ARMY_CHOICE), turn - 3):
                 left = [c for c in ARMY_CHOICE if c not in armies]
-                on_map = [c for c in left if v.hq(c) is not None]
-                armies.append((on_map or left)[0])
+                on_map = [c for c in left if v.hq(c) is not None and v.hq(c).hex]
+                rec = (on_map or left)[0]
+                if "Soviet" in self.human_sides():
+                    pick = self._ask(f"Turn {turn}: a new Soviet army chit",
+                                     "18.1: from turn 4, each turn one more Soviet army chit of your "
+                                     "choice becomes available for selection.",
+                                     [f"{c}" + (" (HQ on the map)" if c in on_map else " (HQ not on the map yet)")
+                                      for c in left], default=[left.index(rec)])
+                    rec = left[pick[0]] if pick else rec
+                armies.append(rec)
             self.st["armies"] = armies
             pool += armies
         return pool
@@ -722,6 +808,8 @@ class Controller:
                 limit = row["ger"] if side == "Axis" else row["su"]
                 pool = self._selectable(v, side, turn)
                 picks = self.policies[side].choose_chits(self.game, side, pool, limit)
+                if side in self.human_sides():
+                    picks = self._ask_chits(v, side, turn, pool, limit, picks)
                 chosen = []
                 for code in picks:
                     chit = next((c for c in v.chits(side) if c.code == code), None)
@@ -753,6 +841,32 @@ class Controller:
                     self.say(f"6.2: the {side} selects {len(summary[side])} chit(s)")
             self.say(f"6.2: {cup} chits are in the cup (with the Supply Check).")
             return {"ok": True, "selection": summary, "cup": cup}
+
+    def _ask_chits(self, v, side, turn, pool, limit, recommended):
+        """6.1-6.3: the human picks this turn's chits; the AI's choice is pre-selected."""
+        n = min(limit, len(pool))
+        labels = []
+        for code in pool:
+            if code == "Manstein":
+                labels.append("Manstein - held in hand, may interrupt a draw (6.3, 7.3)")
+            elif code.endswith("Reinforcement"):
+                labels.append(f"{code} - must be selected once available (6.2)")
+            else:
+                hq = v.hq(code)
+                if hq is None or not hq.hex:
+                    labels.append(f"{code} - its HQ is not on the map: no activation (13.0)")
+                else:
+                    labels.append(f"{code} - HQ at {hq.hex} activates {len(E.activated_units(v, hq)[0])} unit(s) now")
+        pick = self._ask(f"Turn {turn}: your {side} chits",
+                         f"Select {n} command chit(s) for this turn (turn track: {limit}). The AI's "
+                         f"suggestion is ticked.", labels, multi=True, min=n, max=n,
+                         default=[pool.index(c) for c in recommended if c in pool])
+        chosen = [pool[i] for i in pick]
+        for m in [c for c in pool if c.endswith("Reinforcement")]:
+            if m not in chosen:
+                chosen = [m] + [c for c in chosen if c != m][:n - 1]
+                self.say(f"6.2: {m} is mandatory once available - it was added to your selection.")
+        return chosen
 
     def recycle_used_chits(self):
         """7.1: drawn chits come back for the next Selection Phase."""
@@ -954,7 +1068,17 @@ class Controller:
         if "Soviet" in self.human_sides() and "Soviet" not in self.ai:
             pass                      # a human Soviet gets the same (always beneficial) removal
         v = self.view()
-        for h in E.stand_fast_hexes(v):
+        removable = [h for h in E.stand_fast_hexes(v) if E.can_remove_stand_fast(v, h)]
+        if removable and "Soviet" in self.human_sides():
+            pick = self._ask("Stand Fast (16.2)",
+                             "From turn 6 you may remove one Stand Fast marker per Supply Check "
+                             "(each one left gives the Axis bonus VP if it takes that city).",
+                             [f"Remove the marker in {h} {self._city_name(v, h)}" for h in removable]
+                             + ["Keep them all"], default=[0])
+            if pick and pick[0] == len(removable):
+                return
+            removable = [removable[pick[0]]] if pick else removable
+        for h in removable:
             if E.can_remove_stand_fast(v, h):
                 m = next((p for p in v.pieces if p.kind == "standfast" and p.hex == h), None)
                 if m is None:
@@ -973,6 +1097,16 @@ class Controller:
         if not options:
             return
         target = E.fortress_choice(v, options)
+        if "Soviet" in self.human_sides():
+            labels = [f"{h} {self._city_name(v, h)}" + (" (strengthen to +2)" if E.fortress_steps_at(v, h) else " (new +1)")
+                      for h in options] + ["Build nothing this time"]
+            pick = self._ask("Fortress construction (14.1)",
+                             "Supply Check: you may build one fortress step (18.1: at most three "
+                             "fortress hexes, two steps a hex).", labels, default=[options.index(target)])
+            if pick and pick[0] == len(options):
+                self.say("14.1: the Soviet builds no fortress this time.")
+                return
+            target = options[pick[0]] if pick else target
         existing = next((p for p in v.pieces if p.kind == "fort" and p.hex == target), None)
         if existing is not None:
             if not existing.flipped:
@@ -1307,12 +1441,13 @@ class Controller:
         # 10.5: step losses - the owner picks; the AI's are picked by the rules engine, and
         # a human's are picked for them while the AI is the attacker (it cannot wait mid-turn)
         if def_steps and defenders:
-            plan = E.step_loss_plan(self.view(), [self.view().by_id.get(d.id, d) for d in defenders], def_steps)
-            for how, u in plan:
-                self.apply_loss(u, how)
-            if defender_side in self.human_sides():
-                self.say(f"10.5: your units in {target} lose {def_steps} step(s): "
-                         + ", ".join(f"{u.label} {'eliminated' if how != 'flip' else 'reduced'}" for how, u in plan))
+            if defender_side in self.human_sides() and not human_attacks:
+                self._human_takes_losses([d.id for d in defenders], def_steps,
+                                         f"The {attacker_side} attack on {target} ({result}) costs you "
+                                         f"{def_steps} step(s).")
+            else:
+                for how, u in E.step_loss_plan(self.view(), [self.view().by_id.get(d.id, d) for d in defenders], def_steps):
+                    self.apply_loss(u, how)
 
         # 10.6: retreats, with the EZOC step loss
         if def_retreat:
@@ -1339,11 +1474,8 @@ class Controller:
         if atk:
             alive = [a for a in (self.view().by_id.get(x.id) for x in attackers) if a and a.hex]
             if human_attacks and alive:
-                self.pending_losses = {"side": attacker_side, "count": atk, "hex": None,
-                                       "units": [a.id for a in alive]}
-                self.say(f"10.5: your attack costs {atk} step loss(es). Right-click one of the "
-                         f"attacking units and choose 'Take step loss' (or press Next and the "
-                         f"app picks).")
+                self._human_takes_losses([a.id for a in alive], atk,
+                                         f"Your attack on {target} ({result}) costs you {atk} step(s).")
             else:
                 for how, u in E.step_loss_plan(self.view(), alive, atk):
                     self.apply_loss(u, how)
@@ -1352,19 +1484,7 @@ class Controller:
         vacated = not [p for p in self.view().pieces
                        if p.hex == target and p.kind in ("unit", "hq", "fort")]
         if vacated and human_attacks:
-            pend = []
-            for a in attackers:
-                a2 = self.view().by_id.get(a.id)
-                if not a2 or not a2.hex:
-                    continue
-                limit = E.max_advance(self.view().game.hexmap, a2, a2.hex, target)
-                pend.append({"unit": a.id, "label": a.label, "to": target,
-                             "extra": max(0, (limit or 1) - 1)})
-            if pend:
-                self.pending_advance.extend(pend)
-                self.say(f"10.7: {target} is empty - you may advance "
-                         f"({', '.join(p['label'] for p in pend)}): right-click a unit and "
-                         f"choose 'Advance into {target}'.")
+            self._human_advance(attackers, target)
         return {"ok": True, "result": result, "die": die,
                 "defSteps": def_steps, "defRetreat": def_retreat}
 

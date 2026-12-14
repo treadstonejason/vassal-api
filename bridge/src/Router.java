@@ -78,7 +78,7 @@ final class Router implements HttpLite.Handler {
         "GET /api/info", "GET /api/maps", "GET /api/grid?map=&board=", "GET /api/pieces?map=&props=1&commands=1",
         "GET /api/piece?id=", "GET /api/decks", "GET /api/properties", "GET /api/log?since=0",
         "GET /api/wait?since=<revision>&timeout=30", "GET /api/state?log_since=0",
-        "POST /api/move", "POST /api/command", "POST /api/chat", "POST /api/property", "POST /api/button",
+        "POST /api/move", "POST /api/command", "POST /api/chat", "POST /api/ask", "POST /api/property", "POST /api/button",
         "POST /api/key", "POST /api/side", "POST /api/game/new", "POST /api/game/save", "POST /api/game/load",
         "POST /api/replay/step"));
     case "/api/info":
@@ -147,6 +147,9 @@ final class Router implements HttpLite.Handler {
       return Edt.call(() -> api.move(body), EDT_TIMEOUT);
     case "/api/command":
       return Edt.call(() -> api.command(body), EDT_TIMEOUT);
+    case "/api/ask":
+      // a decision for the human: a modal dialog that waits for the answer (up to an hour)
+      return Edt.call(() -> AiAsk.ask(body), 3_600_000L);
     case "/api/chat":
       return Edt.call(() -> api.chat(body), EDT_TIMEOUT);
     case "/api/property":

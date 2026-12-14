@@ -6,12 +6,13 @@ buttons, right-click menus, dialogs, saving - you just play it in Chrome/Edge/Fi
 
 ## From GitHub, with a link (Codespaces) - nothing to install
 
-1. Open **https://codespaces.new/treadstonejason/vassal-api/tree/claude/nifty-clarke-uhhkt8**
-   (or on GitHub: the repository > branch `claude/nifty-clarke-uhhkt8` > **Code** >
-   **Codespaces** > **Create codespace**). Keep the default machine (2 cores).
+1. Open **https://codespaces.new/treadstonejason/vassal-api?quickstart=1**
+   - **bookmark it**: the first time it creates your codespace, after that the same link
+   offers to **Resume** it (or on GitHub: the repository > **Code** > **Codespaces**).
+   Keep the default machine (2 cores).
 2. The first start builds everything (about 5 minutes); later starts of the same codespace
    take under a minute.
-3. A browser tab with VASSAL opens by itself. If it does not: in the codespace's **Ports**
+3. A browser tab with VASSAL opens by itself (allow pop-ups for github.dev). If it does not: in the codespace's **Ports**
    tab, open port **6080 (VASSAL)** with the globe icon. That address is your link - it
    only works for you, logged into GitHub. Start a new game offline in VASSAL's wizard and
    press Next.

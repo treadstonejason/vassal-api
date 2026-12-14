@@ -17,6 +17,16 @@ buttons, right-click menus, dialogs, saving - you just play it in Chrome/Edge/Fi
    press Next.
 4. Stop the codespace when you are done (github.com/codespaces > ... > Stop): it costs your
    free monthly Codespaces hours only while it runs. Your games stay in it until you delete it.
+5. **Updates come by themselves.** Each time the codespace starts it fetches the latest version
+   first; while you play it looks every 10 minutes, and when there is a new one the chat says
+   so - press **Update** on the toolbar: it saves your game (to
+   `/workspaces/.ava-data/saves/before-update-<date>.vsav`), updates, restarts VASSAL, and
+   you load that save in VASSAL's wizard. (If the Update button reports a failure, run
+   `bash web/update.sh` in the codespace's terminal instead.)
+
+A codespace made before this feature existed needs one rebuild to get it: in its terminal run
+`git pull` and `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`
+(keeps your saves), then F1 > "Codespaces: Rebuild Container".
 
 ## On your own PC (Windows)
 

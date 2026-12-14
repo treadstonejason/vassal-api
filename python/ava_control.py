@@ -1927,6 +1927,7 @@ class Controller:
     # ================================================================ buttons
     def poll_buttons(self):
         """The module's toolbar buttons push commands into /api/ai/command; act on them."""
+        last_check = 0.0
         while True:
             try:
                 r = self.game.b._get("/ai/command")
@@ -1935,7 +1936,71 @@ class Controller:
                     self.dispatch_button(cmd)
             except Exception:
                 pass
+            if time.time() - last_check > 30:
+                last_check = time.time()
+                self._announce_update()
             time.sleep(0.4)
+
+    # ---- updates (web version in a GitHub codespace: web/start.sh flags new versions)
+    @staticmethod
+    def _update_dirs():
+        """(repository folder, data folder) when running from a git checkout that can be
+        updated - the codespace - else (None, None)."""
+        app = os.environ.get("APP") or os.path.dirname(HERE)
+        data = os.environ.get("DATA") or ""
+        if os.path.isdir(os.path.join(app, ".git")) and data:
+            return app, data
+        return None, None
+
+    def _announce_update(self):
+        app, data = self._update_dirs()
+        if not app or not os.path.exists(os.path.join(data, "update-available")):
+            return
+        if getattr(self, "_update_announced", False):
+            return
+        self._update_announced = True
+        try:
+            self.say("UPDATE: a new version of the AI is ready. When it suits you, press Update on "
+                     "the toolbar: it saves this game, updates, restarts VASSAL and tells you "
+                     "which save to load.")
+        except Exception:
+            pass
+
+    def _update(self):
+        """The Update button: save the game, pull the new version, restart VASSAL and the AI
+        (web/start.sh starts them again)."""
+        import subprocess
+        app, data = self._update_dirs()
+        if not app:
+            self.say("Update: this copy is not a git checkout - get the latest zip instead "
+                     "(the web version in a codespace updates itself).")
+            return
+        stamp = time.strftime("%Y%m%d-%H%M")
+        save = os.path.join(data, "saves", f"before-update-{stamp}.vsav")
+        saved = False
+        try:
+            if self.info().get("gameStarted"):
+                os.makedirs(os.path.dirname(save), exist_ok=True)
+                self.game.b.save_game(save)
+                saved = True
+        except Exception as exc:
+            self.say(f"Update: could not save the game ({exc}) - nothing was changed.")
+            return
+        r = subprocess.run(["git", "-C", app, "pull", "--ff-only"], capture_output=True, text=True,
+                           timeout=180)
+        if r.returncode != 0:
+            self.say("Update failed: " + (r.stderr or r.stdout).strip()[:300])
+            return
+        try:
+            os.remove(os.path.join(data, "update-available"))
+        except OSError:
+            pass
+        self.say("Updated. VASSAL restarts in a few seconds - reload the browser tab"
+                 + (f", then in VASSAL's wizard choose Load saved game: {save}" if saved else "")
+                 + ".")
+        time.sleep(2)
+        subprocess.run(["pkill", "-f", "VASSAL.launch.Player"], capture_output=True)
+        os._exit(0)                       # web/start.sh starts the new AI too
 
     def dispatch_button(self, cmd):
         cmd = str(cmd).upper()
@@ -1956,6 +2021,8 @@ class Controller:
                 self.configure("Axis")
             elif cmd == "I_SOVIET":
                 self.configure("Soviet")
+            elif cmd == "UPDATE":
+                self._update()
             elif cmd == "QUIT":
                 self.say("Quit AI pressed - the AI sidecar stops. Start it again with AVA AI.bat.")
                 os._exit(0)

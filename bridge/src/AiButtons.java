@@ -61,6 +61,7 @@ public final class AiButtons {
     bar.add(button("Options", "OPTIONS", "Show the legal actions for your side in the chat"));
     bar.add(button("I=Axis", "I_AXIS", "You play the Axis; the AI takes the Soviet"));
     bar.add(button("I=Soviet", "I_SOVIET", "You play the Soviet; the AI takes the Axis"));
+    bar.add(button("Update", "UPDATE", "Web version: save this game, get the latest version and restart"));
     bar.add(button("Quit AI", "QUIT", "Stop the AI sidecar"));
     bar.revalidate();
     bar.repaint();

@@ -46,6 +46,21 @@ openbox >"$DATA/openbox.log" 2>&1 &
   done
 ) &
 
+# a git checkout (the codespace): every 10 minutes look for a newer version; the AI then
+# says so in the chat and its Update button installs it
+if [ -d "$APP/.git" ]; then
+  (
+    sleep 120
+    while true; do
+      if timeout 60 git -C "$APP" fetch -q 2>/dev/null \
+         && [ -n "$(git -C "$APP" rev-list HEAD..@{u} 2>/dev/null | head -1)" ]; then
+        touch "$DATA/update-available"
+      fi
+      sleep 600
+    done
+  ) &
+fi
+
 # the screen, over VNC (local only), and noVNC serving it to the browser on port 6080
 # a password: the VNC_PASSWORD setting, or a file vnc_password next to the saved games
 if [ -z "${VNC_PASSWORD:-}" ] && [ -s "$DATA/vnc_password" ]; then

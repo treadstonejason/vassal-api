@@ -51,6 +51,18 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **HQs cannot be dragged during setup** (2026-12-14, desktop session; the user found it):
+  in 4.0 setup the move guard let every drag through ("checked at Next"), so HQs could be
+  moved. Now `_drag_allowed()` undoes at once an HQ dragged off its formation's HQ hex
+  (`_hq_setup_hex()`, from `E.formation_of` + the deployment zones; chat: "an HQ sets up on its
+  own HQ hex, 0332, and stays there (4.0 #4)"), and a reinforcement HQ (34A, 3SA, 52A, 54A)
+  dragged out of the Available box. Combat units still move freely within their zones and are
+  checked at Next, as before. AI-side pieces were already undone during setup (the AI-side
+  check comes first). Next already refused an HQ off its hex (`E.Deployment.violations`,
+  4.0 #4) - confirmed. Tested against a stand-in bridge and board: every HQ in
+  `leningrad_units.csv` maps to its HQ hex; HQ drags undone before and during review, also
+  in Solo; units, AI side and post-setup behaviour unchanged; the guard moves the HQ back and
+  says why. Not yet tried in the live game.
 * **Ready line on every game** (2026-12-14, desktop session): `AI sidecar ready (<weights>,
   <look-ahead>). You play X; the AI plays Y.` used to be posted only if a game was already open
   when the sidecar started, so on a normal `AVA AI.bat` start it never appeared. Now

@@ -1651,6 +1651,13 @@ class Controller:
             self.say("4.0: some units could not be placed: " + "; ".join(errors[:5]))
         return {"ok": not errors, "side": side, "moved": moved, "errors": errors}
 
+    @staticmethod
+    def _hq_setup_hex(piece, start_hex=None):
+        """4.0 #4: the hex an HQ sets up in (its formation's HQ hex), or None if unknown."""
+        dep = E.Deployment()
+        f = E.formation_of(piece.name, piece.side, start_hex, dep.zones)
+        return (dep.zones.get(f) or {}).get("hq") if f else None
+
     def _deployment_violations(self, side):
         dep = E.Deployment()
         units = [u for u in dep.build(self.view()) if u.side == side]
@@ -1996,7 +2003,14 @@ class Controller:
         if side in self.ai:
             return False, "that unit belongs to the AI's side"
         if st.get("review") == side or not st["setup"].get(side):
-            return True, ""                                   # 4.0: checked when you press Next
+            if piece.kind == "hq":                            # 4.0 #4: the HQ never moves
+                home = self._hq_setup_hex(piece, src[1])
+                if not home:
+                    return False, ("this HQ does not set up on the map - it arrives later as a "
+                                   "reinforcement (4.0, 12.1)")
+                if dst[1] != home:
+                    return False, f"an HQ sets up on its own HQ hex, {home}, and stays there (4.0 #4)"
+            return True, ""                                   # 4.0: the rest checked at Next
         act = st.get("act") or {}
         dest = dst[1]
         if act.get("stage") == "human" and act.get("side") == side:

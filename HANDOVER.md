@@ -25,20 +25,12 @@ and update sections 3 (what was done) and 7 (open items) here so the next chat c
   for every session to commit and push there - do not leave work on another branch. If your
   session was started on its own `claude/...` branch, merge your work into
   `claude/nifty-clarke-uhhkt8`, push, and delete your branch.
-* **First job for the desktop session** (it has the user's GitHub access; the cloud session
-  that wrote this file may only push its own branch): turn the extra branch
-  `local-work-2026-12-13` - the desktop folder as it was on 2026-12-13, old code and the old
-  wrong-rules training weights - into a tag, so the repo keeps it but has one branch. In
-  `github\vassal-api`:
-
-  ```
-  git fetch origin
-  git tag -a archive/local-work-2026-12-13 origin/local-work-2026-12-13 -m "Desktop folder before the 2026-12-13 sync"
-  git push origin archive/local-work-2026-12-13
-  git push origin --delete local-work-2026-12-13
-  ```
-
-  Then `git ls-remote origin` should list one branch, `claude/nifty-clarke-uhhkt8`.
+* **Done 2026-12-14 (desktop session):** the extra branch `local-work-2026-12-13` (the desktop
+  folder as it was on 2026-12-13, old code and the old wrong-rules training weights) is now the
+  tag `archive/local-work-2026-12-13` and the branch is deleted on GitHub. `git ls-remote origin`
+  lists one branch, `claude/nifty-clarke-uhhkt8`, plus that tag. The desktop clone still has a
+  local branch of that name (same commit as the tag); `git branch -D local-work-2026-12-13`
+  removes it if wanted.
 
 ## 2. What the project is
 
@@ -59,6 +51,13 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Desktop folder synced** (2026-12-14, desktop session): `sync-from-github.ps1` run twice,
+  `verified byte-identical: 88 / 88`, exit 0; the script now also sits in the `ava ai` root.
+  Game started from `AVA AI.bat`: the sidecar reports `trained weights, with look-ahead`; the
+  Fight, Next, Clear ATK, Manstein, Zhukov, End turn, Update and Quit AI buttons are on the
+  toolbar. Not checked live: movement circles, red crosses. Found: the sidecar's ready line
+  does not appear on a fresh start (section 7, item 2).
+* Old branch `local-work-2026-12-13` archived as the tag `archive/local-work-2026-12-13`.
 * **Rules audit** of the whole rulebook against engine, live game and simulator: 13 fixes
   (Soviet attacks across the start line, reinforcement rail lines through enemy lines,
   retreats, supply-check order, fortress countermix, Manstein on any chit, 11.2 withdrawal,
@@ -101,7 +100,8 @@ python add_ai_bridge.py ../module/AVA-v1_31_3_.vmod ../module/AVA-v1_31_3_-AI.vm
 **The weights fingerprint.** `weights_trained.json` is only used while its `fingerprint`
 matches `code_fingerprint()` (a hash of `ava_engine.py`, `ava_sim.py`, `ava_ai.py`,
 `ava_leningrad.py` and `data/*.csv`). Any edit there makes the AI fall back to hand-set
-weights - the sidecar's first chat line says which it uses. After such an edit either retrain,
+weights - the sidecar's `AI sidecar ready (...)` chat line says which it uses (see section 5
+for when that line appears). After such an edit either retrain,
 or, if play is unchanged, check that and re-stamp:
 
 ```
@@ -118,16 +118,26 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `unpacked\bridge\AVA-AI-Bridge\...`), a `web version` folder, and the repo clone in
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
-**To bring it up to date now** (it was synced at commit `7ff8078`, 18+ commits ago):
+**Last synced 2026-12-14** by the desktop session, at the commit that wrote this line.
+
+**To update it:**
 
 1. Close VASSAL (the module file cannot be replaced while it is open).
-2. Run `powershell -NoProfile -ExecutionPolicy Bypass -File sync-from-github.ps1` - the old
-   script will report `missing in repo: PAGE_AUDIT.md` (that file was removed); ignore it: the
-   same run copies the new script (it lives in the repo's `launch\`).
-3. Run it a second time: it must end with `verified byte-identical: N / N` and exit 0.
-4. Start `AVA AI.bat`, start a new Leningrad game, press Next. The first chat line must say
-   `trained weights, with look-ahead`. The ATK/Clear ATK buttons, circles and crosses should
-   be there.
+2. In the `ava ai` folder run `powershell -NoProfile -ExecutionPolicy Bypass -File
+   sync-from-github.ps1`. It pulls the clone itself and must end with
+   `verified byte-identical: N / N` and exit 0. (The script syncs into the folder it sits in,
+   so run the copy in `ava ai`, not the one in `github\vassal-api\launch`.)
+3. Start `AVA AI.bat` and start a new Leningrad game. On a fresh start the sidecar starts
+   before any game is open, so its `AI sidecar ready (...)` line does **not** appear (section 7,
+   item 2). To see it, run `AVA AI.bat` again while the game is open: VASSAL is already
+   answering, so only the sidecar restarts (safe - the game state is stored in the game), and
+   the chat then says `AI sidecar ready (trained weights, with look-ahead). You play ...`.
+
+For a session driving this from a tool: start `AVA AI.bat` by its full path
+(`Start-Process -FilePath "...\AVA AI.bat"`) without `-Wait` - `-Wait` also waits for VASSAL
+and never returns; `cmd /c "AVA AI.bat"` from PowerShell splits the name at the space. The
+bridge's POST calls need the header `X-AIBridge: 1`; `POST /api/button` with an unknown name
+lists every toolbar button without clicking one.
 
 `AVA AI.bat` looks for `pythonw.exe` in a few places and `launch_vassal.ps1` expects VASSAL in
 `C:\Program Files\VASSAL-3.8.4` - adjust there if the PC differs.
@@ -145,12 +155,18 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 1. **Retrain** the weights under the fixed rules (`train.py --minutes 100`), then refit the
    VP model (`ava_value.py --games 400`) and re-run `bench_search.py`. The current weights and
    model predate the rules audit (they still work, but were tuned on slightly wrong rules).
-2. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
+2. **Sidecar ready line missing on a fresh start.** `main()` in `python/ava_control.py` posts
+   `AI sidecar ready (<weights>, <look-ahead>) ...` only if a game is already open when the
+   sidecar starts. `AVA AI.bat` (and the web version) start it before the user goes through
+   VASSAL's wizard, so the user never sees which weights the AI uses. Fix: post that line once
+   when the sidecar first sees a started game (e.g. where `_sync_state` picks up a new game),
+   then check it on a fresh `AVA AI.bat` start.
+3. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
    terminal: `git pull`, `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`,
    then F1 > "Codespaces: Rebuild Container"). After that it updates itself.
-3. The user's dad wants to play: add him as a collaborator on the repo (Settings >
+4. The user's dad wants to play: add him as a collaborator on the repo (Settings >
    Collaborators), then he opens the Codespaces link from `web/README.md` with his own account.
-4. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
+5. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
    reports only start and end of a drag). Retreat paths are credited.
-5. Optional: rename the branch to `main` - then update the links in `README.md`,
+6. Optional: rename the branch to `main` - then update the links in `README.md`,
    `web/README.md`, `.devcontainer`, `launch/sync-from-github.ps1` and this file.

@@ -149,11 +149,14 @@ def _is_mech(unit):
 
 
 # ------------------------------------------------------------------ 9.3 strategic movement
-def reachable_strategic(view, unit):
+def reachable_strategic(view, unit, ignore_stacking=False):
     """
     Rule 9.3: along roads only, 1/2 MP per hex, the unit must start on a road, must stay on
     it the whole way, and neither its starting hex nor any hex it enters may be in an enemy
     ZOC. Railroads cannot be used. Returns {hex: MP spent} (MP in whole/half units).
+    ignore_stacking: leave out the 3.1 check on the destination (the move checker tests
+    stacking against the board after the move instead - with the unit itself already in its
+    new hex, testing it here would make that hex look full).
     """
     hm = view.game.hexmap
     if not unit.hex or not unit.movement:
@@ -181,6 +184,8 @@ def reachable_strategic(view, unit):
                 continue
             best[n] = total
             q.append(n)
+    if ignore_stacking:
+        return {h: c / 2.0 for h, c in best.items()}
     return {h: c / 2.0 for h, c in best.items()
             if h == unit.hex or view.stack_room(h, unit.side) > 0}
 

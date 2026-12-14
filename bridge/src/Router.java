@@ -79,7 +79,7 @@ final class Router implements HttpLite.Handler {
         "GET /api/piece?id=", "GET /api/decks", "GET /api/properties", "GET /api/log?since=0",
         "GET /api/wait?since=<revision>&timeout=30", "GET /api/state?log_since=0",
         "POST /api/move", "POST /api/command", "POST /api/chat", "POST /api/ask", "POST /api/property", "POST /api/button",
-        "POST /api/key", "POST /api/side", "POST /api/game/new", "POST /api/game/save", "POST /api/game/load",
+        "POST /api/key", "POST /api/side", "POST /api/center", "POST /api/game/new", "POST /api/game/save", "POST /api/game/load",
         "POST /api/replay/step"));
     case "/api/info":
       return Edt.call(api::info, EDT_TIMEOUT);
@@ -158,6 +158,8 @@ final class Router implements HttpLite.Handler {
       return Edt.call(() -> api.button(body), EDT_TIMEOUT);
     case "/api/key":
       return Edt.call(() -> api.key(body), EDT_TIMEOUT);
+    case "/api/center":
+      return Edt.call(() -> owner.center(body), 10000L);
     case "/api/debug/click":
       return owner.debugClick(body);
     case "/api/ai/command":

@@ -97,6 +97,27 @@ original module. To add the bridge to another version of the module (or any othe
 See "How to play" at the top. The sidecar (`ava_control.py`, started by `AVA AI.bat`) sits in
 VASSAL's Solo seat, so it can move the AI's pieces, and remembers which side is yours.
 
+### How the AI decides (look-ahead)
+
+Every AI activation is planned with a look-ahead (`ava_ai.SearchPolicy`):
+
+1. The sidecar copies the live board into the simulator (`SimGame.from_live`): every unit,
+   city control, the chits still in the cup (in an unknown order), held interrupts.
+2. The AI tries 8 plans on copies of that board: its normal play, an all-out attack, a
+   cautious one, a push for the cities, holding the line, one big attack, many attacks and
+   maneuver only. Each is the trained policy with a few preferences turned up or down.
+3. Each copy is played on to the end of the turn - the opponent's activations, the Supply
+   Check and the rest of the cup included - twice, with different dice and draw orders; every
+   plan gets the same dice, so they are compared fairly.
+4. The position each copy ends in is scored by a model of "Axis VP at the end of the game"
+   (`ava_value.py`, fitted on hundreds of self-play games: VP so far, strength, units out of
+   supply, how close the Axis is to each city and how well it is defended, ...).
+5. The plan with the best average is played for real (with the real dice). It must beat the
+   normal plan by half a VP, so two rolls of the dice do not pull the AI off its usual play.
+
+The chat says which plan it chose. Set `AVA_LOOKAHEAD=0` before starting the sidecar to play
+without it (faster, weaker). `python bench_search.py` measures what it is worth.
+
 ## 3. What the AI can see and do
 
 Everything goes through VASSAL the way a mouse does: moves are snapped, stacked, reported in
@@ -159,8 +180,6 @@ the Zhukov/Manstein interrupt plumbing beyond the predicate, and the campaign ga
 with `--live`, against a running module: `python selftest.py --live`.
 
 ## 6. The map data
-
-## 5. The map data
 
 The module stores no terrain - only the printed map picture - so the data was read from the
 map: the VASSAL grid was calibrated to the printed hexes (VASSAL's own grid is up to 9 px off),

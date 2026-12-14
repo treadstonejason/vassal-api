@@ -13,6 +13,7 @@ Anything the policy learns here is exactly what it does on the real board.
 Not modelled: the optional rules (17.x - Reserve/OKH is out for Leningrad anyway).
 """
 import copy
+import math
 import random
 import re
 
@@ -503,12 +504,15 @@ class SimGame:
         self.begin_turn(policies)
         return self.finish(policies, on_turn)
 
-    def finish(self, policies, on_turn=None):
+    def finish(self, policies, on_turn=None, stop_before_turn=None):
         """Play on from wherever the game stands - the rest of this turn's cup, its end, and
         every later turn - and return the final score. play() is the surprise attack, turn 1's
         chit selection and then this; a look-ahead calls it on a clone() to see where a plan
-        leads."""
+        leads. With stop_before_turn=n it stops once turn n is reached, before its chits are
+        selected (the position a turn-end evaluation looks at); self.over says whether the
+        game ended instead."""
         last = E.last_turn(self.scenario)
+        self.over = False
         while True:
             ended = False
             while self.cup:
@@ -531,8 +535,85 @@ class SimGame:
             self.turn += 1
             if on_turn:
                 on_turn(self)
+            if stop_before_turn is not None and self.turn >= stop_before_turn:
+                return self.vp_score()
             self.begin_turn(policies)
+        self.over = True
         return self.vp_score()
+
+    @classmethod
+    def from_live(cls, view, control, turn, cup, used=(), held=None, zhukov=False, armies=(),
+                  attacked_hexes=(), attacked_unit_ids=(), just_retreated=(), seed=0):
+        """
+        A simulator copy of a game in progress on the live module, for the look-ahead.
+        `view` is the live board (ava_leningrad.View); the rest is what the sidecar knows:
+        city control, the turn, the chit codes still in the cup and those used this turn, the
+        held interrupts, Zhukov's Command, the Soviet armies in play and this combat segment's
+        attacks (10.1). Piece ids are the live ones, so a plan worked out here can be played
+        on the live board unit for unit.
+        """
+        g = object.__new__(cls)
+        shared = cls._SHARED
+        if not shared:
+            cls(seed=0)                       # loads the map and unit data once
+        g.rng = random.Random(seed)
+        g.terrain = shared["terrain"]
+        g.hm = g.hexmap = shared["hm"]
+        g.unit_stats = shared["stats"]
+        g.zones = shared["zones"]
+        g._rows_cache = shared["rows"]
+        g.major = sorted(h for h, r in g.terrain.items()
+                         if (r.get("terrain") or "") == "major_city" and A._yes(r.get("in_play")))
+        g.turn = int(turn or 1)
+        g.pieces, g.by_id, g.eliminated, g.log = [], {}, [], []
+        g.available = {"Axis": [], "Soviet": []}
+        g.track = {}
+        g._nid = 0
+        for p in view.pieces:
+            if p.kind not in ("unit", "hq", "fort", "standfast"):
+                continue
+            q = copy.copy(p)
+            q.raw = None
+            if q.kind in ("unit", "hq") and not q.stats:
+                continue
+            if q.hex:
+                pass
+            elif q.kind not in ("unit", "hq"):
+                continue                      # markers count only on the map
+            elif q.box == A.AVAILABLE_BOX.get(q.side):
+                g.available[q.side].append(q)
+            elif q.box == A.ELIMINATED_BOX:
+                g.eliminated.append(q)
+            elif q.kind in ("unit", "hq") and p.map == A.DISPLAY and (p.raw or {}).get("y") is not None:
+                # 5.0(5): a unit waiting on the turn track arrives on its turn
+                row = math.floor((float(p.raw["y"]) - A.TURN_MARKER_Y0) / A.TURN_ROW_HEIGHT + 0.5) + 1
+                if row > g.turn:
+                    g.track.setdefault(row, []).append(q)
+                else:
+                    continue
+            else:
+                continue
+            g.pieces.append(q)
+            g.by_id[q.id] = q
+        g.control = dict(control or {})
+        g.breakthrough = [h for h in g.hm.pos if g.hm.supply(h) == "soviet"]
+        g.cup = list(cup)
+        g.used = list(used)
+        g.cup_total = max(1, len(g.cup) + len(g.used))
+        g.held = {"Axis": None, "Soviet": None}
+        g.held.update(held or {})
+        g.zhukov = bool(zhukov)
+        g.armies = list(armies)
+        g.track_arrivals = []
+        g.just_retreated = set(just_retreated)
+        g.attacked_hexes = set(attacked_hexes)
+        g.attacked_unit_ids = set(attacked_unit_ids)
+        g.deployment_order = ["Soviet", "Axis"]
+        g.scenario = "Leningrad"
+        g.axis_target = E.vp_target(g.scenario)
+        g.vp_start = 0
+        g.over = False
+        return g
 
     def clone(self, seed=None):
         """An independent copy of the game as it stands, for a look-ahead to play forward.

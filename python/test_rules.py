@@ -365,6 +365,30 @@ def more():
        all(h == mover.hex or any(E._road(hm, h, n) for n in hm.neighbours(h) if n in strat)
            for h in strat))
 
+    # The move checker judges a finished move from the unit's start hex while the unit already
+    # stands in its new hex. A road move into a hex with one friend must still be legal: the
+    # unit itself must not count against the stacking limit of its own destination (3.1).
+    import copy as _copy
+    gs = SimGame(seed=33)
+    vs = gs.view()
+    case = None
+    for u in [x for x in gs.units_of("Soviet") if x.movement and x.kind == "unit"]:
+        far = [h for h in E.reachable_strategic(vs, u) if h != u.hex and not vs.at(h)]
+        if far:
+            case = (u, far[-1])
+            break
+    friend = next(x for x in gs.units_of("Soviet") if x.kind == "unit" and case and x is not case[0])
+    u, dest = case
+    start, friend_at = u.hex, friend.hex
+    friend.hex = dest                           # one friendly unit already in the hex
+    u.hex = dest                                # and the road move has been made
+    ghost = _copy.copy(u)
+    ghost.hex = start
+    ok("9.3 a road move into a hex holding one friendly unit is legal for the move checker",
+       dest in E.reachable_strategic(gs.view(), ghost, ignore_stacking=True)
+       and gs.view().stack_room(dest, "Soviet") == 0, (u.label, start, dest))
+    u.hex, friend.hex = start, friend_at
+
     # 11.1 Soviet units check supply first
     g2 = SimGame(seed=32)
     g2.play(pol, pol)

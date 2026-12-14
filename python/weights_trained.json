@@ -59,7 +59,7 @@
   "zhukov_at": 1.0,
   "zoc_penalty": 0.2205
  },
- "fingerprint": "ae36451385e08217",
+ "fingerprint": "f5d929356cb1e0e5",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -74,6 +74,11 @@
    "from": "fccc5e4e5b3f62d6",
    "to": "ae36451385e08217",
    "why": "speed-ups and the Attacked badge only; trained-weight games verified identical on fixed seeds"
+  },
+  {
+   "from": "ae36451385e08217",
+   "to": "f5d929356cb1e0e5",
+   "why": "look-ahead, simulator clone/from_live, road-move checker fix: trained-weight games identical on fixed seeds"
   }
  ]
 }

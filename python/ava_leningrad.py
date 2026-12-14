@@ -679,7 +679,10 @@ class Leningrad:
 
     # ---- chit actions
     def chit_to_cup(self, chit):
-        """Selection Phase (6.0): put one of your chits in the cup."""
+        """Selection Phase (6.0): put one of your chits in the cup. The cup is face down, so
+        its name is remembered here (by piece id) for the AI's look-ahead."""
+        if chit.code and chit.code != "?":
+            self.__dict__.setdefault("chit_codes", {})[chit.id] = chit.code
         return self.b.move(chit.id, map=ACTIVATIONS, location=CUP)
 
     def draw_chit(self):

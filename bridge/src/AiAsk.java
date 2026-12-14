@@ -95,7 +95,17 @@ final class AiAsk {
     dlg.setContentPane(root);
     dlg.getRootPane().setDefaultButton(ok);
     dlg.pack();
-    dlg.setLocationRelativeTo(owner);
+    // Top right of the VASSAL window, below the toolbar and chat: the map centre (where the
+    // sidecar has just scrolled the units in question) stays visible.
+    if (owner != null && owner.isShowing()) {
+      final java.awt.Rectangle b = owner.getBounds();
+      final int x = Math.max(b.x, b.x + b.width - dlg.getWidth() - 30);
+      final int y = b.y + Math.min(190, Math.max(0, b.height - dlg.getHeight()));
+      dlg.setLocation(x, y);
+    }
+    else {
+      dlg.setLocationRelativeTo(owner);
+    }
     dlg.setVisible(true);       // modal: returns when the player answers
 
     final Map<String, Object> out = new LinkedHashMap<>();

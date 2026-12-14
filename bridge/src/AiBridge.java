@@ -113,6 +113,16 @@ public class AiBridge extends AbstractConfigurable {
     return AiRightClick.armedCount;
   }
 
+  /** Scroll a map so that a point (map coordinates) is in the middle of the window. */
+  java.util.Map<String, Object> center(java.util.Map<String, Object> body) {
+    final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
+    final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));
+    final String mapName = body.get("map") == null ? "Maps" : String.valueOf(body.get("map"));
+    final VASSAL.build.module.Map map = GameApi.findMap(mapName, true);
+    map.centerAt(new java.awt.Point(x, y));
+    return java.util.Map.of("ok", true, "map", mapName, "x", x, "y", y);
+  }
+
   java.util.Map<String, Object> debugClick(java.util.Map<String, Object> body) {
     final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
     final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));

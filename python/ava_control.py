@@ -24,7 +24,6 @@ Endpoints (JSON):
     GET  /state                 turn, chit, whose decision it is, what the app is waiting for
     GET  /options?side=Axis     the legal actions for that side right now
     GET  /attacks?side=&map=&x=&y=      right-click support
-    POST /attack-targets        two-stage right-click attack (marked attackers)
     POST /act                   {"action": {...}} execute a human action (validated)
     POST /next                  continue the game until the human has a decision to make
     POST /config                {"human": "Axis"|"Soviet"|"Solo"|"AI"}
@@ -34,6 +33,7 @@ import argparse
 import contextlib
 import json
 import os
+import random
 import sys
 import threading
 import time
@@ -46,7 +46,7 @@ if HERE not in sys.path:
 import ava_actions as AC          # noqa: E402
 import ava_engine as E            # noqa: E402
 import ava_leningrad as A         # noqa: E402
-from ava_ai import Policy, side_weights      # noqa: E402
+from ava_ai import Policy, SearchPolicy, side_weights      # noqa: E402
 
 DISPLAY = A.DISPLAY
 SIDES = ("Axis", "Soviet")
@@ -87,10 +87,20 @@ class Controller:
         self._depth = 0
         self.live = live
         self.game = A.Leningrad()
-        # one policy per side: trained weights when weights_trained.json matches this code
-        self.policies = {s: Policy(side_weights(s)) for s in SIDES}
-        for p in self.policies.values():
+        # one policy per side: trained weights when weights_trained.json matches this code,
+        # with the look-ahead (ava_ai.SearchPolicy) unless AVA_LOOKAHEAD=0: before each of its
+        # activations the AI tries several plans on a simulator copy of the board, plays each
+        # to the end of the turn, and plays the one that ends best.
+        lookahead = os.environ.get("AVA_LOOKAHEAD", "1") != "0"
+        self.policies = {}
+        for s in SIDES:
+            if lookahead:
+                p = SearchPolicy(side_weights(s), opponent_weights=side_weights(E.enemy_of(s)))
+                p.snapshot = self._sim_snapshot
+            else:
+                p = Policy(side_weights(s))
             p.resolver = self._ai_resolver
+            self.policies[s] = p
         self.st = fresh_state()
         self._raw_state = None
         self._has_prop = None
@@ -398,10 +408,14 @@ class Controller:
                 "ask": "interrupt decision - Manstein/Zhukov button or Next"}.get(act.get("stage"))
 
     # ================================================================ the human's choices
-    def _ask(self, title, message, options, multi=False, min=None, max=None, default=None):
+    def _ask(self, title, message, options, multi=False, min=None, max=None, default=None,
+             focus=None):
         """Ask the human in a VASSAL dialog; the recommendation is pre-selected and is also
-        what happens if the dialog is closed or cannot be shown."""
+        what happens if the dialog is closed or cannot be shown. `focus`: hexes to scroll the
+        map to first, so the units the question is about are in view beside the dialog."""
         default = list(default or [])
+        if focus and self.dialogs and options:
+            self._center_on(focus)
         if not self.dialogs or not options:
             return default
         try:
@@ -451,7 +465,7 @@ class Controller:
                             + (" (to its reduced side)" if reducible else ""))
             pick = self._ask(f"Step loss {k + 1} of {steps}", f"{why}\nChoose the unit that takes "
                              f"step {k + 1} of {steps} (10.5).", opts,
-                             default=[units.index(rec)])
+                             default=[units.index(rec)], focus=[u.hex for u in units if u.hex])
             u = units[pick[0]] if pick else rec
             self.apply_loss(u, "eliminate" if u.flipped else "flip")
             self.say(f"10.5: {u.label} takes a step loss")
@@ -472,7 +486,8 @@ class Controller:
         chosen = self._ask(f"Advance into {target}?",
                            f"{target} is empty. Advance after combat is optional (10.7): tick the "
                            f"units that move in (at most {room}, the stacking limit).",
-                           opts, multi=True, min=0, max=min(room, len(alive)), default=rec)
+                           opts, multi=True, min=0, max=min(room, len(alive)), default=rec,
+                           focus=[target])
         for i in chosen:
             u = self.view().by_id.get(alive[i].id)
             if u is None or not u.hex or self.view().stack_room(target, u.side) <= 0:
@@ -484,7 +499,8 @@ class Controller:
                 if cands:
                     pick = self._ask(f"{u.label}: a second hex?",
                                      f"{u.label} is mechanized and may advance one more hex (10.7).",
-                                     [f"Stay in {target}"] + [f"Advance to {c}" for c in cands], default=[0])
+                                     [f"Stay in {target}"] + [f"Advance to {c}" for c in cands], default=[0],
+                                     focus=[target])
                     if pick and pick[0] > 0:
                         u2 = self.view().by_id.get(u.id)
                         self.game.move(u2, cands[pick[0] - 1], "advance", force=True)
@@ -506,6 +522,49 @@ class Controller:
         act = (getattr(self, "st", None) or {}).get("act") or {}
         if act.get("side") in SIDES:
             self._clear_badges({act["side"]})
+
+    # ---- show the player where the decision is
+    def _center_on(self, hexes):
+        """Scroll the main map so these hexes are in view (their middle at the centre of the
+        window), so a decision never starts with the player hunting for the units."""
+        pos = self.game.hexmap.pos
+        pts = [pos[h] for h in hexes if h in pos]
+        if not pts:
+            return
+        x = sum(p[0] for p in pts) / len(pts)
+        y = sum(p[1] for p in pts) / len(pts)
+        try:
+            self.game.b._post("/center", map=A.MAP, x=round(x), y=round(y))
+        except Exception:
+            pass                            # an older plugin without /center: never mind
+
+    # ---- the look-ahead's copy of the live game
+    def _sim_snapshot(self):
+        """The live board and the sidecar's own knowledge as a simulator game (ava_sim)."""
+        import ava_sim as S
+        v = self.view()
+
+        def sim_code(code):
+            code = (code or "").strip()
+            if "reinf" in code.lower():
+                return "Soviet Reinforcement" if code.lower().startswith("sov") else "Axis Reinforcement"
+            return code
+        # the cup is face down: a chit's name comes from when it was last seen face up
+        known = self.st.setdefault("chitCodes", {})
+        known.update(getattr(self.game, "chit_codes", {}))
+        for c in v.chits():
+            if c.code and c.code != "?":
+                known[c.id] = c.code
+        cup = [sim_code(known[c.id]) for c in v.chits() if c.box == A.CUP and known.get(c.id)]
+        used = [sim_code(c.code) for c in v.chits() if c.box in A.USED_CHITS.values() and c.code]
+        held = self.st.get("held") or {}
+        return S.SimGame.from_live(
+            v, dict(self.game.control or {}), self.turn(), cup, used,
+            held={"Axis": "Manstein" if held.get("Axis") else None,
+                  "Soviet": "Soviet Reinforcement" if held.get("Soviet") else None},
+            zhukov=self.st.get("zhukov"), armies=self.st.get("armies") or [],
+            attacked_hexes=self.attacked_hexes, attacked_unit_ids=self.attacked_unit_ids,
+            just_retreated=self.just_retreated, seed=random.randrange(1 << 30))
 
     # ---- the "Attacked" badge (a layer on every unit; see bridge/add_ai_bridge.py)
     BADGE_PROP = "Attacked_Active"
@@ -608,6 +667,7 @@ class Controller:
                 if self._piled(v, side):
                     self.deploy_side(side)
                 st["review"] = side
+                self._center_on([u.hex for u in self.view().units(side, "map") if u.hex])
                 return self._wait(
                     f"4.0 SETUP: your {side} units have been placed on legal start hexes. You may "
                     f"drag any of them to another hex of the same formation's deployment zone "
@@ -636,6 +696,7 @@ class Controller:
                 self.reset_registry()
                 opts = self.surprise_attack_options()
                 listing = ", ".join(f"{o['target']} ({o['column']})" for o in opts) or "none"
+                self._center_on([o["target"] for o in opts])
                 return self._wait(
                     "15.1 SURPRISE ATTACK: before turn 1 your Panzergruppe (4PzG formation) "
                     "units attack - no movement, rivers ignored. Right-click your Panzer units "
@@ -1139,7 +1200,7 @@ class Controller:
                              "From turn 6 you may remove one Stand Fast marker per Supply Check "
                              "(each one left gives the Axis bonus VP if it takes that city).",
                              [f"Remove the marker in {h} {self._city_name(v, h)}" for h in removable]
-                             + ["Keep them all"], default=[0])
+                             + ["Keep them all"], default=[0], focus=list(removable))
             if pick and pick[0] == len(removable):
                 return
             removable = [removable[pick[0]]] if pick else removable
@@ -1167,7 +1228,8 @@ class Controller:
                       for h in options] + ["Build nothing this time"]
             pick = self._ask("Fortress construction (14.1)",
                              "Supply Check: you may build one fortress step (18.1: at most three "
-                             "fortress hexes, two steps a hex).", labels, default=[options.index(target)])
+                             "fortress hexes, two steps a hex).", labels, default=[options.index(target)],
+                             focus=list(options))
             if pick and pick[0] == len(options):
                 self.say("14.1: the Soviet builds no fortress this time.")
                 return
@@ -1218,6 +1280,7 @@ class Controller:
             act["stage"] = "place"
             act["due"] = min(due, len(waiting))
             act["avail"] = [p.id for p in waiting]
+            self._center_on(hexes)
             return self._wait(
                 f"12.0 YOUR REINFORCEMENTS: bring in {act['due']} unit(s) from your Available "
                 f"box. Drag each onto a railroad hex that traces along the railroad to your supply "
@@ -1286,7 +1349,15 @@ class Controller:
                 return self._finish_chit()    # it already ran (an error came after it)
             act["aiRan"] = True
             self.say(f"AI {side}: the {hq.label} at {hq.hex} activates {len(active)} unit(s).")
-            self.policies[side].activate(self.game, v, hq, active)
+            pol = self.policies[side]
+            pol.last_choice = None
+            pol.activate(self.game, v, hq, active)
+            if getattr(pol, "last_choice", None):
+                gain = getattr(pol, "last_gain", 0) or 0
+                self.say(f"AI {side}: looked ahead at {len(pol.variants)} plans to the end of the "
+                         f"turn and played '{pol.last_choice}'"
+                         + (f" (about {gain:+.1f} VP better for it than its usual play)."
+                            if pol.last_choice != "normal" else " (its usual play came out best)."))
             self.pending_advance = []
             self.pending_losses = None
             self.say(f"AI {side}: {code} activation done.")
@@ -1298,6 +1369,7 @@ class Controller:
             act["combat"] = False
             self.reset_registry()
             names = ", ".join(f"{u.label} ({u.hex})" for u in active)
+            self._center_on([hq.hex])
             return self._wait(
                 f"YOUR ACTIVATION - {act['name']}: the {hq.label} at {hq.hex} activates "
                 f"{len(active)} unit(s): {names}. 1) MOVE: drag them (the app checks each move "
@@ -1338,7 +1410,7 @@ class Controller:
         ghost.hex = start
         out = set(v.reachable(ghost, ignore_stacking=True).keys())
         try:
-            out |= set(E.reachable_strategic(v, ghost).keys())
+            out |= set(E.reachable_strategic(v, ghost, ignore_stacking=True).keys())
         except Exception:
             pass
         out.add(start)
@@ -2008,38 +2080,6 @@ class Controller:
                 near = p
         return near
 
-    def attacks_with_marks(self, side, map_name, x, y, marks):
-        """Two-stage attack: marked attackers, then the enemy unit right-clicked."""
-        with self._op():
-            side = self._click_side(side)
-            v = self.view()
-            target_unit = self._unit_at(map_name, x, y)
-            if target_unit is None or target_unit.side == side:
-                return {"error": "right-click an enemy unit when attackers are marked",
-                        "target": target_unit.hex if target_unit is not None else None}
-            marked, bad = [], []
-            for m in marks or []:
-                if isinstance(m, dict):
-                    nm, mx, my = m.get("name"), m.get("x"), m.get("y")
-                elif isinstance(m, (list, tuple)) and len(m) >= 3:
-                    nm, mx, my = m[0], m[1], m[2]
-                else:
-                    continue
-                u = self._unit_mark(nm, map_name, mx, my)
-                if u is None:
-                    bad.append("a marked counter is not on the board")
-                elif u.side != side:
-                    bad.append(f"{u.label} is not yours")
-                elif u.id not in {x.id for x in marked}:
-                    marked.append(u)
-            if not marked:
-                return {"target": target_unit.hex, "options": [],
-                        "note": "; ".join(bad) or "no units marked yet"}
-            r = self._marked_attack(side, target_unit, marked)
-            if bad:
-                r["note"] = "; ".join([n for n in [r.get("note")] if n] + bad)
-            return r
-
     def _marked_attack(self, side, target_unit, marked):
         """The attack on target_unit's hex by exactly the marked units, checked against the
         rules: {"target", "options": [one attack action] or [], "note": why not}."""
@@ -2162,10 +2202,6 @@ def serve(ctl, port):
                     return self._send({"ok": True, "guard": ctl.guard})
                 if p.startswith("/config"):
                     return self._send(ctl.configure(body.get("human"), body.get("ai")))
-                if p.startswith("/attack-targets"):
-                    return self._send(ctl.attacks_with_marks(
-                        body.get("side") or "Axis", body.get("map") or "Maps",
-                        body.get("x"), body.get("y"), body.get("marks") or []))
                 if p.startswith("/next") or p.startswith("/setup") or p.startswith("/ai/"):
                     return self._send(ctl.next_step())
                 if p.startswith("/manstein"):

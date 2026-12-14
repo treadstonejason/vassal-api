@@ -41,7 +41,8 @@ The app's state is stored inside the game, so **File > Save** and loading a save
 up exactly where you were. `Stop AI (no window).bat` stops the sidecar; `Quit AI` does too.
 
 **In a web browser:** `web/` runs this same VASSAL + AI in a container and shows it in a
-browser tab - on your PC (Docker Desktop, then `web/Start web version.bat`, then
+browser tab - from GitHub with nothing installed (Codespaces:
+https://codespaces.new/treadstonejason/vassal-api/tree/claude/nifty-clarke-uhhkt8), on your PC (Docker Desktop, then `web/Start web version.bat`, then
 http://localhost:6080) or on a server to play from any device. See `web/README.md`.
 
 To watch the AI play itself: start a Leningrad game, stop the sidecar, run `python autoplay.py`.

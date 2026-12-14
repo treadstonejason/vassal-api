@@ -4,6 +4,20 @@ This runs the real VASSAL, with the AI-enabled module and the AI, inside a conta
 shows its screen in a browser tab (noVNC). Everything works as on the desktop - the toolbar
 buttons, right-click menus, dialogs, saving - you just play it in Chrome/Edge/Firefox/Safari.
 
+## From GitHub, with a link (Codespaces) - nothing to install
+
+1. Open **https://codespaces.new/treadstonejason/vassal-api/tree/claude/nifty-clarke-uhhkt8**
+   (or on GitHub: the repository > branch `claude/nifty-clarke-uhhkt8` > **Code** >
+   **Codespaces** > **Create codespace**). Keep the default machine (2 cores).
+2. The first start builds everything (about 5 minutes); later starts of the same codespace
+   take under a minute.
+3. A browser tab with VASSAL opens by itself. If it does not: in the codespace's **Ports**
+   tab, open port **6080 (VASSAL)** with the globe icon. That address is your link - it
+   only works for you, logged into GitHub. Start a new game offline in VASSAL's wizard and
+   press Next.
+4. Stop the codespace when you are done (github.com/codespaces > ... > Stop): it costs your
+   free monthly Codespaces hours only while it runs. Your games stay in it until you delete it.
+
 ## On your own PC (Windows)
 
 1. Install **Docker Desktop** (docker.com) and start it once.

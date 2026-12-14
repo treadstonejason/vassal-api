@@ -1,0 +1,17 @@
+{
+  // GitHub Codespaces: VASSAL + the AI in your browser.
+  // Code > Codespaces > Create codespace (or https://codespaces.new/<owner>/<repo>), wait for the
+  // build, then open the forwarded port 6080 ("VASSAL") - it opens VASSAL in a browser tab.
+  "name": "VASSAL with the A Victory Awaits AI",
+  "build": {
+    "dockerfile": "../web/Dockerfile",
+    "context": ".."
+  },
+  // keep the image's own start command (start.sh): screen, VASSAL, the AI and the web view
+  "overrideCommand": false,
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "VASSAL", "onAutoForward": "openBrowser" }
+  },
+  "hostRequirements": { "cpus": 2, "memory": "4gb" }
+}

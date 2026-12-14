@@ -123,6 +123,17 @@ public class AiBridge extends AbstractConfigurable {
     return java.util.Map.of("ok", true, "map", mapName, "x", x, "y", y);
   }
 
+  /** Test hook: where a map point is on the screen (to click it from outside). */
+  java.util.Map<String, Object> screenPoint(java.util.Map<String, Object> body) {
+    final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
+    final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));
+    final String mapName = body.get("map") == null ? "Maps" : String.valueOf(body.get("map"));
+    final VASSAL.build.module.Map map = GameApi.findMap(mapName, true);
+    final java.awt.Point c = map.mapToComponent(new java.awt.Point(x, y));
+    final java.awt.Point o = map.getView().getLocationOnScreen();
+    return java.util.Map.of("ok", true, "x", o.x + c.x, "y", o.y + c.y, "zoom", map.getZoom());
+  }
+
   java.util.Map<String, Object> debugClick(java.util.Map<String, Object> body) {
     final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
     final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));

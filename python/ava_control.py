@@ -24,6 +24,7 @@ Endpoints (JSON):
     GET  /state                 turn, chit, whose decision it is, what the app is waiting for
     GET  /options?side=Axis     the legal actions for that side right now
     GET  /attacks?side=&map=&x=&y=      right-click support
+    GET  /reach?map=&x=&y=&name=        left-click: where an activated unit may move
     POST /act                   {"action": {...}} execute a human action (validated)
     POST /next                  continue the game until the human has a decision to make
     POST /config                {"human": "Axis"|"Soviet"|"Solo"|"AI"}
@@ -2034,6 +2035,48 @@ class Controller:
                     "advanceTo": advance_to, "advanceOptions": advance_options,
                     "takeLoss": take_loss}
 
+    def reach_from_click(self, map_name, x, y, name=None):
+        """Left-click on one of your activated units: the hexes it may end its move in this
+        activation, split into normal movement (9.2) and strategic movement only (9.3), from
+        the hex it started the activation in - exactly what the move checker accepts. The
+        plugin draws them (blue / light blue)."""
+        with self._op():
+            hm = self.game.hexmap
+            out = {"normal": [], "strategic": [], "radius": round(0.33 * (hm.dx or 60)), "note": ""}
+            u = self._unit_mark(name, map_name, x, y) if name else self._unit_at(map_name, x, y)
+            if u is None or u.kind not in ("unit", "hq") or not u.hex:
+                return out
+            act = self.st.get("act") or {}
+            if u.side not in self.human_sides() or act.get("stage") != "human" \
+                    or u.id not in (act.get("units") or []):
+                out["note"] = "not activated now"
+                return out
+            if act.get("combat"):
+                out["note"] = "movement is over once you have attacked"
+                return out
+            start = (act.get("start") or {}).get(u.id, u.hex)
+            v = self.view()
+            import copy as _copy
+            ghost = _copy.copy(u)
+            ghost.hex = start
+            normal = set(v.reachable(ghost, ignore_stacking=True))
+            strategic = set(E.reachable_strategic(v, ghost, ignore_stacking=True)) - normal
+            normal.add(start)
+
+            def room(h):                     # 3.1 at the end of the move, the unit itself aside
+                if h in (u.hex, start):
+                    return True
+                return v.stack_room(h, u.side) > 0
+
+            pos = hm.pos
+            out["unit"] = u.label
+            out["start"] = {"hex": start, "x": pos[start][0], "y": pos[start][1]} if start in pos else None
+            out["normal"] = [{"hex": h, "x": pos[h][0], "y": pos[h][1]}
+                             for h in sorted(normal) if h in pos and room(h)]
+            out["strategic"] = [{"hex": h, "x": pos[h][0], "y": pos[h][1]}
+                                for h in sorted(strategic) if h in pos and room(h)]
+            return out
+
     def _click_side(self, side):
         """The plugin sends its guess of your side; with Solo (you play both) the side that is
         acting right now is the one that clicks."""
@@ -2178,6 +2221,10 @@ def serve(ctl, port):
             try:
                 from urllib.parse import urlparse, parse_qs
                 q = parse_qs(urlparse(self.path).query)
+                if self.path.startswith("/reach"):
+                    return self._send(ctl.reach_from_click(
+                        (q.get("map") or ["Maps"])[0], float((q.get("x") or [0])[0]),
+                        float((q.get("y") or [0])[0]), (q.get("name") or [None])[0]))
                 if self.path.startswith("/attacks"):
                     return self._send(ctl.attacks_from_click(
                         (q.get("side") or ["Axis"])[0], (q.get("map") or ["Maps"])[0],

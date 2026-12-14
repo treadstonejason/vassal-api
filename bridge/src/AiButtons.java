@@ -61,6 +61,7 @@ public final class AiButtons {
     bar.revalidate();
     bar.repaint();
     AiRightClick.installAll();
+    AiReach.installAll();
     installed = true;
   }
 
@@ -68,6 +69,7 @@ public final class AiButtons {
     final JButton b = new JButton(label);
     b.setToolTipText(tip);
     b.addActionListener(e -> {
+      AiReach.clearAll();
       push(command);
       // Say nothing when the sidecar picks the press up (it answers in the chat itself);
       // only if it is still waiting after a few seconds is the AI not running.

@@ -17,6 +17,9 @@
      from a list. Press Next when done.
    * **Your activation** - drag the activated units (illegal moves are undone with the reason
      in the chat), then attack the same way. Once you attack, movement is over. Press Next.
+     **Left-click** an activated unit to see where it can go: **blue** circles for normal
+     movement, **light blue** for hexes it reaches only by strategic movement along roads,
+     a dashed ring on the hex it started from. Any circled hex is a legal end of its move.
    * **The red ATK badge** marks units that have attacked. It is put on every attacker,
      yours and the AI's, and comes off when that side's next activation starts - so after the
      AI's turn you can see which of its units made the attacks. **Mark attacked** /

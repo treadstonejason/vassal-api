@@ -160,6 +160,8 @@ final class Router implements HttpLite.Handler {
       return Edt.call(() -> api.key(body), EDT_TIMEOUT);
     case "/api/center":
       return Edt.call(() -> owner.center(body), 10000L);
+    case "/api/debug/screen":
+      return Edt.call(() -> owner.screenPoint(body), 10000L);
     case "/api/debug/click":
       return owner.debugClick(body);
     case "/api/ai/command":

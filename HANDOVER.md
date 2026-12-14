@@ -16,8 +16,21 @@ the desktop app on the user's PC in the `ava ai` folder), and for the user. Last
 * **One branch only**: `claude/nifty-clarke-uhhkt8` (the repo's default). The user has asked
   for every session to commit and push there - do not leave work on another branch. If your
   session was started on its own `claude/...` branch, merge your work into
-  `claude/nifty-clarke-uhhkt8`, push, and delete your branch. The old desktop snapshot is kept
-  as the **tag** `archive/local-work-2026-12-13` (not a branch); nothing needs it.
+  `claude/nifty-clarke-uhhkt8`, push, and delete your branch.
+* **First job for the desktop session** (it has the user's GitHub access; the cloud session
+  that wrote this file may only push its own branch): turn the extra branch
+  `local-work-2026-12-13` - the desktop folder as it was on 2026-12-13, old code and the old
+  wrong-rules training weights - into a tag, so the repo keeps it but has one branch. In
+  `github\vassal-api`:
+
+  ```
+  git fetch origin
+  git tag -a archive/local-work-2026-12-13 origin/local-work-2026-12-13 -m "Desktop folder before the 2026-12-13 sync"
+  git push origin archive/local-work-2026-12-13
+  git push origin --delete local-work-2026-12-13
+  ```
+
+  Then `git ls-remote origin` should list one branch, `claude/nifty-clarke-uhhkt8`.
 
 ## 2. What the project is
 

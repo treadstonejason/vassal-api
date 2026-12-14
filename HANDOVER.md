@@ -42,8 +42,8 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Sidecar | `python/ava_control.py` (port 8770) | Runs the game in VASSAL: sequence of play, chit draws, the AI's turns, checks your drags (undoes illegal moves), asks your decisions in dialogs, scores |
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
-| AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json` |
-| Tests | `python/test_rules.py` (124), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
+| Tests | `python/test_rules.py` (TESTCOUNT), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
@@ -51,6 +51,41 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Supply lines stay on the map** (2026-12-14, desktop sessions): an LOC could be traced
+  through hexes outside the scenario's thick black border, which 2.1 calls "off the map" (at
+  the start 27 such hexes in the Axis trace, 508 in the Soviet), so a line could go round
+  the outside of a block. `Supply.passable()` now keeps to the play area, and with it the
+  10.6 #6 retreat distances. Test in `test_rules.py`; `RULES_AUDIT.md` row "2.1 + 3.3".
+* **The AI guards its supply line** (2026-12-14, desktop session; the user, playing the
+  Soviet, slipped units behind the German front and cut the Axis supply while the AI kept
+  attacking). Rules re-read: 3.3 (Axis LOC along unbroken railroad, then at most 6 hexes; not
+  through a hex in a Soviet ZOC unless an Axis unit is in it), 11.1, 15.1 (no Axis supply
+  checks on turns 1-3). The engine already had them right. What was missing was the AI's
+  sense of them: in simulated games one Soviet unit next to the empty railroad near the
+  1125/1126 junction could cut off 19-35 of ~36 Axis units from turn 5 on, with no Axis unit
+  within 8 hexes. New: `E.loc_cut_values()` (where one enemy unit would cut the line, and how
+  many units it would cut off; matches an exact recount on 603 of 606 sampled hexes,
+  ~20 ms), `E.loc_openers()` (enemy units cutting it now, and how many units each would
+  reconnect). New weights: `rail_guard` (Axis units and reinforcements stand on or next to
+  those hexes when Soviet units are near), `loc_cut` (an attack that reopens the line is
+  worth every unit it reconnects) and `raid` (the Soviet AI goes for those hexes itself, so
+  training meets the threat). A 9th look-ahead plan is "guard the railroad".
+  `bench_raid.py` plays the Axis against an ordinary Soviet and against one that sends units
+  round to cut the railroad. On 24 paired games, old code vs new (same trained weights):
+  Axis supply losses 2.79 -> 1.50 a game against the ordinary Soviet and 4.62 -> 3.46
+  against the supply-cutter; wins 11 -> 13 and 12 -> 14. A stronger `rail_guard` (0.6, 1.2)
+  cut losses further but held too many units back and won fewer games, so 0.25 stays until
+  the retrain tunes it. With hand-set weights the Axis loses almost nothing to supply (0.08 a
+  game), so the trained weights' habit of over-extending is the main cause. The retrain
+  (section 7) should fix it.
+* **Optimised AI setup** (2026-12-14, desktop session; the user asked for it): the AI used to
+  place its units with a legal fill-in (first fit, alphabetical). `optimize_deployment.py` now
+  tries swapping units within each formation's zone and moving them to other hexes of the
+  zone. It plays every candidate through the surprise attack and two turns on the same dice
+  and keeps what the VP model rates better for that side. The result is
+  `data/leningrad_ai_deployment.csv`, which `Deployment.solve()` uses (live and in the
+  simulator) when it covers the units and `violations()` finds it legal. The chat's setup
+  line says "the optimised setup" or "a standard legal setup". SETUP_RESULT
 * **Retreat across the black border** (2026-12-14, desktop session; the user saw it in a
   game): the game ran on code from before the rules audit, whose retreat check had no
   play-area test - the audit (`d3d6928`) already fixed it. Checked again: the `in_play` marks
@@ -60,8 +95,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   neighbours lie beyond the border is destroyed (10.6(3)/(7)). All suites pass (124 / 46 /
   audit 8 games, 0 violations). Recorded in `RULES_AUDIT.md` ("Reported from play"). No engine
   or data change, so the weights fingerprint is unchanged. Found on the way: supply lines are
-  traced outside the play area (section 7, item 3).
-
+  traced outside the play area (fixed, see above).
 * **HQs cannot be dragged during setup** (2026-12-14, desktop session; the user found it):
   in 4.0 setup the move guard let every drag through ("checked at Next"), so HQs could be
   moved. Now `_drag_allowed()` undoes at once an HQ dragged off its formation's HQ hex
@@ -189,15 +223,18 @@ lists every toolbar button without clicking one.
 ## 7. Open items, most useful first
 
 1. **Retrain** the weights under the fixed rules (`train.py --minutes 100`), then refit the
-   VP model (`ava_value.py --games 400`) and re-run `bench_search.py`. The current weights and
-   model predate the rules audit (they still work, but were tuned on slightly wrong rules).
+   VP model (`ava_value.py --games 400`) and re-run `bench_search.py` and `bench_raid.py`.
+   The current weights are INTERIM: trained before the rules audit, plus the new supply-line
+   weights (`rail_guard`, `loc_cut`, `raid`) at their hand-set values, restamped for the
+   current code (see `restamped` in `weights_trained.json`). The retrain also tunes the new
+   weights and trains on the optimised setup. Run it after every pending rules fix has been
+   pushed: any change to the engine, simulator, policy or `data/*.csv` makes the new weights
+   stale again.
 2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
    opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
-3. **Supply lines outside the play area** (3.3 + 2.1): `Supply.passable()` in `ava_engine.py`
-   does not check `hm.in_play()`, so an LOC can run round the outside of the black border (at
-   the start: Axis reach 27 off-map hexes, Soviet 508; `_dist_field` for retreat direction too).
-   All supply sources are inside the play area. Passed to the supply-fix session (branch
-   `supply-guard`, which owns `ava_engine.py` right now); see `RULES_AUDIT.md`.
+3. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The
+   AI should keep units on or next to its railroad where Soviet units are near, and attack a
+   unit that has cut it. At setup the chat should say "... the optimised setup".
 4. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
    terminal: `git pull`, `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`,
    then F1 > "Codespaces: Rebuild Container"). After that it updates itself. Until then it

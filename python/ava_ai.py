@@ -71,6 +71,17 @@ def code_fingerprint():
     return h.hexdigest()[:16]
 
 
+def trained_status():
+    """'trained' when weights_trained.json was made from exactly this rules/AI code,
+    'stale' when it exists but the code has changed since, 'none' when there is no file."""
+    try:
+        with open(WEIGHTS_FILE, encoding="utf-8") as f:
+            data = json.load(f)
+    except (OSError, ValueError):
+        return "none"
+    return "trained" if data.get("fingerprint") == code_fingerprint() else "stale"
+
+
 def side_weights(side):
     """The weights the AI plays `side` with: trained ones when weights_trained.json holds
     weights for that side made from exactly this code, otherwise the hand-set ones."""
@@ -592,7 +603,7 @@ class Policy:
         return best[1] if best else None
 
     # ------------------------------------------------------------ 7.3 / 18.1 interrupts
-    def wants_interrupt(self, side, drawn_owner, cup_left, cup_total):
+    def wants_interrupt(self, side, drawn_owner, cup_left, cup_total, game=None, chit=None):
         """Play a held interrupt (Manstein for the Axis, Zhukov's Reinforcements for the
         Soviet) on this draw? Only ever on an enemy chit, and only once the share of the cup
         still to come is at most manstein_at / zhukov_at (1.0 = at the first enemy draw)."""
@@ -681,127 +692,3 @@ class Policy:
         if side == "Axis" and "Manstein" in pool and len(picks) < limit:
             picks.append("Manstein")      # counts against GER, held in hand (6.3)
         return picks[:limit]
-
-
-# ======================================================================== look-ahead
-# Plans an activation can follow. Each is the ordinary policy with a few preferences changed:
-# ("mul", x) multiplies a weight, ("add", x) adds to it, ("set", x) replaces it.
-SEARCH_VARIANTS = [
-    ("normal", {}),
-    ("all-out attack", {"attack_threshold": ("add", -0.6), "objective": ("mul", 1.3)}),
-    ("cautious", {"attack_threshold": ("add", 1.0), "oos_penalty": ("mul", 1.5),
-                  "zoc_penalty": ("mul", 1.5)}),
-    ("push for the cities", {"objective": ("mul", 1.8), "capture": ("mul", 1.5)}),
-    ("hold the line", {"objective": ("mul", 0.4), "stay": ("mul", 5.0), "terrain": ("mul", 2.0)}),
-    ("one big attack", {"plan_targets": ("set", 1)}),
-    ("many attacks", {"plan_targets": ("set", 7), "attack_threshold": ("add", -0.3)}),
-    ("maneuver only", {"attack_threshold": ("set", 99.0)}),
-]
-
-
-def variant_weights(weights, changes):
-    out = dict(weights)
-    for k, (op, v) in changes.items():
-        if op == "mul":
-            out[k] = out.get(k, 0.0) * v
-        elif op == "add":
-            out[k] = out.get(k, 0.0) + v
-        else:
-            out[k] = v
-    return out
-
-
-class SearchPolicy(Policy):
-    """
-    The policy with a look-ahead for its activations.
-
-    For each activation it tries every plan in SEARCH_VARIANTS on copies of the game
-    (SimGame.clone - its own dice, and the rest of the cup reshuffled, since the order of the
-    draws to come is unknown), plays each copy on to the end of the turn - the enemy's
-    replies and the Supply Check included, both sides playing their ordinary policy - and
-    scores the position reached with the fitted evaluator (ava_value). Every plan is tried on
-    the same dice, so they are compared fairly. The plan with the best average is then played
-    for real, with the real dice. A plan must beat "normal" by `margin` VP to be chosen, so
-    the dice of a couple of trials do not pull it off its usual play for nothing.
-
-    Everything else (chits, interrupts, reinforcements, the surprise attack) is the ordinary
-    policy. Needs a game that can clone() itself; on anything else it plays like Policy.
-    """
-
-    def __init__(self, weights=None, value=None, rollouts=2, horizon="turn",
-                 variants=None, opponent_weights=None, margin=0.5, seed=0):
-        super().__init__(weights)
-        if value is None:
-            import ava_value
-            value = ava_value.ValueModel.load()
-        self.value = value
-        self.rollouts = rollouts
-        self.horizon = horizon
-        self.variants = variants or SEARCH_VARIANTS
-        self.opponent_weights = opponent_weights
-        self.margin = margin
-        self._n = seed * 100003
-        self.choices = {}
-        self.last_report = None
-
-    def _rollout_policies(self, game, side):
-        opp = E.enemy_of(side)
-        if self.opponent_weights is not None:
-            ow = self.opponent_weights
-        else:
-            p = (getattr(game, "policies", None) or {}).get(opp)
-            ow = getattr(p, "w", None) or side_weights(opp)
-        return {side: Policy(self.w), opp: Policy(ow)}
-
-    def _score(self, g, side):
-        """Expected final Axis VP of a copy after the plan, from the searching side's turn."""
-        if self.horizon == "turn":
-            g.finish(self._rollout_policies(g, side), stop_before_turn=g.turn + 1)
-            if getattr(g, "over", False):
-                return float(g.vp_score()["total"])
-        if self.value is None:
-            return float(g.vp_score()["total"])
-        return self.value.value(g)
-
-    def activate(self, game, view, hq, units):
-        # the simulator can copy itself; the live game is copied into a simulator game by the
-        # sidecar (self.snapshot, see ava_control) - plans are tried there, played here
-        sim = game if hasattr(game, "clone") else None
-        if sim is None and getattr(self, "snapshot", None) is not None:
-            try:
-                sim = self.snapshot()
-            except Exception:
-                sim = None
-        if sim is None or (self.value is None and self.horizon != "turn"):
-            return super().activate(game, view, hq, units)
-        game_real, game = game, sim
-        side = hq.side
-        sign = 1.0 if side == "Axis" else -1.0
-        ids = [u.id for u in units]
-        self._n += 1
-        results = []
-        for name, changes in self.variants:
-            w = variant_weights(self.w, changes)
-            total = 0.0
-            for m in range(self.rollouts):
-                g = game.clone(seed=self._n * 1000 + m)
-                hq2 = g.by_id.get(hq.id)
-                mine = [g.by_id[i] for i in ids if i in g.by_id]
-                if hq2 is None:
-                    continue
-                Policy(w).activate(g, g.view(), hq2, mine)
-                total += self._score(g, side)
-            results.append((sign * total / max(1, self.rollouts), name, w))
-        base = results[0][0]
-        best = max(results, key=lambda r: r[0])
-        if best[0] < base + self.margin:
-            best = results[0]
-        self.choices[best[1]] = self.choices.get(best[1], 0) + 1
-        self.last_report = [(n, round(sign * s, 1)) for s, n, _ in results]
-        self.last_choice = best[1]
-        self.last_gain = round(best[0] - base, 1)
-        chosen = Policy(best[2])
-        if getattr(self, "resolver", None) is not None:
-            chosen.resolver = self.resolver
-        chosen.activate(game_real, game_real.view(), hq, units)
-

@@ -19,7 +19,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 def one(args):
     seed, mode, rollouts, horizon, margin = args
     import ava_sim as S
-    from ava_ai import Policy, SearchPolicy, side_weights
+    from ava_ai import Policy, side_weights
+    from ava_search import SearchPolicy
     wa, ws = side_weights("Axis"), side_weights("Soviet")
     axis = SearchPolicy(wa, rollouts=rollouts, horizon=horizon, margin=margin, seed=seed) \
         if mode == "axis" else Policy(wa)

@@ -371,14 +371,15 @@ class SimGame:
         and Manstein may not cancel it."""
         owner = self.chit_owner(chit)
         left, total = len(self.cup) + 1, max(1, self.cup_total)
-        if self.held.get("Soviet") and policies["Soviet"].wants_interrupt("Soviet", owner, left, total):
+        if self.held.get("Soviet") and policies["Soviet"].wants_interrupt("Soviet", owner, left, total,
+                                                                            game=self, chit=chit):
             self.held["Soviet"] = None
             self.cup.insert(self.rng.randint(0, len(self.cup)), chit)   # back into the cup (7.3)
             self.log.append("  Zhukov's Command: Soviet Reinforcements as an interrupt (18.1)")
             self.do_reinforcements("Soviet", policies)
             return True
         if self.held.get("Axis") and E.interrupt_cancellable(chit, self.zhukov) \
-                and policies["Axis"].wants_interrupt("Axis", owner, left, total):
+                and policies["Axis"].wants_interrupt("Axis", owner, left, total, game=self, chit=chit):
             self.held["Axis"] = None
             self.cup.insert(self.rng.randint(0, len(self.cup)), chit)   # back into the cup (7.3)
             self.log.append("  Manstein interrupt (7.3)")

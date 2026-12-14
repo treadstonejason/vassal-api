@@ -46,7 +46,8 @@ if HERE not in sys.path:
 import ava_actions as AC          # noqa: E402
 import ava_engine as E            # noqa: E402
 import ava_leningrad as A         # noqa: E402
-from ava_ai import Policy, SearchPolicy, side_weights      # noqa: E402
+from ava_ai import Policy, side_weights, trained_status      # noqa: E402
+from ava_search import SearchPolicy                         # noqa: E402
 
 DISPLAY = A.DISPLAY
 SIDES = ("Axis", "Soviet")
@@ -88,7 +89,7 @@ class Controller:
         self.live = live
         self.game = A.Leningrad()
         # one policy per side: trained weights when weights_trained.json matches this code,
-        # with the look-ahead (ava_ai.SearchPolicy) unless AVA_LOOKAHEAD=0: before each of its
+        # with the look-ahead (ava_search.SearchPolicy) unless AVA_LOOKAHEAD=0: before each of its
         # activations the AI tries several plans on a simulator copy of the board, plays each
         # to the end of the turn, and plays the one that ends best.
         lookahead = os.environ.get("AVA_LOOKAHEAD", "1") != "0"
@@ -539,16 +540,20 @@ class Controller:
             pass                            # an older plugin without /center: never mind
 
     # ---- the look-ahead's copy of the live game
+    @staticmethod
+    def _sim_code(code):
+        """A chit's code as the simulator spells it."""
+        code = (code or "").strip()
+        if "reinf" in code.lower():
+            return "Soviet Reinforcement" if code.lower().startswith("sov") else "Axis Reinforcement"
+        return code
+
     def _sim_snapshot(self):
         """The live board and the sidecar's own knowledge as a simulator game (ava_sim)."""
         import ava_sim as S
         v = self.view()
 
-        def sim_code(code):
-            code = (code or "").strip()
-            if "reinf" in code.lower():
-                return "Soviet Reinforcement" if code.lower().startswith("sov") else "Axis Reinforcement"
-            return code
+        sim_code = self._sim_code
         # the cup is face down: a chit's name comes from when it was last seen face up
         known = self.st.setdefault("chitCodes", {})
         known.update(getattr(self.game, "chit_codes", {}))
@@ -776,7 +781,8 @@ class Controller:
         cup_total = max(1, st.get("cupTotal") or cup_left)
         if held.get("Soviet") and code not in (SOV_REINF,):
             if "Soviet" in self.ai:
-                if self.policies["Soviet"].wants_interrupt("Soviet", act["side"], cup_left, cup_total):
+                if self.policies["Soviet"].wants_interrupt("Soviet", act["side"], cup_left, cup_total,
+                                                           game=self.game, chit=self._sim_code(code)):
                     return self._play_zhukov(f"18.1 Zhukov's Command: the Soviet cancels {chit.name} "
                                              f"and plays the Soviet Reinforcements instead.")
             elif act["stage"] == "new":
@@ -788,7 +794,8 @@ class Controller:
                 return None
         if held.get("Axis") and E.interrupt_cancellable(code, bool(st.get("zhukov"))):
             if "Axis" in self.ai:
-                if self.policies["Axis"].wants_interrupt("Axis", act["side"], cup_left, cup_total):
+                if self.policies["Axis"].wants_interrupt("Axis", act["side"], cup_left, cup_total,
+                                                         game=self.game, chit=self._sim_code(code)):
                     return self._play_manstein(f"7.3: the Axis plays Manstein - {chit.name} goes back into the cup.")
             elif act["side"] == "Soviet" and act["stage"] == "new":
                 act["stage"] = "ask"
@@ -1352,15 +1359,15 @@ class Controller:
             pol = self.policies[side]
             pol.last_choice = None
             pol.activate(self.game, v, hq, active)
-            if getattr(pol, "last_choice", None):
-                gain = getattr(pol, "last_gain", 0) or 0
-                self.say(f"AI {side}: looked ahead at {len(pol.variants)} plans to the end of the "
-                         f"turn and played '{pol.last_choice}'"
-                         + (f" (about {gain:+.1f} VP better for it than its usual play)."
-                            if pol.last_choice != "normal" else " (its usual play came out best)."))
             self.pending_advance = []
             self.pending_losses = None
-            self.say(f"AI {side}: {code} activation done.")
+            plan = ""
+            if getattr(pol, "last_choice", None):
+                gain = abs(getattr(pol, "last_gain", 0) or 0)
+                plan = (f" Plan: '{pol.last_choice}' - best of {len(pol.variants)} tried ahead "
+                        f"to the end of the turn" + (f", about {gain:.1f} VP better than its usual play."
+                                                     if pol.last_choice != "normal" else "."))
+            self.say(f"AI {side}: {code} activation done.{plan}")
             return self._finish_chit()
         if act.get("stage") != "human":
             act["stage"] = "human"
@@ -2237,13 +2244,20 @@ def main():
         pass
     threading.Thread(target=ctl.poll_buttons, daemon=True).start()
     ctl.start_guard()
-    print("ruleset", E.rules_version(), "| human:", ctl.human, "| AI:", sorted(ctl.ai) or "none", flush=True)
+    status = trained_status()
+    weights_note = {"trained": "trained weights",
+                    "stale": "HAND-SET weights - weights_trained.json was made for other code; "
+                             "run train.py again",
+                    "none": "hand-set weights (no weights_trained.json)"}[status]
+    look = "with look-ahead" if os.environ.get("AVA_LOOKAHEAD", "1") != "0" else "without look-ahead"
+    print("ruleset", E.rules_version(), "| human:", ctl.human, "| AI:", sorted(ctl.ai) or "none",
+          "|", weights_note, "|", look, flush=True)
     try:
         if ctl.info().get("gameStarted"):
             with ctl._op():
                 ctl._ensure_seat()
-                ctl.say(f"AI sidecar ready. You play {ctl.human}; the AI plays "
-                        f"{', '.join(sorted(ctl.ai)) or 'nothing'}. "
+                ctl.say(f"AI sidecar ready ({weights_note}, {look}). You play {ctl.human}; the "
+                        f"AI plays {', '.join(sorted(ctl.ai)) or 'nothing'}. "
                         f"{ctl._waiting_for() or 'Press Next to continue.'}")
     except Exception:
         pass

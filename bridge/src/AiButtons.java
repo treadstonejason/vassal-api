@@ -26,6 +26,10 @@ public final class AiButtons {
     return queue.poll();
   }
 
+  private synchronized boolean pending(String command) {
+    return command != null && queue.contains(command.trim().toUpperCase());
+  }
+
   public synchronized void push(String command) {
     if (command != null && !command.isBlank()) queue.add(command.trim().toUpperCase());
   }
@@ -65,8 +69,19 @@ public final class AiButtons {
     b.setToolTipText(tip);
     b.addActionListener(e -> {
       push(command);
-      final GameModule gm = GameModule.getGameModule();
-      if (gm != null) gm.warn("AI bridge: " + command + " queued");
+      // Say nothing when the sidecar picks the press up (it answers in the chat itself);
+      // only if it is still waiting after a few seconds is the AI not running.
+      final javax.swing.Timer check = new javax.swing.Timer(4000, ev -> {
+        if (pending(command)) {
+          final GameModule gm = GameModule.getGameModule();
+          if (gm != null) {
+            gm.warn("AI: '" + label + "' is waiting - the AI sidecar does not seem to be running. "
+              + "Start it with AVA AI.bat (or python ava_control.py).");
+          }
+        }
+      });
+      check.setRepeats(false);
+      check.start();
     });
     return b;
   }

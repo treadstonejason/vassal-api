@@ -99,7 +99,7 @@ VASSAL's Solo seat, so it can move the AI's pieces, and remembers which side is 
 
 ### How the AI decides (look-ahead)
 
-Every AI activation is planned with a look-ahead (`ava_ai.SearchPolicy`):
+Every AI activation is planned with a look-ahead (`ava_search.SearchPolicy`):
 
 1. The sidecar copies the live board into the simulator (`SimGame.from_live`): every unit,
    city control, the chits still in the cup (in an unknown order), held interrupts.

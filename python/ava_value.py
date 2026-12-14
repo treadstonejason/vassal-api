@@ -4,7 +4,7 @@ judged from the board as it stands.
 
     python ava_value.py --games 300 --workers 4     # play self-play games, fit, write value_model.json
 
-The look-ahead (ava_ai.SearchPolicy) tries several plans for an activation on copies of the
+The look-ahead (ava_search.SearchPolicy) tries several plans for an activation on copies of the
 game, plays each to the end of the turn, and scores the result with this. A plain "VP now"
 would miss most of what a plan is worth - a panzer two hexes from Riga, a Soviet army cut off
 before the Supply Check, units about to be lost - so the score is a linear model per turn,

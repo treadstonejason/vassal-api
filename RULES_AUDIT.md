@@ -10,7 +10,7 @@ rule and finding each rule's code in the three places that apply rules:
 Status: ✅ correct · 🔧 was wrong, fixed in this audit · ➖ does not arise in the Leningrad
 scenario · ⚠️ known limit / your decision.
 
-Tests: `python test_rules.py` (124), `python selftest.py` (46), `python audit_game.py --games 8`
+Tests: `python test_rules.py` (126), `python selftest.py` (46), `python audit_game.py --games 8`
 (plays simulated games and checks every move, attack, retreat, advance, reinforcement and
 score against the rules: 0 violations).
 
@@ -38,7 +38,7 @@ score against the rules: 0 violations).
 | Rule | Report | Finding | Status |
 |---|---|---|---|
 | 2.1 + 10.6(3)/(7) | "A unit retreated across the black game border" (user, 2026-12-14). | 2.1: "The thick black borders indicate the play area ... Any hexes outside of the play area are 'off the map'"; 10.6(3): units that have no choice but to retreat off the map are destroyed. The game was played on code from before this audit: its retreat check was only "on the grid and not water" (desktop folder at `7ff8078` until the evening of 2026-12-14; the user's Codespace until it is rebuilt). Fixed in this audit (10.6 above). Checked again: the `in_play` marks in `data/leningrad_terrain.csv` match the printed thick black border hex for hex (no in-play hex beyond it), and every path that places a unit checks the play area - movement, strategic movement, retreat (also the extra overstacking hexes), advance after combat, reinforcements. | ✅ new tests: a retreat from each of the 104 border hexes stays inside; a unit at 0533 whose only open neighbours lie beyond the border is destroyed. Both fail on the old retreat check. |
-| 2.1 + 3.3 | (found while checking the above) | Supply lines (`Supply.passable`) are traced through hexes outside the play area: at the start the Axis reach includes 27 such hexes, the Soviet 508 - an LOC can go round the outside of the border. 3.3 names no map edge, but an LOC is "a path of contiguous hexes" and those hexes are off the map (2.1). | ⚠️ open - passed to the supply fix (`ava_engine.py`, branch `supply-guard`) |
+| 2.1 + 3.3 | (found while checking the above) | Supply lines (`Supply.passable`) are traced through hexes outside the play area: at the start the Axis reach includes 27 such hexes, the Soviet 508 - an LOC can go round the outside of the border. 3.3 names no map edge, but an LOC is "a path of contiguous hexes" and those hexes are off the map (2.1). | 🔧 fixed in `ccf47bf` - see the 2.1 + 3.3 row in "Fixed in this audit" |
 
 ## Rule by rule
 

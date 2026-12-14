@@ -1,0 +1,10 @@
+.git
+dist
+rules
+saves
+map-editor
+module/AVA-v1_31_3_.vmod
+python/__pycache__
+python/*.log
+python/training_checkpoint.json
+**/__pycache__

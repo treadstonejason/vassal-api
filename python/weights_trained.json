@@ -59,7 +59,7 @@
   "zhukov_at": 1.0,
   "zoc_penalty": 0.2205
  },
- "fingerprint": "9d51422b7a9daa86",
+ "fingerprint": "8ef051d85dba4764",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -89,6 +89,11 @@
    "from": "f79c1444fde23bf1",
    "to": "9d51422b7a9daa86",
    "why": "look-ahead moved to ava_search.py (outside the fingerprint): trained-weight games identical on fixed seeds"
+  },
+  {
+   "from": "9d51422b7a9daa86",
+   "to": "8ef051d85dba4764",
+   "why": "fingerprint made independent of the Python version and line endings: trained-weight games identical on fixed seeds"
   }
  ]
 }

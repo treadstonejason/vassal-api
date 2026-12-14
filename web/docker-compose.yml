@@ -1,0 +1,18 @@
+# Play VASSAL with the AI in a browser:  docker compose -f web/docker-compose.yml up --build
+# then open http://localhost:6080
+services:
+  ava:
+    build:
+      context: ..
+      dockerfile: web/Dockerfile
+    ports:
+      - "6080:6080"
+    environment:
+      RES: "${RES:-1600x900x24}"
+      # set a password before letting anyone else reach port 6080
+      VNC_PASSWORD: "${VNC_PASSWORD:-}"
+    volumes:
+      - ava-data:/data
+    restart: unless-stopped
+volumes:
+  ava-data:

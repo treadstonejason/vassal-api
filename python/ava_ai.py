@@ -53,21 +53,33 @@ WEIGHTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights
 def code_fingerprint():
     """
     A fingerprint of everything a trained weight depends on: the rules engine, the simulator,
-    the policy code and the map/unit data. Comments and formatting do not count; any change
-    to the code or the data does, and weights trained before it are then ignored.
+    the policy code and the map/unit data. Comment lines, blank lines, trailing spaces and
+    Windows/Unix line endings do not count; any other change to the code or the data does,
+    and weights trained before it are then ignored. It is the same on every Python version
+    and operating system (it used to hash Python's own parse tree, which differs between
+    Python versions - so trained weights were silently ignored on another Python).
     """
-    import ast
     import hashlib
     here = os.path.dirname(os.path.abspath(__file__))
     h = hashlib.sha256()
+
+    def text_lines(path, comments=True):
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            for line in f.read().replace("\r\n", "\n").replace("\r", "\n").split("\n"):
+                line = line.rstrip()
+                if not line or (comments and line.lstrip().startswith("#")):
+                    continue
+                yield line + "\n"
+
     for name in ("ava_engine.py", "ava_sim.py", "ava_ai.py", "ava_leningrad.py"):
-        with open(os.path.join(here, name), encoding="utf-8-sig") as f:
-            h.update(ast.dump(ast.parse(f.read())).encode())
+        for line in text_lines(os.path.join(here, name)):
+            h.update(line.encode("utf-8"))
     data = os.path.join(os.path.dirname(here), "data")
     for name in sorted(os.listdir(data)) if os.path.isdir(data) else []:
         if name.endswith(".csv"):
-            with open(os.path.join(data, name), "rb") as f:
-                h.update(f.read())
+            h.update(name.encode("utf-8"))
+            for line in text_lines(os.path.join(data, name), comments=False):
+                h.update(line.encode("utf-8"))
     return h.hexdigest()[:16]
 
 

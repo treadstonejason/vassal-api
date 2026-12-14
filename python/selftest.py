@@ -98,8 +98,8 @@ def offline():
 
     # 7.3 / 18.1 interrupts
     check("7.3 Manstein can cancel a normal chit", E.interrupt_cancellable("16A chit"), True)
-    check("18.1 Zhukov protects Soviet Reinforcements",
-          E.interrupt_cancellable("Sov Reinforcement", zhukov=True), False)
+    check("7.3 Manstein may cancel any drawn chit, Soviet Reinforcements too",
+          E.interrupt_cancellable("Sov Reinforcement", zhukov=True), True)
     check("18.1 without Zhukov they are cancellable",
           E.interrupt_cancellable("Sov Reinforcement", zhukov=False), True)
 

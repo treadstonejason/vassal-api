@@ -81,6 +81,12 @@ class AuditedGame(SimGame):
             self.turn_log.append(f"    {why:8s} {piece.label} {src}->{dest}")
 
     def resolve_attack(self, view, attackers, target, die, ignore_rivers=False):
+        hm = view.game.hexmap
+        for a in attackers:
+            if a.hex and target not in hm.neighbours(a.hex):
+                self.violation("10.0", f"{a.label} attacked {target} from {a.hex}, not adjacent")
+            elif a.hex and not E.may_attack(hm, a, target):
+                self.violation("10.1", f"{a.label} attacked {target} across a prohibited hexside")
         combat = super().resolve_attack(view, attackers, target, die, ignore_rivers)
         if combat is None:
             return None
@@ -105,6 +111,19 @@ class AuditedGame(SimGame):
             if d.hex is None and d.box is None:
                 self.violation("10.8", f"{d.label} left the board without a destination box")
         return combat
+
+    def do_reinforcements(self, side, policies):
+        # 12.1: every unit placed must stand on a hex its railroad line can reach (computed on
+        # the board before placing; own placements only change stacking, checked separately)
+        legal = set(E.reinforcement_hexes(self.view(), side))
+        before = {p.id for p in self.pieces if p.hex}
+        super().do_reinforcements(side, policies)
+        for p in self.pieces:
+            if p.hex and p.id not in before and p.side == side and p.kind in ("unit", "hq"):
+                if p.hex not in legal:
+                    self.violation("12.1", f"{p.label} entered at {p.hex}, which its railroad "
+                                           f"line cannot reach")
+                self.check_stack(p.hex, "reinforcement")
 
     def begin_turn(self, policies=None):
         super().begin_turn(policies)

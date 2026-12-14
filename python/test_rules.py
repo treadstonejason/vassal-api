@@ -167,8 +167,9 @@ def integrated():
        "advance" in log)
 
     # 18.1 Zhukov predicate + interrupt rule
-    ok("18.1 Manstein cannot cancel Soviet Reinforcements under Zhukov",
-       E.interrupt_cancellable("Sov Reinforcement", zhukov=True) is False)
+    ok("7.3 Manstein may cancel any chit drawn from the cup (18.1 only stops Zhukov cancelling Manstein)",
+       E.interrupt_cancellable("Sov Reinforcement", zhukov=True) is True
+       and E.interrupt_cancellable("Supply Check") is True)
     ok("18.1 Zhukov predicate is callable", isinstance(E.zhukov_available(g.view()), bool))
 
     # 3.1 legality of every position reached
@@ -214,8 +215,8 @@ def targeted():
     g.begin_turn({"Axis": pol, "Soviet": pol})
     ok("18.1 Soviet Reinforcements held in hand under Zhukov",
        g.held["Soviet"] == "Soviet Reinforcement", g.held)
-    ok("18.1 Manstein cannot cancel the held Reinforcements",
-       E.interrupt_cancellable("Soviet Reinforcement", zhukov=True) is False)
+    ok("18.1 the held Reinforcements chit is never in the cup (so never drawn)",
+       "Soviet Reinforcement" not in g.cup, g.cup)
     # the Soviet interrupt puts the drawn chit back in the cup
     g.held["Soviet"] = "Soviet Reinforcement"
     before = len(g.cup)
@@ -388,6 +389,46 @@ def more():
        dest in E.reachable_strategic(gs.view(), ghost, ignore_stacking=True)
        and gs.view().stack_room(dest, "Soviet") == 0, (u.label, start, dest))
     u.hex, friend.hex = start, friend_at
+
+    # 10.1 + 9.1: no attack across a hexside prohibited to normal movement - for Soviet units
+    # the red start line. At setup the armies face each other across it.
+    import ava_actions as _AC
+    gsl = SimGame(seed=34)
+    vsl = gsl.view()
+    hmsl = vsl.game.hexmap
+    sov = [u for u in vsl.units("Soviet", "map") if u.hex]
+    across = [(u, n) for u in sov for n in hmsl.neighbours(u.hex)
+              if vsl.occupant_side(n) == "Axis" and E._start_line(hmsl, u.hex, n)]
+    offered = [a for a in _AC.attack_actions(vsl, sov) if a["type"] == "attack"
+               and any(E._start_line(hmsl, vsl.by_id[i].hex, a["target"]) for i in a["attackers"])]
+    ok("10.1 Soviet units may not attack across the red start line",
+       bool(across) and not offered
+       and E.plan_combat(vsl, [across[0][0]], across[0][1]).cancelled,
+       (len(across), len(offered)))
+
+    # 12.1: the reinforcement line runs along the railroad from a supply source and may not
+    # pass an enemy unit or enter/cross an enemy ZOC (even with friends in it): put one Axis
+    # unit on a Soviet rail line and nothing beyond it may be reached through it.
+    gr = SimGame(seed=35)
+    vr = gr.view()
+    hmr = vr.game.hexmap
+    before = set(E.reinforcement_hexes(vr, "Soviet"))
+    # a rail hex in the Soviet net with rail hexes reachable only through it
+    blocker = next(u for u in gr.units_of("Axis") if u.kind == "unit")
+    cut = None
+    for h in sorted(before):
+        if vr.at(h):
+            continue
+        old = blocker.hex
+        blocker.hex = h
+        after = set(E.reinforcement_hexes(gr.view(), "Soviet"))
+        blocker.hex = old
+        lost = before - after - {h} - set(hmr.neighbours(h))
+        if lost:
+            cut = (h, len(lost))
+            break
+    ok("12.1 a reinforcement line cannot pass an enemy unit or its ZOC on the railroad",
+       cut is not None, cut)
 
     # 11.1 Soviet units check supply first
     g2 = SimGame(seed=32)

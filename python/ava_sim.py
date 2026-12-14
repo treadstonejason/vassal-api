@@ -132,6 +132,14 @@ class SimGame:
                          side="Soviet", hex=h, box=None, flipped=False)
             self.pieces.append(sf)
             self.by_id[sf.id] = sf
+        # 14.3: the fortress markers of the countermix wait in the Soviet Available box, as on
+        # the live module; an eliminated one goes to the Eliminated box and never returns
+        for _ in range(E.FORTRESS_MARKERS):
+            self._nid += 1
+            fm = A.Piece(id=f"p{self._nid}", name="Leningrad Fort", kind="fort", side="Soviet",
+                         hex=None, box=A.AVAILABLE_BOX["Soviet"], flipped=False)
+            self.pieces.append(fm)
+            self.by_id[fm.id] = fm
         # 16.3 capturing a Soviet supply source is worth VPs to the Axis
         self.breakthrough = [h for h in self.hm.pos if self.hm.supply(h) == "soviet"]
         self.just_retreated = set()
@@ -242,6 +250,7 @@ class SimGame:
                 p.flipped = False        # +2 side down to +1
             else:
                 p.hex = None             # 14.3: an eliminated marker never returns
+                p.box = A.ELIMINATED_BOX
             left -= 1
             self.log.append(f"  fortress at {target} takes a step")
         return left
@@ -277,6 +286,8 @@ class SimGame:
                     self.remove(d)
                     self.log.append(f"  retreat {d.label} destroyed")
                 else:
+                    for h in rp["path"][:-1]:          # 3.4: every city entered on the way
+                        self.set_control(h, d.side)
                     self.move(d, rp["path"][-1], "retreat")
                     self.just_retreated.add(d.id)
         aloss = E.attacker_losses(result)
@@ -419,10 +430,10 @@ class SimGame:
         policies[side].activate(self, view, hq, [hq] + list(active))
 
     def do_supply(self):
-        view = self.view()
-        losses = E.supply_check(view)
+        # 11.1 #2: the Soviet checks first and its losses are taken before the Axis checks
         for side in ("Soviet", "Axis"):
-            for u in losses[side]:
+            view = self.view()
+            for u in E.supply_losses(view, side):
                 if u.hex:
                     self.apply_losses(view, [u], 1, supply=True)
                     self.log.append(f"  supply loss {u.label} ({side})")
@@ -449,11 +460,11 @@ class SimGame:
                     p.flipped = True
                     self.log.append(f"  fortress {hexname} -> +2 side")
                 return
-        self._nid += 1
-        p = A.Piece(id=f"f{self._nid}", name="Leningrad Fort", kind="fort", side="Soviet",
-                    hex=hexname, box=None, flipped=False)
-        self.pieces.append(p)
-        self.by_id[p.id] = p
+        p = next((q for q in self.pieces if q.kind == "fort" and not q.hex
+                  and q.box == A.AVAILABLE_BOX["Soviet"]), None)
+        if p is None:                       # 14.3: no marker left in the countermix
+            return
+        p.hex, p.box, p.flipped = hexname, None, False
         self.log.append(f"  fortress built at {hexname} (+1 side)")
 
     def remove_stand_fast(self, hexname):
@@ -579,8 +590,12 @@ class SimGame:
                 continue
             if q.hex:
                 pass
+            elif q.kind == "fort" and q.box == A.AVAILABLE_BOX.get("Soviet"):
+                pass                          # 14.3: a marker that can still be built
             elif q.kind not in ("unit", "hq"):
-                continue                      # markers count only on the map
+                continue                      # other markers count only on the map
+            elif q.kind == "fort":
+                pass
             elif q.box == A.AVAILABLE_BOX.get(q.side):
                 g.available[q.side].append(q)
             elif q.box == A.ELIMINATED_BOX:

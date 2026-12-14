@@ -323,6 +323,17 @@ class Supply:
         return bool(unit.hex) and self.traced(unit.hex)
 
 
+def supply_losses(view, side):
+    """Rule 11.1 for one side: its units that cannot trace an LOC (each takes a step loss).
+    Axis units do not check on turns 1-3 (15.1). Callers check the Soviet side, APPLY its
+    losses, and only then check the Axis on the board as it is now (11.1 #2: Soviet units
+    check supply first - an eliminated Soviet unit can reopen an Axis line)."""
+    if side == "Axis" and (view.turn() or 1) < AXIS_SUPPLY_FROM_TURN:
+        return []
+    s = Supply(view, side)
+    return [u for u in view.units(side, "map") if not s.in_supply(u)]
+
+
 def supply_check(view):
     """
     Rule 11.0: every unit that cannot trace an LOC when the Supply Check chit is drawn takes
@@ -400,6 +411,21 @@ def odds_column_exact(attack_total, defense_total, shifts=0):
     return idx if idx >= 0 else None
 
 
+def may_attack(hm, unit, target_hex):
+    """10.1: an attack cannot be made across a hexside, or into a hex, prohibited to normal
+    movement: not into sea/lake or out of play, and for Soviet units never across the red
+    start line (9.1: Soviet units may never move across it). Major rivers are not prohibited
+    to normal movement (9.2) - they halve the attack (10.3). The Leningrad map has no
+    mountains."""
+    if not unit.hex or target_hex not in hm.pos:
+        return False
+    if hm.is_water(target_hex) or not hm.in_play(target_hex):
+        return False
+    if unit.side == "Soviet" and _start_line(hm, unit.hex, target_hex):
+        return False
+    return True
+
+
 def plan_combat(view, attackers, target_hex, ignore_rivers=False,
                 excluded_from_defense=(), defenders=None):
     """
@@ -410,6 +436,9 @@ def plan_combat(view, attackers, target_hex, ignore_rivers=False,
     `ignore_rivers` is for the surprise attack (15.1), where rivers are ignored.
     """
     hm = view.game.hexmap
+    # 10.1: a unit that may not attack across its hexside with the target adds nothing (the
+    # callers leave such units out already; this is the safety net)
+    attackers = [a for a in attackers if may_attack(hm, a, target_hex)]
     if defenders is None:
         defenders = view.at(target_hex)
     defense_total = sum((d.defense or 0) for d in defenders if d.id not in excluded_from_defense)
@@ -423,7 +452,7 @@ def plan_combat(view, attackers, target_hex, ignore_rivers=False,
                               halved, river))
     attack_total = sum(x.strength for x in attacks)
     shifts = hm.defense_shifts(target_hex)
-    column = odds_column_exact(attack_total, defense_total, shifts)
+    column = odds_column_exact(attack_total, defense_total, shifts) if attacks else None
     fort = any(p.kind == "fort" for p in view.at(target_hex, kinds=("fort",)))
     c = Combat(target_hex, list(defenders), attacks, attack_total, defense_total,
                shifts, column, column is None, fort)
@@ -481,59 +510,92 @@ def attacker_losses(result):
 # ------------------------------------------------------------------ 10.6 retreats
 def retreat_plan(view, unit, hexes):
     """
-    Rule 10.6. Greedy legality: not off the map, not all-sea, not across a hexside prohibited
-    to normal movement, and for the *second* hex not across an unbridged major river.
-    A retreating unit that enters an enemy ZOC takes one step loss, one that would end
-    overstacked must retreat further, and one that cannot retreat is eliminated. Units
-    retreat towards the shortest line of communications (scored, not proven optimal).
+    Rule 10.6, for one unit that must retreat `hexes` hexes.
+    A retreat hex may not be off the map or outside the scenario's play area, all-sea,
+    enemy-occupied, across a hexside prohibited to normal movement (the red start line for
+    Soviet units), or - for the second hex - across an unbridged major river (3). Each hex
+    entered in an enemy ZOC costs a step (4). A retreat that would end overstacked goes on,
+    hex by hex, until it is not (5). Of all the possible paths the unit takes the one that
+    best avoids elimination, then step losses, then overstacking, and among those the one
+    that ends nearest a friendly supply source (6) - the order of the rulebook's retreat
+    example, where a step loss is avoided before the shortest line of communications is
+    sought. A unit that cannot retreat is eliminated (7).
+    Returns {"unit", "path", "step_losses", "eliminated"}.
     """
     hm = view.game.hexmap
     supply = Supply(view, unit.side)
+    ezoc = supply.ezoc
+    dist = supply.dist
     out = {"unit": unit, "path": [], "step_losses": 0, "eliminated": False}
-    cur = unit.hex
-    if not cur:
+    start = unit.hex
+    if not start:
         out["eliminated"] = True
         return out
-    for step in range(hexes):
-        options = []
-        for n in hm.neighbours(cur):
-            if n not in hm.pos or hm.is_water(n):
-                continue
-            if unit.side == "Soviet" and _start_line(hm, cur, n):
-                continue
-            if any(p.side != unit.side for p in view.at(n)):
-                continue
-            if step == 1 and _river(hm, cur, n) == "major" and not _road(hm, cur, n) \
-                    and not _rail(hm, cur, n):
-                continue
-            occupied = len(view.at(n))
-            room = view.stack_room(n, unit.side)
-            in_ezoc = n in supply.ezoc
-            traced = supply.traced(n)
-            score = (0 if traced else 1, 1 if in_ezoc else 0, 0 if room > 0 else 1, occupied)
-            options.append((score, n))
-        if not options:
+
+    def step_ok(cur, n, k):
+        """May the k-th retreat hex (0-based) be n, coming from cur?"""
+        if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
+            return False
+        if unit.side == "Soviet" and _start_line(hm, cur, n):
+            return False
+        if any(p.side != unit.side for p in view.at(n)):
+            return False
+        if k >= 1 and _river(hm, cur, n) == "major" and not _road(hm, cur, n) \
+                and not _rail(hm, cur, n):
+            return False
+        return True
+
+    def room_after(h):
+        return view.stack_room(h, unit.side) - (0 if h == start else 0)
+
+    # every path of the required length, without revisiting a hex
+    paths = [[]]
+    for k in range(hexes):
+        nxt = []
+        for path in paths:
+            cur = path[-1] if path else start
+            for n in hm.neighbours(cur):
+                if n == start or n in path or not step_ok(cur, n, k):
+                    continue
+                nxt.append(path + [n])
+        paths = nxt
+        if not paths:
             out["eliminated"] = True
             return out
-        options.sort()
-        best = options[0][1]
-        if best in supply.ezoc:
-            out["step_losses"] += 1
-        out["path"].append(best)
-        cur = best
-    # 10.6(5): a retreat may not end in violation of stacking; retreat further if possible
-    extra = 0
-    while view.stack_room(cur, unit.side) <= 0 and extra < 6:
-        options = [n for n in hm.neighbours(cur)
-                   if n in hm.pos and not hm.is_water(n)
-                   and view.stack_room(n, unit.side) > 0
-                   and not any(p.side != unit.side for p in view.at(n))]
-        if not options:
-            out["eliminated"] = True
-            return out
-        cur = options[0]
-        out["path"].append(cur)
-        extra += 1
+
+    def extend(path):
+        """10.6(5): from an overstacked end, retreat further - the nearest legal hex with
+        room, preferring no enemy ZOC and then nearness to supply. None if impossible."""
+        path = list(path)
+        for _ in range(6):
+            end = path[-1]
+            if room_after(end) > 0:
+                return path
+            options = [n for n in hm.neighbours(end) if n != start and n not in path
+                       and step_ok(end, n, len(path))]
+            if not options:
+                return None
+            options.sort(key=lambda n: (n in ezoc, room_after(n) <= 0, dist.get(n, 999)))
+            path.append(options[0])
+        return path if room_after(path[-1]) > 0 else None
+
+    best = None
+    for path in paths:
+        full = extend(path)
+        if full is None:
+            key = (1, 99, 1, 999)
+            full = path
+        else:
+            key = (0, sum(1 for h in full if h in ezoc), int(len(full) > len(path)),
+                   dist.get(full[-1], 999))
+        if best is None or key < best[0]:
+            best = (key, full)
+    key, full = best
+    if key[0] == 1:
+        out["eliminated"] = True
+        return out
+    out["path"] = full
+    out["step_losses"] = key[1]
     return out
 
 
@@ -599,6 +661,30 @@ def max_advance(hm, unit, from_hex, first_hex):
     return base
 
 
+def second_advance_hexes(view, unit, first_hex):
+    """
+    Rule 10.7: where a mechanized unit that advanced into `first_hex` may advance on to. Not
+    off the map / out of the scenario's area, not all-sea, not across a hexside prohibited to
+    normal movement (the red start line for Soviet units), not into an enemy-occupied hex,
+    not where it would break the stacking limit. Enemy ZOCs are ignored. A major river is not
+    a prohibited hexside (9.2 lets units cross it), so it does not stop the second hex here -
+    unlike the second hex of a retreat (10.6 #3), which the rules name expressly.
+    """
+    hm = view.game.hexmap
+    out = []
+    for n in hm.neighbours(first_hex):
+        if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
+            continue
+        if unit.side == "Soviet" and _start_line(hm, first_hex, n):
+            continue
+        if any(p.side != unit.side for p in view.at(n)):
+            continue
+        if view.stack_room(n, unit.side) <= 0:
+            continue
+        out.append(n)
+    return out
+
+
 # ------------------------------------------------------------------ 12.0 reinforcements
 def reinforcement_hexes(view, side):
     """
@@ -611,19 +697,26 @@ def reinforcement_hexes(view, side):
     supply = Supply(view, side)
     if not supply.sources:
         return []
+
+    def open_hex(h):
+        # 12.1 / 3.3: the line may not enter an enemy-occupied hex, nor enter or cross an
+        # enemy ZOC "even if occupied by friendly units"
+        return h in hm.pos and not hm.is_water(h) and h not in enemy and h not in ezoc
+
     rail = set()
     q = deque()
     for s in supply.sources:
-        if s in hm.pos and not hm.is_water(s):
+        if open_hex(s):
             rail.add(s); q.append(s)
     while q:
         h = q.popleft()
         for n in hm.neighbours(h):
-            if n in rail or hm.is_water(n) or not _rail(hm, h, n):
+            if n in rail or not _rail(hm, h, n) or not open_hex(n):
+                continue
+            if side == "Soviet" and _start_line(hm, h, n):   # 3.3: never across the start line
                 continue
             rail.add(n); q.append(n)
-    return sorted(n for n in rail
-                  if n not in enemy and n not in ezoc and hm.in_play(n))
+    return sorted(n for n in rail if hm.in_play(n))
 
 
 def reinforcements_due(turn, side):
@@ -685,12 +778,11 @@ INTERRUPT_HQ = {"Manstein": "4PzG", "Guderian": "2PzG"}   # 7.3
 
 def interrupt_cancellable(chit_code, zhukov=False):
     """
-    Rule 7.3 / 18.1: Manstein may replace any drawn chit except the Soviet Reinforcements
-    chit while Zhukov's Command is in effect. Both spellings of the chit are accepted, because
-    the module, the scenario lists and the simulator do not agree on one.
+    Rule 7.3: Manstein may replace ANY chit drawn from the cup. 18.1 only adds that Zhukov's
+    Command cannot cancel Manstein - which holds by itself, as both interrupts answer a chit
+    drawn from the cup and neither is ever drawn. (This used to forbid Manstein to cancel a
+    drawn Soviet Reinforcements chit under Zhukov's Command - the reverse of the rule.)
     """
-    if zhukov and chit_code in ("Sov Reinforcement", "Soviet Reinforcement"):
-        return False
     return True
 
 
@@ -1085,6 +1177,7 @@ FORTRESS_MAX_HEXES = {"Leningrad": 3, "Kiev": 3, "campaign": 6,          # 14.0/
                       "Smolensk": 0, "Smolensk-short": 0}
 MAX_FORTRESS_STEPS_PER_HEX = 2                                 # 14.1(6)
 MAX_FORTRESS_HEXES = 3                                         # 18.1: three hexes at most (Leningrad)
+FORTRESS_MARKERS = 3                                           # 14.3: the Leningrad countermix
 
 
 def fortress_steps(piece):
@@ -1141,6 +1234,11 @@ def can_build_fortress(view, hexname, scenario="Leningrad"):
     if fortress_steps_at(view, hexname) == 0:
         fortified = {p.hex for p in view.pieces if p.kind == "fort" and p.hex}
         if len(fortified) >= MAX_FORTRESS_HEXES:
+            return False
+        # 14.3: a new fortress needs a marker still in the Soviet Available box - markers are
+        # limited to the countermix and an eliminated one never returns
+        if not any(p.kind == "fort" and not p.hex and p.box == AVAILABLE_BOX["Soviet"]
+                   for p in view.pieces):
             return False
     return True
 

@@ -426,7 +426,8 @@ class Policy:
                 cands.sort(key=lambda u: -(u.attack or 0))
                 for u in cands:
                     opts = [n for n in spots if (n in reach[u.id] or n == u.hex)
-                            and (room[n] > 0 or n == u.hex)]
+                            and (room[n] > 0 or n == u.hex)
+                            and not (u.side == "Soviet" and E._start_line(hm, n, t))]   # 10.1
                     if not opts:
                         continue
                     # full strength first (no river), then the cheaper move
@@ -480,7 +481,8 @@ class Policy:
                               if view.occupant_side(n) == enemies}):
             attackers = [u for u in mine if u.id not in used_units
                          and view.occupant_side(target) == enemies
-                         and target in view.game.hexmap.neighbours(u.hex)]
+                         and target in view.game.hexmap.neighbours(u.hex)
+                         and E.may_attack(view.game.hexmap, u, target)]
             if not attackers:
                 continue
             combat = E.plan_combat(view, attackers, target)
@@ -502,7 +504,7 @@ class Policy:
             nb = view.game.hexmap.neighbours(target)
             attackers = [view.by_id.get(u.id) for u in attackers]
             attackers = [u for u in attackers if u is not None and u.hex and u.hex in nb
-                         and u.id not in used_units]
+                         and u.id not in used_units and E.may_attack(view.game.hexmap, u, target)]
             if not attackers:
                 continue
             combat = E.plan_combat(view, attackers, target)
@@ -546,11 +548,7 @@ class Policy:
                     # 10.7: mechanized units may advance a second hex (never across a
                     # prohibited hexside, never into an all-sea hex, never overstacked)
                     best = None
-                    for n in view.game.hexmap.neighbours(target):
-                        if n not in view.game.hexmap.pos or view.game.hexmap.is_water(n) or not view.game.hexmap.in_play(n):
-                            continue
-                        if view.at(n) or view.stack_room(n, u.side) <= 0:
-                            continue
+                    for n in E.second_advance_hexes(view, u, target):
                         g2 = self.move_score(game, view, u, n, f) - \
                             self.move_score(game, view, u, target, f)
                         if best is None or g2 > best[0]:

@@ -107,9 +107,10 @@ def attack_actions(view, activated_units):
     if side is None:
         return out
     targets = {}
+    hm = view.game.hexmap
     for u in activated_units:
-        for n in view.game.hexmap.neighbours(u.hex):
-            if view.occupant_side(n) == E.enemy_of(side):
+        for n in hm.neighbours(u.hex):
+            if view.occupant_side(n) == E.enemy_of(side) and E.may_attack(hm, u, n):
                 targets.setdefault(n, []).append(u)
     for target, attackers in sorted(targets.items()):
         combat = E.plan_combat(view, attackers, target)

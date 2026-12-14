@@ -476,6 +476,37 @@ class Controller:
             self.apply_loss(u, "eliminate" if u.flipped else "flip")
             self.say(f"10.5: {u.label} takes a step loss")
 
+    def _human_fortress_losses(self, target, ids, steps, why):
+        """14.2 / 10.5 for a fortified hex you hold: one choice per step between the fortress
+        and your units there, until only one kind is left. Returns the steps still to take
+        (the rest of the normal procedure takes them)."""
+        for k in range(steps):
+            v = self.view()
+            fort = next((p for p in v.pieces if p.kind == "fort" and p.hex == target), None)
+            units = [v.by_id[i] for i in ids if i in v.by_id and v.by_id[i].hex]
+            if fort is None or not units:
+                return steps - k
+            fs = E.fortress_steps(fort)
+            opts = [f"The fortress at {target} (+{fs} -> " + ("+1)" if fs >= 2 else "removed)")]
+            for u in units:
+                reducible = not u.flipped and (not u.stats or u.stats.get("has_reduced_side", True))
+                opts.append(f"{'Flip' if reducible else 'Eliminate'} {u.label} at {u.hex}")
+            pick = self._ask(f"Step loss {k + 1} of {steps}", f"{why}\nWho takes step {k + 1} of "
+                             f"{steps}? A fortress counts as a combat unit (14.2).", opts,
+                             default=[0], focus=[target])
+            i = pick[0] if pick else 0
+            if i == 0:
+                if fs >= 2:
+                    self.game.flip(fort)
+                else:
+                    self.game.eliminate(fort)
+                self.say(f"14.2: the fortress at {target} takes a step loss")
+            else:
+                u = units[i - 1]
+                self.apply_loss(u, "eliminate" if u.flipped else "flip")
+                self.say(f"10.5: {u.label} takes a step loss")
+        return 0
+
     def _human_advance(self, attackers, target):
         """10.7: after your attack empties the hex, choose who advances (optional), and how far
         each mechanized unit goes."""
@@ -829,9 +860,13 @@ class Controller:
                 if self.policies["Axis"].wants_interrupt("Axis", act["side"], cup_left, cup_total,
                                                          game=self.game, chit=self._sim_code(code)):
                     return self._play_manstein(f"7.3: the Axis plays Manstein - {chit.name} goes back into the cup.")
-            elif act["side"] == "Soviet" and act["stage"] == "new":
+            elif act["side"] in ("Soviet", "both") and act["stage"] == "new":
+                # 7.3: Manstein may replace ANY drawn chit. The Soviet's chits and the Supply
+                # Check stop here to ask; for your own chit, press Manstein at the start of the
+                # activation, before moving anything.
                 act["stage"] = "ask"
-                return self._wait(f"The Soviet drew {chit.name}. You hold Manstein: press Manstein "
+                who = "The Soviet drew" if act["side"] == "Soviet" else "Drawn:"
+                return self._wait(f"{who} {chit.name}. You hold Manstein: press Manstein "
                                   f"to play him now (4PzG activates, {chit.name} goes back into "
                                   f"the cup, 7.3), or press Next to let it happen.")
         return None
@@ -850,14 +885,28 @@ class Controller:
             act = st.get("act") or {}
             chit = self.current_chit()
             cup = (self.view().cup() or {}).get("count", 0)
-            if chit is not None and act.get("stage") not in ("new", "ask"):
+            own_untouched = (act.get("stage") == "human" and act.get("side") == "Axis"
+                             and not act.get("interrupt") and self._activation_untouched(act))
+            if chit is not None and act.get("stage") not in ("new", "ask") and not own_untouched:
                 return self._say_err("Manstein interrupts a chit just after it is drawn (7.3) - "
-                                     "wait for the next draw.")
+                                     "for your own chit, before you move or attack with it; "
+                                     "otherwise wait for the next draw.")
             if chit is None and cup:
                 return self._say_err("Manstein can interrupt a chit once one is drawn (7.3). "
                                      "Press Next to draw.")
             self._play_manstein("7.3: you play Manstein.")
             return self._run()
+
+    def _activation_untouched(self, act):
+        """Nothing has been done in this activation yet: no unit moved, no attack made."""
+        if act.get("combat") or self.attacked_unit_ids:
+            return False
+        v = self.view()
+        for uid, start in (act.get("start") or {}).items():
+            u = v.by_id.get(uid)
+            if u is not None and u.hex != start:
+                return False
+        return True
 
     def play_zhukov(self):
         """The Zhukov button."""
@@ -1148,6 +1197,16 @@ class Controller:
         self.game.control = base
         return base
 
+    def _entered(self, hexes, side):
+        """3.4: a unit of `side` passed through these hexes (a retreat path): it took control
+        of every major city / town / supply source hex among them."""
+        hm = self.game.hexmap
+        for h in hexes:
+            if hm.is_city(h) or hm.terrain_of(h) == "major_city" or hm.supply(h):
+                self.st["control"][h] = side
+                if isinstance(self.game.control, dict):
+                    self.game.control[h] = side
+
     def _update_control(self):
         """3.4: a major city or town is controlled by the side whose unit last entered it.
         Supply source hexes are tracked the same way for breakthrough (16.3)."""
@@ -1199,6 +1258,9 @@ class Controller:
         if "losses" not in done:
             done.append("losses")             # each part runs once, even if a later part fails
             self._supply_losses(v, turn)
+        if "withdraw" not in done:
+            done.append("withdraw")
+            self._axis_withdrawals()
         if turn >= 4 and "fort" not in done:
             done.append("fort")
             self._build_fortress()
@@ -1210,14 +1272,41 @@ class Controller:
             return self._game_over()
         return {"ok": True, "chitDone": True}
 
+    def _axis_withdrawals(self):
+        """11.2: the Axis may take units off the map into the Axis Available box if they can
+        trace an LOC; they can come back later as reinforcements. Offered to a human Axis at
+        each Supply Check (one dialog, "No withdrawals" ticked); the AI does not withdraw."""
+        if "Axis" not in self.human_sides():
+            return
+        v = self.view()
+        sup = E.Supply(v, "Axis")
+        cands = [u for u in v.units("Axis", "map") if u.hex and sup.in_supply(u)]
+        if not cands:
+            return
+        opts = ["No withdrawals"] + [f"{u.label} at {u.hex}" + (" (HQ)" if u.kind == "hq" else "")
+                                     for u in cands]
+        pick = self._ask("Withdraw units (11.2)?",
+                         "Supply Check: you may take Axis units that can trace a line of "
+                         "communications off the map into the Axis Available box; they can "
+                         "return as normal reinforcements later. Tick the units, or leave "
+                         "'No withdrawals'.", opts, multi=True, min=1, max=len(opts), default=[0])
+        chosen = [cands[i - 1] for i in (pick or []) if i >= 1]
+        for u in chosen:
+            try:
+                self.game.to_available(u)
+            except Exception as exc:
+                self.say(f"11.2: could not withdraw {u.label}: {exc}")
+        if chosen:
+            self.say("11.2: withdrawn to the Axis Available box: " + ", ".join(u.label for u in chosen))
+
     def _supply_losses(self, v, turn):
-        checks = E.supply_check(v)
         self.say(f"11.0 SUPPLY CHECK (turn {turn}): Soviet first.")
         for side in ("Soviet", "Axis"):
             if side == "Axis" and turn < 4:
                 self.say("15.1: Axis units do not check supply on turns 1-3.")
                 continue
-            lost = [u for u in checks.get(side, []) if u.hex]
+            # 11.1 #2: the Soviet losses are taken before the Axis checks, on the new board
+            lost = [u for u in E.supply_losses(self.view(), side) if u.hex]
             for u in lost:
                 self.apply_loss(u, "eliminate" if u.flipped else "flip", supply=True)
             if lost:
@@ -1543,22 +1632,8 @@ class Controller:
     def _advance_candidates(self, unit, dest):
         """10.7: hexes a mechanized unit may enter as its second advance hex."""
         v = self.view()
-        hm = v.game.hexmap
-        out = []
-        for n in hm.neighbours(dest):
-            if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
-                continue
-            try:
-                river = E._river(hm, dest, n)
-                bridged = bool(E._road(hm, dest, n) or E._rail(hm, dest, n))
-            except Exception:
-                river, bridged = "", True
-            if river == "major" and not bridged:
-                continue
-            if v.occupant_side(n) not in (None, unit.side) or v.stack_room(n, unit.side) <= 0:
-                continue
-            out.append(n)
-        return out
+        u = v.by_id.get(unit.id, unit)
+        return E.second_advance_hexes(v, u, dest)
 
     def execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
         with self._op():
@@ -1574,6 +1649,10 @@ class Controller:
         human_attacks = attacker_side in self.human_sides()
         if target in self.attacked_hexes:
             return {"ok": False, "error": f"{target} was already attacked this combat segment (10.1)"}
+        barred = [a for a in attackers if not E.may_attack(view.game.hexmap, a, target)]
+        if barred:
+            return {"ok": False, "error": "may not attack across the red start line (9.1, 10.1): "
+                                          + ", ".join(a.label for a in barred)}
         spent = [a for a in attackers if a.id in self.attacked_unit_ids]
         if spent:
             return {"ok": False, "error": "already attacked this segment: "
@@ -1602,7 +1681,14 @@ class Controller:
         defenders = [d for d in combat.defenders if d.hex]
         defender_side = defenders[0].side if defenders else other(attacker_side)
 
-        # 14.2: fortress steps absorb combat losses before the defenders do
+        # 14.2: a fortress is treated as a combat unit, so its owner chooses for each step
+        # whether the fortress or a unit takes it. You are asked when the AI attacks your
+        # fortified hex (the fortress is suggested first); the AI spends the fortress first.
+        if def_steps and defenders and defender_side in self.human_sides() and not human_attacks \
+                and any(p.kind == "fort" and p.hex == target for p in view.pieces):
+            def_steps = self._human_fortress_losses(target, [d.id for d in defenders], def_steps,
+                                                    f"The {attacker_side} attack on {target} "
+                                                    f"({result}) costs you {def_steps} step(s).")
         if def_steps:
             fort = next((p for p in view.pieces if p.kind == "fort" and p.hex == target), None)
             if fort is not None:
@@ -1654,9 +1740,11 @@ class Controller:
                         self.apply_loss(d2, "eliminate")
                     self.say(f"  {d.label} is destroyed in the retreat (10.6)")
                 else:
+                    self._entered(rp["path"][:-1], d2.side)   # 3.4: cities on the way
                     self.game.move(d2, rp["path"][-1], "retreat", force=True)
                     self.just_retreated.add(d.id)
-                    self.say(f"  {d.label} retreats to {rp['path'][-1]}")
+                    self.say(f"  {d.label} retreats to {rp['path'][-1]}"
+                             + (f" (by {', '.join(rp['path'][:-1])})" if len(rp["path"]) > 1 else ""))
 
         atk = E.attacker_losses(result)
         if atk:
@@ -1862,6 +1950,7 @@ class Controller:
                 if ok:
                     if self._human_combat_open(piece.side) == "activation":
                         self.moved.add(pid)
+                        (self.st.get("act") or {})["lastMoved"] = pid
                     continue
                 if self._revert(pid, src):
                     where = dst[1] or dst[2] or "there"
@@ -1886,6 +1975,12 @@ class Controller:
                 return False, f"{piece.label} is not activated by this HQ (8.1/8.2)"
             if not dest:
                 return False, "units move from hex to hex (9.1)"
+            last = act.get("lastMoved")
+            if piece.id in self.moved and last and piece.id != last:
+                lab = v.by_id[last].label if last in v.by_id else "another unit"
+                return False, (f"{piece.label}'s move finished when {lab} began moving - units "
+                               f"move one at a time (9.1); only the last unit moved can still be "
+                               f"corrected")
             if dest not in self._legal_moves(piece.id):
                 return False, (f"{dest} is beyond {piece.label}'s movement allowance from "
                                f"{act['start'].get(piece.id)} (9.2 TEC costs, +2 MP to enter/"
@@ -2262,6 +2357,8 @@ class Controller:
                     bad.append(f"{u.label} has already attacked (10.1)")
                 elif u.hex not in v.game.hexmap.neighbours(hexname):
                     bad.append(f"{u.label} is not adjacent to {hexname}")
+                elif not E.may_attack(v.game.hexmap, u, hexname):
+                    bad.append(f"{u.label} may not attack across the red start line (9.1, 10.1)")
                 else:
                     legal.append(u)
             if hexname in self.attacked_hexes:

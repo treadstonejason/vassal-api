@@ -4,6 +4,14 @@ Written for the next Claude session working on this project (in the cloud on thi
 the desktop app on the user's PC in the `ava ai` folder), and for the user. Last updated
 2026-12-14, branch `claude/nifty-clarke-uhhkt8`.
 
+## 0. Keep this file current
+
+Several chats work on this project in turn (cloud sessions and the desktop app). The repo is
+the only thing they share. **Before you stop, and whenever the user says they are switching
+chats or running out of usage:** commit and push everything to `claude/nifty-clarke-uhhkt8`,
+and update sections 3 (what was done) and 7 (open items) here so the next chat can carry on.
+**When you start:** pull that branch, read this file and `git log --oneline -20`.
+
 ## 1. Working with this user
 
 * They want it to **work**, not explanations. Test before you report: play the thing, look at

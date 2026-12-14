@@ -24,6 +24,7 @@ score against the rules: 0 violations).
 | 10.6 | Retreats: could leave the scenario's play area (= off the map); the extra hexes to avoid overstacking skipped the start line, river, play-area and ZOC-step-loss checks; and the choice put "towards supply" before "avoid step losses", the reverse of 10.6(6) and its worked example. Now every legal path is compared: avoid elimination, then step losses, then overstacking, then nearest to supply. | engine |
 | 3.4 | Cities a unit passed through while retreating did not change hands. | live, sim |
 | 11.1 | "Soviet units check supply first": the Soviet losses were not taken before the Axis check, so a Soviet unit eliminated for supply could not reopen an Axis line. | engine, live, sim |
+| 2.1 + 3.3 | (2026-12-14) An LOC could be traced through hexes outside the scenario's black border, which 2.1 calls "off the map": at the start the Axis trace reached 27 such hexes and the Soviet 508, so a line could go round the outside of a block (and the 10.6 #6 "towards supply" distances used them too). `Supply.passable()` now keeps to the play area. In 49 positions from simulated games no unit was in supply only that way, but a few Axis cut hexes near the western edge were hidden by it. Found by the desktop session checking the user's retreat-across-the-border report. | engine (live, sim, AI all use it) |
 | 14.3 | The simulator made new fortress markers from nothing; the countermix has three and an eliminated one never returns. | engine, sim |
 | 7.3 | You could play Manstein only after a Soviet chit. He may replace any drawn chit: the Supply Check now asks too, and for your own chit press Manstein at the start of the activation, before moving. | live |
 | 7.3 / 18.1 | The engine forbade Manstein to cancel a drawn Soviet Reinforcements chit under Zhukov's Command; 18.1 says the reverse (Zhukov cannot cancel Manstein), which holds by itself. | engine, tests |
@@ -45,9 +46,9 @@ score against the rules: 0 violations).
 |---|---|---|
 | 3.1 Stacking (2, both sides never mixed, at the end of placement, movement, retreat, advance; not during movement) | ✅ | `View.stack_room`; move checker per unit, movement passes through full hexes; retreat goes on (10.6 #5); advance checks room |
 | 3.2 ZOC (six hexes, not into sea, across major rivers) | ✅ | `View.enemy_zoc`; fortress hexes free of enemy ZOC (14.2) |
-| 3.3 LOC (no enemy hex, EZOC only with a friend in it, may end in EZOC, no lake/sea, Soviet not across start line, Axis rail + 6) | ✅ | `Supply`; mountains ➖ (none on the Leningrad map) |
+| 3.3 LOC (no enemy hex, EZOC only with a friend in it, may end in EZOC, no lake/sea, Soviet not across start line, Axis rail + 6) | ✅ | `Supply`; mountains ➖ (none on the Leningrad map). Re-read against the rulebook 2026-12-14; an LOC stays inside the play area (2.1, fixed that day). The AI's `loc_cut_values` / `loc_openers` only look ahead with these rules; they change no rule |
 | 3.4 City control (start line split, then last to enter) | ✅ 🔧 | retreat paths fixed; ⚠️ ordinary moves: VASSAL only tells where a unit started and stopped, so a city you pass through without stopping is not credited - stop in it |
-| 4.0 Setup (zones, area/range/hex, HQ hex, Soviet first, full strength) | ✅ | `Deployment`; tests |
+| 4.0 Setup (zones, area/range/hex, HQ hex, Soviet first, full strength) | ✅ | `Deployment`; tests. The AI's optimised setup (`data/leningrad_ai_deployment.csv`) is used only if `violations()` finds it legal |
 | 5.0 Sequence, End Phase (turn track units to Available) | ✅ | live `_turn_track_arrivals`, sim `begin_turn` |
 | 6.1-6.3 Selection (SU/GER numbers, Supply Check always, Reinforcements must be picked, Manstein held and counted) | ✅ | tests |
 | 7.1-7.3 Drawing, resolution, Manstein (any chit; before the End Phase if unused) | ✅ 🔧 | see fixes |

@@ -342,6 +342,16 @@ def more():
             q.append(n)
     ok("3.3 Axis units seven or more hexes from a railroad hex cannot trace an LOC",
        all(dist.get(h, 99) <= E.AXIS_LOC_FROM_RAIL for h in sup.reach))
+    # 2.1: hexes outside the scenario's thick black border are off the map - no LOC (and so
+    # no 10.6 retreat direction) runs round the outside of it. Both sides' traces used to.
+    off_ax = [h for h in sup.reach | sup.terminal | set(sup.dist) if not hm.in_play(h)]
+    sup_s0 = E.Supply(g.view(), "Soviet")
+    off_so = [h for h in sup_s0.reach | sup_s0.terminal | set(sup_s0.dist) if not hm.in_play(h)]
+    ok("3.3/2.1 an LOC never runs through hexes outside the play area",
+       not off_ax and not off_so, (off_ax[:5], off_so[:5]))
+    cuts = E.loc_cut_values(g.view(), "Axis")
+    ok("3.3/2.1 no cut spot outside the play area",
+       all(hm.in_play(h) for h in cuts), [h for h in cuts if not hm.in_play(h)][:5])
     sup_s = E.Supply(g.view(), "Soviet")
     # evidence that the start-line rule actually prunes: rebuild the trace allowing crossings
     # and require the rule to remove some hexes

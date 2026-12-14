@@ -7,7 +7,7 @@ setup (data/leningrad_ai_deployment.csv if it exists, else the legal fill-in):
   * every swap of two units of the same formation that stand in different hexes, and
   * moving one unit to another hex of its formation's zone with room,
 plays each candidate from the setup through the surprise attack (15.1) and the first turns
-on the same dice seeds, both sides on the AI's own weights, and scores the position with the
+on the same dice seeds, both sides on the AI's trained weights, and scores the position with the
 end-of-game VP model (ava_value): the Axis wants the predicted VP high, the Soviet low.
 The best few candidates of each pass are tried again on fresh seeds; the best one is kept if
 it still beats the current setup by --margin VP. Passes repeat until nothing helps.
@@ -33,7 +33,7 @@ if HERE not in sys.path:
 
 import ava_engine as E                     # noqa: E402
 import ava_leningrad as A                  # noqa: E402
-from ava_ai import Policy, side_weights    # noqa: E402
+from ava_ai import Policy, DEFAULT_WEIGHTS, WEIGHTS_FILE    # noqa: E402
 from ava_sim import SimGame                # noqa: E402
 
 OUT = os.path.join(A.DATA, "leningrad_ai_deployment.csv")
@@ -56,6 +56,18 @@ def current_setup():
             if p.kind in ("unit", "hq") and p.hex}
 
 
+def file_weights(side):
+    """The weights in weights_trained.json whatever code they were made for, on top of the
+    hand-set ones. This runs before a retrain, when the file's fingerprint is stale (the
+    setup file it writes is itself part of the fingerprint): the AI would otherwise fall back
+    to hand-set weights, and the setup would be tuned for a player the AI is not."""
+    import json
+    w = dict(DEFAULT_WEIGHTS)
+    with open(WEIGHTS_FILE, encoding="utf-8") as f:
+        w.update({k: v for k, v in json.load(f).get(side, {}).items() if k in w})
+    return w
+
+
 def play_from(job):
     """Predicted final Axis VP after the surprise attack and `turns` turns, from `setup`."""
     setup, seed, turns = job
@@ -64,7 +76,7 @@ def play_from(job):
         h = setup.get((p.side, p.name))
         if h and p.hex:
             p.hex = h
-    pols = {"Axis": Policy(side_weights("Axis")), "Soviet": Policy(side_weights("Soviet"))}
+    pols = {"Axis": Policy(file_weights("Axis")), "Soviet": Policy(file_weights("Soviet"))}
     g.policies = pols
     g.run_surprise_attack(pols)
     g.begin_turn(pols)

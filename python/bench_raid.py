@@ -3,9 +3,11 @@ bench_raid.py - how well the AI holds its supply line against a Soviet player wh
 behind the German front to cut the railroad (3.3: one Soviet unit on the line, or next to an
 empty stretch of it, stops the Axis LOC there - everything beyond is out of supply).
 
-The raiding Soviet is the ordinary policy, except that in each of its activations its fastest
-units look for a hex they can reach from which they would cut the Axis line, and go there.
-Each game is played twice on the same seed: against the ordinary Soviet and against the raider.
+The "supply-cutter" is a TEST OPPONENT for this benchmark only - not a unit, rule or option of
+the game. It is the ordinary Soviet AI, moving under the normal rules, except that in each of
+its activations up to two of its units look for a hex they can reach from which they would
+cut the Axis line, and go there (what the user did as the Soviet in a real game).
+Each game is played twice on the same seed: against the ordinary Soviet and the supply-cutter.
 
     python bench_raid.py --games 24            # trained weights when they match the code
     python bench_raid.py --games 24 --handset  # both sides on the hand-set weights
@@ -49,7 +51,8 @@ def cut_spots(view):
     cands = set(rail) | {n for r in rail for n in hm.neighbours(r)}
     out = {}
     for h in cands:
-        if h not in hm.pos or hm.is_water(h) or h in s0.enemy_hexes or h in s0.friendly_hexes:
+        if (h not in hm.pos or hm.is_water(h) or not hm.in_play(h) or h in s0.enemy_hexes
+                or h in s0.friendly_hexes):
             continue
         ring = {n for n in hm.neighbours(h) if not hm.is_water(n)}
         s = copy.copy(s0)
@@ -65,7 +68,7 @@ def cut_spots(view):
     return out
 
 
-class RaiderPolicy(Policy):
+class SupplyCutterPolicy(Policy):
     """The ordinary Soviet policy, except that up to `raiders` of its fastest units per
     activation work their way round to the hex that cuts off the most Axis units (over several
     activations if need be), and units already cutting the line stay put."""
@@ -133,7 +136,7 @@ class RaiderPolicy(Policy):
                 sent += 1
                 if dest in spots:
                     self.raids += 1
-                    game.log.append(f"  RAID {cur.label} -> {dest} cuts off {spots[dest]} Axis unit(s)")
+                    game.log.append(f"  SUPPLY CUT {cur.label} -> {dest} cuts off {spots[dest]} Axis unit(s)")
                 view = game.view()
                 spots = cut_spots(view)
             units = [u for u in units if u.id not in keep]
@@ -179,7 +182,7 @@ def play_one(job):
         axis = SearchPolicy(aw, opponent_weights=sw, seed=seed)
     else:
         axis = Policy(aw)
-    soviet = RaiderPolicy(sw) if raid else Policy(sw)
+    soviet = SupplyCutterPolicy(sw) if raid else Policy(sw)
     g = SimGame(seed=seed)
     expo = []
     vp = g.play(axis, soviet, on_turn=lambda gm: expo.append(exposure(gm)) if gm.turn >= 4 else None)
@@ -205,7 +208,7 @@ def main():
     overrides = {k: float(v) for k, v in (s.split("=", 1) for s in a.set)}
     print(f"weights: {'weights_trained.json as it is' if a.file else 'hand-set' if a.handset else ava_ai.trained_status()}"
           f"{', Axis look-ahead' if a.search else ''}{', ' + str(overrides) if overrides else ''}; "
-          f"{a.games} seeds x (plain, raider)", flush=True)
+          f"{a.games} seeds x (ordinary Soviet, supply-cutter)", flush=True)
     jobs = [(a.seed + i, raid, mode, a.search, overrides) for i in range(a.games) for raid in (False, True)]
     t0 = time.time()
     with Pool(a.workers) as pool:
@@ -214,11 +217,11 @@ def main():
     for raid in (False, True):
         r = [x for x in res if x["raid"] == raid]
         n = len(r)
-        print(f"vs {'raiding' if raid else 'ordinary'} Soviet: Axis {sum(x['vp'] for x in r) / n:5.1f} VP, "
+        print(f"vs {'supply-cutter' if raid else 'ordinary Soviet'}: Axis {sum(x['vp'] for x in r) / n:5.1f} VP, "
               f"wins {sum(x['vp'] >= target for x in r):2d}/{n}, "
               f"Axis supply losses {sum(x['axis_supply_losses'] for x in r) / n:5.2f}/game, "
               f"exposure {sum(x['exposure'] for x in r) / n:4.1f} units"
-              + (f", raids {sum(x['raids'] for x in r) / n:4.1f}/game" if raid else ""))
+              + (f", cuts tried {sum(x['raids'] for x in r) / n:4.1f}/game" if raid else ""))
     print("(exposure: the most Axis units one Soviet unit could cut off with its next move, "
           "turns 4-9 average)")
     print(f"({time.time() - t0:.0f} s)")

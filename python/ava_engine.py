@@ -253,15 +253,19 @@ class Supply:
         self.terminal = set()
         if self.reach:
             for h in self.ezoc:
-                if h in self.reach or h in self.enemy_hexes or self.hm.is_water(h):
+                if (h in self.reach or h in self.enemy_hexes or self.hm.is_water(h)
+                        or not self.hm.in_play(h)):
                     continue
                 if any(n in self.reach for n in self.hm.neighbours(h)):
                     self.terminal.add(h)
 
     def passable(self, h):
-        # not water, not enemy-occupied, and not an EZOC hex unless a friendly unit is in it
-        # (12.1: a reinforcement LOC never enters an EZOC at all) - see self._blocked
-        return h in self.hm.pos and not self.hm._water.get(h) and h not in self._blocked
+        # inside the play area (2.1: hexes outside the scenario's thick black border are "off
+        # the map", so an LOC cannot run round the outside of it), not water, not
+        # enemy-occupied, and not an EZOC hex unless a friendly unit is in it (12.1: a
+        # reinforcement LOC never enters an EZOC at all) - see self._blocked
+        return (h in self.hm.pos and not self.hm._water.get(h) and h not in self._blocked
+                and self.hm.in_play(h))
 
     @property
     def dist(self):
@@ -447,7 +451,7 @@ def loc_cut_values(view, side="Axis", sup=None, within=None):
         cands.update(hm.neighbours(r))
     out = {}
     for c in cands:
-        if c not in hm.pos or hm.is_water(c) or c in enemy or c in friendly:
+        if c not in hm.pos or hm.is_water(c) or not hm.in_play(c) or c in enemy or c in friendly:
             continue
         if within is not None and not within(c):
             continue
@@ -1248,6 +1252,7 @@ class Deployment:
         """
         units = self.build(view_or_units) if hasattr(view_or_units, "pieces") else list(view_or_units)
         plan = self.preferred_plan(units)
+        self.used_preferred = plan is not None
         if plan is not None:
             return plan
         return self.solve_greedy(units)

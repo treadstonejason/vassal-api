@@ -1646,7 +1646,8 @@ class Controller:
                 moved += 1
             except Exception as exc:
                 errors.append(f"{piece.label}: {exc}")
-        self.say(f"4.0: {side} deployed ({moved} units placed in their deployment zones).")
+        how = "the optimised setup" if getattr(dep, "used_preferred", False) else "a standard legal setup"
+        self.say(f"4.0: {side} deployed ({moved} units placed in their deployment zones, {how}).")
         if errors:
             self.say("4.0: some units could not be placed: " + "; ".join(errors[:5]))
         return {"ok": not errors, "side": side, "moved": moved, "errors": errors}

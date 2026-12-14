@@ -52,7 +52,7 @@ score against the rules: 0 violations).
 | 9.2 Mountains | ➖ | none on the map |
 | 9.3 Strategic movement (½ MP, start on road, stay on it, no EZOC, no railroads) | ✅ | `reachable_strategic` |
 | 10.0/10.1 Combat basics (adjacent, empty hexes not attackable, unit once, hex once, stacks together, prohibited hexsides) | ✅ 🔧 | `may_attack` |
-| 10.2 Declare all attacks, then resolve in any order | ⚠️ | the app resolves your attacks one at a time and you see each result before the next; the rule has you declare all first. Your call - see the chat |
+| 10.2 Declare all attacks, then resolve in any order | ⚠️ | kept as a house rule, by choice: your attacks are made one at a time and you see each result before the next (the rule has all attacks declared before any is rolled) |
 | 10.3 Strength (river halving bridge or not, retreated units add no defence, supply no effect), ratio rounding, 10:1 cap before shifts, below 1:1 cancelled | ✅ | `plan_combat`, `odds_column_exact`; CRT checked cell by cell |
 | 10.4 Results | ✅ | |
 | 10.5 Step losses, owner chooses | ✅ | dialogs for you; ⚠️ a retreat's ZOC loss and supply losses hit one known unit (no choice to make) |

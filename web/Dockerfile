@@ -12,7 +12,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         openjdk-21-jre xvfb x11vnc novnc websockify openbox \
-        python3 fonts-dejavu-core curl bzip2 ca-certificates \
+        python3 fonts-dejavu-core curl bzip2 ca-certificates git procps \
     && rm -rf /var/lib/apt/lists/*
 
 # VASSAL itself: downloaded from its GitHub releases, unless a copy of the Linux download

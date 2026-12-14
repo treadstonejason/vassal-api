@@ -530,6 +530,7 @@ final class GameApi {
     final Command c = mp.setPropertyValue(value);
     gm().sendAndLog(c);
     events.bump();
+    gm().refreshVisibleMaps();          // overlays such as AiCross draw from properties
     return Map.of("ok", true, "value", mp.getPropertyValue());
   }
 

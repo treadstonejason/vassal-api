@@ -51,6 +51,10 @@ public final class AiButtons {
     bar.add(fight);
 
     bar.add(button("Next", "NEXT", "Continue: the game plays on until you have something to decide"));
+    final JButton clearAtk = new JButton("Clear ATK");
+    clearAtk.setToolTipText("Take the ATK badge off every unit (it only marks who you mean to attack with)");
+    clearAtk.addActionListener(e -> clearAtk());
+    bar.add(clearAtk);
     bar.add(button("Manstein", "MANSTEIN", "Play your held Manstein chit now (7.3) - activates 4PzG"));
     bar.add(button("Zhukov", "ZHUKOV", "Play your held Soviet Reinforcements chit now (18.1 Zhukov's Command)"));
     bar.add(button("End turn", "END_TURN", "Finish the turn: plays out every chit left in the cup"));
@@ -62,6 +66,7 @@ public final class AiButtons {
     bar.repaint();
     AiRightClick.installAll();
     AiReach.installAll();
+    AiCross.installAll();
     installed = true;
   }
 
@@ -86,6 +91,39 @@ public final class AiButtons {
       check.start();
     });
     return b;
+  }
+
+  /** Clear ATK: run every badged unit's own "Clear attacked" command. */
+  private static void clearAtk() {
+    final GameModule gm = GameModule.getGameModule();
+    if (gm == null) return;
+    int n = 0;
+    for (final VASSAL.build.module.Map m : VASSAL.build.module.Map.getMapList()) {
+      for (final VASSAL.counters.GamePiece top : m.getAllPieces()) {
+        final java.util.List<VASSAL.counters.GamePiece> pieces = new java.util.ArrayList<>();
+        if (top instanceof VASSAL.counters.Stack) {
+          final VASSAL.counters.Stack st = (VASSAL.counters.Stack) top;
+          for (int i = 0; i < st.getPieceCount(); i++) pieces.add(st.getPieceAt(i));
+        }
+        else {
+          pieces.add(top);
+        }
+        for (final VASSAL.counters.GamePiece p : pieces) {
+          if (!"true".equals(String.valueOf(p.getProperty("Attacked_Active")))) continue;
+          final Object o = p.getProperty(VASSAL.counters.Properties.KEY_COMMANDS);
+          if (!(o instanceof VASSAL.counters.KeyCommand[])) continue;
+          for (final VASSAL.counters.KeyCommand kc : (VASSAL.counters.KeyCommand[]) o) {
+            if ("Clear attacked".equals(kc.getName())) {
+              kc.setGlobal(false);
+              kc.actionPerformed(new java.awt.event.ActionEvent(p, java.awt.event.ActionEvent.ACTION_PERFORMED, "Clear attacked"));
+              n++;
+              break;
+            }
+          }
+        }
+      }
+    }
+    gm.warn(n == 0 ? "No ATK badges to clear." : "Cleared " + n + " ATK badge(s).");
   }
 
   private static void fight() {

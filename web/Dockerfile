@@ -30,10 +30,10 @@ RUN if [ -f /tmp/web/VASSAL-${VASSAL_VERSION}-linux.tar.bz2 ]; then \
 COPY python/ /app/python/
 COPY data/ /app/data/
 COPY module/AVA-v1_31_3_-AI.vmod /app/module/
-COPY web/start.sh /app/web/start.sh
+COPY web/start.sh web/launch.sh /app/web/
 COPY web/index.html /usr/share/novnc/index.html
 COPY web/openbox-rc.xml /etc/xdg/openbox/rc.xml
-RUN chmod +x /app/web/start.sh && rm -f /app/python/*.log /app/python/training_checkpoint.json
+RUN chmod +x /app/web/start.sh /app/web/launch.sh && rm -f /app/python/*.log /app/python/training_checkpoint.json
 
 # the screen size the browser shows; VNC_PASSWORD: set one whenever the port is reachable
 # from outside your own computer
@@ -41,4 +41,4 @@ ENV RES=1600x900x24
 # VASSAL's preferences and your saved games live here
 VOLUME /data
 EXPOSE 6080
-CMD ["/app/web/start.sh"]
+CMD ["/app/web/launch.sh"]

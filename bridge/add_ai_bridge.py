@@ -131,9 +131,16 @@ def main():
         # A hidden global property where the AI sidecar keeps its game state (setup done,
         # surprise attack done, held interrupt chits, city control ...). Being a module
         # property it is saved inside every .vsav, so a saved game resumes exactly.
-        build = re.sub(r'\s*<VASSAL\.build\.module\.properties\.GlobalProperty [^>]*name="AiState"[^>]*/>', "", build)
+        # AiAttackedHexes: the hexes attacked in this combat segment (10.1), as "x,y;x,y" map
+        # points - the plugin draws a faint red cross on each.
+        for name in ("AiState", "AiAttackedHexes"):
+            build = re.sub(r'\s*<VASSAL\.build\.module\.properties\.GlobalProperty [^>]*name="%s"[^>]*/>' % name,
+                           "", build)
         prop = ('<VASSAL.build.module.properties.GlobalProperty description="AI sidecar state" '
-                'initialValue="" isNumeric="false" max="" min="" name="AiState" wrap="false"/>')
+                'initialValue="" isNumeric="false" max="" min="" name="AiState" wrap="false"/>'
+                '\n        <VASSAL.build.module.properties.GlobalProperty description="hexes attacked this '
+                'combat segment (AI bridge)" initialValue="" isNumeric="false" max="" min="" '
+                'name="AiAttackedHexes" wrap="false"/>')
         empty = "\n    <VASSAL.build.module.properties.GlobalProperties/>"
         opened = "\n    <VASSAL.build.module.properties.GlobalProperties>"
         if empty in build:

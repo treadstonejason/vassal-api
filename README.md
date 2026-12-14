@@ -20,12 +20,14 @@
      **Left-click** an activated unit to see where it can go: **blue** circles for normal
      movement, **light blue** for hexes it reaches only by strategic movement along roads,
      a dashed ring on the hex it started from. Any circled hex is a legal end of its move.
-   * **The red ATK badge** marks units that have attacked. It is put on every attacker,
-     yours and the AI's, and comes off when that side's next activation starts - so after the
-     AI's turn you can see which of its units made the attacks. **Mark attacked** /
-     **Clear attacked** (Ctrl+Shift+A / Ctrl+Shift+Z) in a unit's own right-click menu set
-     and clear it by hand. The AI's commands are part of VASSAL's normal right-click menu;
-     no second menu opens.
+   * **The red ATK badge** is your own marker of who is going to attack: **Mark attacked** /
+     **Clear attacked** (Ctrl+Shift+A / Ctrl+Shift+Z) in a unit's right-click menu. The AI
+     never sets it. When your attack is made the badges of the units that made it come off;
+     the **Clear ATK** toolbar button takes every badge off at once.
+   * **A faint red cross** lies over a hex that has been attacked and still holds its
+     defenders: it cannot be attacked again in this activation (10.1). It goes when they
+     retreat out of it, or when the next activation starts.
+   * The AI's commands are part of VASSAL's normal right-click menu; no second menu opens.
    * **Dialogs** - whenever a decision is yours, a small window asks, with the AI's suggestion
      already ticked (OK takes it): your chits each turn, which unit takes a step loss (yours
      when the AI attacks you, and your own attack losses), who advances into an emptied hex and

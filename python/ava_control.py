@@ -188,6 +188,10 @@ class Controller:
                         self._update_control()
                     except Exception:
                         pass
+                    try:
+                        self._publish_attacked()
+                    except Exception:
+                        pass
                     self._save_state()
                     try:
                         self.last_positions = self._positions()
@@ -513,6 +517,7 @@ class Controller:
         self.moved = set()
         self.attacked = set()
         self.attacked_hexes = set()
+        self.attacked_defender = {}            # attacked hex -> the side that defended it
         self.attacked_unit_ids = set()
         self.just_retreated = set()
         self.pending_advance = []
@@ -523,7 +528,8 @@ class Controller:
         # see which of its units made the attacks you just faced.
         act = (getattr(self, "st", None) or {}).get("act") or {}
         if act.get("side") in SIDES:
-            self._clear_badges({act["side"]})
+            self._clear_badges({act["side"]})   # unused ATK marks from an earlier activation
+        self._publish_attacked()                # a new segment: every hex may be attacked again
 
     # ---- show the player where the decision is
     def _center_on(self, hexes):
@@ -583,15 +589,40 @@ class Controller:
     def _has_badge(piece):
         return Controller.BADGE_PROP in ((piece.raw or {}).get("properties") or {})
 
-    def _badge(self, units):
-        """Put the Attacked badge on units that have just attacked."""
+    def _unbadge(self, units):
+        """Take the ATK badge off units whose attack has just been made. The badge is only
+        the player's own marker of who is to attack next (right-click > Mark attacked)."""
         for u in units:
             try:
                 cur = self.view().by_id.get(u.id, u)
-                if self._has_badge(cur) and not self._badge_on(cur):
-                    self.game.b.command(cur.id, "Mark attacked")
+                if self._badge_on(cur):
+                    self.game.b.command(cur.id, "Clear attacked")
             except Exception:
-                pass                        # a module without the badge layer: nothing to show
+                pass                        # a module without the badge layer: nothing to do
+
+    def _publish_attacked(self, view=None):
+        """The hexes attacked in this combat segment, for the plugin's faint red crosses
+        (global property AiAttackedHexes, "x,y;x,y" map points)."""
+        try:
+            pos = self.game.hexmap.pos
+        except Exception:
+            return
+        hexes = sorted(getattr(self, "attacked_hexes", ()))
+        if hexes:
+            # 10.1 bars the HEX: once its defenders have retreated out, or the attacker has
+            # advanced in, there is nothing left there that the cross would protect
+            v = view or self.view()
+            defender = getattr(self, "attacked_defender", {})
+            hexes = [h for h in hexes if v.occupant_side(h) == defender.get(h, v.occupant_side(h))
+                     and v.occupant_side(h) is not None]
+        value = ";".join(f"{pos[h][0]},{pos[h][1]}" for h in hexes if h in pos)
+        if value == getattr(self, "_published_attacked", None):
+            return
+        try:
+            self.game.b.set_property("AiAttackedHexes", value)
+            self._published_attacked = value
+        except Exception:
+            pass                            # an older module without the property
 
     def _clear_badges(self, sides=SIDES):
         try:
@@ -602,8 +633,8 @@ class Controller:
             pass
 
     def _marked_units(self, side, view=None):
-        """Your units wearing the Attacked badge that have not attacked yet this segment: the
-        ones you marked (right-click > Mark attacked) to make the next attack."""
+        """Your units wearing the ATK badge that have not attacked yet this segment: the ones
+        you marked (right-click > Mark attacked) for the next attack."""
         view = view or self.view()
         return [p for p in view.units(side, "map")
                 if self._badge_on(p) and p.id not in self.attacked_unit_ids]
@@ -1553,7 +1584,8 @@ class Controller:
                  f"die {die} -> {result}")
         self.attacked_hexes.add(target)
         self.attacked_unit_ids.update(a.id for a in attackers)
-        self._badge(attackers)
+        self.attacked_defender[target] = E.enemy_of(attacker_side)
+        self._unbadge(attackers)            # your ATK marks were for this attack: used up
         act = self.st.get("act")
         if human_attacks and act and act.get("stage") == "human":
             act["combat"] = True              # 5.0(4): the movement segment is over

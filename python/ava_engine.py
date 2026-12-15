@@ -187,16 +187,21 @@ def reachable_strategic(view, unit, ignore_stacking=False):
     allow = 2 * unit.movement                 # half-MP units
     best = {unit.hex: 0}
     q = deque([unit.hex])
+    nbs, edges, no_edge, open_land = hm._nb, hm._edge, hm.NO_EDGE, hm.open_land
+    soviet = unit.side == "Soviet"
     while q:
         h = q.popleft()
-        for n in hm.neighbours(h):
-            if n in best or not _road(hm, h, n):
+        for n in nbs[h]:
+            if n in best:
                 continue
-            if n in enemy or hm.is_water(n) or not hm.in_play(n):
+            e = edges.get((h, n), no_edge)
+            if not e[1]:
+                continue
+            if n in enemy or n not in open_land:
                 continue
             if n in ezoc:
                 continue
-            if unit.side == "Soviet" and _start_line(hm, h, n):
+            if soviet and e[3]:
                 continue
             total = best[h] + 1
             if total > allow:
@@ -244,6 +249,7 @@ class Supply:
         blocked = set(self.enemy_hexes)
         blocked.update(h for h in self.ezoc if reinforcement or h not in self.friendly_hexes)
         self._blocked = blocked
+        self._open = self.hm.open_land          # land inside the play area (2.1)
         self.reach = set()
         if self.sources:
             self.reach = self._axis_reach() if side == "Axis" else self._soviet_reach()
@@ -264,8 +270,7 @@ class Supply:
         # the map", so an LOC cannot run round the outside of it), not water, not
         # enemy-occupied, and not an EZOC hex unless a friendly unit is in it (12.1: a
         # reinforcement LOC never enters an EZOC at all) - see self._blocked
-        return (h in self.hm.pos and not self.hm._water.get(h) and h not in self._blocked
-                and self.hm.in_play(h))
+        return h in self._open and h not in self._blocked
 
     @property
     def dist(self):
@@ -276,14 +281,17 @@ class Supply:
 
     def _dist_field(self):
         """Hex distance back to the nearest supply source, for retreat direction (10.6 #6)."""
-        dist = {s: 0 for s in self.sources if self.passable(s)}
+        open_land, blocked = self._open, self._blocked
+        nbs, edges, no_edge = self.hm._nb, self.hm._edge, self.hm.NO_EDGE
+        soviet = self.side == "Soviet"
+        dist = {s: 0 for s in self.sources if s in open_land and s not in blocked}
         q = deque(dist)
         while q:
             h = q.popleft()
-            for n in self.hm.neighbours(h):
-                if n in dist or not self.passable(n):
+            for n in nbs[h]:
+                if n in dist or n not in open_land or n in blocked:
                     continue
-                if self.side == "Soviet" and _start_line(self.hm, h, n):
+                if soviet and edges.get((h, n), no_edge)[3]:
                     continue
                 dist[n] = dist[h] + 1
                 q.append(n)
@@ -291,15 +299,16 @@ class Supply:
 
     def _soviet_reach(self):
         hm = self.hm
-        passable, edge, nb = self.passable, hm.edge, hm.neighbours
-        seen = {h for h in self.sources if passable(h)}
+        open_land, blocked = self._open, self._blocked
+        nbs, edges, no_edge = hm._nb, hm._edge, hm.NO_EDGE
+        seen = {h for h in self.sources if h in open_land and h not in blocked}
         q = deque(seen)
         while q:
             h = q.popleft()
-            for n in nb(h):
-                if n in seen or not passable(n):
+            for n in nbs[h]:
+                if n in seen or n not in open_land or n in blocked:
                     continue
-                if edge(h, n)[3]:                     # 3.3 Soviet LOC may not cross the start line
+                if edges.get((h, n), no_edge)[3]:     # 3.3 Soviet LOC may not cross the start line
                     continue
                 seen.add(n)
                 q.append(n)
@@ -307,16 +316,19 @@ class Supply:
 
     def _axis_rail_set(self):
         """Hexes reachable from an Axis supply source along uninterrupted railroad."""
+        open_land, blocked = self._open, self._blocked
+        nbs, edges, no_edge = self.hm._nb, self.hm._edge, self.hm.NO_EDGE
         seen = set()
         q = deque()
         for s in self.sources:
-            if self.passable(s):
+            if s in open_land and s not in blocked:
                 seen.add(s)
                 q.append(s)
         while q:
             h = q.popleft()
-            for n in self.hm.neighbours(h):
-                if n in seen or not self.passable(n) or not _rail(self.hm, h, n):
+            for n in nbs[h]:
+                if (n in seen or n not in open_land or n in blocked
+                        or not edges.get((h, n), no_edge)[2]):
                     continue
                 seen.add(n)
                 q.append(n)
@@ -326,14 +338,15 @@ class Supply:
         rail = self._axis_rail_set()
         if not rail:
             return set()
+        open_land, blocked, nbs = self._open, self._blocked, self.hm._nb
         seen = dict((h, 0) for h in rail)
         q = deque(rail)
         while q:
             h = q.popleft()
             if seen[h] >= AXIS_LOC_FROM_RAIL:
                 continue
-            for n in self.hm.neighbours(h):
-                if n in seen or not self.passable(n):
+            for n in nbs[h]:
+                if n in seen or n not in open_land or n in blocked:
                     continue
                 seen[n] = seen[h] + 1
                 q.append(n)
@@ -397,7 +410,7 @@ def loc_cut_values(view, side="Axis", sup=None, within=None):
     rail = sup._axis_rail_set()
     if not rail:
         return {}
-    passable = sup.passable
+    open_land, blocked, nbs = sup._open, sup._blocked, hm._nb
     # railroad links between the hexes the trace reaches now (it can only lose some)
     rail_nb = {h: [n for n in hm.neighbours(h) if n in rail and _rail(hm, h, n)] for h in rail}
 
@@ -413,8 +426,8 @@ def loc_cut_values(view, side="Axis", sup=None, within=None):
             d = depth[h]
             if d >= limit:
                 continue
-            for n in hm.neighbours(h):
-                if n in depth or n in cut or not passable(n):
+            for n in nbs[h]:
+                if n in depth or n in cut or n not in open_land or n in blocked:
                     continue
                 depth[n] = d + 1
                 parent[n] = h
@@ -451,11 +464,11 @@ def loc_cut_values(view, side="Axis", sup=None, within=None):
         cands.update(hm.neighbours(r))
     out = {}
     for c in cands:
-        if c not in hm.pos or hm.is_water(c) or not hm.in_play(c) or c in enemy or c in friendly:
+        if c not in open_land or c in enemy or c in friendly:
             continue
         if within is not None and not within(c):
             continue
-        cut = {c} | {n for n in hm.neighbours(c) if n not in friendly and not hm.is_water(n)}
+        cut = {c} | {n for n in hm.land_nb[c] if n not in friendly}
         if cut & rail:
             seen = {s for s in sources if s not in cut}
             q = deque(seen)

@@ -166,6 +166,12 @@ class HexMap:
         for h, (q, r) in self.axial.items():
             self._nb[h] = tuple(self.by_axial[(q + a, r + b)] for a, b in self._DIRS
                                 if (q + a, r + b) in self.by_axial)
+        # the movement and supply searches ask these millions of times a game: land inside the
+        # play area as one set, and each hex's TEC movement cost (mechanized, foot; None where
+        # impassable) - the same answers as is_water(), in_play() and TEC, looked up once
+        self.open_land = frozenset(h for h in self.pos if not self.is_water(h) and self.in_play(h))
+        self.tec_mp = {h: TEC.get(self.terrain_of(h), TEC["plains"])["mp"] for h in self.pos}
+        self.land_nb = {h: tuple(n for n in nb if not self.is_water(n)) for h, nb in self._nb.items()}
 
     @property
     def hexsides(self):
@@ -347,6 +353,9 @@ def load_unit_stats(path=None):
 
 
 # --------------------------------------------------------------------------- game objects
+_HEX_MOVES = [0]      # bumped whenever any piece's hex changes (see View.at)
+
+
 @dataclass
 class Piece:
     id: str
@@ -362,6 +371,11 @@ class Piece:
     stack_index: int = None
     raw: dict = field(default=None, repr=False)
     stats: dict = field(default=None, repr=False)
+
+    def __setattr__(self, name, value):
+        if name == "hex":
+            _HEX_MOVES[0] += 1
+        object.__setattr__(self, name, value)
 
     @property
     def label(self):
@@ -478,7 +492,16 @@ class View:
         return out
 
     def at(self, hexname, kinds=("unit", "hq")):
-        return [p for p in self.pieces if p.hex == hexname and p.kind in kinds]
+        # the pieces in each hex, in piece-list order, rebuilt only when a piece has moved
+        # (any piece's hex changed) or the piece list has grown since the last call
+        key = (_HEX_MOVES[0], len(self.pieces))
+        idx = self.__dict__.get("_at_index")
+        if idx is None or idx[0] != key:
+            by_hex = {}
+            for p in self.pieces:
+                by_hex.setdefault(p.hex, []).append(p)
+            idx = self._at_index = (key, by_hex)
+        return [p for p in idx[1].get(hexname, ()) if p.kind in kinds]
 
     def occupant_side(self, hexname):
         s = {p.side for p in self.at(hexname)}
@@ -566,21 +589,22 @@ class View:
         frontier = [(0, unit.hex)]
         soviet = unit.side == "Soviet"
         col = 0 if mech else 1
-        edge = hm.edge
+        edges, no_edge = hm._edge, hm.NO_EDGE
+        nbs, open_land, tec_mp = hm._nb, hm.open_land, hm.tec_mp
         while frontier:
             spent, h = heapq.heappop(frontier)
             if spent > best.get(h, 1e9):
                 continue
-            for n in hm.neighbours(h):
-                if n in enemy or hm.is_water(n) or not hm.in_play(n):
+            for n in nbs[h]:
+                if n in enemy or n not in open_land:
                     continue
-                river, road, rail, start_line = edge(h, n)
+                river, road, rail, start_line = edges.get((h, n), no_edge)
                 if soviet and start_line:
                     continue
-                t = TEC.get(hm.terrain_of(n), TEC["plains"])
-                if t["mp"] is None:
+                mpc = tec_mp[n]
+                if mpc is None:
                     continue
-                cost = 1 if road else t["mp"][col]
+                cost = 1 if road else mpc[col]
                 bridged = road or rail
                 if river == "minor" and not bridged:
                     cost += MINOR_RIVER_MP

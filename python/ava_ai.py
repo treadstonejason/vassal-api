@@ -124,15 +124,14 @@ def _nb(hm):
 
 def dist_field(hm, sources):
     """Hex distance from a set of source hexes across passable terrain."""
-    nb = _nb(hm)
-    water = hm._water
+    land_nb = hm.land_nb                 # neighbours that are not lake or sea
     dist = {s: 0 for s in sources if s in hm.pos}
     q = deque(dist)
     while q:
         h = q.popleft()
         d = dist[h] + 1
-        for n in nb[h]:
-            if n in dist or water.get(n):
+        for n in land_nb[h]:
+            if n in dist:
                 continue
             dist[n] = d
             q.append(n)
@@ -355,10 +354,21 @@ class Policy:
         punch = f.get("punch") or {}
         engaged = f.get("engaged") or set()
         cover = abandon = 0.0
+        # per unit hex: how many units, and whether another HQ has it in range - both come from
+        # f alone (its unit and HQ lists never change once built), so the same for every hex
+        # this HQ considers: worked out once per HQ and set of fields
+        memo = f.setdefault("_hq_memo", {})
+        if unit.id not in memo:
+            count = {}
+            for h in f.get("friends") or []:
+                count[h] = count.get(h, 0) + 1
+            memo[unit.id] = (count, {h: any(hm.distance(o, h) <= rng for o in others)
+                                     for h in count})
+        count, covered = memo[unit.id]
         for h in set(f.get("friends") or []):
-            n = f["friends"].count(h)
+            n = count[h]
             val = n + punch.get(h, 0) / 3.0
-            covered_by_other = any(hm.distance(o, h) <= rng for o in others)
+            covered_by_other = covered[h]
             if hm.distance(h, hexname) <= rng:
                 cover += val * (0.4 if covered_by_other else 1.0) * (1.5 if h in engaged else 1.0)
             elif unit.hex and hm.distance(h, unit.hex) <= rng and not covered_by_other:

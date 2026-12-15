@@ -12,6 +12,7 @@ Each game is played twice on the same seed: against the ordinary Soviet and the 
     python bench_raid.py --games 24            # trained weights when they match the code
     python bench_raid.py --games 24 --handset  # both sides on the hand-set weights
     python bench_raid.py --search              # the Axis with the look-ahead (slow)
+    python bench_raid.py --axis-file new.json --soviet-file old.json   # each side from its own file
 """
 import argparse
 import os
@@ -158,24 +159,28 @@ def exposure(game):
     return max([n for h, n in spots.items() if h in reach] or [0])
 
 
-def file_weights(side):
-    """The weights in weights_trained.json whatever code they were made for, on top of the
-    hand-set ones (a weight the file lacks keeps its hand-set value)."""
+def file_weights(side, path=None):
+    """The weights in weights_trained.json (or another weights file) whatever code they were
+    made for, on top of the hand-set ones (a weight the file lacks keeps its hand-set value)."""
     import json
     from ava_ai import WEIGHTS_FILE
     w = dict(DEFAULT_WEIGHTS)
-    with open(WEIGHTS_FILE, encoding="utf-8") as f:
+    with open(path or WEIGHTS_FILE, encoding="utf-8") as f:
         w.update({k: v for k, v in json.load(f).get(side, {}).items() if k in w})
     return w
 
 
 def play_one(job):
-    seed, raid, handset, search, overrides = job
+    seed, raid, handset, search, overrides, axis_file, soviet_file = job
     if handset == "file":
         aw, sw = file_weights("Axis"), file_weights("Soviet")
     else:
         aw = DEFAULT_WEIGHTS if handset else side_weights("Axis")
         sw = DEFAULT_WEIGHTS if handset else side_weights("Soviet")
+    if axis_file:
+        aw = file_weights("Axis", axis_file)
+    if soviet_file:
+        sw = file_weights("Soviet", soviet_file)
     aw, sw = dict(aw, **overrides), dict(sw, **overrides)
     if search:
         from ava_search import SearchPolicy
@@ -198,6 +203,10 @@ def main():
     ap.add_argument("--handset", action="store_true", help="both sides on the hand-set weights")
     ap.add_argument("--file", action="store_true",
                     help="the weights in weights_trained.json even if made for other code")
+    ap.add_argument("--axis-file", metavar="PATH",
+                    help="the Axis plays with the Axis weights in this weights file (any code)")
+    ap.add_argument("--soviet-file", metavar="PATH",
+                    help="the Soviet plays with the Soviet weights in this weights file (any code)")
     ap.add_argument("--search", action="store_true", help="the Axis uses the look-ahead (slow)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--only", choices=("ordinary", "cutter"),
@@ -208,11 +217,15 @@ def main():
     import ava_ai
     mode = "file" if a.file else a.handset
     overrides = {k: float(v) for k, v in (s.split("=", 1) for s in a.set)}
+    axis_file = os.path.abspath(a.axis_file) if a.axis_file else None
+    soviet_file = os.path.abspath(a.soviet_file) if a.soviet_file else None
     print(f"weights: {'weights_trained.json as it is' if a.file else 'hand-set' if a.handset else ava_ai.trained_status()}"
+          f"{', Axis from ' + axis_file if axis_file else ''}{', Soviet from ' + soviet_file if soviet_file else ''}"
           f"{', Axis look-ahead' if a.search else ''}{', ' + str(overrides) if overrides else ''}; "
           f"{a.games} seeds x (ordinary Soviet, supply-cutter)", flush=True)
     sides = {"ordinary": (False,), "cutter": (True,)}.get(a.only, (False, True))
-    jobs = [(a.seed + i, raid, mode, a.search, overrides) for i in range(a.games) for raid in sides]
+    jobs = [(a.seed + i, raid, mode, a.search, overrides, axis_file, soviet_file)
+            for i in range(a.games) for raid in sides]
     t0 = time.time()
     with Pool(a.workers) as pool:
         res = pool.map(play_one, jobs)

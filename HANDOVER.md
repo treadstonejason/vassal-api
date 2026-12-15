@@ -2,7 +2,7 @@
 
 Written for the next Claude session working on this project (in the cloud on this repo, or in
 the desktop app on the user's PC in the `ava ai` folder), and for the user. Last updated
-2026-12-14, branch `claude/nifty-clarke-uhhkt8`.
+2026-12-15, branch `claude/nifty-clarke-uhhkt8`.
 
 ## 0. Keep this file current
 
@@ -59,6 +59,49 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   (40-58), up from 44.5 without it: 3602 counts for 16.3 as well as for the city. The weights
   were restamped again (same values - the retrain made both sides weaker in cross-play, so
   they stay). Benchmarks in the entries below were measured without 3602.
+
+* **Retrain tried and rejected; weights and VP model unchanged** (2026-12-15, desktop
+  session, code 213fa57 - the map without 3602 as a supply source). Tests first: 126 / 46 /
+  `audit_game.py` 8 games clean. `train.py --minutes 100 --resume` started from the interim
+  weights: 34 generations; held-out 40 games vs hand-set: Axis +1.8 VP, Soviet -0.6 VP. But
+  against the interim weights both new sides were **weaker**, so `weights_trained.json` keeps
+  the interim values:
+  - Paired playoff, 200 seeds, no look-ahead (`compare_weights.py`): new Axis minus old Axis
+    -0.7 VP (+/- 0.6) vs the old Soviet, -0.7 vs the new Soviet, -1.1 vs the hand-set Soviet
+    (wins vs the old Soviet 78 -> 65 of 200). The new Soviet gives the Axis +1.4 VP (+/- 0.6)
+    vs the old Axis, +1.4 vs the new Axis, +1.1 vs the hand-set Axis.
+  - Supply line, `bench_raid.py --games 96`, each side from its own file (`--axis-file`,
+    `--soviet-file`; old = interim). Losses = Axis units lost to supply cuts per game;
+    exposure = most Axis units one Soviet move could cut off (turns 4-9):
+
+    | Axis vs Soviet | vs ordinary Soviet: VP, wins, losses | vs supply-cutter: VP, wins, losses, exposure |
+    |---|---|---|
+    | old vs old | 49.5, 42/96, 1.61 (repeat: 49.3, 49, 1.51) | 51.0, 51/96, 5.80, 4.4 (repeat: 50.8, 48, 4.14, 4.5) |
+    | **new** vs old | 47.1, 29/96, 7.62 | 50.3, 42/96, 14.82, 7.3 |
+    | old vs **new** | 50.0, 42/96, 1.30 | 53.1, 67/96, 2.11, 4.9 |
+    | new vs new | 49.4, 27/96, 4.28 | 50.5, 39/96, 11.95, 7.9 |
+    | new vs new, Axis `rail_guard` 1.0 | 48.0, 29/96, 4.03 | 50.4, 36/96, 13.80, 6.1 |
+
+    The new Axis loses 2.5-5 times as many units to supply cuts against the same Soviet and
+    scores fewer VP; the new Soviet does worse for the Soviet against the same Axis (and cuts
+    less as the supply-cutter, 1.3 tries a game vs 1.8). Putting the Axis `rail_guard` back
+    to 1.0 (training took it to 0.17) does not fix it: other weights drifted too. The old-vs-old
+    numbers differ from the 49.1 / 51.6 VP in the supply-line entry below because the
+    optimised setup came in after that measurement.
+  - Why: from already-tuned weights, 8-game trials are mostly noise (a candidate that is no
+    better still passes the fresh-games check about half the time), so accepted mutations
+    drift; and the Soviet in training seldom cuts the railroad (`raid` 0.15), so guarding it
+    looks like wasted moves there.
+  - VP model: refitted on 400 games (interim weights) and checked against the old model on
+    120 fresh games: average prediction error 5.37 VP (refit) vs 5.34 (old); the old one is
+    slightly better in turns 1-7, the turns the look-ahead uses it for (from turn 8 its trials
+    play to the real end). The old `value_model.json` stays. `bench_search.py` was not
+    re-run: stopped once the decision no longer depended on it.
+  - **Repeatability:** the same pairing run twice gave different numbers (the "repeat"
+    values above) - Python's string hashing differs per process and changes a game now and
+    then (seed 9001: 54 vs 53 VP). With `PYTHONHASHSEED=0` (worker processes inherit it)
+    `bench_raid.py` repeats exactly.
+  - New: `compare_weights.py` (the paired playoff), `bench_raid.py --axis-file / --soviet-file`.
 
 * **Map data rechecked by hand** (2026-12-15; the user rechecked `leningrad_terrain.csv` and
   `leningrad_hexsides.csv` against the printed map). Play area 1,408 -> 1,148 hexes (mostly
@@ -184,7 +227,12 @@ python audit_game.py --games 8   # plays games, checks every action against the 
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
 python train.py --minutes 100       # retrain the weights (writes weights_trained.json)
 python ava_value.py --games 400     # refit the VP model (after retraining)
+python compare_weights.py OLD.json NEW.json --games 200   # retrained weights vs the ones in use, per side
+python bench_raid.py --games 96 --axis-file A.json --soviet-file B.json   # supply line, each side from its own file
 ```
+
+Run benchmarks with `PYTHONHASHSEED=0` (e.g. `$env:PYTHONHASHSEED=0` in PowerShell first):
+otherwise the same command gives slightly different numbers each run.
 
 Rebuild the module after any Java change (needs VASSAL's `lib/Vengine.jar`):
 
@@ -252,14 +300,23 @@ lists every toolbar button without clicking one.
 
 ## 7. Open items, most useful first
 
-1. **Retrain** the weights under the fixed rules (`train.py --minutes 100`), then refit the
-   VP model (`ava_value.py --games 400`) and re-run `bench_search.py` and `bench_raid.py`.
-   The current weights are INTERIM: trained before the rules audit, plus the new supply-line
-   weights (`rail_guard`, `loc_cut`, `raid`) at their hand-set values, restamped for the
-   current code (see `restamped` in `weights_trained.json`). The retrain also tunes the new
-   weights and trains on the optimised setup. Run it after every pending rules fix has been
-   pushed: any change to the engine, simulator, policy or `data/*.csv` makes the new weights
-   stale again.
+1. **A retrain that actually helps.** The 100-minute run on 2026-12-15 made both sides
+   weaker (section 3), so the weights in use are still INTERIM: trained before the rules
+   audit, plus `rail_guard`, `loc_cut`, `raid` at their hand-set values, restamped for the
+   current code (`restamped` in `weights_trained.json`). The VP model is from the old map but
+   predicts current games as well as a refit did. Next time:
+   - the Axis must meet supply raids in training, or `rail_guard` is tuned away: score it
+     partly against the supply-cutter (`bench_raid.SupplyCutterPolicy`) or a Soviet with a
+     higher `raid` (a `train.py` change; `train.py` is outside the fingerprint);
+   - less noise when starting from tuned weights: more games per trial (`--games 24`),
+     smaller steps (`--sigma 0.1`), `PYTHONHASHSEED=0`, and a longer run if needed;
+   - keep a side only if `compare_weights.py` (200 seeds) and `bench_raid.py --axis-file /
+     --soviet-file` (96 seeds, both opponents) show it at least as good against fixed
+     opponents, with no rise in supply losses;
+   - then refit the VP model, keep it only if it predicts fresh games better, and re-run
+     `bench_search.py` (last measured on the old rules: Axis +4.7, Soviet -2.7 VP);
+   - run it after every pending rules fix: any change to the engine, simulator, policy or
+     `data/*.csv` makes trained weights stale again.
 2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
    opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
 3. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The

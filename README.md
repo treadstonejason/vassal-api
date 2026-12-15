@@ -226,11 +226,14 @@ each hex's terrain read from the art at its centre (woods spilling over a hexsid
 every land hex then checked by eye, and rivers, roads, railroads, the start line and the
 scenario border traced from their line colours onto hexsides.
 
-- 1,408 hexes are in the Leningrad play area (north of the thick black border).
-- 12 hexes are genuinely borderline (e.g. half woods, half plains); they are marked
-  `borderline` in `notes` and with a pink ring in the map viewer - decide those yourself.
-- Rivers, roads and railroads were traced automatically and spot-checked, not checked one by one:
-  open the map viewer (link in the chat) or `data/leningrad_map_check.jpg` to confirm.
+- Rechecked by hand against the printed map (2026-12-15): terrain, the play area, rivers,
+  roads, railroads, the start line, the scenario border and the supply sources. 1,148 hexes
+  are in the Leningrad play area (inside the thick black border); Axis supply sources 0129,
+  0130, 0133; Soviet supply sources 4401, 5504, 5509, 5513, 5518. The `border` column of
+  `leningrad_hexsides.csv` marks the thick black border's hexsides (for reference - the rules
+  use `in_play` in `leningrad_terrain.csv`).
+- `data/leningrad_map_check.jpg` is a picture of the first, automatic trace - before the
+  recheck - so it no longer matches the data.
 - Unit strengths are printed on the counters, not stored in the module, so
   `data/leningrad_units.csv` has them read off the counter art (rule 2.2: mechanized
   counters print attack-defence-movement; foot and HQ counters print one combat strength,

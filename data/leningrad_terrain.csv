@@ -1,1996 +1,1996 @@
-hex,x,y,terrain,city,supply,in_play,checked,notes
-0001,36,65,,,,,,outside the Leningrad scenario play area or off the printed map
-0002,36,143,,,,,,outside the Leningrad scenario play area or off the printed map
-0003,36,221,,,,,,outside the Leningrad scenario play area or off the printed map
-0004,36,299,,,,,,outside the Leningrad scenario play area or off the printed map
-0005,36,377,,,,,,outside the Leningrad scenario play area or off the printed map
-0006,36,455,,,,,,outside the Leningrad scenario play area or off the printed map
-0007,36,533,,,,,,outside the Leningrad scenario play area or off the printed map
-0008,36,611,,,,,,outside the Leningrad scenario play area or off the printed map
-0009,36,689,,,,,,outside the Leningrad scenario play area or off the printed map
-0010,36,767,,,,,,outside the Leningrad scenario play area or off the printed map
-0011,36,845,,,,,,outside the Leningrad scenario play area or off the printed map
-0012,36,923,,,,,,outside the Leningrad scenario play area or off the printed map
-0013,36,1001,,,,,,outside the Leningrad scenario play area or off the printed map
-0014,36,1079,,,,,,outside the Leningrad scenario play area or off the printed map
-0015,36,1157,,,,,,outside the Leningrad scenario play area or off the printed map
-0016,36,1235,,,,,,outside the Leningrad scenario play area or off the printed map
-0017,36,1313,,,,,,outside the Leningrad scenario play area or off the printed map
-0018,36,1391,,,,,,outside the Leningrad scenario play area or off the printed map
-0019,36,1469,,,,,,outside the Leningrad scenario play area or off the printed map
-0020,36,1547,,,,,,outside the Leningrad scenario play area or off the printed map
-0021,36,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-0022,36,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-0023,36,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-0024,36,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-0025,36,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-0026,36,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-0027,36,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-0028,36,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-0029,36,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-0030,36,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-0031,36,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-0032,36,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-0033,36,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-0034,36,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-0035,36,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-0100,104,26,,,,,,outside the Leningrad scenario play area or off the printed map
-0101,104,104,sea,,,Y,Y,
-0102,104,182,sea,,,Y,Y,
-0103,104,260,sea,,,Y,Y,
-0104,104,338,sea,,,Y,Y,
-0105,104,416,sea,,,Y,Y,
-0106,104,494,sea,,,Y,Y,
-0107,104,572,sea,,,Y,Y,
-0108,104,650,sea,,,Y,Y,
-0109,104,728,sea,,,Y,Y,
-0110,104,806,sea,,,Y,Y,
-0111,104,884,sea,,,Y,Y,
-0112,104,962,sea,,,Y,Y,
-0113,104,1040,sea,,,Y,Y,
-0114,104,1118,sea,,,Y,Y,
-0115,104,1196,sea,,,Y,Y,
-0116,104,1274,sea,,,Y,Y,
-0117,104,1352,sea,,,Y,Y,
-0118,104,1430,sea,,,Y,Y,
-0119,104,1508,sea,,,Y,Y,
-0120,104,1586,sea,,,Y,Y,
-0121,104,1664,sea,,,Y,Y,
-0122,104,1742,sea,,,Y,Y,
-0123,104,1820,sea,,,Y,Y,
-0124,104,1898,sea,,,Y,Y,
-0125,104,1976,sea,,,Y,Y,
-0126,104,2054,plains,,,Y,Y,"coastal hex, about 12% land"
-0127,104,2132,lake,,,Y,Y,
-0128,104,2210,lake,,,Y,Y,
-0129,104,2288,plains,,axis,Y,Y,
-0130,104,2366,major_city,,axis,Y,Y,Konigsberg (major city)
-0131,104,2444,plains,,,Y,Y,
-0132,104,2522,plains,,,Y,Y,
-0133,104,2600,plains,,axis,Y,Y,
-0134,104,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-0201,173,65,sea,,,Y,Y,
-0202,173,143,sea,,,Y,Y,
-0203,173,221,sea,,,Y,Y,
-0204,173,299,,,,,,outside the Leningrad scenario play area or off the printed map
-0205,173,377,,,,,,outside the Leningrad scenario play area or off the printed map
-0206,173,455,,,,,,outside the Leningrad scenario play area or off the printed map
-0207,173,533,sea,,,Y,Y,
-0208,173,611,sea,,,Y,Y,
-0209,173,689,sea,,,Y,Y,
-0210,173,767,sea,,,Y,Y,
-0211,173,845,sea,,,Y,Y,
-0212,173,923,sea,,,Y,Y,
-0213,173,1001,sea,,,Y,Y,
-0214,173,1079,sea,,,Y,Y,
-0215,173,1157,sea,,,Y,Y,
-0216,173,1235,sea,,,Y,Y,
-0217,173,1313,sea,,,Y,Y,
-0218,173,1391,sea,,,Y,Y,
-0219,173,1469,sea,,,Y,Y,
-0220,173,1547,sea,,,Y,Y,
-0221,173,1625,sea,,,Y,Y,
-0222,173,1703,sea,,,Y,Y,
-0223,173,1781,sea,,,Y,Y,
-0224,173,1859,sea,,,Y,Y,
-0225,173,1937,plains,Y,,Y,Y,
-0226,173,2015,plains,,,Y,Y,
-0227,173,2093,heavy_woods,,,Y,Y,
-0228,173,2171,light_woods,,,Y,Y,
-0229,173,2249,light_woods,,,Y,Y,set by hand in the map editor
-0230,173,2327,light_woods,,,Y,Y,
-0231,173,2405,plains,Y,,Y,Y,
-0232,173,2483,light_woods,,,Y,Y,
-0233,173,2561,plains,,,Y,Y,
-0234,173,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-0235,173,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-0300,241,26,,,,,,outside the Leningrad scenario play area or off the printed map
-0301,241,104,sea,,,Y,Y,
-0302,241,182,sea,,,Y,Y,
-0303,241,260,sea,,,Y,Y,
-0304,241,338,,,,,,outside the Leningrad scenario play area or off the printed map
-0305,241,416,,,,,,outside the Leningrad scenario play area or off the printed map
-0306,241,494,,,,,,outside the Leningrad scenario play area or off the printed map
-0307,241,572,sea,,,Y,Y,
-0308,241,650,sea,,,Y,Y,
-0309,241,728,sea,,,Y,Y,
-0310,241,806,sea,,,Y,Y,
-0311,241,884,sea,,,Y,Y,
-0312,241,962,sea,,,Y,Y,
-0313,241,1040,sea,,,Y,Y,
-0314,241,1118,sea,,,Y,Y,
-0315,241,1196,sea,,,Y,Y,
-0316,241,1274,sea,,,Y,Y,
-0317,241,1352,plains,,,Y,Y,"coastal hex, about 21% land"
-0318,241,1430,light_woods,,,Y,Y,
-0319,241,1508,light_woods,Y,,Y,Y,
-0320,241,1586,light_woods,,,Y,Y,
-0321,241,1664,heavy_woods,,,Y,Y,
-0322,241,1742,plains,,,Y,Y,
-0323,241,1820,plains,,,Y,Y,
-0324,241,1898,light_woods,,,Y,Y,
-0325,241,1976,light_woods,,,Y,Y,
-0326,241,2054,plains,,,Y,Y,
-0327,241,2132,plains,,,Y,Y,
-0328,241,2210,plains,,,Y,Y,
-0329,241,2288,light_woods,,,Y,Y,
-0330,241,2366,plains,,,Y,Y,
-0331,241,2444,plains,,,Y,Y,
-0332,241,2522,light_woods,,,Y,Y,
-0333,241,2600,plains,,,Y,Y,
-0334,241,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-0401,310,65,sea,,,Y,Y,
-0402,310,143,sea,,,Y,Y,
-0403,310,221,sea,,,Y,Y,
-0404,310,299,,,,,,outside the Leningrad scenario play area or off the printed map
-0405,310,377,,,,,,outside the Leningrad scenario play area or off the printed map
-0406,310,455,,,,,,outside the Leningrad scenario play area or off the printed map
-0407,310,533,sea,,,Y,Y,
-0408,310,611,sea,,,Y,Y,
-0409,310,689,sea,,,Y,Y,
-0410,310,767,sea,,,Y,Y,
-0411,310,845,sea,,,Y,Y,
-0412,310,923,sea,,,Y,Y,
-0413,310,1001,sea,,,Y,Y,
-0414,310,1079,sea,,,Y,Y,
-0415,310,1157,sea,,,Y,Y,
-0416,310,1235,sea,,,Y,Y,
-0417,310,1313,sea,,,Y,Y,
-0418,310,1391,light_woods,,,Y,Y,
-0419,310,1469,light_woods,,,Y,Y,
-0420,310,1547,light_woods,,,Y,Y,
-0421,310,1625,light_woods,,,Y,Y,
-0422,310,1703,plains,,,Y,Y,
-0423,310,1781,plains,,,Y,Y,
-0424,310,1859,plains,,,Y,Y,
-0425,310,1937,light_woods,,,Y,Y,
-0426,310,2015,light_woods,,,Y,Y,
-0427,310,2093,plains,,,Y,Y,
-0428,310,2171,plains,,,Y,Y,
-0429,310,2249,plains,Y,,Y,Y,
-0430,310,2327,plains,,,Y,Y,
-0431,310,2405,plains,,,Y,Y,
-0432,310,2483,plains,,,Y,Y,
-0433,310,2561,plains,,,Y,Y,
-0434,310,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-0435,310,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-0500,379,26,,,,,,outside the Leningrad scenario play area or off the printed map
-0501,379,104,sea,,,Y,Y,
-0502,379,182,sea,,,Y,Y,
-0503,379,260,sea,,,Y,Y,
-0504,379,338,,,,,,outside the Leningrad scenario play area or off the printed map
-0505,379,416,,,,,,outside the Leningrad scenario play area or off the printed map
-0506,379,494,,,,,,outside the Leningrad scenario play area or off the printed map
-0507,379,572,marsh,,,Y,Y,"coastal hex, about 11% land"
-0508,379,650,sea,,,Y,Y,
-0509,379,728,sea,,,Y,Y,
-0510,379,806,sea,,,Y,Y,
-0511,379,884,sea,,,Y,Y,
-0512,379,962,sea,,,Y,Y,
-0513,379,1040,sea,,,Y,Y,
-0514,379,1118,sea,,,Y,Y,
-0515,379,1196,plains,Y,,Y,Y,
-0516,379,1274,plains,,,Y,Y,
-0517,379,1352,light_woods,,,Y,Y,
-0518,379,1430,light_woods,,,Y,Y,
-0519,379,1508,light_woods,,,Y,Y,
-0520,379,1586,plains,,,Y,Y,
-0521,379,1664,plains,,,Y,Y,
-0522,379,1742,plains,,,Y,Y,
-0523,379,1820,plains,,,Y,Y,
-0524,379,1898,heavy_woods,,,Y,Y,
-0525,379,1976,light_woods,,,Y,Y,
-0526,379,2054,plains,,,Y,Y,
-0527,379,2132,plains,,,Y,Y,
-0528,379,2210,plains,,,Y,Y,
-0529,379,2288,plains,,,Y,Y,
-0530,379,2366,plains,,,Y,Y,
-0531,379,2444,light_woods,,,Y,Y,
-0532,379,2522,plains,,,Y,Y,
-0533,379,2600,plains,,,Y,Y,
-0534,379,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-0601,447,65,sea,,,Y,Y,
-0602,447,143,sea,,,Y,Y,
-0603,447,221,sea,,,Y,Y,
-0604,447,299,,,,,,outside the Leningrad scenario play area or off the printed map
-0605,447,377,,,,,,outside the Leningrad scenario play area or off the printed map
-0606,447,455,,,,,,outside the Leningrad scenario play area or off the printed map
-0607,447,533,sea,,,Y,Y,
-0608,447,611,sea,,,Y,Y,
-0609,447,689,sea,,,Y,Y,
-0610,447,767,sea,,,Y,Y,
-0611,447,845,sea,,,Y,Y,
-0612,447,923,sea,,,Y,Y,
-0613,447,1001,sea,,,Y,Y,
-0614,447,1079,plains,,,Y,Y,
-0615,447,1157,marsh,,,Y,Y,
-0616,447,1235,light_woods,,,Y,Y,
-0617,447,1313,light_woods,,,Y,Y,
-0618,447,1391,light_woods,,,Y,Y,
-0619,447,1469,light_woods,,,Y,Y,
-0620,447,1547,light_woods,,,Y,Y,
-0621,447,1625,plains,,,Y,Y,
-0622,447,1703,plains,,,Y,Y,
-0623,447,1781,plains,,,Y,Y,
-0624,447,1859,heavy_woods,,,Y,Y,
-0625,447,1937,light_woods,,,Y,Y,
-0626,447,2015,plains,,,Y,Y,
-0627,447,2093,plains,,,Y,Y,
-0628,447,2171,plains,,,Y,Y,
-0629,447,2249,light_woods,,,Y,Y,
-0630,447,2327,light_woods,,,Y,Y,
-0631,447,2405,plains,,,Y,Y,
-0632,447,2483,plains,,,Y,Y,
-0633,447,2561,light_woods,,,Y,Y,
-0634,447,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-0635,447,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-0700,516,26,,,,,,outside the Leningrad scenario play area or off the printed map
-0701,516,104,sea,,,Y,Y,
-0702,516,182,sea,,,Y,Y,
-0703,516,260,sea,,,Y,Y,
-0704,516,338,,,,,,outside the Leningrad scenario play area or off the printed map
-0705,516,416,,,,,,outside the Leningrad scenario play area or off the printed map
-0706,516,494,,,,,,outside the Leningrad scenario play area or off the printed map
-0707,516,572,sea,,,Y,Y,
-0708,516,650,sea,,,Y,Y,
-0709,516,728,plains,,,Y,Y,"coastal hex, about 56% land"
-0710,516,806,plains,,,Y,Y,"coastal hex, about 36% land"
-0711,516,884,sea,,,Y,Y,
-0712,516,962,sea,,,Y,Y,
-0713,516,1040,sea,,,Y,Y,
-0714,516,1118,marsh,,,Y,Y,
-0715,516,1196,marsh,,,Y,Y,
-0716,516,1274,light_woods,,,Y,Y,
-0717,516,1352,heavy_woods,,,Y,Y,
-0718,516,1430,light_woods,,,Y,Y,
-0719,516,1508,light_woods,,,Y,Y,
-0720,516,1586,plains,,,Y,Y,
-0721,516,1664,plains,,,Y,Y,
-0722,516,1742,plains,,,Y,Y,
-0723,516,1820,plains,,,Y,Y,
-0724,516,1898,plains,Y,,Y,Y,
-0725,516,1976,plains,,,Y,Y,
-0726,516,2054,plains,,,Y,Y,
-0727,516,2132,plains,,,Y,Y,
-0728,516,2210,light_woods,,,Y,Y,
-0729,516,2288,light_woods,,,Y,Y,
-0730,516,2366,plains,,,Y,Y,
-0731,516,2444,plains,,,Y,Y,
-0732,516,2522,plains,,,Y,Y,
-0733,516,2600,plains,,,Y,Y,
-0734,516,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-0801,584,65,sea,,,Y,Y,
-0802,584,143,sea,,,Y,Y,
-0803,584,221,sea,,,Y,Y,
-0804,584,299,sea,,,Y,Y,
-0805,584,377,sea,,,Y,Y,
-0806,584,455,sea,,,Y,Y,
-0807,584,533,sea,,,Y,Y,
-0808,584,611,sea,,,Y,Y,
-0809,584,689,plains,,,Y,Y,
-0810,584,767,plains,,,Y,Y,
-0811,584,845,plains,,,Y,Y,
-0812,584,923,sea,,,Y,Y,
-0813,584,1001,sea,,,Y,Y,
-0814,584,1079,heavy_woods,,,Y,Y,
-0815,584,1157,plains,,,Y,Y,
-0816,584,1235,plains,,,Y,Y,
-0817,584,1313,light_woods,,,Y,Y,
-0818,584,1391,heavy_woods,,,Y,Y,
-0819,584,1469,light_woods,,,Y,Y,
-0820,584,1547,plains,,,Y,Y,
-0821,584,1625,plains,,,Y,Y,
-0822,584,1703,plains,,,Y,Y,
-0823,584,1781,heavy_woods,,,Y,Y,
-0824,584,1859,light_woods,,,Y,Y,
-0825,584,1937,plains,,,Y,Y,
-0826,584,2015,plains,,,Y,Y,
-0827,584,2093,plains,,,Y,Y,
-0828,584,2171,plains,,,Y,Y,
-0829,584,2249,light_woods,,,Y,Y,
-0830,584,2327,plains,,,Y,Y,
-0831,584,2405,plains,,,Y,Y,
-0832,584,2483,plains,,,Y,Y,
-0833,584,2561,plains,,,Y,Y,
-0834,584,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-0835,584,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-0900,653,26,,,,,,outside the Leningrad scenario play area or off the printed map
-0901,653,104,sea,,,Y,Y,
-0902,653,182,sea,,,Y,Y,
-0903,653,260,sea,,,Y,Y,
-0904,653,338,sea,,,Y,Y,
-0905,653,416,sea,,,Y,Y,
-0906,653,494,plains,,,Y,Y,"coastal hex, about 35% land"
-0907,653,572,plains,,,Y,Y,"coastal hex, about 28% land"
-0908,653,650,plains,,,Y,Y,"coastal hex, about 42% land"
-0909,653,728,plains,,,Y,Y,
-0910,653,806,plains,,,Y,Y,
-0911,653,884,sea,,,Y,Y,
-0912,653,962,sea,,,Y,Y,
-0913,653,1040,sea,,,Y,Y,
-0914,653,1118,heavy_woods,,,Y,Y,set by hand in the map editor
-0915,653,1196,marsh,,,Y,Y,
-0916,653,1274,plains,,,Y,Y,
-0917,653,1352,plains,,,Y,Y,
-0918,653,1430,plains,,,Y,Y,
-0919,653,1508,plains,,,Y,Y,
-0920,653,1586,plains,Y,,Y,Y,
-0921,653,1664,light_woods,,,Y,Y,
-0922,653,1742,plains,Y,,Y,Y,
-0923,653,1820,heavy_woods,,,Y,Y,
-0924,653,1898,plains,,,Y,Y,
-0925,653,1976,heavy_woods,,,Y,Y,
-0926,653,2054,plains,,,Y,Y,
-0927,653,2132,plains,,,Y,Y,
-0928,653,2210,plains,,,Y,Y,
-0929,653,2288,plains,,,Y,Y,
-0930,653,2366,plains,,,Y,Y,
-0931,653,2444,plains,,,Y,Y,
-0932,653,2522,plains,,,Y,Y,
-0933,653,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-0934,653,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-1001,722,65,sea,,,Y,Y,
-1002,722,143,sea,,,Y,Y,
-1003,722,221,sea,,,Y,Y,
-1004,722,299,sea,,,Y,Y,
-1005,722,377,sea,,,Y,Y,
-1006,722,455,plains,,,Y,Y,
-1007,722,533,plains,,,Y,Y,
-1008,722,611,plains,,,Y,Y,"coastal hex, about 23% land"
-1009,722,689,plains,,,Y,Y,
-1010,722,767,plains,,,Y,Y,
-1011,722,845,plains,,,Y,Y,"coastal hex, about 24% land"
-1012,722,923,sea,,,Y,Y,
-1013,722,1001,sea,,,Y,Y,
-1014,722,1079,sea,,,Y,Y,
-1015,722,1157,sea,,,Y,Y,
-1016,722,1235,light_woods,,,Y,Y,"coastal hex, about 42% land"
-1017,722,1313,light_woods,,,Y,Y,
-1018,722,1391,plains,,,Y,Y,
-1019,722,1469,plains,,,Y,Y,
-1020,722,1547,plains,,,Y,Y,
-1021,722,1625,light_woods,,,Y,Y,
-1022,722,1703,heavy_woods,,,Y,Y,
-1023,722,1781,plains,,,Y,Y,
-1024,722,1859,light_woods,,,Y,Y,
-1025,722,1937,plains,Y,,Y,Y,
-1026,722,2015,plains,,,Y,Y,
-1027,722,2093,light_woods,,,Y,Y,
-1028,722,2171,plains,,,Y,Y,
-1029,722,2249,plains,,,Y,Y,
-1030,722,2327,light_woods,,,Y,Y,
-1031,722,2405,light_woods,,,Y,Y,
-1032,722,2483,light_woods,,,Y,Y,
-1033,722,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-1034,722,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-1035,722,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-1100,790,26,,,,,,outside the Leningrad scenario play area or off the printed map
-1101,790,104,sea,,,Y,Y,
-1102,790,182,sea,,,Y,Y,
-1103,790,260,sea,,,Y,Y,
-1104,790,338,sea,,,Y,Y,
-1105,790,416,sea,,,Y,Y,
-1106,790,494,plains,,,Y,Y,
-1107,790,572,plains,,,Y,Y,"coastal hex, about 32% land"
-1108,790,650,plains,,,Y,Y,"coastal hex, about 48% land"
-1109,790,728,plains,,,Y,Y,
-1110,790,806,sea,,,Y,Y,
-1111,790,884,sea,,,Y,Y,
-1112,790,962,sea,,,Y,Y,
-1113,790,1040,sea,,,Y,Y,
-1114,790,1118,sea,,,Y,Y,
-1115,790,1196,sea,,,Y,Y,
-1116,790,1274,sea,,,Y,Y,
-1117,790,1352,sea,,,Y,Y,
-1118,790,1430,heavy_woods,,,Y,Y,"borderline: coast: heavy woods S/E, plains centre-W"
-1119,790,1508,heavy_woods,,,Y,Y,
-1120,790,1586,heavy_woods,,,Y,Y,
-1121,790,1664,light_woods,,,Y,Y,
-1122,790,1742,plains,,,Y,Y,
-1123,790,1820,plains,,,Y,Y,
-1124,790,1898,plains,,,Y,Y,
-1125,790,1976,plains,,,Y,Y,
-1126,790,2054,plains,,,Y,Y,
-1127,790,2132,plains,,,Y,Y,
-1128,790,2210,plains,,,Y,Y,
-1129,790,2288,light_woods,,,Y,Y,
-1130,790,2366,light_woods,,,Y,Y,
-1131,790,2444,plains,,,Y,Y,
-1132,790,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-1133,790,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-1134,790,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-1201,859,65,plains,,,Y,Y,
-1202,859,143,plains,,,Y,Y,"coastal hex, about 26% land"
-1203,859,221,sea,,,Y,Y,
-1204,859,299,sea,,,Y,Y,
-1205,859,377,sea,,,Y,Y,
-1206,859,455,sea,,,Y,Y,
-1207,859,533,sea,,,Y,Y,
-1208,859,611,sea,,,Y,Y,
-1209,859,689,plains,,,Y,Y,
-1210,859,767,sea,,,Y,Y,
-1211,859,845,sea,,,Y,Y,
-1212,859,923,sea,,,Y,Y,
-1213,859,1001,sea,,,Y,Y,
-1214,859,1079,sea,,,Y,Y,
-1215,859,1157,sea,,,Y,Y,
-1216,859,1235,sea,,,Y,Y,
-1217,859,1313,sea,,,Y,Y,
-1218,859,1391,sea,,,Y,Y,
-1219,859,1469,heavy_woods,,,Y,Y,
-1220,859,1547,heavy_woods,,,Y,Y,
-1221,859,1625,plains,Y,,Y,Y,
-1222,859,1703,plains,,,Y,Y,
-1223,859,1781,plains,,,Y,Y,
-1224,859,1859,light_woods,,,Y,Y,
-1225,859,1937,plains,,,Y,Y,
-1226,859,2015,plains,,,Y,Y,
-1227,859,2093,plains,,,Y,Y,
-1228,859,2171,plains,,,Y,Y,
-1229,859,2249,plains,,,Y,Y,
-1230,859,2327,plains,,,Y,Y,
-1231,859,2405,major_city,,,Y,Y,Kaunas (major city)
-1232,859,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-1233,859,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-1234,859,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-1235,859,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-1300,927,26,,,,,,outside the Leningrad scenario play area or off the printed map
-1301,927,104,plains,,,Y,Y,"coastal hex, about 45% land"
-1302,927,182,sea,,,Y,Y,
-1303,927,260,sea,,,Y,Y,
-1304,927,338,sea,,,Y,Y,
-1305,927,416,plains,,,Y,Y,"coastal hex, about 25% land"
-1306,927,494,plains,,,Y,Y,
-1307,927,572,heavy_woods,,,Y,Y,set by hand in the map editor
-1308,927,650,marsh,,,Y,Y,
-1309,927,728,plains,,,Y,Y,"coastal hex, about 37% land"
-1310,927,806,plains,,,Y,Y,"coastal hex, about 10% land"
-1311,927,884,sea,,,Y,Y,
-1312,927,962,sea,,,Y,Y,
-1313,927,1040,sea,,,Y,Y,
-1314,927,1118,sea,,,Y,Y,
-1315,927,1196,sea,,,Y,Y,
-1316,927,1274,sea,,,Y,Y,
-1317,927,1352,sea,,,Y,Y,
-1318,927,1430,plains,,,Y,Y,"coastal hex, about 43% land"
-1319,927,1508,light_woods,,,Y,Y,
-1320,927,1586,light_woods,,,Y,Y,
-1321,927,1664,plains,,,Y,Y,
-1322,927,1742,plains,,,Y,Y,
-1323,927,1820,plains,,,Y,Y,
-1324,927,1898,light_woods,,,Y,Y,
-1325,927,1976,plains,,,Y,Y,
-1326,927,2054,plains,,,Y,Y,
-1327,927,2132,marsh,,,Y,Y,
-1328,927,2210,marsh,,,Y,Y,
-1329,927,2288,light_woods,,,Y,Y,
-1330,927,2366,marsh,,,Y,Y,
-1331,927,2444,light_woods,,,Y,Y,
-1332,927,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-1333,927,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-1334,927,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-1401,996,65,plains,,,Y,Y,
-1402,996,143,sea,,,Y,Y,
-1403,996,221,sea,,,Y,Y,
-1404,996,299,sea,,,Y,Y,
-1405,996,377,plains,,,Y,Y,
-1406,996,455,marsh,,,Y,Y,
-1407,996,533,heavy_woods,,,Y,Y,
-1408,996,611,heavy_woods,,,Y,Y,
-1409,996,689,light_woods,,,Y,Y,
-1410,996,767,light_woods,,,Y,Y,
-1411,996,845,sea,,,Y,Y,
-1412,996,923,sea,,,Y,Y,
-1413,996,1001,sea,,,Y,Y,
-1414,996,1079,sea,,,Y,Y,
-1415,996,1157,sea,,,Y,Y,
-1416,996,1235,sea,,,Y,Y,
-1417,996,1313,sea,,,Y,Y,
-1418,996,1391,plains,,,Y,Y,
-1419,996,1469,major_city,,,Y,Y,Riga (major city)
-1420,996,1547,light_woods,,,Y,Y,
-1421,996,1625,light_woods,,,Y,Y,
-1422,996,1703,plains,,,Y,Y,
-1423,996,1781,plains,,,Y,Y,
-1424,996,1859,plains,,,Y,Y,
-1425,996,1937,light_woods,,,Y,Y,
-1426,996,2015,plains,Y,,Y,Y,
-1427,996,2093,plains,,,Y,Y,
-1428,996,2171,plains,,,Y,Y,
-1429,996,2249,light_woods,,,Y,Y,
-1430,996,2327,marsh,,,Y,Y,
-1431,996,2405,marsh,,,Y,Y,
-1432,996,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-1433,996,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-1434,996,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-1435,996,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-1500,1065,26,,,,,,outside the Leningrad scenario play area or off the printed map
-1501,1065,104,sea,,,Y,Y,
-1502,1065,182,sea,,,Y,Y,
-1503,1065,260,sea,,,Y,Y,
-1504,1065,338,plains,,,Y,Y,"coastal hex, about 31% land"
-1505,1065,416,light_woods,,,Y,Y,
-1506,1065,494,heavy_woods,,,Y,Y,
-1507,1065,572,heavy_woods,,,Y,Y,
-1508,1065,650,light_woods,,,Y,Y,
-1509,1065,728,light_woods,,,Y,Y,
-1510,1065,806,plains,,,Y,Y,"coastal hex, about 38% land"
-1511,1065,884,sea,,,Y,Y,
-1512,1065,962,sea,,,Y,Y,
-1513,1065,1040,plains,,,Y,Y,"coastal hex, about 22% land"
-1514,1065,1118,light_woods,,,Y,Y,
-1515,1065,1196,light_woods,,,Y,Y,
-1516,1065,1274,light_woods,,,Y,Y,set by hand in the map editor
-1517,1065,1352,plains,,,Y,Y,
-1518,1065,1430,plains,,,Y,Y,
-1519,1065,1508,light_woods,,,Y,Y,
-1520,1065,1586,light_woods,,,Y,Y,
-1521,1065,1664,light_woods,,,Y,Y,
-1522,1065,1742,plains,,,Y,Y,
-1523,1065,1820,plains,,,Y,Y,
-1524,1065,1898,heavy_woods,,,Y,Y,
-1525,1065,1976,marsh,,,Y,Y,
-1526,1065,2054,plains,,,Y,Y,
-1527,1065,2132,plains,,,Y,Y,
-1528,1065,2210,marsh,,,Y,Y,
-1529,1065,2288,marsh,Y,,Y,Y,set by hand in the map editor
-1530,1065,2366,marsh,,,Y,Y,
-1531,1065,2444,plains,,,Y,Y,
-1532,1065,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-1533,1065,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-1534,1065,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-1601,1133,65,sea,,,Y,Y,
-1602,1133,143,sea,,,Y,Y,
-1603,1133,221,sea,,,Y,Y,
-1604,1133,299,plains,,,Y,Y,"coastal hex, about 31% land"
-1605,1133,377,light_woods,,,Y,Y,
-1606,1133,455,marsh,,,Y,Y,
-1607,1133,533,light_woods,,,Y,Y,
-1608,1133,611,light_woods,,,Y,Y,
-1609,1133,689,marsh,,,Y,Y,
-1610,1133,767,plains,,,Y,Y,
-1611,1133,845,plains,Y,,Y,Y,
-1612,1133,923,plains,,,Y,Y,
-1613,1133,1001,light_woods,,,Y,Y,
-1614,1133,1079,light_woods,,,Y,Y,
-1615,1133,1157,light_woods,,,Y,Y,
-1616,1133,1235,light_woods,,,Y,Y,
-1617,1133,1313,marsh,,,Y,Y,
-1618,1133,1391,heavy_woods,,,Y,Y,
-1619,1133,1469,heavy_woods,,,Y,Y,
-1620,1133,1547,light_woods,,,Y,Y,
-1621,1133,1625,light_woods,,,Y,Y,
-1622,1133,1703,light_woods,,,Y,Y,
-1623,1133,1781,plains,,,Y,Y,
-1624,1133,1859,heavy_woods,,,Y,Y,
-1625,1133,1937,light_woods,,,Y,Y,
-1626,1133,2015,marsh,,,Y,Y,
-1627,1133,2093,light_woods,,,Y,Y,
-1628,1133,2171,plains,,,Y,Y,
-1629,1133,2249,plains,,,Y,Y,
-1630,1133,2327,plains,,,Y,Y,
-1631,1133,2405,light_woods,,,Y,Y,
-1632,1133,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-1633,1133,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-1634,1133,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-1635,1133,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-1700,1202,26,,,,,,outside the Leningrad scenario play area or off the printed map
-1701,1202,104,sea,,,Y,Y,
-1702,1202,182,sea,,,Y,Y,
-1703,1202,260,sea,,,Y,Y,
-1704,1202,338,major_city,,,Y,Y,Tallinn (major city)
-1705,1202,416,light_woods,,,Y,Y,
-1706,1202,494,marsh,,,Y,Y,
-1707,1202,572,light_woods,,,Y,Y,
-1708,1202,650,light_woods,,,Y,Y,
-1709,1202,728,plains,,,Y,Y,
-1710,1202,806,light_woods,,,Y,Y,
-1711,1202,884,light_woods,,,Y,Y,
-1712,1202,962,light_woods,,,Y,Y,
-1713,1202,1040,light_woods,,,Y,Y,
-1714,1202,1118,light_woods,,,Y,Y,
-1715,1202,1196,light_woods,,,Y,Y,
-1716,1202,1274,light_woods,,,Y,Y,
-1717,1202,1352,heavy_woods,,,Y,Y,
-1718,1202,1430,heavy_woods,,,Y,Y,
-1719,1202,1508,light_woods,,,Y,Y,
-1720,1202,1586,light_woods,,,Y,Y,
-1721,1202,1664,light_woods,,,Y,Y,
-1722,1202,1742,light_woods,,,Y,Y,
-1723,1202,1820,plains,,,Y,Y,
-1724,1202,1898,plains,,,Y,Y,
-1725,1202,1976,light_woods,,,Y,Y,
-1726,1202,2054,marsh,,,Y,Y,
-1727,1202,2132,plains,,,Y,Y,
-1728,1202,2210,plains,,,Y,Y,
-1729,1202,2288,plains,,,Y,Y,
-1730,1202,2366,light_woods,,,Y,Y,
-1731,1202,2444,light_woods,,,Y,Y,
-1732,1202,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-1733,1202,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-1734,1202,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-1801,1270,65,sea,,,Y,Y,
-1802,1270,143,sea,,,Y,Y,
-1803,1270,221,sea,,,Y,Y,
-1804,1270,299,light_woods,,,Y,Y,
-1805,1270,377,light_woods,,,Y,Y,
-1806,1270,455,marsh,,,Y,Y,
-1807,1270,533,marsh,,,Y,Y,
-1808,1270,611,light_woods,,,Y,Y,
-1809,1270,689,plains,,,Y,Y,
-1810,1270,767,heavy_woods,,,Y,Y,
-1811,1270,845,heavy_woods,,,Y,Y,
-1812,1270,923,light_woods,,,Y,Y,
-1813,1270,1001,light_woods,,,Y,Y,
-1814,1270,1079,light_woods,,,Y,Y,
-1815,1270,1157,light_woods,,,Y,Y,
-1816,1270,1235,marsh,,,Y,Y,
-1817,1270,1313,heavy_woods,,,Y,Y,
-1818,1270,1391,heavy_woods,,,Y,Y,
-1819,1270,1469,light_woods,,,Y,Y,
-1820,1270,1547,light_woods,,,Y,Y,
-1821,1270,1625,light_woods,,,Y,Y,
-1822,1270,1703,light_woods,,,Y,Y,
-1823,1270,1781,plains,,,Y,Y,
-1824,1270,1859,plains,,,Y,Y,
-1825,1270,1937,plains,,,Y,Y,
-1826,1270,2015,light_woods,,,Y,Y,
-1827,1270,2093,plains,,,Y,Y,
-1828,1270,2171,plains,,,Y,Y,
-1829,1270,2249,plains,,,Y,Y,
-1830,1270,2327,plains,,,Y,Y,
-1831,1270,2405,light_woods,,,Y,Y,
-1832,1270,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-1833,1270,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-1834,1270,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-1835,1270,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-1900,1339,26,,,,,,outside the Leningrad scenario play area or off the printed map
-1901,1339,104,sea,,,Y,Y,
-1902,1339,182,sea,,,Y,Y,
-1903,1339,260,sea,,,Y,Y,
-1904,1339,338,light_woods,,,Y,Y,
-1905,1339,416,light_woods,,,Y,Y,
-1906,1339,494,marsh,,,Y,Y,
-1907,1339,572,marsh,,,Y,Y,
-1908,1339,650,plains,,,Y,Y,
-1909,1339,728,heavy_woods,,,Y,Y,
-1910,1339,806,heavy_woods,,,Y,Y,
-1911,1339,884,light_woods,,,Y,Y,
-1912,1339,962,plains,,,Y,Y,
-1913,1339,1040,light_woods,,,Y,Y,
-1914,1339,1118,light_woods,,,Y,Y,
-1915,1339,1196,light_woods,,,Y,Y,
-1916,1339,1274,heavy_woods,,,Y,Y,
-1917,1339,1352,heavy_woods,,,Y,Y,
-1918,1339,1430,light_woods,,,Y,Y,
-1919,1339,1508,light_woods,,,Y,Y,
-1920,1339,1586,plains,,,Y,Y,
-1921,1339,1664,plains,Y,,Y,Y,
-1922,1339,1742,light_woods,,,Y,Y,
-1923,1339,1820,plains,,,Y,Y,
-1924,1339,1898,plains,,,Y,Y,
-1925,1339,1976,plains,,,Y,Y,
-1926,1339,2054,plains,,,Y,Y,
-1927,1339,2132,plains,,,Y,Y,
-1928,1339,2210,plains,,,Y,Y,
-1929,1339,2288,plains,,,Y,Y,
-1930,1339,2366,heavy_woods,,,Y,Y,
-1931,1339,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-1932,1339,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-1933,1339,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-1934,1339,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-2001,1408,65,sea,,,Y,Y,
-2002,1408,143,sea,,,Y,Y,
-2003,1408,221,sea,,,Y,Y,
-2004,1408,299,heavy_woods,,,Y,Y,
-2005,1408,377,marsh,,,Y,Y,
-2006,1408,455,light_woods,,,Y,Y,
-2007,1408,533,light_woods,,,Y,Y,
-2008,1408,611,plains,,,Y,Y,
-2009,1408,689,marsh,,,Y,Y,
-2010,1408,767,marsh,,,Y,Y,
-2011,1408,845,plains,,,Y,Y,
-2012,1408,923,plains,,,Y,Y,
-2013,1408,1001,plains,,,Y,Y,
-2014,1408,1079,light_woods,,,Y,Y,
-2015,1408,1157,light_woods,,,Y,Y,
-2016,1408,1235,heavy_woods,,,Y,Y,
-2017,1408,1313,heavy_woods,,,Y,Y,
-2018,1408,1391,light_woods,,,Y,Y,
-2019,1408,1469,light_woods,,,Y,Y,
-2020,1408,1547,plains,,,Y,Y,
-2021,1408,1625,plains,,,Y,Y,
-2022,1408,1703,light_woods,,,Y,Y,
-2023,1408,1781,light_woods,,,Y,Y,
-2024,1408,1859,plains,,,Y,Y,
-2025,1408,1937,plains,,,Y,Y,
-2026,1408,2015,plains,,,Y,Y,
-2027,1408,2093,plains,,,Y,Y,
-2028,1408,2171,light_woods,,,Y,Y,
-2029,1408,2249,heavy_woods,,,Y,Y,"borderline: heavy woods E half, plains W half"
-2030,1408,2327,heavy_woods,,,Y,Y,
-2031,1408,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-2032,1408,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-2033,1408,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-2034,1408,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-2035,1408,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-2100,1476,26,,,,,,outside the Leningrad scenario play area or off the printed map
-2101,1476,104,sea,,,Y,Y,
-2102,1476,182,sea,,,Y,Y,
-2103,1476,260,sea,,,Y,Y,
-2104,1476,338,heavy_woods,,,Y,Y,
-2105,1476,416,plains,,,Y,Y,
-2106,1476,494,plains,,,Y,Y,
-2107,1476,572,plains,,,Y,Y,
-2108,1476,650,light_woods,,,Y,Y,
-2109,1476,728,light_woods,,,Y,Y,
-2110,1476,806,plains,,,Y,Y,
-2111,1476,884,plains,,,Y,Y,
-2112,1476,962,plains,,,Y,Y,
-2113,1476,1040,plains,,,Y,Y,
-2114,1476,1118,plains,,,Y,Y,
-2115,1476,1196,marsh,,,Y,Y,
-2116,1476,1274,marsh,,,Y,Y,
-2117,1476,1352,light_woods,,,Y,Y,
-2118,1476,1430,light_woods,,,Y,Y,
-2119,1476,1508,plains,,,Y,Y,
-2120,1476,1586,plains,,,Y,Y,
-2121,1476,1664,plains,,,Y,Y,
-2122,1476,1742,light_woods,,,Y,Y,
-2123,1476,1820,plains,,,Y,Y,
-2124,1476,1898,plains,,,Y,Y,
-2125,1476,1976,plains,,,Y,Y,
-2126,1476,2054,plains,,,Y,Y,
-2127,1476,2132,light_woods,,,Y,Y,
-2128,1476,2210,heavy_woods,,,Y,Y,
-2129,1476,2288,heavy_woods,,,Y,Y,
-2130,1476,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-2131,1476,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-2132,1476,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-2133,1476,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-2134,1476,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-2201,1545,65,sea,,,Y,Y,
-2202,1545,143,sea,,,Y,Y,
-2203,1545,221,sea,,,Y,Y,
-2204,1545,299,heavy_woods,,,Y,Y,set by hand in the map editor
-2205,1545,377,plains,,,Y,Y,
-2206,1545,455,plains,,,Y,Y,
-2207,1545,533,light_woods,,,Y,Y,
-2208,1545,611,light_woods,,,Y,Y,
-2209,1545,689,light_woods,,,Y,Y,
-2210,1545,767,light_woods,,,Y,Y,
-2211,1545,845,marsh,,,Y,Y,
-2212,1545,923,plains,,,Y,Y,
-2213,1545,1001,light_woods,,,Y,Y,
-2214,1545,1079,plains,,,Y,Y,
-2215,1545,1157,plains,,,Y,Y,
-2216,1545,1235,light_woods,,,Y,Y,
-2217,1545,1313,marsh,,,Y,Y,
-2218,1545,1391,marsh,,,Y,Y,
-2219,1545,1469,plains,,,Y,Y,
-2220,1545,1547,plains,,,Y,Y,
-2221,1545,1625,plains,,,Y,Y,
-2222,1545,1703,marsh,,,Y,Y,
-2223,1545,1781,marsh,,,Y,Y,
-2224,1545,1859,plains,,,Y,Y,
-2225,1545,1937,plains,,,Y,Y,
-2226,1545,2015,plains,,,Y,Y,
-2227,1545,2093,light_woods,,,Y,Y,
-2228,1545,2171,heavy_woods,,,Y,Y,
-2229,1545,2249,heavy_woods,,,Y,Y,"borderline: heavy woods on west 60%, plains east"
-2230,1545,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-2231,1545,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-2232,1545,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-2233,1545,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-2234,1545,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-2235,1545,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-2300,1613,26,,,,,,outside the Leningrad scenario play area or off the printed map
-2301,1613,104,sea,,,Y,Y,
-2302,1613,182,sea,,,Y,Y,
-2303,1613,260,sea,,,Y,Y,
-2304,1613,338,plains,,,Y,Y,"coastal hex, about 50% land"
-2305,1613,416,plains,,,Y,Y,
-2306,1613,494,heavy_woods,,,Y,Y,set by hand in the map editor
-2307,1613,572,marsh,,,Y,Y,
-2308,1613,650,light_woods,,,Y,Y,
-2309,1613,728,light_woods,,,Y,Y,
-2310,1613,806,plains,,,Y,Y,
-2311,1613,884,plains,,,Y,Y,
-2312,1613,962,plains,,,Y,Y,
-2313,1613,1040,plains,,,Y,Y,
-2314,1613,1118,plains,,,Y,Y,
-2315,1613,1196,heavy_woods,,,Y,Y,
-2316,1613,1274,light_woods,,,Y,Y,
-2317,1613,1352,light_woods,,,Y,Y,
-2318,1613,1430,light_woods,,,Y,Y,
-2319,1613,1508,plains,,,Y,Y,
-2320,1613,1586,plains,,,Y,Y,
-2321,1613,1664,marsh,,,Y,Y,
-2322,1613,1742,marsh,,,Y,Y,
-2323,1613,1820,marsh,,,Y,Y,
-2324,1613,1898,plains,Y,,Y,Y,
-2325,1613,1976,plains,,,Y,Y,
-2326,1613,2054,heavy_woods,,,Y,Y,
-2327,1613,2132,marsh,,,Y,Y,
-2328,1613,2210,marsh,,,Y,Y,
-2329,1613,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-2330,1613,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-2331,1613,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-2332,1613,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-2333,1613,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-2334,1613,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-2401,1682,65,sea,,,Y,Y,
-2402,1682,143,sea,,,Y,Y,
-2403,1682,221,sea,,,Y,Y,
-2404,1682,299,sea,,,Y,Y,
-2405,1682,377,plains,,,Y,Y,
-2406,1682,455,marsh,,,Y,Y,
-2407,1682,533,heavy_woods,,,Y,Y,
-2408,1682,611,marsh,,,Y,Y,
-2409,1682,689,plains,,,Y,Y,
-2410,1682,767,plains,,,Y,Y,
-2411,1682,845,plains,Y,,Y,Y,
-2412,1682,923,plains,,,Y,Y,
-2413,1682,1001,light_woods,,,Y,Y,
-2414,1682,1079,light_woods,,,Y,Y,
-2415,1682,1157,light_woods,,,Y,Y,
-2416,1682,1235,light_woods,,,Y,Y,
-2417,1682,1313,light_woods,,,Y,Y,
-2418,1682,1391,light_woods,,,Y,Y,
-2419,1682,1469,plains,,,Y,Y,
-2420,1682,1547,marsh,,,Y,Y,
-2421,1682,1625,plains,,,Y,Y,
-2422,1682,1703,plains,,,Y,Y,
-2423,1682,1781,plains,,,Y,Y,
-2424,1682,1859,plains,,,Y,Y,
-2425,1682,1937,light_woods,,,Y,Y,
-2426,1682,2015,marsh,,,Y,Y,
-2427,1682,2093,marsh,,,Y,Y,
-2428,1682,2171,marsh,,,Y,Y,
-2429,1682,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-2430,1682,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-2431,1682,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-2432,1682,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-2433,1682,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-2434,1682,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-2435,1682,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-2500,1751,26,,,,,,outside the Leningrad scenario play area or off the printed map
-2501,1751,104,sea,,,Y,Y,
-2502,1751,182,sea,,,Y,Y,
-2503,1751,260,sea,,,Y,Y,
-2504,1751,338,sea,,,Y,Y,
-2505,1751,416,plains,,,Y,Y,
-2506,1751,494,marsh,,,Y,Y,
-2507,1751,572,marsh,,,Y,Y,
-2508,1751,650,lake,,,Y,Y,
-2509,1751,728,heavy_woods,,,Y,Y,
-2510,1751,806,heavy_woods,,,Y,Y,
-2511,1751,884,marsh,,,Y,Y,
-2512,1751,962,light_woods,,,Y,Y,
-2513,1751,1040,heavy_woods,,,Y,Y,
-2514,1751,1118,light_woods,,,Y,Y,
-2515,1751,1196,light_woods,,,Y,Y,
-2516,1751,1274,light_woods,,,Y,Y,
-2517,1751,1352,light_woods,,,Y,Y,
-2518,1751,1430,plains,,,Y,Y,
-2519,1751,1508,plains,,,Y,Y,
-2520,1751,1586,light_woods,,,Y,Y,
-2521,1751,1664,plains,,,Y,Y,
-2522,1751,1742,plains,Y,,Y,Y,
-2523,1751,1820,plains,,,Y,Y,
-2524,1751,1898,plains,,,Y,Y,
-2525,1751,1976,light_woods,,,Y,Y,
-2526,1751,2054,marsh,,,Y,Y,
-2527,1751,2132,plains,,,Y,Y,
-2528,1751,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-2529,1751,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-2530,1751,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-2531,1751,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-2532,1751,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-2533,1751,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-2534,1751,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-2601,1819,65,sea,,,Y,Y,
-2602,1819,143,sea,,,Y,Y,
-2603,1819,221,sea,,,Y,Y,
-2604,1819,299,sea,,,Y,Y,
-2605,1819,377,sea,,,Y,Y,
-2606,1819,455,marsh,Y,,Y,Y,
-2607,1819,533,marsh,,,Y,Y,
-2608,1819,611,lake,,,Y,Y,
-2609,1819,689,lake,,,Y,Y,
-2610,1819,767,lake,,,Y,Y,
-2611,1819,845,plains,,,Y,Y,"coastal hex, about 21% land"
-2612,1819,923,marsh,,,Y,Y,
-2613,1819,1001,heavy_woods,,,Y,Y,
-2614,1819,1079,light_woods,,,Y,Y,
-2615,1819,1157,light_woods,,,Y,Y,
-2616,1819,1235,light_woods,,,Y,Y,
-2617,1819,1313,marsh,,,Y,Y,
-2618,1819,1391,plains,,,Y,Y,
-2619,1819,1469,plains,,,Y,Y,
-2620,1819,1547,plains,,,Y,Y,
-2621,1819,1625,plains,,,Y,Y,
-2622,1819,1703,plains,,,Y,Y,
-2623,1819,1781,plains,,,Y,Y,
-2624,1819,1859,plains,,,Y,Y,
-2625,1819,1937,plains,,,Y,Y,
-2626,1819,2015,plains,,,Y,Y,
-2627,1819,2093,plains,,,Y,Y,
-2628,1819,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-2629,1819,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-2630,1819,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-2631,1819,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-2632,1819,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-2633,1819,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-2634,1819,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-2635,1819,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-2700,1888,26,,,,,,outside the Leningrad scenario play area or off the printed map
-2701,1888,104,sea,,,Y,Y,
-2702,1888,182,sea,,,Y,Y,
-2703,1888,260,sea,,,Y,Y,
-2704,1888,338,sea,,,Y,Y,
-2705,1888,416,plains,,,Y,Y,
-2706,1888,494,marsh,,,Y,Y,
-2707,1888,572,marsh,,,Y,Y,
-2708,1888,650,lake,,,Y,Y,
-2709,1888,728,lake,,,Y,Y,
-2710,1888,806,lake,,,Y,Y,
-2711,1888,884,marsh,,,Y,Y,
-2712,1888,962,marsh,,,Y,Y,
-2713,1888,1040,plains,,,Y,Y,
-2714,1888,1118,light_woods,,,Y,Y,
-2715,1888,1196,plains,,,Y,Y,
-2716,1888,1274,plains,,,Y,Y,
-2717,1888,1352,plains,,,Y,Y,
-2718,1888,1430,plains,,,Y,Y,
-2719,1888,1508,plains,,,Y,Y,
-2720,1888,1586,plains,,,Y,Y,
-2721,1888,1664,marsh,,,Y,Y,
-2722,1888,1742,plains,,,Y,Y,
-2723,1888,1820,heavy_woods,,,Y,Y,
-2724,1888,1898,heavy_woods,,,Y,Y,
-2725,1888,1976,plains,,,Y,Y,
-2726,1888,2054,plains,,,Y,Y,
-2727,1888,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-2728,1888,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-2729,1888,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-2730,1888,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-2731,1888,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-2732,1888,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-2733,1888,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-2734,1888,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-2801,1956,65,sea,,,Y,Y,
-2802,1956,143,sea,,,Y,Y,
-2803,1956,221,sea,,,Y,Y,
-2804,1956,299,sea,,,Y,Y,
-2805,1956,377,sea,,,Y,Y,
-2806,1956,455,plains,,,Y,Y,
-2807,1956,533,marsh,,,Y,Y,
-2808,1956,611,marsh,,,Y,Y,
-2809,1956,689,light_woods,,,Y,Y,
-2810,1956,767,light_woods,,,Y,Y,
-2811,1956,845,marsh,,,Y,Y,
-2812,1956,923,marsh,,,Y,Y,
-2813,1956,1001,plains,,,Y,Y,"coastal hex, about 17% land"
-2814,1956,1079,plains,,,Y,Y,
-2815,1956,1157,plains,,,Y,Y,
-2816,1956,1235,marsh,,,Y,Y,
-2817,1956,1313,light_woods,,,Y,Y,
-2818,1956,1391,light_woods,,,Y,Y,
-2819,1956,1469,plains,,,Y,Y,
-2820,1956,1547,plains,,,Y,Y,
-2821,1956,1625,plains,,,Y,Y,
-2822,1956,1703,marsh,,,Y,Y,
-2823,1956,1781,plains,,,Y,Y,
-2824,1956,1859,heavy_woods,,,Y,Y,
-2825,1956,1937,heavy_woods,,,Y,Y,
-2826,1956,2015,plains,,,Y,Y,
-2827,1956,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-2828,1956,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-2829,1956,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-2830,1956,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-2831,1956,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-2832,1956,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-2833,1956,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-2834,1956,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-2835,1956,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-2900,2025,26,,,,,,outside the Leningrad scenario play area or off the printed map
-2901,2025,104,sea,,,Y,Y,
-2902,2025,182,sea,,,Y,Y,
-2903,2025,260,sea,,,Y,Y,
-2904,2025,338,plains,,,Y,Y,
-2905,2025,416,plains,Y,,Y,Y,
-2906,2025,494,plains,,,Y,Y,
-2907,2025,572,plains,,,Y,Y,
-2908,2025,650,marsh,,,Y,Y,
-2909,2025,728,light_woods,Y,,Y,Y,
-2910,2025,806,light_woods,,,Y,Y,
-2911,2025,884,marsh,,,Y,Y,
-2912,2025,962,plains,,,Y,Y,
-2913,2025,1040,plains,,,Y,Y,
-2914,2025,1118,plains,Y,,Y,Y,
-2915,2025,1196,marsh,,,Y,Y,
-2916,2025,1274,light_woods,,,Y,Y,
-2917,2025,1352,light_woods,Y,,Y,Y,set by hand in the map editor
-2918,2025,1430,marsh,,,Y,Y,
-2919,2025,1508,marsh,,,Y,Y,
-2920,2025,1586,plains,,,Y,Y,
-2921,2025,1664,plains,,,Y,Y,
-2922,2025,1742,light_woods,,,Y,Y,
-2923,2025,1820,light_woods,,,Y,Y,
-2924,2025,1898,plains,,,Y,Y,
-2925,2025,1976,plains,,,Y,Y,
-2926,2025,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-2927,2025,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-2928,2025,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-2929,2025,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-2930,2025,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-2931,2025,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-2932,2025,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-2933,2025,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-2934,2025,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-3001,2094,65,sea,,,Y,Y,
-3002,2094,143,sea,,,Y,Y,
-3003,2094,221,sea,,,Y,Y,
-3004,2094,299,light_woods,,,Y,Y,
-3005,2094,377,marsh,,,Y,Y,
-3006,2094,455,marsh,Y,,Y,Y,set by hand in the map editor
-3007,2094,533,marsh,,,Y,Y,
-3008,2094,611,marsh,,,Y,Y,
-3009,2094,689,marsh,,,Y,Y,
-3010,2094,767,marsh,,,Y,,"borderline: faint marsh over the centre, woods SW"
-3011,2094,845,light_woods,,,Y,Y,
-3012,2094,923,light_woods,,,Y,Y,
-3013,2094,1001,light_woods,,,Y,Y,
-3014,2094,1079,light_woods,,,Y,Y,
-3015,2094,1157,plains,,,Y,Y,
-3016,2094,1235,marsh,,,Y,Y,
-3017,2094,1313,marsh,,,Y,Y,
-3018,2094,1391,marsh,,,Y,Y,
-3019,2094,1469,marsh,,,Y,Y,
-3020,2094,1547,plains,,,Y,Y,
-3021,2094,1625,plains,Y,,Y,Y,
-3022,2094,1703,light_woods,,,Y,Y,
-3023,2094,1781,light_woods,,,Y,Y,
-3024,2094,1859,light_woods,,,Y,Y,
-3025,2094,1937,light_woods,,,Y,Y,
-3026,2094,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-3027,2094,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-3028,2094,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-3029,2094,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-3030,2094,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-3031,2094,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-3032,2094,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-3033,2094,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-3034,2094,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-3035,2094,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-3100,2162,26,,,,,,outside the Leningrad scenario play area or off the printed map
-3101,2162,104,sea,,,Y,Y,
-3102,2162,182,sea,,,Y,Y,
-3103,2162,260,light_woods,,,Y,Y,set by hand in the map editor
-3104,2162,338,light_woods,,,Y,Y,
-3105,2162,416,marsh,,,Y,Y,
-3106,2162,494,marsh,,,Y,Y,
-3107,2162,572,marsh,,,Y,Y,
-3108,2162,650,marsh,,,Y,Y,
-3109,2162,728,light_woods,,,Y,Y,
-3110,2162,806,light_woods,,,Y,Y,
-3111,2162,884,heavy_woods,,,Y,Y,
-3112,2162,962,light_woods,,,Y,Y,
-3113,2162,1040,light_woods,,,Y,Y,
-3114,2162,1118,light_woods,,,Y,Y,
-3115,2162,1196,plains,,,Y,Y,
-3116,2162,1274,marsh,,,Y,Y,
-3117,2162,1352,plains,,,Y,Y,
-3118,2162,1430,plains,,,Y,Y,
-3119,2162,1508,plains,,,Y,Y,
-3120,2162,1586,plains,,,Y,Y,
-3121,2162,1664,light_woods,,,Y,Y,
-3122,2162,1742,light_woods,,,Y,Y,
-3123,2162,1820,light_woods,,,Y,Y,
-3124,2162,1898,heavy_woods,,,Y,Y,
-3125,2162,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-3126,2162,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-3127,2162,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-3128,2162,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-3129,2162,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-3130,2162,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-3131,2162,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-3132,2162,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-3133,2162,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-3134,2162,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-3201,2231,65,plains,,,Y,Y,
-3202,2231,143,sea,,,Y,Y,
-3203,2231,221,light_woods,,,Y,Y,"coastal hex, about 49% land"
-3204,2231,299,light_woods,,,Y,Y,
-3205,2231,377,plains,,,Y,Y,
-3206,2231,455,plains,,,Y,Y,
-3207,2231,533,marsh,,,Y,Y,
-3208,2231,611,light_woods,,,Y,Y,
-3209,2231,689,light_woods,,,Y,Y,
-3210,2231,767,light_woods,,,Y,Y,
-3211,2231,845,light_woods,,,Y,Y,
-3212,2231,923,heavy_woods,,,Y,Y,
-3213,2231,1001,light_woods,,,Y,Y,
-3214,2231,1079,light_woods,,,Y,Y,
-3215,2231,1157,plains,,,Y,Y,
-3216,2231,1235,plains,,,Y,Y,
-3217,2231,1313,plains,,,Y,Y,
-3218,2231,1391,plains,,,Y,Y,
-3219,2231,1469,plains,,,Y,Y,
-3220,2231,1547,light_woods,,,Y,Y,
-3221,2231,1625,heavy_woods,,,Y,Y,
-3222,2231,1703,light_woods,,,Y,Y,
-3223,2231,1781,light_woods,,,Y,Y,
-3224,2231,1859,light_woods,,,Y,Y,
-3225,2231,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-3226,2231,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-3227,2231,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-3228,2231,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-3229,2231,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-3230,2231,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-3231,2231,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-3232,2231,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-3233,2231,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-3234,2231,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-3235,2231,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-3300,2299,26,,,,,,outside the Leningrad scenario play area or off the printed map
-3301,2299,104,sea,,,Y,Y,
-3302,2299,182,light_woods,,,Y,Y,
-3303,2299,260,light_woods,,,Y,Y,
-3304,2299,338,plains,,,Y,Y,
-3305,2299,416,plains,,,Y,Y,
-3306,2299,494,marsh,,,Y,Y,
-3307,2299,572,light_woods,,,Y,Y,
-3308,2299,650,marsh,,,Y,Y,
-3309,2299,728,marsh,,,Y,Y,
-3310,2299,806,light_woods,,,Y,Y,
-3311,2299,884,light_woods,,,Y,Y,
-3312,2299,962,marsh,,,Y,Y,
-3313,2299,1040,light_woods,,,Y,Y,
-3314,2299,1118,plains,,,Y,Y,
-3315,2299,1196,plains,Y,,Y,Y,
-3316,2299,1274,light_woods,,,Y,Y,
-3317,2299,1352,light_woods,,,Y,Y,
-3318,2299,1430,marsh,,,Y,Y,
-3319,2299,1508,light_woods,,,Y,Y,
-3320,2299,1586,heavy_woods,,,Y,Y,
-3321,2299,1664,heavy_woods,,,Y,Y,
-3322,2299,1742,light_woods,,,Y,Y,
-3323,2299,1820,light_woods,,,Y,Y,
-3324,2299,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-3325,2299,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-3326,2299,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-3327,2299,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-3328,2299,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-3329,2299,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-3330,2299,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-3331,2299,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-3332,2299,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-3333,2299,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-3334,2299,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-3401,2368,65,light_woods,,,Y,Y,
-3402,2368,143,sea,,,Y,Y,
-3403,2368,221,plains,,,Y,Y,
-3404,2368,299,plains,,,Y,Y,
-3405,2368,377,light_woods,,,Y,Y,
-3406,2368,455,light_woods,,,Y,Y,
-3407,2368,533,light_woods,,,Y,Y,
-3408,2368,611,light_woods,,,Y,Y,
-3409,2368,689,marsh,,,Y,Y,
-3410,2368,767,light_woods,,,Y,Y,
-3411,2368,845,light_woods,,,Y,Y,
-3412,2368,923,marsh,,,Y,Y,
-3413,2368,1001,plains,,,Y,Y,
-3414,2368,1079,plains,,,Y,Y,
-3415,2368,1157,plains,,,Y,Y,
-3416,2368,1235,light_woods,,,Y,Y,
-3417,2368,1313,light_woods,,,Y,Y,
-3418,2368,1391,marsh,,,Y,Y,
-3419,2368,1469,light_woods,,,Y,Y,
-3420,2368,1547,light_woods,,,Y,Y,
-3421,2368,1625,light_woods,,,Y,Y,
-3422,2368,1703,light_woods,,,Y,Y,
-3423,2368,1781,light_woods,,,Y,Y,
-3424,2368,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-3425,2368,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-3426,2368,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-3427,2368,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-3428,2368,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-3429,2368,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-3430,2368,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-3431,2368,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-3432,2368,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-3433,2368,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-3434,2368,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-3435,2368,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-3500,2437,26,,,,,,outside the Leningrad scenario play area or off the printed map
-3501,2437,104,plains,,,Y,Y,"coastal hex, about 40% land"
-3502,2437,182,sea,,,Y,Y,
-3503,2437,260,light_woods,,,Y,Y,"borderline: Pushkin label hex: light woods W half, plains E"
-3504,2437,338,light_woods,,,Y,Y,
-3505,2437,416,light_woods,,,Y,Y,
-3506,2437,494,light_woods,,,Y,Y,
-3507,2437,572,marsh,,,Y,Y,
-3508,2437,650,marsh,,,Y,Y,
-3509,2437,728,plains,Y,,Y,Y,
-3510,2437,806,light_woods,,,Y,Y,
-3511,2437,884,marsh,,,Y,Y,
-3512,2437,962,marsh,,,Y,Y,
-3513,2437,1040,plains,,,Y,Y,
-3514,2437,1118,plains,Y,,Y,Y,
-3515,2437,1196,light_woods,,,Y,Y,
-3516,2437,1274,light_woods,,,Y,Y,
-3517,2437,1352,light_woods,,,Y,Y,
-3518,2437,1430,light_woods,,,Y,Y,
-3519,2437,1508,marsh,,,Y,Y,
-3520,2437,1586,plains,Y,,Y,Y,
-3521,2437,1664,plains,,,Y,Y,
-3522,2437,1742,plains,,,Y,Y,
-3523,2437,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-3524,2437,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-3525,2437,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-3526,2437,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-3527,2437,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-3528,2437,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-3529,2437,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-3530,2437,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-3531,2437,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-3532,2437,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-3533,2437,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-3534,2437,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-3601,2505,65,light_woods,,,Y,Y,
-3602,2505,143,major_city,,soviet,Y,Y,Leningrad (major city)
-3603,2505,221,major_city,,,Y,Y,Leningrad (major city)
-3604,2505,299,light_woods,Y,,Y,Y,set by hand in the map editor
-3605,2505,377,light_woods,,,Y,Y,
-3606,2505,455,light_woods,,,Y,Y,
-3607,2505,533,marsh,,,Y,Y,
-3608,2505,611,marsh,,,Y,Y,
-3609,2505,689,light_woods,,,Y,Y,
-3610,2505,767,light_woods,,,Y,Y,
-3611,2505,845,light_woods,,,Y,Y,
-3612,2505,923,marsh,,,Y,Y,
-3613,2505,1001,plains,,,Y,Y,
-3614,2505,1079,marsh,,,Y,Y,
-3615,2505,1157,marsh,,,Y,Y,
-3616,2505,1235,light_woods,,,Y,Y,
-3617,2505,1313,marsh,,,Y,Y,
-3618,2505,1391,marsh,,,Y,Y,
-3619,2505,1469,marsh,,,Y,Y,
-3620,2505,1547,marsh,,,Y,Y,
-3621,2505,1625,light_woods,,,Y,Y,
-3622,2505,1703,marsh,,,Y,Y,
-3623,2505,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-3624,2505,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-3625,2505,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-3626,2505,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-3627,2505,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-3628,2505,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-3629,2505,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-3630,2505,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-3631,2505,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-3632,2505,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-3633,2505,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-3634,2505,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-3635,2505,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-3700,2574,26,,,,,,outside the Leningrad scenario play area or off the printed map
-3701,2574,104,light_woods,,,Y,Y,
-3702,2574,182,major_city,,,Y,Y,Leningrad (major city)
-3703,2574,260,light_woods,Y,,Y,Y,
-3704,2574,338,marsh,,,Y,Y,
-3705,2574,416,marsh,,,Y,Y,
-3706,2574,494,marsh,,,Y,Y,
-3707,2574,572,marsh,,,Y,Y,
-3708,2574,650,light_woods,,,Y,Y,
-3709,2574,728,light_woods,,,Y,Y,
-3710,2574,806,light_woods,,,Y,Y,
-3711,2574,884,marsh,,,Y,Y,
-3712,2574,962,plains,,,Y,Y,
-3713,2574,1040,light_woods,,,Y,Y,
-3714,2574,1118,marsh,,,Y,Y,
-3715,2574,1196,marsh,,,Y,Y,
-3716,2574,1274,marsh,,,Y,Y,
-3717,2574,1352,marsh,,,Y,Y,
-3718,2574,1430,marsh,,,Y,Y,
-3719,2574,1508,marsh,,,Y,Y,
-3720,2574,1586,light_woods,,,Y,Y,
-3721,2574,1664,light_woods,,,Y,Y,
-3722,2574,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-3723,2574,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-3724,2574,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-3725,2574,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-3726,2574,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-3727,2574,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-3728,2574,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-3729,2574,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-3730,2574,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-3731,2574,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-3732,2574,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-3733,2574,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-3734,2574,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-3801,2642,65,light_woods,,,Y,Y,
-3802,2642,143,light_woods,,,Y,Y,
-3803,2642,221,light_woods,,,Y,Y,
-3804,2642,299,marsh,,,Y,Y,
-3805,2642,377,marsh,,,Y,Y,
-3806,2642,455,marsh,,,Y,Y,
-3807,2642,533,marsh,,,Y,Y,
-3808,2642,611,marsh,,,Y,Y,
-3809,2642,689,marsh,,,Y,Y,
-3810,2642,767,marsh,,,Y,Y,
-3811,2642,845,plains,,,Y,Y,
-3812,2642,923,plains,,,Y,Y,
-3813,2642,1001,plains,,,Y,Y,
-3814,2642,1079,light_woods,,,Y,Y,
-3815,2642,1157,marsh,,,Y,Y,
-3816,2642,1235,marsh,,,Y,Y,
-3817,2642,1313,marsh,,,Y,Y,
-3818,2642,1391,marsh,,,Y,Y,
-3819,2642,1469,light_woods,,,Y,Y,
-3820,2642,1547,light_woods,,,Y,Y,
-3821,2642,1625,light_woods,,,Y,Y,
-3822,2642,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-3823,2642,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-3824,2642,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-3825,2642,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-3826,2642,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-3827,2642,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-3828,2642,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-3829,2642,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-3830,2642,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-3831,2642,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-3832,2642,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-3833,2642,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-3834,2642,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-3835,2642,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-3900,2711,26,,,,,,outside the Leningrad scenario play area or off the printed map
-3901,2711,104,light_woods,,,Y,Y,
-3902,2711,182,light_woods,Y,,Y,Y,
-3903,2711,260,light_woods,,,Y,Y,
-3904,2711,338,light_woods,,,Y,Y,
-3905,2711,416,marsh,,,Y,Y,
-3906,2711,494,light_woods,,,Y,Y,
-3907,2711,572,marsh,,,Y,Y,
-3908,2711,650,light_woods,,,Y,Y,
-3909,2711,728,marsh,,,Y,Y,
-3910,2711,806,plains,,,Y,Y,
-3911,2711,884,plains,,,Y,Y,"coastal hex, about 23% land"
-3912,2711,962,plains,,,Y,Y,"coastal hex, about 24% land"
-3913,2711,1040,plains,,,Y,Y,
-3914,2711,1118,plains,,,Y,Y,
-3915,2711,1196,marsh,,,Y,Y,
-3916,2711,1274,marsh,,,Y,Y,
-3917,2711,1352,marsh,,,Y,Y,
-3918,2711,1430,marsh,,,Y,Y,
-3919,2711,1508,heavy_woods,,,Y,Y,
-3920,2711,1586,heavy_woods,,,Y,Y,
-3921,2711,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-3922,2711,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-3923,2711,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-3924,2711,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-3925,2711,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-3926,2711,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-3927,2711,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-3928,2711,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-3929,2711,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-3930,2711,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-3931,2711,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-3932,2711,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-3933,2711,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-3934,2711,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-4001,2780,65,lake,,,Y,Y,
-4002,2780,143,lake,,,Y,Y,
-4003,2780,221,light_woods,,,Y,Y,
-4004,2780,299,light_woods,,,Y,Y,
-4005,2780,377,light_woods,,,Y,Y,
-4006,2780,455,light_woods,,,Y,Y,
-4007,2780,533,marsh,Y,,Y,Y,set by hand in the map editor
-4008,2780,611,light_woods,,,Y,Y,
-4009,2780,689,marsh,,,Y,Y,
-4010,2780,767,plains,,,Y,Y,
-4011,2780,845,plains,Y,,Y,Y,
-4012,2780,923,lake,,,Y,Y,
-4013,2780,1001,plains,,,Y,Y,
-4014,2780,1079,plains,Y,,Y,Y,
-4015,2780,1157,plains,,,Y,Y,
-4016,2780,1235,marsh,,,Y,Y,
-4017,2780,1313,marsh,,,Y,Y,
-4018,2780,1391,marsh,,,Y,Y,
-4019,2780,1469,light_woods,,,Y,Y,
-4020,2780,1547,heavy_woods,,,Y,Y,
-4021,2780,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-4022,2780,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-4023,2780,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-4024,2780,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-4025,2780,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-4026,2780,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-4027,2780,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-4028,2780,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-4029,2780,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-4030,2780,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-4031,2780,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-4032,2780,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-4033,2780,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-4034,2780,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-4035,2780,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-4100,2848,26,,,,,,outside the Leningrad scenario play area or off the printed map
-4101,2848,104,light_woods,,,Y,Y,"coastal hex, about 35% land"
-4102,2848,182,light_woods,,,Y,Y,set by hand in the map editor
-4103,2848,260,marsh,,,Y,Y,
-4104,2848,338,marsh,,,Y,Y,
-4105,2848,416,light_woods,,,Y,Y,
-4106,2848,494,marsh,,,Y,Y,
-4107,2848,572,light_woods,,,Y,Y,
-4108,2848,650,light_woods,,,Y,Y,
-4109,2848,728,marsh,,,Y,Y,
-4110,2848,806,marsh,,,Y,Y,
-4111,2848,884,marsh,,,Y,Y,
-4112,2848,962,marsh,,,Y,Y,
-4113,2848,1040,marsh,,,Y,Y,
-4114,2848,1118,light_woods,,,Y,Y,
-4115,2848,1196,light_woods,,,Y,Y,
-4116,2848,1274,light_woods,,,Y,Y,
-4117,2848,1352,marsh,,,Y,Y,
-4118,2848,1430,light_woods,,,Y,Y,
-4119,2848,1508,light_woods,,,Y,Y,
-4120,2848,1586,light_woods,,,Y,Y,
-4121,2848,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-4122,2848,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-4123,2848,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-4124,2848,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-4125,2848,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-4126,2848,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-4127,2848,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-4128,2848,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-4129,2848,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-4130,2848,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-4131,2848,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-4132,2848,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-4133,2848,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-4134,2848,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-4201,2917,65,light_woods,,,Y,Y,set by hand in the map editor
-4202,2917,143,light_woods,,,Y,Y,
-4203,2917,221,light_woods,,,Y,Y,
-4204,2917,299,light_woods,,,Y,Y,
-4205,2917,377,light_woods,,,Y,Y,
-4206,2917,455,light_woods,,,Y,Y,
-4207,2917,533,light_woods,,,Y,Y,
-4208,2917,611,marsh,,,Y,Y,
-4209,2917,689,marsh,,,Y,Y,
-4210,2917,767,marsh,,,Y,Y,
-4211,2917,845,light_woods,,,Y,Y,
-4212,2917,923,light_woods,,,Y,Y,
-4213,2917,1001,marsh,,,Y,Y,
-4214,2917,1079,light_woods,,,Y,Y,
-4215,2917,1157,light_woods,,,Y,Y,
-4216,2917,1235,marsh,,,Y,Y,
-4217,2917,1313,marsh,,,Y,Y,
-4218,2917,1391,light_woods,,,Y,Y,
-4219,2917,1469,light_woods,,,Y,Y,
-4220,2917,1547,light_woods,,,Y,Y,
-4221,2917,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-4222,2917,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-4223,2917,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-4224,2917,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-4225,2917,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-4226,2917,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-4227,2917,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-4228,2917,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-4229,2917,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-4230,2917,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-4231,2917,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-4232,2917,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-4233,2917,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-4234,2917,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-4235,2917,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-4300,2985,26,,,,,,outside the Leningrad scenario play area or off the printed map
-4301,2985,104,light_woods,Y,,Y,Y,set by hand in the map editor
-4302,2985,182,light_woods,,,Y,Y,
-4303,2985,260,marsh,,,Y,Y,
-4304,2985,338,light_woods,,,Y,Y,
-4305,2985,416,heavy_woods,,,Y,Y,
-4306,2985,494,light_woods,,,Y,Y,
-4307,2985,572,marsh,,,Y,Y,
-4308,2985,650,marsh,,,Y,Y,
-4309,2985,728,marsh,,,Y,Y,
-4310,2985,806,light_woods,,,Y,Y,
-4311,2985,884,light_woods,,,Y,Y,
-4312,2985,962,light_woods,,,Y,Y,
-4313,2985,1040,marsh,,,Y,Y,
-4314,2985,1118,heavy_woods,Y,,Y,Y,borderline: Demyansk: town ringed by woods (heavy or light?)
-4315,2985,1196,heavy_woods,,,Y,Y,
-4316,2985,1274,marsh,,,Y,Y,
-4317,2985,1352,light_woods,,,Y,Y,
-4318,2985,1430,light_woods,,,Y,Y,
-4319,2985,1508,light_woods,,,Y,Y,
-4320,2985,1586,light_woods,,,Y,Y,
-4321,2985,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-4322,2985,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-4323,2985,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-4324,2985,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-4325,2985,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-4326,2985,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-4327,2985,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-4328,2985,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-4329,2985,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-4330,2985,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-4331,2985,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-4332,2985,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-4333,2985,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-4334,2985,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-4401,3054,65,light_woods,,soviet,Y,Y,
-4402,3054,143,marsh,,,Y,Y,
-4403,3054,221,marsh,,,Y,Y,
-4404,3054,299,marsh,,,Y,Y,
-4405,3054,377,light_woods,,,Y,Y,
-4406,3054,455,light_woods,,,Y,Y,
-4407,3054,533,marsh,,,Y,Y,
-4408,3054,611,marsh,,,Y,Y,
-4409,3054,689,marsh,,,Y,Y,
-4410,3054,767,light_woods,,,Y,Y,
-4411,3054,845,heavy_woods,,,Y,Y,
-4412,3054,923,heavy_woods,,,Y,Y,
-4413,3054,1001,heavy_woods,,,Y,Y,
-4414,3054,1079,heavy_woods,,,Y,Y,
-4415,3054,1157,heavy_woods,,,Y,Y,
-4416,3054,1235,heavy_woods,,,Y,Y,
-4417,3054,1313,light_woods,,,Y,Y,
-4418,3054,1391,light_woods,,,Y,Y,
-4419,3054,1469,light_woods,,,Y,Y,
-4420,3054,1547,light_woods,,,Y,Y,
-4421,3054,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-4422,3054,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-4423,3054,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-4424,3054,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-4425,3054,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-4426,3054,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-4427,3054,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-4428,3054,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-4429,3054,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-4430,3054,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-4431,3054,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-4432,3054,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-4433,3054,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-4434,3054,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-4435,3054,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-4500,3123,26,,,,,,outside the Leningrad scenario play area or off the printed map
-4501,3123,104,light_woods,,,Y,Y,
-4502,3123,182,marsh,,,Y,Y,
-4503,3123,260,marsh,,,Y,Y,
-4504,3123,338,marsh,,,Y,Y,
-4505,3123,416,light_woods,,,Y,Y,
-4506,3123,494,light_woods,,,Y,Y,
-4507,3123,572,marsh,,,Y,Y,
-4508,3123,650,light_woods,,,Y,Y,
-4509,3123,728,light_woods,,,Y,Y,
-4510,3123,806,light_woods,,,Y,Y,
-4511,3123,884,heavy_woods,,,Y,Y,
-4512,3123,962,heavy_woods,,,Y,Y,
-4513,3123,1040,heavy_woods,,,Y,Y,
-4514,3123,1118,light_woods,,,Y,Y,
-4515,3123,1196,light_woods,,,Y,Y,
-4516,3123,1274,light_woods,,,Y,Y,
-4517,3123,1352,light_woods,,,Y,Y,
-4518,3123,1430,light_woods,Y,,Y,Y,
-4519,3123,1508,light_woods,,,Y,Y,
-4520,3123,1586,light_woods,,,Y,Y,
-4521,3123,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-4522,3123,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-4523,3123,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-4524,3123,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-4525,3123,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-4526,3123,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-4527,3123,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-4528,3123,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-4529,3123,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-4530,3123,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-4531,3123,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-4532,3123,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-4533,3123,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-4534,3123,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-4601,3191,65,light_woods,,,Y,Y,
-4602,3191,143,light_woods,,,Y,Y,
-4603,3191,221,light_woods,,,Y,Y,
-4604,3191,299,light_woods,,,Y,Y,
-4605,3191,377,marsh,,,Y,Y,
-4606,3191,455,light_woods,,,Y,Y,
-4607,3191,533,light_woods,,,Y,Y,
-4608,3191,611,light_woods,,,Y,Y,
-4609,3191,689,light_woods,,,Y,Y,
-4610,3191,767,light_woods,,,Y,Y,
-4611,3191,845,light_woods,,,Y,Y,
-4612,3191,923,light_woods,,,Y,Y,
-4613,3191,1001,marsh,,,Y,Y,
-4614,3191,1079,light_woods,,,Y,Y,
-4615,3191,1157,light_woods,,,Y,Y,
-4616,3191,1235,light_woods,,,Y,Y,
-4617,3191,1313,light_woods,,,Y,Y,
-4618,3191,1391,light_woods,,,Y,Y,
-4619,3191,1469,light_woods,,,Y,Y,
-4620,3191,1547,light_woods,,,Y,Y,
-4621,3191,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-4622,3191,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-4623,3191,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-4624,3191,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-4625,3191,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-4626,3191,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-4627,3191,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-4628,3191,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-4629,3191,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-4630,3191,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-4631,3191,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-4632,3191,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-4633,3191,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-4634,3191,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-4635,3191,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-4700,3260,26,,,,,,outside the Leningrad scenario play area or off the printed map
-4701,3260,104,heavy_woods,,,Y,Y,
-4702,3260,182,light_woods,,,Y,Y,
-4703,3260,260,light_woods,Y,,Y,Y,set by hand in the map editor
-4704,3260,338,marsh,,,Y,Y,
-4705,3260,416,heavy_woods,,,Y,Y,"borderline: heavy woods east half, plains west half"
-4706,3260,494,heavy_woods,,,Y,Y,
-4707,3260,572,heavy_woods,,,Y,Y,
-4708,3260,650,light_woods,,,Y,Y,
-4709,3260,728,heavy_woods,,,Y,Y,
-4710,3260,806,heavy_woods,,,Y,Y,
-4711,3260,884,light_woods,,,Y,Y,
-4712,3260,962,marsh,,,Y,Y,
-4713,3260,1040,marsh,,,Y,Y,
-4714,3260,1118,heavy_woods,,,Y,Y,
-4715,3260,1196,light_woods,,,Y,Y,
-4716,3260,1274,heavy_woods,,,Y,Y,
-4717,3260,1352,heavy_woods,,,Y,Y,
-4718,3260,1430,heavy_woods,,,Y,Y,
-4719,3260,1508,light_woods,,,Y,Y,
-4720,3260,1586,light_woods,,,Y,Y,
-4721,3260,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-4722,3260,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-4723,3260,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-4724,3260,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-4725,3260,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-4726,3260,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-4727,3260,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-4728,3260,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-4729,3260,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-4730,3260,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-4731,3260,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-4732,3260,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-4733,3260,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-4734,3260,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-4801,3328,65,heavy_woods,,,Y,Y,
-4802,3328,143,heavy_woods,,,Y,Y,
-4803,3328,221,light_woods,,,Y,Y,
-4804,3328,299,heavy_woods,,,Y,Y,
-4805,3328,377,heavy_woods,,,Y,Y,
-4806,3328,455,heavy_woods,,,Y,Y,
-4807,3328,533,heavy_woods,,,Y,Y,
-4808,3328,611,light_woods,,,Y,Y,
-4809,3328,689,heavy_woods,,,Y,Y,
-4810,3328,767,heavy_woods,,,Y,Y,
-4811,3328,845,heavy_woods,,,Y,Y,
-4812,3328,923,light_woods,,,Y,Y,
-4813,3328,1001,light_woods,,,Y,Y,
-4814,3328,1079,heavy_woods,,,Y,Y,
-4815,3328,1157,heavy_woods,,,Y,Y,
-4816,3328,1235,light_woods,,,Y,Y,
-4817,3328,1313,heavy_woods,,,Y,Y,
-4818,3328,1391,heavy_woods,,,Y,Y,
-4819,3328,1469,heavy_woods,,,Y,Y,
-4820,3328,1547,heavy_woods,,,Y,Y,
-4821,3328,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-4822,3328,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-4823,3328,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-4824,3328,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-4825,3328,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-4826,3328,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-4827,3328,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-4828,3328,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-4829,3328,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-4830,3328,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-4831,3328,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-4832,3328,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-4833,3328,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-4834,3328,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-4835,3328,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-4900,3397,26,,,,,,outside the Leningrad scenario play area or off the printed map
-4901,3397,104,heavy_woods,,,Y,Y,
-4902,3397,182,heavy_woods,,,Y,Y,
-4903,3397,260,heavy_woods,,,Y,Y,
-4904,3397,338,heavy_woods,,,Y,Y,
-4905,3397,416,marsh,,,Y,Y,
-4906,3397,494,light_woods,,,Y,Y,
-4907,3397,572,marsh,,,Y,Y,
-4908,3397,650,light_woods,,,Y,Y,
-4909,3397,728,heavy_woods,,,Y,Y,
-4910,3397,806,heavy_woods,,,Y,Y,
-4911,3397,884,light_woods,,,Y,Y,
-4912,3397,962,light_woods,,,Y,Y,
-4913,3397,1040,light_woods,,,Y,Y,
-4914,3397,1118,heavy_woods,,,Y,Y,
-4915,3397,1196,heavy_woods,,,Y,Y,
-4916,3397,1274,light_woods,,,Y,Y,
-4917,3397,1352,light_woods,,,Y,Y,
-4918,3397,1430,heavy_woods,,,Y,Y,
-4919,3397,1508,heavy_woods,,,Y,Y,
-4920,3397,1586,light_woods,,,Y,Y,
-4921,3397,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-4922,3397,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-4923,3397,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-4924,3397,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-4925,3397,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-4926,3397,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-4927,3397,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-4928,3397,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-4929,3397,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-4930,3397,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-4931,3397,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-4932,3397,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-4933,3397,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-4934,3397,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-5001,3466,65,light_woods,,,Y,Y,
-5002,3466,143,heavy_woods,,,Y,Y,
-5003,3466,221,heavy_woods,,,Y,Y,
-5004,3466,299,light_woods,,,Y,Y,
-5005,3466,377,marsh,,,Y,Y,
-5006,3466,455,marsh,,,Y,Y,
-5007,3466,533,light_woods,,,Y,Y,
-5008,3466,611,light_woods,,,Y,Y,
-5009,3466,689,light_woods,,,Y,Y,
-5010,3466,767,heavy_woods,,,Y,Y,
-5011,3466,845,light_woods,,,Y,Y,
-5012,3466,923,light_woods,,,Y,Y,
-5013,3466,1001,light_woods,,,Y,Y,
-5014,3466,1079,light_woods,,,Y,Y,
-5015,3466,1157,light_woods,,,Y,Y,
-5016,3466,1235,light_woods,,,Y,Y,
-5017,3466,1313,light_woods,,,Y,Y,
-5018,3466,1391,light_woods,,,Y,Y,
-5019,3466,1469,light_woods,,,Y,Y,
-5020,3466,1547,light_woods,,,Y,Y,
-5021,3466,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-5022,3466,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-5023,3466,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-5024,3466,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-5025,3466,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-5026,3466,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-5027,3466,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-5028,3466,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-5029,3466,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-5030,3466,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-5031,3466,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-5032,3466,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-5033,3466,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-5034,3466,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-5035,3466,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-5100,3534,26,,,,,,outside the Leningrad scenario play area or off the printed map
-5101,3534,104,light_woods,,,Y,Y,
-5102,3534,182,light_woods,,,Y,Y,
-5103,3534,260,light_woods,,,Y,Y,
-5104,3534,338,light_woods,,,Y,Y,
-5105,3534,416,light_woods,,,Y,Y,
-5106,3534,494,light_woods,,,Y,Y,
-5107,3534,572,light_woods,,,Y,Y,
-5108,3534,650,marsh,,,Y,Y,
-5109,3534,728,light_woods,,,Y,Y,
-5110,3534,806,light_woods,,,Y,Y,
-5111,3534,884,marsh,,,Y,Y,
-5112,3534,962,light_woods,,,Y,Y,
-5113,3534,1040,light_woods,,,Y,Y,
-5114,3534,1118,marsh,,,Y,Y,
-5115,3534,1196,light_woods,Y,,Y,Y,
-5116,3534,1274,light_woods,,,Y,Y,
-5117,3534,1352,light_woods,,,Y,Y,
-5118,3534,1430,light_woods,,,Y,Y,
-5119,3534,1508,light_woods,,,Y,Y,
-5120,3534,1586,plains,,,Y,Y,
-5121,3534,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-5122,3534,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-5123,3534,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-5124,3534,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-5125,3534,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-5126,3534,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-5127,3534,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-5128,3534,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-5129,3534,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-5130,3534,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-5131,3534,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-5132,3534,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-5133,3534,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-5134,3534,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-5201,3603,65,light_woods,,,Y,Y,
-5202,3603,143,marsh,,,Y,Y,
-5203,3603,221,marsh,,,Y,Y,
-5204,3603,299,marsh,,,Y,Y,
-5205,3603,377,light_woods,,,Y,Y,
-5206,3603,455,light_woods,,,Y,Y,
-5207,3603,533,marsh,,,Y,Y,
-5208,3603,611,light_woods,,,Y,Y,
-5209,3603,689,light_woods,,,Y,Y,
-5210,3603,767,light_woods,,,Y,Y,
-5211,3603,845,light_woods,,,Y,Y,
-5212,3603,923,light_woods,,,Y,Y,
-5213,3603,1001,light_woods,,,Y,Y,
-5214,3603,1079,light_woods,,,Y,Y,
-5215,3603,1157,light_woods,,,Y,Y,
-5216,3603,1235,light_woods,,,Y,Y,
-5217,3603,1313,light_woods,,,Y,Y,
-5218,3603,1391,light_woods,,,Y,Y,
-5219,3603,1469,plains,,,Y,Y,
-5220,3603,1547,light_woods,,,Y,Y,
-5221,3603,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-5222,3603,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-5223,3603,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-5224,3603,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-5225,3603,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-5226,3603,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-5227,3603,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-5228,3603,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-5229,3603,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-5230,3603,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-5231,3603,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-5232,3603,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-5233,3603,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-5234,3603,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-5235,3603,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-5300,3671,26,,,,,,outside the Leningrad scenario play area or off the printed map
-5301,3671,104,light_woods,,,Y,Y,
-5302,3671,182,marsh,,,Y,Y,
-5303,3671,260,marsh,,,Y,Y,
-5304,3671,338,marsh,,,Y,Y,
-5305,3671,416,marsh,,,Y,Y,
-5306,3671,494,light_woods,,,Y,Y,
-5307,3671,572,light_woods,,,Y,Y,
-5308,3671,650,light_woods,,,Y,Y,
-5309,3671,728,light_woods,,,Y,Y,
-5310,3671,806,marsh,,,Y,Y,
-5311,3671,884,light_woods,,,Y,Y,
-5312,3671,962,heavy_woods,,,Y,Y,
-5313,3671,1040,heavy_woods,,,Y,Y,
-5314,3671,1118,light_woods,,,Y,Y,
-5315,3671,1196,light_woods,,,Y,Y,
-5316,3671,1274,light_woods,,,Y,Y,
-5317,3671,1352,light_woods,,,Y,Y,
-5318,3671,1430,plains,,,Y,Y,
-5319,3671,1508,plains,,,Y,Y,
-5320,3671,1586,light_woods,,,Y,Y,
-5321,3671,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-5322,3671,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-5323,3671,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-5324,3671,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-5325,3671,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-5326,3671,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-5327,3671,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-5328,3671,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-5329,3671,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-5330,3671,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-5331,3671,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-5332,3671,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-5333,3671,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-5334,3671,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-5401,3740,65,light_woods,,,Y,Y,
-5402,3740,143,marsh,,,Y,Y,
-5403,3740,221,marsh,,,Y,Y,
-5404,3740,299,marsh,,,Y,Y,
-5405,3740,377,light_woods,,,Y,Y,
-5406,3740,455,light_woods,,,Y,Y,
-5407,3740,533,light_woods,,,Y,Y,
-5408,3740,611,marsh,,,Y,Y,
-5409,3740,689,light_woods,,,Y,Y,
-5410,3740,767,light_woods,,,Y,Y,
-5411,3740,845,light_woods,,,Y,Y,
-5412,3740,923,heavy_woods,,,Y,Y,
-5413,3740,1001,heavy_woods,,,Y,Y,
-5414,3740,1079,light_woods,,,Y,Y,
-5415,3740,1157,light_woods,,,Y,Y,
-5416,3740,1235,plains,,,Y,Y,
-5417,3740,1313,light_woods,,,Y,Y,
-5418,3740,1391,light_woods,,,Y,Y,
-5419,3740,1469,light_woods,,,Y,Y,
-5420,3740,1547,light_woods,,,Y,Y,
-5421,3740,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-5422,3740,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-5423,3740,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-5424,3740,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-5425,3740,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-5426,3740,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-5427,3740,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-5428,3740,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-5429,3740,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-5430,3740,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-5431,3740,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-5432,3740,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-5433,3740,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-5434,3740,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-5435,3740,2717,,,,,,outside the Leningrad scenario play area or off the printed map
-5500,3809,26,,,,,,outside the Leningrad scenario play area or off the printed map
-5501,3809,104,light_woods,,,Y,Y,
-5502,3809,182,light_woods,,,Y,Y,
-5503,3809,260,marsh,,,Y,Y,
-5504,3809,338,light_woods,,soviet,Y,Y,set by hand in the map editor
-5505,3809,416,marsh,,,Y,Y,
-5506,3809,494,light_woods,,,Y,Y,
-5507,3809,572,light_woods,,,Y,Y,
-5508,3809,650,marsh,,,Y,Y,
-5509,3809,728,light_woods,,soviet,Y,Y,
-5510,3809,806,light_woods,,,Y,Y,
-5511,3809,884,light_woods,,,Y,Y,
-5512,3809,962,light_woods,,,Y,Y,
-5513,3809,1040,light_woods,,soviet,Y,Y,
-5514,3809,1118,light_woods,,,Y,Y,
-5515,3809,1196,plains,,,Y,Y,
-5516,3809,1274,plains,,,Y,Y,
-5517,3809,1352,light_woods,,,Y,Y,
-5518,3809,1430,light_woods,,soviet,Y,Y,
-5519,3809,1508,light_woods,,,Y,Y,
-5520,3809,1586,heavy_woods,,,Y,Y,
-5521,3809,1664,,,,,,outside the Leningrad scenario play area or off the printed map
-5522,3809,1742,,,,,,outside the Leningrad scenario play area or off the printed map
-5523,3809,1820,,,,,,outside the Leningrad scenario play area or off the printed map
-5524,3809,1898,,,,,,outside the Leningrad scenario play area or off the printed map
-5525,3809,1976,,,,,,outside the Leningrad scenario play area or off the printed map
-5526,3809,2054,,,,,,outside the Leningrad scenario play area or off the printed map
-5527,3809,2132,,,,,,outside the Leningrad scenario play area or off the printed map
-5528,3809,2210,,,,,,outside the Leningrad scenario play area or off the printed map
-5529,3809,2288,,,,,,outside the Leningrad scenario play area or off the printed map
-5530,3809,2366,,,,,,outside the Leningrad scenario play area or off the printed map
-5531,3809,2444,,,,,,outside the Leningrad scenario play area or off the printed map
-5532,3809,2522,,,,,,outside the Leningrad scenario play area or off the printed map
-5533,3809,2600,,,,,,outside the Leningrad scenario play area or off the printed map
-5534,3809,2678,,,,,,outside the Leningrad scenario play area or off the printed map
-5601,3877,65,,,,,,outside the Leningrad scenario play area or off the printed map
-5602,3877,143,,,,,,outside the Leningrad scenario play area or off the printed map
-5603,3877,221,,,,,,outside the Leningrad scenario play area or off the printed map
-5604,3877,299,,,,,,outside the Leningrad scenario play area or off the printed map
-5605,3877,377,,,,,,outside the Leningrad scenario play area or off the printed map
-5606,3877,455,,,,,,outside the Leningrad scenario play area or off the printed map
-5607,3877,533,,,,,,outside the Leningrad scenario play area or off the printed map
-5608,3877,611,,,,,,outside the Leningrad scenario play area or off the printed map
-5609,3877,689,,,,,,outside the Leningrad scenario play area or off the printed map
-5610,3877,767,,,,,,outside the Leningrad scenario play area or off the printed map
-5611,3877,845,,,,,,outside the Leningrad scenario play area or off the printed map
-5612,3877,923,,,,,,outside the Leningrad scenario play area or off the printed map
-5613,3877,1001,,,,,,outside the Leningrad scenario play area or off the printed map
-5614,3877,1079,,,,,,outside the Leningrad scenario play area or off the printed map
-5615,3877,1157,,,,,,outside the Leningrad scenario play area or off the printed map
-5616,3877,1235,,,,,,outside the Leningrad scenario play area or off the printed map
-5617,3877,1313,,,,,,outside the Leningrad scenario play area or off the printed map
-5618,3877,1391,,,,,,outside the Leningrad scenario play area or off the printed map
-5619,3877,1469,,,,,,outside the Leningrad scenario play area or off the printed map
-5620,3877,1547,,,,,,outside the Leningrad scenario play area or off the printed map
-5621,3877,1625,,,,,,outside the Leningrad scenario play area or off the printed map
-5622,3877,1703,,,,,,outside the Leningrad scenario play area or off the printed map
-5623,3877,1781,,,,,,outside the Leningrad scenario play area or off the printed map
-5624,3877,1859,,,,,,outside the Leningrad scenario play area or off the printed map
-5625,3877,1937,,,,,,outside the Leningrad scenario play area or off the printed map
-5626,3877,2015,,,,,,outside the Leningrad scenario play area or off the printed map
-5627,3877,2093,,,,,,outside the Leningrad scenario play area or off the printed map
-5628,3877,2171,,,,,,outside the Leningrad scenario play area or off the printed map
-5629,3877,2249,,,,,,outside the Leningrad scenario play area or off the printed map
-5630,3877,2327,,,,,,outside the Leningrad scenario play area or off the printed map
-5631,3877,2405,,,,,,outside the Leningrad scenario play area or off the printed map
-5632,3877,2483,,,,,,outside the Leningrad scenario play area or off the printed map
-5633,3877,2561,,,,,,outside the Leningrad scenario play area or off the printed map
-5634,3877,2639,,,,,,outside the Leningrad scenario play area or off the printed map
-5635,3877,2717,,,,,,outside the Leningrad scenario play area or off the printed map
+hex,x,y,terrain,city,supply,in_play,checked
+0001,36,65,,,,,
+0002,36,143,,,,,
+0003,36,221,,,,,
+0004,36,299,,,,,
+0005,36,377,,,,,
+0006,36,455,,,,,
+0007,36,533,,,,,
+0008,36,611,,,,,
+0009,36,689,,,,,
+0010,36,767,,,,,
+0011,36,845,,,,,
+0012,36,923,,,,,
+0013,36,1001,,,,,
+0014,36,1079,,,,,
+0015,36,1157,,,,,
+0016,36,1235,,,,,
+0017,36,1313,,,,,
+0018,36,1391,,,,,
+0019,36,1469,,,,,
+0020,36,1547,,,,,
+0021,36,1625,,,,,
+0022,36,1703,,,,,
+0023,36,1781,,,,,
+0024,36,1859,,,,,
+0025,36,1937,,,,,
+0026,36,2015,,,,,
+0027,36,2093,,,,,
+0028,36,2171,,,,,
+0029,36,2249,,,,,
+0030,36,2327,,,,,
+0031,36,2405,,,,,
+0032,36,2483,,,,,
+0033,36,2561,,,,,
+0034,36,2639,,,,,
+0035,36,2717,,,,,
+0100,104,26,,,,,
+0101,104,104,,,,,
+0102,104,182,,,,,
+0103,104,260,,,,,
+0104,104,338,,,,,
+0105,104,416,,,,,
+0106,104,494,,,,,
+0107,104,572,,,,,
+0108,104,650,,,,,
+0109,104,728,,,,,
+0110,104,806,,,,,
+0111,104,884,,,,,
+0112,104,962,,,,,
+0113,104,1040,,,,,
+0114,104,1118,,,,,
+0115,104,1196,,,,,
+0116,104,1274,,,,,
+0117,104,1352,,,,,
+0118,104,1430,,,,,
+0119,104,1508,,,,,
+0120,104,1586,,,,,
+0121,104,1664,,,,,
+0122,104,1742,,,,,
+0123,104,1820,,,,,
+0124,104,1898,,,,,
+0125,104,1976,,,,,
+0126,104,2054,plains,,,Y,Y
+0127,104,2132,plains,,,Y,Y
+0128,104,2210,,,,,
+0129,104,2288,plains,,axis,Y,Y
+0130,104,2366,major_city,,axis,Y,Y
+0131,104,2444,plains,,,Y,Y
+0132,104,2522,plains,,,Y,Y
+0133,104,2600,plains,,axis,Y,Y
+0134,104,2678,,,,,
+0201,173,65,,,,,
+0202,173,143,,,,,
+0203,173,221,,,,,
+0204,173,299,,,,,
+0205,173,377,,,,,
+0206,173,455,,,,,
+0207,173,533,,,,,
+0208,173,611,,,,,
+0209,173,689,,,,,
+0210,173,767,,,,,
+0211,173,845,,,,,
+0212,173,923,,,,,
+0213,173,1001,,,,,
+0214,173,1079,,,,,
+0215,173,1157,,,,,
+0216,173,1235,,,,,
+0217,173,1313,,,,,
+0218,173,1391,,,,,
+0219,173,1469,,,,,
+0220,173,1547,,,,,
+0221,173,1625,,,,,
+0222,173,1703,,,,,
+0223,173,1781,,,,,
+0224,173,1859,,,,,
+0225,173,1937,plains,,,Y,Y
+0226,173,2015,plains,,,Y,Y
+0227,173,2093,heavy_woods,,,Y,Y
+0228,173,2171,light_woods,,,Y,Y
+0229,173,2249,light_woods,,,Y,Y
+0230,173,2327,light_woods,,,Y,Y
+0231,173,2405,plains,Y,,Y,Y
+0232,173,2483,light_woods,,,Y,Y
+0233,173,2561,plains,,,Y,Y
+0234,173,2639,,,,,
+0235,173,2717,,,,,
+0300,241,26,,,,,
+0301,241,104,,,,,
+0302,241,182,,,,,
+0303,241,260,,,,,
+0304,241,338,,,,,
+0305,241,416,,,,,
+0306,241,494,,,,,
+0307,241,572,,,,,
+0308,241,650,,,,,
+0309,241,728,,,,,
+0310,241,806,,,,,
+0311,241,884,,,,,
+0312,241,962,,,,,
+0313,241,1040,,,,,
+0314,241,1118,,,,,
+0315,241,1196,,,,,
+0316,241,1274,,,,,
+0317,241,1352,plains,,,Y,Y
+0318,241,1430,light_woods,,,Y,Y
+0319,241,1508,light_woods,Y,,Y,Y
+0320,241,1586,light_woods,,,Y,Y
+0321,241,1664,heavy_woods,,,Y,Y
+0322,241,1742,plains,,,Y,Y
+0323,241,1820,plains,,,Y,Y
+0324,241,1898,light_woods,,,Y,Y
+0325,241,1976,light_woods,,,Y,Y
+0326,241,2054,light_woods,,,Y,Y
+0327,241,2132,light_woods,,,Y,Y
+0328,241,2210,plains,,,Y,Y
+0329,241,2288,light_woods,,,Y,Y
+0330,241,2366,plains,,,Y,Y
+0331,241,2444,plains,,,Y,Y
+0332,241,2522,light_woods,,,Y,Y
+0333,241,2600,plains,,,Y,Y
+0334,241,2678,,,,,
+0401,310,65,,,,,
+0402,310,143,,,,,
+0403,310,221,,,,,
+0404,310,299,,,,,
+0405,310,377,,,,,
+0406,310,455,,,,,
+0407,310,533,,,,,
+0408,310,611,,,,,
+0409,310,689,,,,,
+0410,310,767,,,,,
+0411,310,845,,,,,
+0412,310,923,,,,,
+0413,310,1001,,,,,
+0414,310,1079,,,,,
+0415,310,1157,,,,,
+0416,310,1235,,,,,
+0417,310,1313,,,,,
+0418,310,1391,light_woods,,,Y,Y
+0419,310,1469,light_woods,,,Y,Y
+0420,310,1547,light_woods,,,Y,Y
+0421,310,1625,light_woods,,,Y,Y
+0422,310,1703,plains,,,Y,Y
+0423,310,1781,plains,,,Y,Y
+0424,310,1859,plains,,,Y,Y
+0425,310,1937,light_woods,,,Y,Y
+0426,310,2015,light_woods,,,Y,Y
+0427,310,2093,plains,,,Y,Y
+0428,310,2171,plains,,,Y,Y
+0429,310,2249,plains,Y,,Y,Y
+0430,310,2327,plains,,,Y,Y
+0431,310,2405,plains,,,Y,Y
+0432,310,2483,plains,,,Y,Y
+0433,310,2561,plains,,,Y,Y
+0434,310,2639,,,,,
+0435,310,2717,,,,,
+0500,379,26,,,,,
+0501,379,104,,,,,
+0502,379,182,,,,,
+0503,379,260,,,,,
+0504,379,338,,,,,
+0505,379,416,,,,,
+0506,379,494,,,,,
+0507,379,572,,,,,
+0508,379,650,,,,,
+0509,379,728,,,,,
+0510,379,806,,,,,
+0511,379,884,,,,,
+0512,379,962,,,,,
+0513,379,1040,,,,,
+0514,379,1118,,,,,
+0515,379,1196,plains,Y,,Y,Y
+0516,379,1274,plains,,,Y,Y
+0517,379,1352,light_woods,,,Y,Y
+0518,379,1430,light_woods,,,Y,Y
+0519,379,1508,light_woods,,,Y,Y
+0520,379,1586,plains,,,Y,Y
+0521,379,1664,plains,,,Y,Y
+0522,379,1742,plains,,,Y,Y
+0523,379,1820,plains,,,Y,Y
+0524,379,1898,heavy_woods,,,Y,Y
+0525,379,1976,light_woods,,,Y,Y
+0526,379,2054,plains,,,Y,Y
+0527,379,2132,plains,,,Y,Y
+0528,379,2210,plains,,,Y,Y
+0529,379,2288,plains,,,Y,Y
+0530,379,2366,plains,,,Y,Y
+0531,379,2444,light_woods,,,Y,Y
+0532,379,2522,plains,,,Y,Y
+0533,379,2600,plains,,,Y,Y
+0534,379,2678,,,,,
+0601,447,65,,,,,
+0602,447,143,,,,,
+0603,447,221,,,,,
+0604,447,299,,,,,
+0605,447,377,,,,,
+0606,447,455,,,,,
+0607,447,533,,,,,
+0608,447,611,,,,,
+0609,447,689,,,,,
+0610,447,767,,,,,
+0611,447,845,,,,,
+0612,447,923,,,,,
+0613,447,1001,,,,,
+0614,447,1079,plains,,,Y,Y
+0615,447,1157,marsh,,,Y,Y
+0616,447,1235,light_woods,,,Y,Y
+0617,447,1313,light_woods,,,Y,Y
+0618,447,1391,light_woods,,,Y,Y
+0619,447,1469,light_woods,,,Y,Y
+0620,447,1547,light_woods,,,Y,Y
+0621,447,1625,plains,,,Y,Y
+0622,447,1703,plains,,,Y,Y
+0623,447,1781,plains,,,Y,Y
+0624,447,1859,heavy_woods,,,Y,Y
+0625,447,1937,light_woods,,,Y,Y
+0626,447,2015,plains,,,Y,Y
+0627,447,2093,plains,,,Y,Y
+0628,447,2171,plains,,,Y,Y
+0629,447,2249,light_woods,,,Y,Y
+0630,447,2327,light_woods,,,Y,Y
+0631,447,2405,plains,,,Y,Y
+0632,447,2483,plains,,,Y,Y
+0633,447,2561,light_woods,,,Y,Y
+0634,447,2639,,,,,
+0635,447,2717,,,,,
+0700,516,26,,,,,
+0701,516,104,,,,,
+0702,516,182,,,,,
+0703,516,260,,,,,
+0704,516,338,,,,,
+0705,516,416,,,,,
+0706,516,494,,,,,
+0707,516,572,,,,,
+0708,516,650,,,,,
+0709,516,728,,,,,
+0710,516,806,,,,,
+0711,516,884,,,,,
+0712,516,962,,,,,
+0713,516,1040,,,,,
+0714,516,1118,marsh,,,Y,Y
+0715,516,1196,marsh,,,Y,Y
+0716,516,1274,light_woods,,,Y,Y
+0717,516,1352,heavy_woods,,,Y,Y
+0718,516,1430,light_woods,,,Y,Y
+0719,516,1508,light_woods,,,Y,Y
+0720,516,1586,plains,,,Y,Y
+0721,516,1664,plains,,,Y,Y
+0722,516,1742,plains,,,Y,Y
+0723,516,1820,plains,,,Y,Y
+0724,516,1898,plains,Y,,Y,Y
+0725,516,1976,plains,,,Y,Y
+0726,516,2054,plains,,,Y,Y
+0727,516,2132,plains,,,Y,Y
+0728,516,2210,light_woods,,,Y,Y
+0729,516,2288,light_woods,,,Y,Y
+0730,516,2366,plains,,,Y,Y
+0731,516,2444,plains,,,Y,Y
+0732,516,2522,plains,,,Y,Y
+0733,516,2600,plains,,,Y,Y
+0734,516,2678,,,,,
+0801,584,65,,,,,
+0802,584,143,,,,,
+0803,584,221,,,,,
+0804,584,299,,,,,
+0805,584,377,,,,,
+0806,584,455,,,,,
+0807,584,533,,,,,
+0808,584,611,,,,,
+0809,584,689,,,,,
+0810,584,767,,,,,
+0811,584,845,,,,,
+0812,584,923,,,,,
+0813,584,1001,,,,,
+0814,584,1079,heavy_woods,,,Y,Y
+0815,584,1157,plains,,,Y,Y
+0816,584,1235,plains,,,Y,Y
+0817,584,1313,light_woods,,,Y,Y
+0818,584,1391,heavy_woods,,,Y,Y
+0819,584,1469,light_woods,,,Y,Y
+0820,584,1547,plains,,,Y,Y
+0821,584,1625,plains,,,Y,Y
+0822,584,1703,plains,,,Y,Y
+0823,584,1781,heavy_woods,,,Y,Y
+0824,584,1859,light_woods,,,Y,Y
+0825,584,1937,plains,,,Y,Y
+0826,584,2015,plains,,,Y,Y
+0827,584,2093,plains,,,Y,Y
+0828,584,2171,plains,,,Y,Y
+0829,584,2249,light_woods,,,Y,Y
+0830,584,2327,plains,,,Y,Y
+0831,584,2405,plains,,,Y,Y
+0832,584,2483,plains,,,Y,Y
+0833,584,2561,plains,,,Y,Y
+0834,584,2639,,,,,
+0835,584,2717,,,,,
+0900,653,26,,,,,
+0901,653,104,,,,,
+0902,653,182,,,,,
+0903,653,260,,,,,
+0904,653,338,,,,,
+0905,653,416,,,,,
+0906,653,494,,,,,
+0907,653,572,,,,,
+0908,653,650,,,,,
+0909,653,728,,,,,
+0910,653,806,,,,,
+0911,653,884,,,,,
+0912,653,962,,,,,
+0913,653,1040,,,,,
+0914,653,1118,heavy_woods,,,Y,Y
+0915,653,1196,marsh,,,Y,Y
+0916,653,1274,plains,,,Y,Y
+0917,653,1352,plains,,,Y,Y
+0918,653,1430,plains,,,Y,Y
+0919,653,1508,plains,,,Y,Y
+0920,653,1586,plains,Y,,Y,Y
+0921,653,1664,light_woods,,,Y,Y
+0922,653,1742,plains,Y,,Y,Y
+0923,653,1820,heavy_woods,,,Y,Y
+0924,653,1898,plains,,,Y,Y
+0925,653,1976,heavy_woods,,,Y,Y
+0926,653,2054,plains,,,Y,Y
+0927,653,2132,plains,,,Y,Y
+0928,653,2210,plains,,,Y,Y
+0929,653,2288,plains,,,Y,Y
+0930,653,2366,plains,,,Y,Y
+0931,653,2444,plains,,,Y,Y
+0932,653,2522,plains,,,Y,Y
+0933,653,2600,,,,,
+0934,653,2678,,,,,
+1001,722,65,,,,,
+1002,722,143,,,,,
+1003,722,221,,,,,
+1004,722,299,,,,,
+1005,722,377,,,,,
+1006,722,455,,,,,
+1007,722,533,,,,,
+1008,722,611,,,,,
+1009,722,689,,,,,
+1010,722,767,,,,,
+1011,722,845,,,,,
+1012,722,923,,,,,
+1013,722,1001,,,,,
+1014,722,1079,,,,,
+1015,722,1157,,,,,
+1016,722,1235,light_woods,,,Y,Y
+1017,722,1313,light_woods,,,Y,Y
+1018,722,1391,plains,,,Y,Y
+1019,722,1469,plains,,,Y,Y
+1020,722,1547,plains,,,Y,Y
+1021,722,1625,light_woods,,,Y,Y
+1022,722,1703,heavy_woods,,,Y,Y
+1023,722,1781,plains,,,Y,Y
+1024,722,1859,light_woods,,,Y,Y
+1025,722,1937,plains,Y,,Y,Y
+1026,722,2015,plains,,,Y,Y
+1027,722,2093,light_woods,,,Y,Y
+1028,722,2171,plains,,,Y,Y
+1029,722,2249,plains,,,Y,Y
+1030,722,2327,light_woods,,,Y,Y
+1031,722,2405,light_woods,,,Y,Y
+1032,722,2483,light_woods,,,Y,Y
+1033,722,2561,,,,,
+1034,722,2639,,,,,
+1035,722,2717,,,,,
+1100,790,26,,,,,
+1101,790,104,,,,,
+1102,790,182,,,,,
+1103,790,260,,,,,
+1104,790,338,,,,,
+1105,790,416,,,,,
+1106,790,494,,,,,
+1107,790,572,,,,,
+1108,790,650,,,,,
+1109,790,728,,,,,
+1110,790,806,,,,,
+1111,790,884,,,,,
+1112,790,962,,,,,
+1113,790,1040,,,,,
+1114,790,1118,,,,,
+1115,790,1196,,,,,
+1116,790,1274,,,,,
+1117,790,1352,,,,,
+1118,790,1430,heavy_woods,,,Y,Y
+1119,790,1508,heavy_woods,,,Y,Y
+1120,790,1586,heavy_woods,,,Y,Y
+1121,790,1664,light_woods,,,Y,Y
+1122,790,1742,plains,,,Y,Y
+1123,790,1820,plains,,,Y,Y
+1124,790,1898,plains,,,Y,Y
+1125,790,1976,plains,,,Y,Y
+1126,790,2054,plains,,,Y,Y
+1127,790,2132,plains,,,Y,Y
+1128,790,2210,plains,,,Y,Y
+1129,790,2288,light_woods,,,Y,Y
+1130,790,2366,light_woods,,,Y,Y
+1131,790,2444,plains,,,Y,Y
+1132,790,2522,,,,,
+1133,790,2600,,,,,
+1134,790,2678,,,,,
+1201,859,65,,,,,
+1202,859,143,,,,,
+1203,859,221,,,,,
+1204,859,299,,,,,
+1205,859,377,,,,,
+1206,859,455,,,,,
+1207,859,533,,,,,
+1208,859,611,,,,,
+1209,859,689,,,,,
+1210,859,767,,,,,
+1211,859,845,,,,,
+1212,859,923,,,,,
+1213,859,1001,,,,,
+1214,859,1079,,,,,
+1215,859,1157,,,,,
+1216,859,1235,,,,,
+1217,859,1313,,,,,
+1218,859,1391,,,,,
+1219,859,1469,heavy_woods,,,Y,Y
+1220,859,1547,heavy_woods,,,Y,Y
+1221,859,1625,plains,Y,,Y,Y
+1222,859,1703,plains,,,Y,Y
+1223,859,1781,plains,,,Y,Y
+1224,859,1859,light_woods,,,Y,Y
+1225,859,1937,plains,,,Y,Y
+1226,859,2015,plains,,,Y,Y
+1227,859,2093,plains,,,Y,Y
+1228,859,2171,plains,,,Y,Y
+1229,859,2249,plains,,,Y,Y
+1230,859,2327,plains,,,Y,Y
+1231,859,2405,major_city,,,Y,Y
+1232,859,2483,,,,,
+1233,859,2561,,,,,
+1234,859,2639,,,,,
+1235,859,2717,,,,,
+1300,927,26,,,,,
+1301,927,104,,,,,
+1302,927,182,,,,,
+1303,927,260,,,,,
+1304,927,338,,,,,
+1305,927,416,plains,,,Y,Y
+1306,927,494,plains,,,Y,Y
+1307,927,572,heavy_woods,,,Y,Y
+1308,927,650,marsh,,,Y,Y
+1309,927,728,marsh,,,Y,Y
+1310,927,806,plains,,,Y,Y
+1311,927,884,,,,,
+1312,927,962,,,,,
+1313,927,1040,,,,,
+1314,927,1118,,,,,
+1315,927,1196,,,,,
+1316,927,1274,,,,,
+1317,927,1352,,,,,
+1318,927,1430,plains,,,Y,Y
+1319,927,1508,light_woods,,,Y,Y
+1320,927,1586,light_woods,,,Y,Y
+1321,927,1664,plains,,,Y,Y
+1322,927,1742,plains,,,Y,Y
+1323,927,1820,plains,,,Y,Y
+1324,927,1898,light_woods,,,Y,Y
+1325,927,1976,plains,,,Y,Y
+1326,927,2054,plains,,,Y,Y
+1327,927,2132,marsh,,,Y,Y
+1328,927,2210,marsh,,,Y,Y
+1329,927,2288,light_woods,,,Y,Y
+1330,927,2366,marsh,,,Y,Y
+1331,927,2444,light_woods,,,Y,Y
+1332,927,2522,,,,,
+1333,927,2600,,,,,
+1334,927,2678,,,,,
+1401,996,65,,,,,
+1402,996,143,,,,,
+1403,996,221,,,,,
+1404,996,299,,,,,
+1405,996,377,marsh,,,Y,Y
+1406,996,455,marsh,,,Y,Y
+1407,996,533,heavy_woods,,,Y,Y
+1408,996,611,heavy_woods,,,Y,Y
+1409,996,689,light_woods,,,Y,Y
+1410,996,767,light_woods,,,Y,Y
+1411,996,845,,,,,
+1412,996,923,,,,,
+1413,996,1001,,,,,
+1414,996,1079,,,,,
+1415,996,1157,,,,,
+1416,996,1235,,,,,
+1417,996,1313,,,,,
+1418,996,1391,plains,,,Y,Y
+1419,996,1469,major_city,,,Y,Y
+1420,996,1547,light_woods,,,Y,Y
+1421,996,1625,light_woods,,,Y,Y
+1422,996,1703,plains,,,Y,Y
+1423,996,1781,plains,,,Y,Y
+1424,996,1859,plains,,,Y,Y
+1425,996,1937,light_woods,,,Y,Y
+1426,996,2015,plains,Y,,Y,Y
+1427,996,2093,plains,,,Y,Y
+1428,996,2171,plains,,,Y,Y
+1429,996,2249,light_woods,,,Y,Y
+1430,996,2327,marsh,,,Y,Y
+1431,996,2405,marsh,,,Y,Y
+1432,996,2483,,,,,
+1433,996,2561,,,,,
+1434,996,2639,,,,,
+1435,996,2717,,,,,
+1500,1065,26,,,,,
+1501,1065,104,,,,,
+1502,1065,182,,,,,
+1503,1065,260,,,,,
+1504,1065,338,plains,,,Y,Y
+1505,1065,416,light_woods,,,Y,Y
+1506,1065,494,heavy_woods,,,Y,Y
+1507,1065,572,heavy_woods,,,Y,Y
+1508,1065,650,light_woods,,,Y,Y
+1509,1065,728,light_woods,,,Y,Y
+1510,1065,806,plains,,,Y,Y
+1511,1065,884,,,,,
+1512,1065,962,,,,,
+1513,1065,1040,plains,,,Y,Y
+1514,1065,1118,light_woods,,,Y,Y
+1515,1065,1196,light_woods,,,Y,Y
+1516,1065,1274,light_woods,,,Y,Y
+1517,1065,1352,plains,,,Y,Y
+1518,1065,1430,plains,,,Y,Y
+1519,1065,1508,light_woods,,,Y,Y
+1520,1065,1586,light_woods,,,Y,Y
+1521,1065,1664,light_woods,,,Y,Y
+1522,1065,1742,plains,,,Y,Y
+1523,1065,1820,plains,,,Y,Y
+1524,1065,1898,heavy_woods,,,Y,Y
+1525,1065,1976,marsh,,,Y,Y
+1526,1065,2054,plains,,,Y,Y
+1527,1065,2132,plains,,,Y,Y
+1528,1065,2210,marsh,,,Y,Y
+1529,1065,2288,marsh,Y,,Y,Y
+1530,1065,2366,marsh,,,Y,Y
+1531,1065,2444,plains,,,Y,Y
+1532,1065,2522,,,,,
+1533,1065,2600,,,,,
+1534,1065,2678,,,,,
+1601,1133,65,,,,,
+1602,1133,143,,,,,
+1603,1133,221,,,,,
+1604,1133,299,plains,,,Y,Y
+1605,1133,377,light_woods,,,Y,Y
+1606,1133,455,marsh,,,Y,Y
+1607,1133,533,light_woods,,,Y,Y
+1608,1133,611,light_woods,,,Y,Y
+1609,1133,689,marsh,,,Y,Y
+1610,1133,767,plains,,,Y,Y
+1611,1133,845,plains,Y,,Y,Y
+1612,1133,923,plains,,,Y,Y
+1613,1133,1001,light_woods,,,Y,Y
+1614,1133,1079,light_woods,,,Y,Y
+1615,1133,1157,light_woods,,,Y,Y
+1616,1133,1235,light_woods,,,Y,Y
+1617,1133,1313,marsh,,,Y,Y
+1618,1133,1391,heavy_woods,,,Y,Y
+1619,1133,1469,heavy_woods,,,Y,Y
+1620,1133,1547,light_woods,,,Y,Y
+1621,1133,1625,light_woods,,,Y,Y
+1622,1133,1703,light_woods,,,Y,Y
+1623,1133,1781,plains,,,Y,Y
+1624,1133,1859,heavy_woods,,,Y,Y
+1625,1133,1937,light_woods,,,Y,Y
+1626,1133,2015,marsh,,,Y,Y
+1627,1133,2093,light_woods,,,Y,Y
+1628,1133,2171,plains,,,Y,Y
+1629,1133,2249,plains,,,Y,Y
+1630,1133,2327,plains,,,Y,Y
+1631,1133,2405,light_woods,,,Y,Y
+1632,1133,2483,,,,,
+1633,1133,2561,,,,,
+1634,1133,2639,,,,,
+1635,1133,2717,,,,,
+1700,1202,26,,,,,
+1701,1202,104,,,,,
+1702,1202,182,,,,,
+1703,1202,260,,,,,
+1704,1202,338,major_city,,,Y,Y
+1705,1202,416,light_woods,,,Y,Y
+1706,1202,494,marsh,,,Y,Y
+1707,1202,572,light_woods,,,Y,Y
+1708,1202,650,light_woods,,,Y,Y
+1709,1202,728,plains,,,Y,Y
+1710,1202,806,light_woods,,,Y,Y
+1711,1202,884,light_woods,,,Y,Y
+1712,1202,962,light_woods,,,Y,Y
+1713,1202,1040,light_woods,,,Y,Y
+1714,1202,1118,light_woods,,,Y,Y
+1715,1202,1196,light_woods,,,Y,Y
+1716,1202,1274,light_woods,,,Y,Y
+1717,1202,1352,heavy_woods,,,Y,Y
+1718,1202,1430,heavy_woods,,,Y,Y
+1719,1202,1508,light_woods,,,Y,Y
+1720,1202,1586,light_woods,,,Y,Y
+1721,1202,1664,light_woods,,,Y,Y
+1722,1202,1742,light_woods,,,Y,Y
+1723,1202,1820,plains,,,Y,Y
+1724,1202,1898,plains,,,Y,Y
+1725,1202,1976,light_woods,,,Y,Y
+1726,1202,2054,marsh,,,Y,Y
+1727,1202,2132,plains,,,Y,Y
+1728,1202,2210,plains,,,Y,Y
+1729,1202,2288,plains,,,Y,Y
+1730,1202,2366,light_woods,,,Y,Y
+1731,1202,2444,light_woods,,,Y,Y
+1732,1202,2522,,,,,
+1733,1202,2600,,,,,
+1734,1202,2678,,,,,
+1801,1270,65,,,,,
+1802,1270,143,,,,,
+1803,1270,221,,,,,
+1804,1270,299,light_woods,,,Y,Y
+1805,1270,377,light_woods,,,Y,Y
+1806,1270,455,marsh,,,Y,Y
+1807,1270,533,marsh,,,Y,Y
+1808,1270,611,light_woods,,,Y,Y
+1809,1270,689,plains,,,Y,Y
+1810,1270,767,heavy_woods,,,Y,Y
+1811,1270,845,heavy_woods,,,Y,Y
+1812,1270,923,light_woods,,,Y,Y
+1813,1270,1001,light_woods,,,Y,Y
+1814,1270,1079,light_woods,,,Y,Y
+1815,1270,1157,light_woods,,,Y,Y
+1816,1270,1235,marsh,,,Y,Y
+1817,1270,1313,heavy_woods,,,Y,Y
+1818,1270,1391,heavy_woods,,,Y,Y
+1819,1270,1469,light_woods,,,Y,Y
+1820,1270,1547,light_woods,,,Y,Y
+1821,1270,1625,light_woods,,,Y,Y
+1822,1270,1703,light_woods,,,Y,Y
+1823,1270,1781,plains,,,Y,Y
+1824,1270,1859,plains,,,Y,Y
+1825,1270,1937,plains,,,Y,Y
+1826,1270,2015,light_woods,,,Y,Y
+1827,1270,2093,plains,,,Y,Y
+1828,1270,2171,plains,,,Y,Y
+1829,1270,2249,plains,,,Y,Y
+1830,1270,2327,plains,,,Y,Y
+1831,1270,2405,light_woods,,,Y,Y
+1832,1270,2483,,,,,
+1833,1270,2561,,,,,
+1834,1270,2639,,,,,
+1835,1270,2717,,,,,
+1900,1339,26,,,,,
+1901,1339,104,,,,,
+1902,1339,182,,,,,
+1903,1339,260,,,,,
+1904,1339,338,light_woods,,,Y,Y
+1905,1339,416,light_woods,,,Y,Y
+1906,1339,494,marsh,,,Y,Y
+1907,1339,572,marsh,,,Y,Y
+1908,1339,650,plains,,,Y,Y
+1909,1339,728,heavy_woods,,,Y,Y
+1910,1339,806,heavy_woods,,,Y,Y
+1911,1339,884,light_woods,,,Y,Y
+1912,1339,962,plains,,,Y,Y
+1913,1339,1040,light_woods,,,Y,Y
+1914,1339,1118,light_woods,,,Y,Y
+1915,1339,1196,light_woods,,,Y,Y
+1916,1339,1274,heavy_woods,,,Y,Y
+1917,1339,1352,heavy_woods,,,Y,Y
+1918,1339,1430,light_woods,,,Y,Y
+1919,1339,1508,light_woods,,,Y,Y
+1920,1339,1586,plains,,,Y,Y
+1921,1339,1664,plains,Y,,Y,Y
+1922,1339,1742,light_woods,,,Y,Y
+1923,1339,1820,plains,,,Y,Y
+1924,1339,1898,plains,,,Y,Y
+1925,1339,1976,plains,,,Y,Y
+1926,1339,2054,plains,,,Y,Y
+1927,1339,2132,plains,,,Y,Y
+1928,1339,2210,plains,,,Y,Y
+1929,1339,2288,plains,,,Y,Y
+1930,1339,2366,heavy_woods,,,Y,Y
+1931,1339,2444,,,,,
+1932,1339,2522,,,,,
+1933,1339,2600,,,,,
+1934,1339,2678,,,,,
+2001,1408,65,,,,,
+2002,1408,143,,,,,
+2003,1408,221,,,,,
+2004,1408,299,heavy_woods,,,Y,Y
+2005,1408,377,marsh,,,Y,Y
+2006,1408,455,light_woods,,,Y,Y
+2007,1408,533,light_woods,,,Y,Y
+2008,1408,611,plains,,,Y,Y
+2009,1408,689,marsh,,,Y,Y
+2010,1408,767,marsh,,,Y,Y
+2011,1408,845,plains,,,Y,Y
+2012,1408,923,plains,,,Y,Y
+2013,1408,1001,plains,,,Y,Y
+2014,1408,1079,light_woods,,,Y,Y
+2015,1408,1157,light_woods,,,Y,Y
+2016,1408,1235,heavy_woods,,,Y,Y
+2017,1408,1313,heavy_woods,,,Y,Y
+2018,1408,1391,light_woods,,,Y,Y
+2019,1408,1469,light_woods,,,Y,Y
+2020,1408,1547,plains,,,Y,Y
+2021,1408,1625,plains,,,Y,Y
+2022,1408,1703,light_woods,,,Y,Y
+2023,1408,1781,light_woods,,,Y,Y
+2024,1408,1859,plains,,,Y,Y
+2025,1408,1937,plains,,,Y,Y
+2026,1408,2015,plains,,,Y,Y
+2027,1408,2093,plains,,,Y,Y
+2028,1408,2171,light_woods,,,Y,Y
+2029,1408,2249,heavy_woods,,,Y,Y
+2030,1408,2327,heavy_woods,,,Y,Y
+2031,1408,2405,,,,,
+2032,1408,2483,,,,,
+2033,1408,2561,,,,,
+2034,1408,2639,,,,,
+2035,1408,2717,,,,,
+2100,1476,26,,,,,
+2101,1476,104,,,,,
+2102,1476,182,,,,,
+2103,1476,260,,,,,
+2104,1476,338,heavy_woods,,,Y,Y
+2105,1476,416,plains,,,Y,Y
+2106,1476,494,plains,,,Y,Y
+2107,1476,572,plains,,,Y,Y
+2108,1476,650,light_woods,,,Y,Y
+2109,1476,728,light_woods,,,Y,Y
+2110,1476,806,plains,,,Y,Y
+2111,1476,884,plains,,,Y,Y
+2112,1476,962,plains,,,Y,Y
+2113,1476,1040,plains,,,Y,Y
+2114,1476,1118,plains,,,Y,Y
+2115,1476,1196,marsh,,,Y,Y
+2116,1476,1274,marsh,,,Y,Y
+2117,1476,1352,light_woods,,,Y,Y
+2118,1476,1430,light_woods,,,Y,Y
+2119,1476,1508,plains,,,Y,Y
+2120,1476,1586,plains,,,Y,Y
+2121,1476,1664,plains,,,Y,Y
+2122,1476,1742,light_woods,,,Y,Y
+2123,1476,1820,plains,,,Y,Y
+2124,1476,1898,plains,,,Y,Y
+2125,1476,1976,plains,,,Y,Y
+2126,1476,2054,plains,,,Y,Y
+2127,1476,2132,light_woods,,,Y,Y
+2128,1476,2210,heavy_woods,,,Y,Y
+2129,1476,2288,heavy_woods,,,Y,Y
+2130,1476,2366,,,,,
+2131,1476,2444,,,,,
+2132,1476,2522,,,,,
+2133,1476,2600,,,,,
+2134,1476,2678,,,,,
+2201,1545,65,,,,,
+2202,1545,143,,,,,
+2203,1545,221,,,,,
+2204,1545,299,heavy_woods,,,Y,Y
+2205,1545,377,plains,,,Y,Y
+2206,1545,455,plains,,,Y,Y
+2207,1545,533,light_woods,,,Y,Y
+2208,1545,611,light_woods,,,Y,Y
+2209,1545,689,light_woods,,,Y,Y
+2210,1545,767,light_woods,,,Y,Y
+2211,1545,845,marsh,,,Y,Y
+2212,1545,923,plains,,,Y,Y
+2213,1545,1001,light_woods,,,Y,Y
+2214,1545,1079,plains,,,Y,Y
+2215,1545,1157,plains,,,Y,Y
+2216,1545,1235,light_woods,,,Y,Y
+2217,1545,1313,marsh,,,Y,Y
+2218,1545,1391,marsh,,,Y,Y
+2219,1545,1469,plains,,,Y,Y
+2220,1545,1547,plains,,,Y,Y
+2221,1545,1625,plains,,,Y,Y
+2222,1545,1703,marsh,,,Y,Y
+2223,1545,1781,marsh,,,Y,Y
+2224,1545,1859,plains,,,Y,Y
+2225,1545,1937,plains,,,Y,Y
+2226,1545,2015,plains,,,Y,Y
+2227,1545,2093,light_woods,,,Y,Y
+2228,1545,2171,heavy_woods,,,Y,Y
+2229,1545,2249,heavy_woods,,,Y,Y
+2230,1545,2327,,,,,
+2231,1545,2405,,,,,
+2232,1545,2483,,,,,
+2233,1545,2561,,,,,
+2234,1545,2639,,,,,
+2235,1545,2717,,,,,
+2300,1613,26,,,,,
+2301,1613,104,,,,,
+2302,1613,182,,,,,
+2303,1613,260,,,,,
+2304,1613,338,plains,,,Y,Y
+2305,1613,416,plains,,,Y,Y
+2306,1613,494,light_woods,,,Y,Y
+2307,1613,572,marsh,,,Y,Y
+2308,1613,650,light_woods,,,Y,Y
+2309,1613,728,light_woods,,,Y,Y
+2310,1613,806,plains,,,Y,Y
+2311,1613,884,plains,,,Y,Y
+2312,1613,962,plains,,,Y,Y
+2313,1613,1040,plains,,,Y,Y
+2314,1613,1118,plains,,,Y,Y
+2315,1613,1196,heavy_woods,,,Y,Y
+2316,1613,1274,light_woods,,,Y,Y
+2317,1613,1352,light_woods,,,Y,Y
+2318,1613,1430,light_woods,,,Y,Y
+2319,1613,1508,plains,,,Y,Y
+2320,1613,1586,plains,,,Y,Y
+2321,1613,1664,marsh,,,Y,Y
+2322,1613,1742,marsh,,,Y,Y
+2323,1613,1820,marsh,,,Y,Y
+2324,1613,1898,plains,Y,,Y,Y
+2325,1613,1976,plains,,,Y,Y
+2326,1613,2054,heavy_woods,,,Y,Y
+2327,1613,2132,marsh,,,Y,Y
+2328,1613,2210,marsh,,,Y,Y
+2329,1613,2288,,,,,
+2330,1613,2366,,,,,
+2331,1613,2444,,,,,
+2332,1613,2522,,,,,
+2333,1613,2600,,,,,
+2334,1613,2678,,,,,
+2401,1682,65,,,,,
+2402,1682,143,,,,,
+2403,1682,221,,,,,
+2404,1682,299,,,,,
+2405,1682,377,plains,,,Y,Y
+2406,1682,455,marsh,,,Y,Y
+2407,1682,533,heavy_woods,,,Y,Y
+2408,1682,611,marsh,,,Y,Y
+2409,1682,689,light_woods,,,Y,Y
+2410,1682,767,plains,,,Y,Y
+2411,1682,845,plains,Y,,Y,Y
+2412,1682,923,plains,,,Y,Y
+2413,1682,1001,light_woods,,,Y,Y
+2414,1682,1079,light_woods,,,Y,Y
+2415,1682,1157,light_woods,,,Y,Y
+2416,1682,1235,light_woods,,,Y,Y
+2417,1682,1313,light_woods,,,Y,Y
+2418,1682,1391,light_woods,,,Y,Y
+2419,1682,1469,plains,,,Y,Y
+2420,1682,1547,marsh,,,Y,Y
+2421,1682,1625,plains,,,Y,Y
+2422,1682,1703,plains,,,Y,Y
+2423,1682,1781,plains,,,Y,Y
+2424,1682,1859,plains,,,Y,Y
+2425,1682,1937,light_woods,,,Y,Y
+2426,1682,2015,marsh,,,Y,Y
+2427,1682,2093,marsh,,,Y,Y
+2428,1682,2171,marsh,,,Y,Y
+2429,1682,2249,,,,,
+2430,1682,2327,,,,,
+2431,1682,2405,,,,,
+2432,1682,2483,,,,,
+2433,1682,2561,,,,,
+2434,1682,2639,,,,,
+2435,1682,2717,,,,,
+2500,1751,26,,,,,
+2501,1751,104,,,,,
+2502,1751,182,,,,,
+2503,1751,260,,,,,
+2504,1751,338,,,,,
+2505,1751,416,plains,,,Y,Y
+2506,1751,494,marsh,,,Y,Y
+2507,1751,572,marsh,,,Y,Y
+2508,1751,650,,,,,
+2509,1751,728,heavy_woods,,,Y,Y
+2510,1751,806,heavy_woods,,,Y,Y
+2511,1751,884,marsh,,,Y,Y
+2512,1751,962,light_woods,,,Y,Y
+2513,1751,1040,heavy_woods,,,Y,Y
+2514,1751,1118,light_woods,,,Y,Y
+2515,1751,1196,light_woods,,,Y,Y
+2516,1751,1274,light_woods,,,Y,Y
+2517,1751,1352,light_woods,,,Y,Y
+2518,1751,1430,plains,,,Y,Y
+2519,1751,1508,plains,,,Y,Y
+2520,1751,1586,light_woods,,,Y,Y
+2521,1751,1664,plains,,,Y,Y
+2522,1751,1742,plains,Y,,Y,Y
+2523,1751,1820,plains,,,Y,Y
+2524,1751,1898,plains,,,Y,Y
+2525,1751,1976,light_woods,,,Y,Y
+2526,1751,2054,marsh,,,Y,Y
+2527,1751,2132,plains,,,Y,Y
+2528,1751,2210,,,,,
+2529,1751,2288,,,,,
+2530,1751,2366,,,,,
+2531,1751,2444,,,,,
+2532,1751,2522,,,,,
+2533,1751,2600,,,,,
+2534,1751,2678,,,,,
+2601,1819,65,,,,,
+2602,1819,143,,,,,
+2603,1819,221,,,,,
+2604,1819,299,,,,,
+2605,1819,377,,,,,
+2606,1819,455,marsh,Y,,Y,Y
+2607,1819,533,marsh,,,Y,Y
+2608,1819,611,,,,,
+2609,1819,689,,,,,
+2610,1819,767,,,,,
+2611,1819,845,plains,,,Y,Y
+2612,1819,923,marsh,,,Y,Y
+2613,1819,1001,heavy_woods,,,Y,Y
+2614,1819,1079,light_woods,,,Y,Y
+2615,1819,1157,light_woods,,,Y,Y
+2616,1819,1235,light_woods,,,Y,Y
+2617,1819,1313,marsh,,,Y,Y
+2618,1819,1391,plains,,,Y,Y
+2619,1819,1469,plains,,,Y,Y
+2620,1819,1547,plains,,,Y,Y
+2621,1819,1625,plains,,,Y,Y
+2622,1819,1703,plains,,,Y,Y
+2623,1819,1781,plains,,,Y,Y
+2624,1819,1859,plains,,,Y,Y
+2625,1819,1937,plains,,,Y,Y
+2626,1819,2015,plains,,,Y,Y
+2627,1819,2093,plains,,,Y,Y
+2628,1819,2171,,,,,
+2629,1819,2249,,,,,
+2630,1819,2327,,,,,
+2631,1819,2405,,,,,
+2632,1819,2483,,,,,
+2633,1819,2561,,,,,
+2634,1819,2639,,,,,
+2635,1819,2717,,,,,
+2700,1888,26,,,,,
+2701,1888,104,,,,,
+2702,1888,182,,,,,
+2703,1888,260,,,,,
+2704,1888,338,,,,,
+2705,1888,416,marsh,,,Y,Y
+2706,1888,494,marsh,,,Y,Y
+2707,1888,572,marsh,,,Y,Y
+2708,1888,650,,,,,
+2709,1888,728,,,,,
+2710,1888,806,,,,,
+2711,1888,884,marsh,,,Y,Y
+2712,1888,962,marsh,,,Y,Y
+2713,1888,1040,light_woods,,,Y,Y
+2714,1888,1118,light_woods,,,Y,Y
+2715,1888,1196,plains,,,Y,Y
+2716,1888,1274,plains,,,Y,Y
+2717,1888,1352,plains,,,Y,Y
+2718,1888,1430,plains,,,Y,Y
+2719,1888,1508,plains,,,Y,Y
+2720,1888,1586,plains,,,Y,Y
+2721,1888,1664,marsh,,,Y,Y
+2722,1888,1742,plains,,,Y,Y
+2723,1888,1820,heavy_woods,,,Y,Y
+2724,1888,1898,heavy_woods,,,Y,Y
+2725,1888,1976,plains,,,Y,Y
+2726,1888,2054,plains,,,Y,Y
+2727,1888,2132,,,,,
+2728,1888,2210,,,,,
+2729,1888,2288,,,,,
+2730,1888,2366,,,,,
+2731,1888,2444,,,,,
+2732,1888,2522,,,,,
+2733,1888,2600,,,,,
+2734,1888,2678,,,,,
+2801,1956,65,,,,,
+2802,1956,143,,,,,
+2803,1956,221,,,,,
+2804,1956,299,,,,,
+2805,1956,377,,,,,
+2806,1956,455,plains,,,Y,Y
+2807,1956,533,marsh,,,Y,Y
+2808,1956,611,marsh,,,Y,Y
+2809,1956,689,light_woods,,,Y,Y
+2810,1956,767,light_woods,,,Y,Y
+2811,1956,845,marsh,,,Y,Y
+2812,1956,923,marsh,,,Y,Y
+2813,1956,1001,plains,,,Y,Y
+2814,1956,1079,plains,,,Y,Y
+2815,1956,1157,plains,,,Y,Y
+2816,1956,1235,marsh,,,Y,Y
+2817,1956,1313,light_woods,,,Y,Y
+2818,1956,1391,light_woods,,,Y,Y
+2819,1956,1469,plains,,,Y,Y
+2820,1956,1547,plains,,,Y,Y
+2821,1956,1625,plains,,,Y,Y
+2822,1956,1703,marsh,,,Y,Y
+2823,1956,1781,plains,,,Y,Y
+2824,1956,1859,heavy_woods,,,Y,Y
+2825,1956,1937,heavy_woods,,,Y,Y
+2826,1956,2015,plains,,,Y,Y
+2827,1956,2093,,,,,
+2828,1956,2171,,,,,
+2829,1956,2249,,,,,
+2830,1956,2327,,,,,
+2831,1956,2405,,,,,
+2832,1956,2483,,,,,
+2833,1956,2561,,,,,
+2834,1956,2639,,,,,
+2835,1956,2717,,,,,
+2900,2025,26,,,,,
+2901,2025,104,,,,,
+2902,2025,182,,,,,
+2903,2025,260,,,,,
+2904,2025,338,plains,,,Y,Y
+2905,2025,416,plains,Y,,Y,Y
+2906,2025,494,plains,,,Y,Y
+2907,2025,572,plains,,,Y,Y
+2908,2025,650,marsh,,,Y,Y
+2909,2025,728,light_woods,Y,,Y,Y
+2910,2025,806,light_woods,,,Y,Y
+2911,2025,884,marsh,,,Y,Y
+2912,2025,962,light_woods,,,Y,Y
+2913,2025,1040,plains,,,Y,Y
+2914,2025,1118,plains,Y,,Y,Y
+2915,2025,1196,marsh,,,Y,Y
+2916,2025,1274,light_woods,,,Y,Y
+2917,2025,1352,light_woods,Y,,Y,Y
+2918,2025,1430,marsh,,,Y,Y
+2919,2025,1508,marsh,,,Y,Y
+2920,2025,1586,plains,,,Y,Y
+2921,2025,1664,plains,,,Y,Y
+2922,2025,1742,light_woods,,,Y,Y
+2923,2025,1820,light_woods,,,Y,Y
+2924,2025,1898,plains,,,Y,Y
+2925,2025,1976,plains,,,Y,Y
+2926,2025,2054,,,,,
+2927,2025,2132,,,,,
+2928,2025,2210,,,,,
+2929,2025,2288,,,,,
+2930,2025,2366,,,,,
+2931,2025,2444,,,,,
+2932,2025,2522,,,,,
+2933,2025,2600,,,,,
+2934,2025,2678,,,,,
+3001,2094,65,,,,,
+3002,2094,143,,,,,
+3003,2094,221,,,,,
+3004,2094,299,light_woods,,,Y,Y
+3005,2094,377,marsh,,,Y,Y
+3006,2094,455,marsh,Y,,Y,Y
+3007,2094,533,marsh,,,Y,Y
+3008,2094,611,marsh,,,Y,Y
+3009,2094,689,marsh,,,Y,Y
+3010,2094,767,marsh,,,Y,Y
+3011,2094,845,light_woods,,,Y,Y
+3012,2094,923,light_woods,,,Y,Y
+3013,2094,1001,light_woods,,,Y,Y
+3014,2094,1079,light_woods,,,Y,Y
+3015,2094,1157,plains,,,Y,Y
+3016,2094,1235,marsh,,,Y,Y
+3017,2094,1313,marsh,,,Y,Y
+3018,2094,1391,marsh,,,Y,Y
+3019,2094,1469,marsh,,,Y,Y
+3020,2094,1547,plains,,,Y,Y
+3021,2094,1625,plains,Y,,Y,Y
+3022,2094,1703,light_woods,,,Y,Y
+3023,2094,1781,light_woods,,,Y,Y
+3024,2094,1859,light_woods,,,Y,Y
+3025,2094,1937,light_woods,,,Y,Y
+3026,2094,2015,,,,,
+3027,2094,2093,,,,,
+3028,2094,2171,,,,,
+3029,2094,2249,,,,,
+3030,2094,2327,,,,,
+3031,2094,2405,,,,,
+3032,2094,2483,,,,,
+3033,2094,2561,,,,,
+3034,2094,2639,,,,,
+3035,2094,2717,,,,,
+3100,2162,26,,,,,
+3101,2162,104,,,,,
+3102,2162,182,,,,,
+3103,2162,260,light_woods,,,Y,Y
+3104,2162,338,light_woods,,,Y,Y
+3105,2162,416,marsh,,,Y,Y
+3106,2162,494,marsh,,,Y,Y
+3107,2162,572,marsh,,,Y,Y
+3108,2162,650,marsh,,,Y,Y
+3109,2162,728,light_woods,,,Y,Y
+3110,2162,806,light_woods,,,Y,Y
+3111,2162,884,heavy_woods,,,Y,Y
+3112,2162,962,light_woods,,,Y,Y
+3113,2162,1040,light_woods,,,Y,Y
+3114,2162,1118,light_woods,,,Y,Y
+3115,2162,1196,plains,,,Y,Y
+3116,2162,1274,marsh,,,Y,Y
+3117,2162,1352,plains,,,Y,Y
+3118,2162,1430,plains,,,Y,Y
+3119,2162,1508,plains,,,Y,Y
+3120,2162,1586,plains,,,Y,Y
+3121,2162,1664,light_woods,,,Y,Y
+3122,2162,1742,light_woods,,,Y,Y
+3123,2162,1820,light_woods,,,Y,Y
+3124,2162,1898,heavy_woods,,,Y,Y
+3125,2162,1976,,,,,
+3126,2162,2054,,,,,
+3127,2162,2132,,,,,
+3128,2162,2210,,,,,
+3129,2162,2288,,,,,
+3130,2162,2366,,,,,
+3131,2162,2444,,,,,
+3132,2162,2522,,,,,
+3133,2162,2600,,,,,
+3134,2162,2678,,,,,
+3201,2231,65,plains,,,Y,Y
+3202,2231,143,,,,,
+3203,2231,221,light_woods,,,Y,Y
+3204,2231,299,light_woods,,,Y,Y
+3205,2231,377,plains,,,Y,Y
+3206,2231,455,plains,,,Y,Y
+3207,2231,533,marsh,,,Y,Y
+3208,2231,611,light_woods,,,Y,Y
+3209,2231,689,light_woods,,,Y,Y
+3210,2231,767,light_woods,,,Y,Y
+3211,2231,845,light_woods,,,Y,Y
+3212,2231,923,heavy_woods,,,Y,Y
+3213,2231,1001,light_woods,,,Y,Y
+3214,2231,1079,light_woods,,,Y,Y
+3215,2231,1157,plains,,,Y,Y
+3216,2231,1235,plains,,,Y,Y
+3217,2231,1313,plains,,,Y,Y
+3218,2231,1391,plains,,,Y,Y
+3219,2231,1469,plains,,,Y,Y
+3220,2231,1547,light_woods,,,Y,Y
+3221,2231,1625,heavy_woods,,,Y,Y
+3222,2231,1703,light_woods,,,Y,Y
+3223,2231,1781,light_woods,,,Y,Y
+3224,2231,1859,light_woods,,,Y,Y
+3225,2231,1937,,,,,
+3226,2231,2015,,,,,
+3227,2231,2093,,,,,
+3228,2231,2171,,,,,
+3229,2231,2249,,,,,
+3230,2231,2327,,,,,
+3231,2231,2405,,,,,
+3232,2231,2483,,,,,
+3233,2231,2561,,,,,
+3234,2231,2639,,,,,
+3235,2231,2717,,,,,
+3300,2299,26,sea,,,Y,Y
+3301,2299,104,plains,,,Y,Y
+3302,2299,182,light_woods,,,Y,Y
+3303,2299,260,light_woods,,,Y,Y
+3304,2299,338,plains,,,Y,Y
+3305,2299,416,plains,,,Y,Y
+3306,2299,494,marsh,,,Y,Y
+3307,2299,572,light_woods,,,Y,Y
+3308,2299,650,marsh,,,Y,Y
+3309,2299,728,marsh,,,Y,Y
+3310,2299,806,light_woods,,,Y,Y
+3311,2299,884,light_woods,,,Y,Y
+3312,2299,962,marsh,,,Y,Y
+3313,2299,1040,light_woods,,,Y,Y
+3314,2299,1118,plains,,,Y,Y
+3315,2299,1196,plains,Y,,Y,Y
+3316,2299,1274,light_woods,,,Y,Y
+3317,2299,1352,light_woods,,,Y,Y
+3318,2299,1430,marsh,,,Y,Y
+3319,2299,1508,light_woods,,,Y,Y
+3320,2299,1586,heavy_woods,,,Y,Y
+3321,2299,1664,heavy_woods,,,Y,Y
+3322,2299,1742,light_woods,,,Y,Y
+3323,2299,1820,light_woods,,,Y,Y
+3324,2299,1898,,,,,
+3325,2299,1976,,,,,
+3326,2299,2054,,,,,
+3327,2299,2132,,,,,
+3328,2299,2210,,,,,
+3329,2299,2288,,,,,
+3330,2299,2366,,,,,
+3331,2299,2444,,,,,
+3332,2299,2522,,,,,
+3333,2299,2600,,,,,
+3334,2299,2678,,,,,
+3401,2368,65,light_woods,,,Y,Y
+3402,2368,143,sea,,,Y,Y
+3403,2368,221,plains,,,Y,Y
+3404,2368,299,plains,,,Y,Y
+3405,2368,377,light_woods,,,Y,Y
+3406,2368,455,light_woods,,,Y,Y
+3407,2368,533,light_woods,,,Y,Y
+3408,2368,611,light_woods,,,Y,Y
+3409,2368,689,marsh,,,Y,Y
+3410,2368,767,light_woods,,,Y,Y
+3411,2368,845,light_woods,,,Y,Y
+3412,2368,923,marsh,,,Y,Y
+3413,2368,1001,plains,,,Y,Y
+3414,2368,1079,plains,,,Y,Y
+3415,2368,1157,plains,,,Y,Y
+3416,2368,1235,light_woods,,,Y,Y
+3417,2368,1313,light_woods,,,Y,Y
+3418,2368,1391,marsh,,,Y,Y
+3419,2368,1469,light_woods,,,Y,Y
+3420,2368,1547,light_woods,,,Y,Y
+3421,2368,1625,light_woods,,,Y,Y
+3422,2368,1703,light_woods,,,Y,Y
+3423,2368,1781,light_woods,,,Y,Y
+3424,2368,1859,,,,,
+3425,2368,1937,,,,,
+3426,2368,2015,,,,,
+3427,2368,2093,,,,,
+3428,2368,2171,,,,,
+3429,2368,2249,,,,,
+3430,2368,2327,,,,,
+3431,2368,2405,,,,,
+3432,2368,2483,,,,,
+3433,2368,2561,,,,,
+3434,2368,2639,,,,,
+3435,2368,2717,,,,,
+3500,2437,26,sea,,,Y,Y
+3501,2437,104,light_woods,,,Y,Y
+3502,2437,182,sea,,,Y,Y
+3503,2437,260,light_woods,,,Y,Y
+3504,2437,338,light_woods,,,Y,Y
+3505,2437,416,light_woods,,,Y,Y
+3506,2437,494,light_woods,,,Y,Y
+3507,2437,572,marsh,,,Y,Y
+3508,2437,650,marsh,,,Y,Y
+3509,2437,728,light_woods,Y,,Y,Y
+3510,2437,806,light_woods,,,Y,Y
+3511,2437,884,marsh,,,Y,Y
+3512,2437,962,marsh,,,Y,Y
+3513,2437,1040,plains,,,Y,Y
+3514,2437,1118,plains,Y,,Y,Y
+3515,2437,1196,light_woods,,,Y,Y
+3516,2437,1274,light_woods,,,Y,Y
+3517,2437,1352,light_woods,,,Y,Y
+3518,2437,1430,light_woods,,,Y,Y
+3519,2437,1508,marsh,,,Y,Y
+3520,2437,1586,plains,Y,,Y,Y
+3521,2437,1664,plains,,,Y,Y
+3522,2437,1742,plains,,,Y,Y
+3523,2437,1820,,,,,
+3524,2437,1898,,,,,
+3525,2437,1976,,,,,
+3526,2437,2054,,,,,
+3527,2437,2132,,,,,
+3528,2437,2210,,,,,
+3529,2437,2288,,,,,
+3530,2437,2366,,,,,
+3531,2437,2444,,,,,
+3532,2437,2522,,,,,
+3533,2437,2600,,,,,
+3534,2437,2678,,,,,
+3601,2505,65,light_woods,,,Y,Y
+3602,2505,143,major_city,,,Y,Y
+3603,2505,221,major_city,,,Y,Y
+3604,2505,299,light_woods,Y,,Y,Y
+3605,2505,377,light_woods,,,Y,Y
+3606,2505,455,light_woods,,,Y,Y
+3607,2505,533,marsh,,,Y,Y
+3608,2505,611,marsh,,,Y,Y
+3609,2505,689,light_woods,,,Y,Y
+3610,2505,767,light_woods,,,Y,Y
+3611,2505,845,light_woods,,,Y,Y
+3612,2505,923,marsh,,,Y,Y
+3613,2505,1001,plains,,,Y,Y
+3614,2505,1079,marsh,,,Y,Y
+3615,2505,1157,marsh,,,Y,Y
+3616,2505,1235,light_woods,,,Y,Y
+3617,2505,1313,marsh,,,Y,Y
+3618,2505,1391,marsh,,,Y,Y
+3619,2505,1469,marsh,,,Y,Y
+3620,2505,1547,marsh,,,Y,Y
+3621,2505,1625,light_woods,,,Y,Y
+3622,2505,1703,marsh,,,Y,Y
+3623,2505,1781,,,,,
+3624,2505,1859,,,,,
+3625,2505,1937,,,,,
+3626,2505,2015,,,,,
+3627,2505,2093,,,,,
+3628,2505,2171,,,,,
+3629,2505,2249,,,,,
+3630,2505,2327,,,,,
+3631,2505,2405,,,,,
+3632,2505,2483,,,,,
+3633,2505,2561,,,,,
+3634,2505,2639,,,,,
+3635,2505,2717,,,,,
+3700,2574,26,sea,,,Y,Y
+3701,2574,104,light_woods,,,Y,Y
+3702,2574,182,major_city,,,Y,Y
+3703,2574,260,light_woods,Y,,Y,Y
+3704,2574,338,marsh,,,Y,Y
+3705,2574,416,marsh,,,Y,Y
+3706,2574,494,marsh,,,Y,Y
+3707,2574,572,marsh,,,Y,Y
+3708,2574,650,light_woods,,,Y,Y
+3709,2574,728,light_woods,,,Y,Y
+3710,2574,806,light_woods,,,Y,Y
+3711,2574,884,marsh,,,Y,Y
+3712,2574,962,plains,,,Y,Y
+3713,2574,1040,light_woods,,,Y,Y
+3714,2574,1118,marsh,,,Y,Y
+3715,2574,1196,marsh,,,Y,Y
+3716,2574,1274,marsh,,,Y,Y
+3717,2574,1352,marsh,,,Y,Y
+3718,2574,1430,marsh,,,Y,Y
+3719,2574,1508,marsh,,,Y,Y
+3720,2574,1586,light_woods,,,Y,Y
+3721,2574,1664,light_woods,,,Y,Y
+3722,2574,1742,,,,,
+3723,2574,1820,,,,,
+3724,2574,1898,,,,,
+3725,2574,1976,,,,,
+3726,2574,2054,,,,,
+3727,2574,2132,,,,,
+3728,2574,2210,,,,,
+3729,2574,2288,,,,,
+3730,2574,2366,,,,,
+3731,2574,2444,,,,,
+3732,2574,2522,,,,,
+3733,2574,2600,,,,,
+3734,2574,2678,,,,,
+3801,2642,65,light_woods,,,Y,Y
+3802,2642,143,light_woods,,,Y,Y
+3803,2642,221,light_woods,,,Y,Y
+3804,2642,299,marsh,,,Y,Y
+3805,2642,377,marsh,,,Y,Y
+3806,2642,455,marsh,,,Y,Y
+3807,2642,533,marsh,,,Y,Y
+3808,2642,611,marsh,,,Y,Y
+3809,2642,689,marsh,,,Y,Y
+3810,2642,767,marsh,,,Y,Y
+3811,2642,845,plains,,,Y,Y
+3812,2642,923,plains,,,Y,Y
+3813,2642,1001,plains,,,Y,Y
+3814,2642,1079,light_woods,,,Y,Y
+3815,2642,1157,marsh,,,Y,Y
+3816,2642,1235,marsh,,,Y,Y
+3817,2642,1313,marsh,,,Y,Y
+3818,2642,1391,marsh,,,Y,Y
+3819,2642,1469,light_woods,,,Y,Y
+3820,2642,1547,light_woods,,,Y,Y
+3821,2642,1625,light_woods,,,Y,Y
+3822,2642,1703,,,,,
+3823,2642,1781,,,,,
+3824,2642,1859,,,,,
+3825,2642,1937,,,,,
+3826,2642,2015,,,,,
+3827,2642,2093,,,,,
+3828,2642,2171,,,,,
+3829,2642,2249,,,,,
+3830,2642,2327,,,,,
+3831,2642,2405,,,,,
+3832,2642,2483,,,,,
+3833,2642,2561,,,,,
+3834,2642,2639,,,,,
+3835,2642,2717,,,,,
+3900,2711,26,sea,,,Y,Y
+3901,2711,104,light_woods,,,Y,Y
+3902,2711,182,light_woods,Y,,Y,Y
+3903,2711,260,light_woods,,,Y,Y
+3904,2711,338,light_woods,,,Y,Y
+3905,2711,416,marsh,,,Y,Y
+3906,2711,494,light_woods,,,Y,Y
+3907,2711,572,marsh,,,Y,Y
+3908,2711,650,light_woods,,,Y,Y
+3909,2711,728,marsh,,,Y,Y
+3910,2711,806,plains,,,Y,Y
+3911,2711,884,plains,,,Y,Y
+3912,2711,962,plains,,,Y,Y
+3913,2711,1040,plains,,,Y,Y
+3914,2711,1118,plains,,,Y,Y
+3915,2711,1196,marsh,,,Y,Y
+3916,2711,1274,marsh,,,Y,Y
+3917,2711,1352,marsh,,,Y,Y
+3918,2711,1430,marsh,,,Y,Y
+3919,2711,1508,heavy_woods,,,Y,Y
+3920,2711,1586,heavy_woods,,,Y,Y
+3921,2711,1664,,,,,
+3922,2711,1742,,,,,
+3923,2711,1820,,,,,
+3924,2711,1898,,,,,
+3925,2711,1976,,,,,
+3926,2711,2054,,,,,
+3927,2711,2132,,,,,
+3928,2711,2210,,,,,
+3929,2711,2288,,,,,
+3930,2711,2366,,,,,
+3931,2711,2444,,,,,
+3932,2711,2522,,,,,
+3933,2711,2600,,,,,
+3934,2711,2678,,,,,
+4001,2780,65,sea,,,Y,Y
+4002,2780,143,sea,,,Y,Y
+4003,2780,221,light_woods,,,Y,Y
+4004,2780,299,light_woods,,,Y,Y
+4005,2780,377,light_woods,,,Y,Y
+4006,2780,455,light_woods,,,Y,Y
+4007,2780,533,marsh,Y,,Y,Y
+4008,2780,611,light_woods,,,Y,Y
+4009,2780,689,marsh,,,Y,Y
+4010,2780,767,plains,,,Y,Y
+4011,2780,845,plains,Y,,Y,Y
+4012,2780,923,,,,,
+4013,2780,1001,plains,,,Y,Y
+4014,2780,1079,plains,Y,,Y,Y
+4015,2780,1157,plains,,,Y,Y
+4016,2780,1235,marsh,,,Y,Y
+4017,2780,1313,marsh,,,Y,Y
+4018,2780,1391,marsh,,,Y,Y
+4019,2780,1469,light_woods,,,Y,Y
+4020,2780,1547,heavy_woods,,,Y,Y
+4021,2780,1625,,,,,
+4022,2780,1703,,,,,
+4023,2780,1781,,,,,
+4024,2780,1859,,,,,
+4025,2780,1937,,,,,
+4026,2780,2015,,,,,
+4027,2780,2093,,,,,
+4028,2780,2171,,,,,
+4029,2780,2249,,,,,
+4030,2780,2327,,,,,
+4031,2780,2405,,,,,
+4032,2780,2483,,,,,
+4033,2780,2561,,,,,
+4034,2780,2639,,,,,
+4035,2780,2717,,,,,
+4100,2848,26,sea,,,Y,Y
+4101,2848,104,light_woods,,,Y,Y
+4102,2848,182,light_woods,,,Y,Y
+4103,2848,260,marsh,,,Y,Y
+4104,2848,338,marsh,,,Y,Y
+4105,2848,416,light_woods,,,Y,Y
+4106,2848,494,marsh,,,Y,Y
+4107,2848,572,light_woods,,,Y,Y
+4108,2848,650,light_woods,,,Y,Y
+4109,2848,728,marsh,,,Y,Y
+4110,2848,806,marsh,,,Y,Y
+4111,2848,884,marsh,,,Y,Y
+4112,2848,962,marsh,,,Y,Y
+4113,2848,1040,marsh,,,Y,Y
+4114,2848,1118,light_woods,,,Y,Y
+4115,2848,1196,light_woods,,,Y,Y
+4116,2848,1274,light_woods,,,Y,Y
+4117,2848,1352,marsh,,,Y,Y
+4118,2848,1430,light_woods,,,Y,Y
+4119,2848,1508,light_woods,,,Y,Y
+4120,2848,1586,light_woods,,,Y,Y
+4121,2848,1664,,,,,
+4122,2848,1742,,,,,
+4123,2848,1820,,,,,
+4124,2848,1898,,,,,
+4125,2848,1976,,,,,
+4126,2848,2054,,,,,
+4127,2848,2132,,,,,
+4128,2848,2210,,,,,
+4129,2848,2288,,,,,
+4130,2848,2366,,,,,
+4131,2848,2444,,,,,
+4132,2848,2522,,,,,
+4133,2848,2600,,,,,
+4134,2848,2678,,,,,
+4201,2917,65,light_woods,,,Y,Y
+4202,2917,143,light_woods,,,Y,Y
+4203,2917,221,light_woods,,,Y,Y
+4204,2917,299,light_woods,,,Y,Y
+4205,2917,377,light_woods,,,Y,Y
+4206,2917,455,light_woods,,,Y,Y
+4207,2917,533,light_woods,,,Y,Y
+4208,2917,611,marsh,,,Y,Y
+4209,2917,689,marsh,,,Y,Y
+4210,2917,767,marsh,,,Y,Y
+4211,2917,845,light_woods,,,Y,Y
+4212,2917,923,light_woods,,,Y,Y
+4213,2917,1001,marsh,,,Y,Y
+4214,2917,1079,light_woods,,,Y,Y
+4215,2917,1157,light_woods,,,Y,Y
+4216,2917,1235,marsh,,,Y,Y
+4217,2917,1313,marsh,,,Y,Y
+4218,2917,1391,light_woods,,,Y,Y
+4219,2917,1469,light_woods,,,Y,Y
+4220,2917,1547,light_woods,,,Y,Y
+4221,2917,1625,,,,,
+4222,2917,1703,,,,,
+4223,2917,1781,,,,,
+4224,2917,1859,,,,,
+4225,2917,1937,,,,,
+4226,2917,2015,,,,,
+4227,2917,2093,,,,,
+4228,2917,2171,,,,,
+4229,2917,2249,,,,,
+4230,2917,2327,,,,,
+4231,2917,2405,,,,,
+4232,2917,2483,,,,,
+4233,2917,2561,,,,,
+4234,2917,2639,,,,,
+4235,2917,2717,,,,,
+4300,2985,26,sea,,,Y,Y
+4301,2985,104,light_woods,Y,,Y,Y
+4302,2985,182,light_woods,,,Y,Y
+4303,2985,260,marsh,,,Y,Y
+4304,2985,338,light_woods,,,Y,Y
+4305,2985,416,heavy_woods,,,Y,Y
+4306,2985,494,light_woods,,,Y,Y
+4307,2985,572,marsh,,,Y,Y
+4308,2985,650,marsh,,,Y,Y
+4309,2985,728,marsh,,,Y,Y
+4310,2985,806,light_woods,,,Y,Y
+4311,2985,884,light_woods,,,Y,Y
+4312,2985,962,light_woods,,,Y,Y
+4313,2985,1040,marsh,,,Y,Y
+4314,2985,1118,heavy_woods,Y,,Y,Y
+4315,2985,1196,heavy_woods,,,Y,Y
+4316,2985,1274,marsh,,,Y,Y
+4317,2985,1352,light_woods,,,Y,Y
+4318,2985,1430,light_woods,,,Y,Y
+4319,2985,1508,light_woods,,,Y,Y
+4320,2985,1586,light_woods,,,Y,Y
+4321,2985,1664,,,,,
+4322,2985,1742,,,,,
+4323,2985,1820,,,,,
+4324,2985,1898,,,,,
+4325,2985,1976,,,,,
+4326,2985,2054,,,,,
+4327,2985,2132,,,,,
+4328,2985,2210,,,,,
+4329,2985,2288,,,,,
+4330,2985,2366,,,,,
+4331,2985,2444,,,,,
+4332,2985,2522,,,,,
+4333,2985,2600,,,,,
+4334,2985,2678,,,,,
+4401,3054,65,light_woods,,soviet,Y,Y
+4402,3054,143,marsh,,,Y,Y
+4403,3054,221,marsh,,,Y,Y
+4404,3054,299,marsh,,,Y,Y
+4405,3054,377,light_woods,,,Y,Y
+4406,3054,455,light_woods,,,Y,Y
+4407,3054,533,marsh,,,Y,Y
+4408,3054,611,marsh,,,Y,Y
+4409,3054,689,marsh,,,Y,Y
+4410,3054,767,light_woods,,,Y,Y
+4411,3054,845,heavy_woods,,,Y,Y
+4412,3054,923,heavy_woods,,,Y,Y
+4413,3054,1001,heavy_woods,,,Y,Y
+4414,3054,1079,heavy_woods,,,Y,Y
+4415,3054,1157,heavy_woods,,,Y,Y
+4416,3054,1235,heavy_woods,,,Y,Y
+4417,3054,1313,light_woods,,,Y,Y
+4418,3054,1391,light_woods,,,Y,Y
+4419,3054,1469,light_woods,,,Y,Y
+4420,3054,1547,light_woods,,,Y,Y
+4421,3054,1625,,,,,
+4422,3054,1703,,,,,
+4423,3054,1781,,,,,
+4424,3054,1859,,,,,
+4425,3054,1937,,,,,
+4426,3054,2015,,,,,
+4427,3054,2093,,,,,
+4428,3054,2171,,,,,
+4429,3054,2249,,,,,
+4430,3054,2327,,,,,
+4431,3054,2405,,,,,
+4432,3054,2483,,,,,
+4433,3054,2561,,,,,
+4434,3054,2639,,,,,
+4435,3054,2717,,,,,
+4500,3123,26,sea,,,Y,Y
+4501,3123,104,light_woods,,,Y,Y
+4502,3123,182,marsh,,,Y,Y
+4503,3123,260,marsh,,,Y,Y
+4504,3123,338,marsh,,,Y,Y
+4505,3123,416,light_woods,,,Y,Y
+4506,3123,494,light_woods,,,Y,Y
+4507,3123,572,marsh,,,Y,Y
+4508,3123,650,light_woods,,,Y,Y
+4509,3123,728,light_woods,,,Y,Y
+4510,3123,806,light_woods,,,Y,Y
+4511,3123,884,heavy_woods,,,Y,Y
+4512,3123,962,heavy_woods,,,Y,Y
+4513,3123,1040,heavy_woods,,,Y,Y
+4514,3123,1118,light_woods,,,Y,Y
+4515,3123,1196,light_woods,,,Y,Y
+4516,3123,1274,light_woods,,,Y,Y
+4517,3123,1352,light_woods,,,Y,Y
+4518,3123,1430,light_woods,Y,,Y,Y
+4519,3123,1508,light_woods,,,Y,Y
+4520,3123,1586,light_woods,,,Y,Y
+4521,3123,1664,,,,,
+4522,3123,1742,,,,,
+4523,3123,1820,,,,,
+4524,3123,1898,,,,,
+4525,3123,1976,,,,,
+4526,3123,2054,,,,,
+4527,3123,2132,,,,,
+4528,3123,2210,,,,,
+4529,3123,2288,,,,,
+4530,3123,2366,,,,,
+4531,3123,2444,,,,,
+4532,3123,2522,,,,,
+4533,3123,2600,,,,,
+4534,3123,2678,,,,,
+4601,3191,65,light_woods,,,Y,Y
+4602,3191,143,light_woods,,,Y,Y
+4603,3191,221,light_woods,,,Y,Y
+4604,3191,299,light_woods,,,Y,Y
+4605,3191,377,marsh,,,Y,Y
+4606,3191,455,light_woods,,,Y,Y
+4607,3191,533,light_woods,,,Y,Y
+4608,3191,611,light_woods,,,Y,Y
+4609,3191,689,light_woods,,,Y,Y
+4610,3191,767,light_woods,,,Y,Y
+4611,3191,845,light_woods,,,Y,Y
+4612,3191,923,light_woods,,,Y,Y
+4613,3191,1001,marsh,,,Y,Y
+4614,3191,1079,light_woods,,,Y,Y
+4615,3191,1157,light_woods,,,Y,Y
+4616,3191,1235,light_woods,,,Y,Y
+4617,3191,1313,light_woods,,,Y,Y
+4618,3191,1391,light_woods,,,Y,Y
+4619,3191,1469,light_woods,,,Y,Y
+4620,3191,1547,light_woods,,,Y,Y
+4621,3191,1625,,,,,
+4622,3191,1703,,,,,
+4623,3191,1781,,,,,
+4624,3191,1859,,,,,
+4625,3191,1937,,,,,
+4626,3191,2015,,,,,
+4627,3191,2093,,,,,
+4628,3191,2171,,,,,
+4629,3191,2249,,,,,
+4630,3191,2327,,,,,
+4631,3191,2405,,,,,
+4632,3191,2483,,,,,
+4633,3191,2561,,,,,
+4634,3191,2639,,,,,
+4635,3191,2717,,,,,
+4700,3260,26,sea,,,Y,Y
+4701,3260,104,heavy_woods,,,Y,Y
+4702,3260,182,light_woods,,,Y,Y
+4703,3260,260,light_woods,Y,,Y,Y
+4704,3260,338,marsh,,,Y,Y
+4705,3260,416,heavy_woods,,,Y,Y
+4706,3260,494,heavy_woods,,,Y,Y
+4707,3260,572,heavy_woods,,,Y,Y
+4708,3260,650,light_woods,,,Y,Y
+4709,3260,728,heavy_woods,,,Y,Y
+4710,3260,806,heavy_woods,,,Y,Y
+4711,3260,884,light_woods,,,Y,Y
+4712,3260,962,marsh,,,Y,Y
+4713,3260,1040,marsh,,,Y,Y
+4714,3260,1118,heavy_woods,,,Y,Y
+4715,3260,1196,light_woods,,,Y,Y
+4716,3260,1274,heavy_woods,,,Y,Y
+4717,3260,1352,heavy_woods,,,Y,Y
+4718,3260,1430,heavy_woods,,,Y,Y
+4719,3260,1508,light_woods,,,Y,Y
+4720,3260,1586,light_woods,,,Y,Y
+4721,3260,1664,,,,,
+4722,3260,1742,,,,,
+4723,3260,1820,,,,,
+4724,3260,1898,,,,,
+4725,3260,1976,,,,,
+4726,3260,2054,,,,,
+4727,3260,2132,,,,,
+4728,3260,2210,,,,,
+4729,3260,2288,,,,,
+4730,3260,2366,,,,,
+4731,3260,2444,,,,,
+4732,3260,2522,,,,,
+4733,3260,2600,,,,,
+4734,3260,2678,,,,,
+4801,3328,65,heavy_woods,,,Y,Y
+4802,3328,143,heavy_woods,,,Y,Y
+4803,3328,221,light_woods,,,Y,Y
+4804,3328,299,heavy_woods,,,Y,Y
+4805,3328,377,heavy_woods,,,Y,Y
+4806,3328,455,heavy_woods,,,Y,Y
+4807,3328,533,heavy_woods,,,Y,Y
+4808,3328,611,light_woods,,,Y,Y
+4809,3328,689,heavy_woods,,,Y,Y
+4810,3328,767,heavy_woods,,,Y,Y
+4811,3328,845,heavy_woods,,,Y,Y
+4812,3328,923,light_woods,,,Y,Y
+4813,3328,1001,light_woods,,,Y,Y
+4814,3328,1079,heavy_woods,,,Y,Y
+4815,3328,1157,heavy_woods,,,Y,Y
+4816,3328,1235,light_woods,,,Y,Y
+4817,3328,1313,heavy_woods,,,Y,Y
+4818,3328,1391,heavy_woods,,,Y,Y
+4819,3328,1469,heavy_woods,,,Y,Y
+4820,3328,1547,heavy_woods,,,Y,Y
+4821,3328,1625,,,,,
+4822,3328,1703,,,,,
+4823,3328,1781,,,,,
+4824,3328,1859,,,,,
+4825,3328,1937,,,,,
+4826,3328,2015,,,,,
+4827,3328,2093,,,,,
+4828,3328,2171,,,,,
+4829,3328,2249,,,,,
+4830,3328,2327,,,,,
+4831,3328,2405,,,,,
+4832,3328,2483,,,,,
+4833,3328,2561,,,,,
+4834,3328,2639,,,,,
+4835,3328,2717,,,,,
+4900,3397,26,sea,,,Y,Y
+4901,3397,104,heavy_woods,,,Y,Y
+4902,3397,182,heavy_woods,,,Y,Y
+4903,3397,260,heavy_woods,,,Y,Y
+4904,3397,338,heavy_woods,,,Y,Y
+4905,3397,416,marsh,,,Y,Y
+4906,3397,494,light_woods,,,Y,Y
+4907,3397,572,marsh,,,Y,Y
+4908,3397,650,light_woods,,,Y,Y
+4909,3397,728,heavy_woods,,,Y,Y
+4910,3397,806,heavy_woods,,,Y,Y
+4911,3397,884,light_woods,,,Y,Y
+4912,3397,962,light_woods,,,Y,Y
+4913,3397,1040,light_woods,,,Y,Y
+4914,3397,1118,heavy_woods,,,Y,Y
+4915,3397,1196,heavy_woods,,,Y,Y
+4916,3397,1274,light_woods,,,Y,Y
+4917,3397,1352,light_woods,,,Y,Y
+4918,3397,1430,heavy_woods,,,Y,Y
+4919,3397,1508,heavy_woods,,,Y,Y
+4920,3397,1586,light_woods,,,Y,Y
+4921,3397,1664,,,,,
+4922,3397,1742,,,,,
+4923,3397,1820,,,,,
+4924,3397,1898,,,,,
+4925,3397,1976,,,,,
+4926,3397,2054,,,,,
+4927,3397,2132,,,,,
+4928,3397,2210,,,,,
+4929,3397,2288,,,,,
+4930,3397,2366,,,,,
+4931,3397,2444,,,,,
+4932,3397,2522,,,,,
+4933,3397,2600,,,,,
+4934,3397,2678,,,,,
+5001,3466,65,light_woods,,,Y,Y
+5002,3466,143,heavy_woods,,,Y,Y
+5003,3466,221,heavy_woods,,,Y,Y
+5004,3466,299,light_woods,,,Y,Y
+5005,3466,377,marsh,,,Y,Y
+5006,3466,455,marsh,,,Y,Y
+5007,3466,533,light_woods,,,Y,Y
+5008,3466,611,light_woods,,,Y,Y
+5009,3466,689,light_woods,,,Y,Y
+5010,3466,767,heavy_woods,,,Y,Y
+5011,3466,845,light_woods,,,Y,Y
+5012,3466,923,light_woods,,,Y,Y
+5013,3466,1001,light_woods,,,Y,Y
+5014,3466,1079,light_woods,,,Y,Y
+5015,3466,1157,light_woods,,,Y,Y
+5016,3466,1235,light_woods,,,Y,Y
+5017,3466,1313,light_woods,,,Y,Y
+5018,3466,1391,light_woods,,,Y,Y
+5019,3466,1469,light_woods,,,Y,Y
+5020,3466,1547,light_woods,,,Y,Y
+5021,3466,1625,,,,,
+5022,3466,1703,,,,,
+5023,3466,1781,,,,,
+5024,3466,1859,,,,,
+5025,3466,1937,,,,,
+5026,3466,2015,,,,,
+5027,3466,2093,,,,,
+5028,3466,2171,,,,,
+5029,3466,2249,,,,,
+5030,3466,2327,,,,,
+5031,3466,2405,,,,,
+5032,3466,2483,,,,,
+5033,3466,2561,,,,,
+5034,3466,2639,,,,,
+5035,3466,2717,,,,,
+5100,3534,26,sea,,,Y,Y
+5101,3534,104,light_woods,,,Y,Y
+5102,3534,182,light_woods,,,Y,Y
+5103,3534,260,light_woods,,,Y,Y
+5104,3534,338,light_woods,,,Y,Y
+5105,3534,416,light_woods,,,Y,Y
+5106,3534,494,light_woods,,,Y,Y
+5107,3534,572,light_woods,,,Y,Y
+5108,3534,650,marsh,,,Y,Y
+5109,3534,728,light_woods,,,Y,Y
+5110,3534,806,light_woods,,,Y,Y
+5111,3534,884,marsh,,,Y,Y
+5112,3534,962,light_woods,,,Y,Y
+5113,3534,1040,light_woods,,,Y,Y
+5114,3534,1118,marsh,,,Y,Y
+5115,3534,1196,light_woods,Y,,Y,Y
+5116,3534,1274,light_woods,,,Y,Y
+5117,3534,1352,light_woods,,,Y,Y
+5118,3534,1430,light_woods,,,Y,Y
+5119,3534,1508,light_woods,,,Y,Y
+5120,3534,1586,plains,,,Y,Y
+5121,3534,1664,,,,,
+5122,3534,1742,,,,,
+5123,3534,1820,,,,,
+5124,3534,1898,,,,,
+5125,3534,1976,,,,,
+5126,3534,2054,,,,,
+5127,3534,2132,,,,,
+5128,3534,2210,,,,,
+5129,3534,2288,,,,,
+5130,3534,2366,,,,,
+5131,3534,2444,,,,,
+5132,3534,2522,,,,,
+5133,3534,2600,,,,,
+5134,3534,2678,,,,,
+5201,3603,65,light_woods,,,Y,Y
+5202,3603,143,marsh,,,Y,Y
+5203,3603,221,marsh,,,Y,Y
+5204,3603,299,marsh,,,Y,Y
+5205,3603,377,light_woods,,,Y,Y
+5206,3603,455,light_woods,,,Y,Y
+5207,3603,533,marsh,,,Y,Y
+5208,3603,611,light_woods,,,Y,Y
+5209,3603,689,light_woods,,,Y,Y
+5210,3603,767,light_woods,,,Y,Y
+5211,3603,845,light_woods,,,Y,Y
+5212,3603,923,light_woods,,,Y,Y
+5213,3603,1001,light_woods,,,Y,Y
+5214,3603,1079,light_woods,,,Y,Y
+5215,3603,1157,light_woods,,,Y,Y
+5216,3603,1235,light_woods,,,Y,Y
+5217,3603,1313,light_woods,,,Y,Y
+5218,3603,1391,light_woods,,,Y,Y
+5219,3603,1469,plains,,,Y,Y
+5220,3603,1547,light_woods,,,Y,Y
+5221,3603,1625,,,,,
+5222,3603,1703,,,,,
+5223,3603,1781,,,,,
+5224,3603,1859,,,,,
+5225,3603,1937,,,,,
+5226,3603,2015,,,,,
+5227,3603,2093,,,,,
+5228,3603,2171,,,,,
+5229,3603,2249,,,,,
+5230,3603,2327,,,,,
+5231,3603,2405,,,,,
+5232,3603,2483,,,,,
+5233,3603,2561,,,,,
+5234,3603,2639,,,,,
+5235,3603,2717,,,,,
+5300,3671,26,sea,,,Y,Y
+5301,3671,104,light_woods,,,Y,Y
+5302,3671,182,marsh,,,Y,Y
+5303,3671,260,marsh,,,Y,Y
+5304,3671,338,marsh,,,Y,Y
+5305,3671,416,marsh,,,Y,Y
+5306,3671,494,light_woods,,,Y,Y
+5307,3671,572,light_woods,,,Y,Y
+5308,3671,650,light_woods,,,Y,Y
+5309,3671,728,light_woods,,,Y,Y
+5310,3671,806,marsh,,,Y,Y
+5311,3671,884,light_woods,,,Y,Y
+5312,3671,962,heavy_woods,,,Y,Y
+5313,3671,1040,heavy_woods,,,Y,Y
+5314,3671,1118,light_woods,,,Y,Y
+5315,3671,1196,light_woods,,,Y,Y
+5316,3671,1274,light_woods,,,Y,Y
+5317,3671,1352,light_woods,,,Y,Y
+5318,3671,1430,plains,,,Y,Y
+5319,3671,1508,plains,,,Y,Y
+5320,3671,1586,light_woods,,,Y,Y
+5321,3671,1664,,,,,
+5322,3671,1742,,,,,
+5323,3671,1820,,,,,
+5324,3671,1898,,,,,
+5325,3671,1976,,,,,
+5326,3671,2054,,,,,
+5327,3671,2132,,,,,
+5328,3671,2210,,,,,
+5329,3671,2288,,,,,
+5330,3671,2366,,,,,
+5331,3671,2444,,,,,
+5332,3671,2522,,,,,
+5333,3671,2600,,,,,
+5334,3671,2678,,,,,
+5401,3740,65,light_woods,,,Y,Y
+5402,3740,143,marsh,,,Y,Y
+5403,3740,221,marsh,,,Y,Y
+5404,3740,299,marsh,,,Y,Y
+5405,3740,377,light_woods,,,Y,Y
+5406,3740,455,light_woods,,,Y,Y
+5407,3740,533,light_woods,,,Y,Y
+5408,3740,611,marsh,,,Y,Y
+5409,3740,689,light_woods,,,Y,Y
+5410,3740,767,light_woods,,,Y,Y
+5411,3740,845,light_woods,,,Y,Y
+5412,3740,923,heavy_woods,,,Y,Y
+5413,3740,1001,heavy_woods,,,Y,Y
+5414,3740,1079,light_woods,,,Y,Y
+5415,3740,1157,light_woods,,,Y,Y
+5416,3740,1235,plains,,,Y,Y
+5417,3740,1313,light_woods,,,Y,Y
+5418,3740,1391,light_woods,,,Y,Y
+5419,3740,1469,light_woods,,,Y,Y
+5420,3740,1547,light_woods,,,Y,Y
+5421,3740,1625,,,,,
+5422,3740,1703,,,,,
+5423,3740,1781,,,,,
+5424,3740,1859,,,,,
+5425,3740,1937,,,,,
+5426,3740,2015,,,,,
+5427,3740,2093,,,,,
+5428,3740,2171,,,,,
+5429,3740,2249,,,,,
+5430,3740,2327,,,,,
+5431,3740,2405,,,,,
+5432,3740,2483,,,,,
+5433,3740,2561,,,,,
+5434,3740,2639,,,,,
+5435,3740,2717,,,,,
+5500,3809,26,,,,,
+5501,3809,104,light_woods,,,Y,Y
+5502,3809,182,light_woods,,,Y,Y
+5503,3809,260,marsh,,,Y,Y
+5504,3809,338,light_woods,,soviet,Y,Y
+5505,3809,416,marsh,,,Y,Y
+5506,3809,494,light_woods,,,Y,Y
+5507,3809,572,light_woods,,,Y,Y
+5508,3809,650,marsh,,,Y,Y
+5509,3809,728,light_woods,,soviet,Y,Y
+5510,3809,806,light_woods,,,Y,Y
+5511,3809,884,light_woods,,,Y,Y
+5512,3809,962,light_woods,,,Y,Y
+5513,3809,1040,light_woods,,soviet,Y,Y
+5514,3809,1118,light_woods,,,Y,Y
+5515,3809,1196,plains,,,Y,Y
+5516,3809,1274,plains,,,Y,Y
+5517,3809,1352,light_woods,,,Y,Y
+5518,3809,1430,light_woods,,soviet,Y,Y
+5519,3809,1508,light_woods,,,Y,Y
+5520,3809,1586,heavy_woods,,,Y,Y
+5521,3809,1664,,,,,
+5522,3809,1742,,,,,
+5523,3809,1820,,,,,
+5524,3809,1898,,,,,
+5525,3809,1976,,,,,
+5526,3809,2054,,,,,
+5527,3809,2132,,,,,
+5528,3809,2210,,,,,
+5529,3809,2288,,,,,
+5530,3809,2366,,,,,
+5531,3809,2444,,,,,
+5532,3809,2522,,,,,
+5533,3809,2600,,,,,
+5534,3809,2678,,,,,
+5601,3877,65,,,,,
+5602,3877,143,,,,,
+5603,3877,221,,,,,
+5604,3877,299,,,,,
+5605,3877,377,,,,,
+5606,3877,455,,,,,
+5607,3877,533,,,,,
+5608,3877,611,,,,,
+5609,3877,689,,,,,
+5610,3877,767,,,,,
+5611,3877,845,,,,,
+5612,3877,923,,,,,
+5613,3877,1001,,,,,
+5614,3877,1079,,,,,
+5615,3877,1157,,,,,
+5616,3877,1235,,,,,
+5617,3877,1313,,,,,
+5618,3877,1391,,,,,
+5619,3877,1469,,,,,
+5620,3877,1547,,,,,
+5621,3877,1625,,,,,
+5622,3877,1703,,,,,
+5623,3877,1781,,,,,
+5624,3877,1859,,,,,
+5625,3877,1937,,,,,
+5626,3877,2015,,,,,
+5627,3877,2093,,,,,
+5628,3877,2171,,,,,
+5629,3877,2249,,,,,
+5630,3877,2327,,,,,
+5631,3877,2405,,,,,
+5632,3877,2483,,,,,
+5633,3877,2561,,,,,
+5634,3877,2639,,,,,
+5635,3877,2717,,,,,

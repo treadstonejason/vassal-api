@@ -135,6 +135,8 @@ class AuditedGame(SimGame):
         expected = min(row["ger"], axis_pool) + min(row["su"], soviet_pool) + 1
         if self.held["Axis"]:
             expected -= 1
+        if self.held["Soviet"]:          # 18.1 Zhukov's Command: Soviet Reinforcements held
+            expected -= 1
         if len(self.cup) != expected:
             self.violation("6.2", f"turn {self.turn}: cup {len(self.cup)}, expected {expected}")
         if "Supply Check" not in self.cup:

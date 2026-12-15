@@ -71,11 +71,12 @@ def offline():
     # 2.1 map data facts
     terrain = A.load_terrain()
     inplay = [h for h, r in terrain.items() if A._yes(r.get("in_play"))]
-    eq("2.1 1408 hexes in play", len(inplay), 1408)
+    # map data rechecked by the user against the printed map, 2026-12-15
+    eq("2.1 1148 hexes in play", len(inplay), 1148)
     eq("2.1 3 Axis supply sources",
        sum(1 for r in terrain.values() if (r.get("supply") or "") == "axis"), 3)
-    eq("2.1 6 Soviet supply sources",
-       sum(1 for r in terrain.values() if (r.get("supply") or "") == "soviet"), 6)
+    eq("2.1 5 Soviet supply sources",
+       sum(1 for r in terrain.values() if (r.get("supply") or "") == "soviet"), 5)
     ok("2.1 start line exists", sum(1 for k, r in A.load_hexsides().items()
                                    if A._yes(r.get("start_line"))) == 23)
 

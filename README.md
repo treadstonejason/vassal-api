@@ -141,13 +141,16 @@ often most of the army, a step loss each at the next Supply Check (11.1). The AI
 * `ava_engine.loc_cut_values()` lists the hexes where one enemy unit would cut the Axis line,
   with how many Axis units each would cut off.
 * The **Axis** rewards units (and reinforcements, which arrive on the railroad) for standing on
-  or next to such a hex while Soviet units are near it (`rail_guard`), and an attack on a unit
-  that has cut the line is worth every unit it reconnects (`loc_cut`, `ava_engine.loc_openers()`).
-* The **Soviet** AI heads for those hexes itself (`raid`), so self-play training and the
-  look-ahead both meet the threat.
-* `python bench_raid.py` plays the Axis against an ordinary Soviet and against one that
-  sends its units round to cut the railroad, and reports Axis supply losses, wins, and how
-  many Axis units one Soviet move could cut off.
+  or next to such a hex when a Soviet unit can reach it with its next move (`rail_guard`),
+  and an attack on a unit that has cut the line is worth every unit it reconnects
+  (`loc_cut`, `ava_engine.loc_openers()`).
+* The **Soviet** AI heads for those hexes itself (`raid`), so self-play training meets the
+  threat; the Axis look-ahead's trials assume a Soviet player who goes for the railroad
+  (`AVA_ROLLOUT_RAID`, default 0.6; 0 turns it off).
+* `python bench_raid.py` plays the Axis against an ordinary Soviet and against a test
+  opponent that sends its units round to cut the railroad (the "supply-cutter" - a benchmark
+  opponent only, not part of the game), and reports Axis supply losses, wins, and how many
+  Axis units one Soviet move could cut off.
 
 ### The setup (4.0)
 

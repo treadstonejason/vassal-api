@@ -43,7 +43,7 @@ DEFAULT_WEIGHTS = {
     "plan_targets": 4,      # attacks planned (and moved into place) per activation
     "hunt": 1.8,            # rear units: reward for closing on enemy units behind the front
     "loc_cut": 1.0,         # attacking an enemy unit that cuts our LOC: per unit it reconnects (3.3)
-    "rail_guard": 0.25,     # Axis: per unit kept in supply by guarding a hex where one enemy unit
+    "rail_guard": 1.0,      # Axis: per unit kept in supply by guarding a hex where one enemy unit
                             # within reach would cut the railroad LOC (3.3)
     "raid": 0.15,           # Soviet: per Axis unit cut off, for heading to a hex that cuts its
                             # railroad LOC (3.3)
@@ -248,8 +248,10 @@ class Policy:
 
         Axis: its LOC runs along the railroad, and a single Soviet unit standing on it, or next
         to an empty stretch of it, cuts off everything beyond - often most of the army. Each
-        such hex an enemy unit could reach soon is a danger (units cut off x how soon), and
-        units are rewarded for standing on or next to it (f["guard"]).
+        such hex is a danger of (units cut off) x (1 if a Soviet unit can reach it with its
+        next move - 9.2 or 9.3 strategic - else 0.3 within 5 hexes of one, else 0.1), and
+        units are rewarded for standing on or next to it (f["guard"]). Aiming at the hexes
+        really in reach lets the Axis guard harder without holding back units it needs.
         Soviet: the same hexes are where it should send units to cut the Axis off (f["raid"]).
         """
         hm = view.game.hexmap
@@ -261,11 +263,24 @@ class Policy:
                                          within=lambda h: near.get(h, 99) <= 9)
             except Exception:
                 spots = {}
+            spots = {h: n for h, n in spots.items() if n >= 2 and near.get(h, 99) <= 9}
+            # which of them a Soviet unit can actually reach with its next move (9.2 with
+            # the +2 MP into and out of our ZOC, and 9.3 strategic movement) - full danger;
+            # the rest only matter later
+            threat = set()
+            if spots:
+                for u in view.units("Soviet", "map", kinds=("unit",)):
+                    if not u.hex or not u.movement:
+                        continue
+                    if min(hm.distance(u.hex, s) for s in spots) > 2 * u.movement:
+                        continue
+                    threat.update(h for h in view.reachable(u, ignore_stacking=True) if h in spots)
+                    threat.update(h for h in E.reachable_strategic(view, u, ignore_stacking=True)
+                                  if h in spots)
             danger = {}
             for h, n in spots.items():
                 d = near.get(h, 99)
-                if n >= 2 and d <= 9:
-                    danger[h] = n * (1.0 if d <= 5 else 0.5)
+                danger[h] = n * (1.0 if h in threat else 0.3 if d <= 5 else 0.1)
             # where a unit would guard which danger hexes: in it, or next to it
             guard = {}
             for h, v in danger.items():

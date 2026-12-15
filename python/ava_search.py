@@ -10,9 +10,15 @@ This lives apart from ava_ai on purpose: the trained weights are tied to a finge
 rules and of the policy they were trained with (ava_ai.code_fingerprint), and the look-ahead
 is not part of that - changing it must not throw the trained weights away.
 """
+import os
+
 import ava_engine as E
 from ava_ai import Policy, side_weights
 
+# How hard the Soviet in the Axis look-ahead's trials goes for the Axis railroad (the `raid`
+# weight, see ava_ai._loc_fields): at least this much, whatever its own weights say.
+# AVA_ROLLOUT_RAID=0 turns it off.
+ROLLOUT_RAID = float(os.environ.get("AVA_ROLLOUT_RAID", "0.6"))
 
 # Plans an activation can follow. Each is the ordinary policy with a few preferences changed:
 # ("mul", x) multiplies a weight, ("add", x) adds to it, ("set", x) replaces it.
@@ -89,6 +95,11 @@ class SearchPolicy(Policy):
         else:
             p = (getattr(game, "policies", None) or {}).get(opp)
             ow = getattr(p, "w", None) or side_weights(opp)
+        if opp == "Soviet" and ROLLOUT_RAID > ow.get("raid", 0.0):
+            # 3.3: in the trials, expect the Soviet player to go for the railroad behind our
+            # front (a human does; the trained Soviet policy rarely does), so plans that
+            # leave it open to one unit slipping through score as badly as they would play
+            ow = dict(ow, raid=ROLLOUT_RAID)
         return {side: Policy(self.w), opp: Policy(ow)}
 
     def _score(self, g, side):

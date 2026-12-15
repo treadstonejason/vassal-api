@@ -51,6 +51,18 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Map data rechecked by hand** (2026-12-15; the user rechecked `leningrad_terrain.csv` and
+  `leningrad_hexsides.csv` against the printed map). Play area 1,408 -> 1,148 hexes (mostly
+  sea outside the border; 26 land hexes in the north-west are now outside it). 3602
+  (Leningrad) is no longer a Soviet supply source, so the 16.3 breakthrough VP and the Soviet
+  LOC change; 0225 is no longer a city; 15 terrain and about 85 river/road/railroad
+  corrections; the border hexsides are complete (`border` column, for reference only).
+  Checked: every start hex, setup-zone hex, supply source and city is land in the play area,
+  the AI's setup is legal and all units start in supply. `test_rules.py` 126/126 (map counts
+  updated), selftest 46/46, `audit_game.py` 30 games without violations - Axis VP mean 44.5,
+  down from about 46-48 on the old map. `audit_game.py` also stopped flagging a legal held
+  Soviet Reinforcements chit under Zhukov's Command (18.1). The weights and the VP model were
+  made on the old map; the retrain (section 7) covers that.
 * **Supply lines stay on the map** (2026-12-14, desktop sessions): an LOC could be traced
   through hexes outside the scenario's thick black border, which 2.1 calls "off the map" (at
   the start 27 such hexes in the Axis trace, 508 in the Soviet), so a line could go round
@@ -64,20 +76,27 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   sense of them: in simulated games one Soviet unit next to the empty railroad near the
   1125/1126 junction could cut off 19-35 of ~36 Axis units from turn 5 on, with no Axis unit
   within 8 hexes. New: `E.loc_cut_values()` (where one enemy unit would cut the line, and how
-  many units it would cut off; matches an exact recount on 603 of 606 sampled hexes,
-  ~20 ms), `E.loc_openers()` (enemy units cutting it now, and how many units each would
+  many units it would cut off; matches an exact recount on all 781 hexes of 24 positions,
+  ~25 ms), `E.loc_openers()` (enemy units cutting it now, and how many units each would
   reconnect). New weights: `rail_guard` (Axis units and reinforcements stand on or next to
-  those hexes when Soviet units are near), `loc_cut` (an attack that reopens the line is
-  worth every unit it reconnects) and `raid` (the Soviet AI goes for those hexes itself, so
-  training meets the threat). A 9th look-ahead plan is "guard the railroad".
-  `bench_raid.py` plays the Axis against an ordinary Soviet and against one that sends units
-  round to cut the railroad. On 24 paired games, old code vs new (same trained weights):
-  Axis supply losses 2.79 -> 1.50 a game against the ordinary Soviet and 4.62 -> 3.46
-  against the supply-cutter; wins 11 -> 13 and 12 -> 14. A stronger `rail_guard` (0.6, 1.2)
-  cut losses further but held too many units back and won fewer games, so 0.25 stays until
-  the retrain tunes it. With hand-set weights the Axis loses almost nothing to supply (0.08 a
-  game), so the trained weights' habit of over-extending is the main cause. The retrain
-  (section 7) should fix it.
+  those hexes - full weight where a Soviet unit can reach the hex with its next move, normal
+  or strategic, little elsewhere), `loc_cut` (an attack that reopens the line is worth every
+  unit it reconnects) and `raid` (the Soviet AI goes for those hexes itself, so training
+  meets the threat). A 9th look-ahead plan is "guard the railroad", and the Axis look-ahead's
+  trials expect the Soviet to go for the railroad (`ava_search.ROLLOUT_RAID`, raid 0.6;
+  `AVA_ROLLOUT_RAID=0` turns it off). `bench_raid.py` plays the Axis against an ordinary
+  Soviet and against a test opponent (the "supply-cutter", benchmark only) that sends units
+  round to cut the railroad. On the rechecked map, 96 paired games each, trained weights,
+  Axis without look-ahead - old AI -> new AI:
+  vs the supply-cutter 50.5 -> 51.6 VP, wins 47 -> 58 of 96, Axis supply losses 6.41 ->
+  5.07 a game, units one Soviet move could cut off (turns 4-9) 8.1 -> 4.1;
+  vs the ordinary Soviet 48.3 -> 49.1 VP, wins 35 -> 46, supply losses 1.80 -> 1.95.
+  With the look-ahead, as in the live game (24 paired games vs the supply-cutter): supply
+  losses 11.54 -> 6.00 a game, units one Soviet move could cut off 9.5 -> 6.2, VP 51.5 ->
+  51.9, wins 13 -> 14.
+  The first version aimed the guard by distance; it did not reduce losses (6.74 a game) and
+  a stronger guard then held back too many units. Aiming it at hexes really in reach did,
+  and `rail_guard` 1.0 costs no VP. The retrain (section 7) tunes all three weights.
 * **Optimised AI setup** (2026-12-14, desktop session; the user asked for it): the AI used to
   place its units with a legal fill-in (first fit, alphabetical). `optimize_deployment.py` now
   tries swapping units within each formation's zone and moving them to other hexes of the
@@ -85,7 +104,10 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   and keeps what the VP model rates better for that side. The result is
   `data/leningrad_ai_deployment.csv`, which `Deployment.solve()` uses (live and in the
   simulator) when it covers the units and `violations()` finds it legal. The chat's setup
-  line says "the optimised setup" or "a standard legal setup". SETUP_RESULT
+  line says "the optimised setup" or "a standard legal setup". Result on the rechecked map:
+  Soviet 3 swaps, +0.51 VP for the Soviet on 96 fresh seeds; Axis 1 swap (4Pz3M/4Pz8Pz),
+  +0.39 VP for the Axis. Small gains: the legal fill-in was already close. Re-run it after
+  the retrain (then the weights are stale again - so only together with the next retrain).
 * **Retreat across the black border** (2026-12-14, desktop session; the user saw it in a
   game): the game ran on code from before the rules audit, whose retreat check had no
   play-area test - the audit (`d3d6928`) already fixed it. Checked again: the `in_play` marks

@@ -27,7 +27,10 @@
   "threat": 0.1594,
   "trap": 0.6041,
   "zhukov_at": 0.7809,
-  "zoc_penalty": 0.4246
+  "zoc_penalty": 0.4246,
+  "loc_cut": 1.0,
+  "rail_guard": 1.0,
+  "raid": 0.15
  },
  "Soviet": {
   "advance_bias": 0.2167,
@@ -57,9 +60,12 @@
   "threat": 0.2662,
   "trap": 0.6313,
   "zhukov_at": 1.0,
-  "zoc_penalty": 0.2205
+  "zoc_penalty": 0.2205,
+  "loc_cut": 1.0,
+  "rail_guard": 1.0,
+  "raid": 0.15
  },
- "fingerprint": "786d3c738f69b2b4",
+ "fingerprint": "26898ff502d92e15",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -99,6 +105,11 @@
    "from": "8ef051d85dba4764",
    "to": "786d3c738f69b2b4",
    "why": "rules audit fixes (Soviet start-line attacks, reinforcement lines, retreats, supply order, fortress countermix): weights trained before these fixes, kept until retrained"
+  },
+  {
+   "from": "786d3c738f69b2b4",
+   "to": "26898ff502d92e15",
+   "why": "INTERIM until the retrain: weights trained before the rules audit, the supply-line fix (loc_cut, rail_guard, raid - added at their hand-set values) and the rechecked map; kept so the live AI does not fall back to all hand-set weights. bench_raid on the new code with these weights: 49.1 VP vs the ordinary Soviet, 51.6 vs the supply-cutter (96 games)"
   }
  ]
 }

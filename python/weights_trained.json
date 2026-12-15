@@ -65,7 +65,7 @@
   "rail_guard": 1.0,
   "raid": 0.15
  },
- "fingerprint": "a92d58fc3d2a1061",
+ "fingerprint": "9969c8cd11d28fef",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -115,6 +115,11 @@
    "from": "26898ff502d92e15",
    "to": "a92d58fc3d2a1061",
    "why": "INTERIM, still the same weights: 3602 (Leningrad) restored as a Soviet supply source (the user confirmed it 2026-12-15; the CSV export had dropped it). The retrain of 2026-12-15 made both sides weaker in cross-play, so these weights stay."
+  },
+  {
+   "from": "a92d58fc3d2a1061",
+   "to": "9969c8cd11d28fef",
+   "why": "Same weights: the simulator speed-up (e60cbf8) changes no game - 28 games played on the old and new code gave identical move logs."
   }
  ]
 }

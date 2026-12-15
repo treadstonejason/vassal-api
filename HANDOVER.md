@@ -51,6 +51,17 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Simulator 1.5-1.8x faster, no game changed** (2026-12-15, desktop session; the user asked
+  for faster training). Profiled a game: most time went to finding the pieces in a hex (a scan
+  of every piece, 260,000 times a game), and to movement and LOC searches looking up water,
+  play area and terrain costs through method calls. Now: an index of pieces by hex (rebuilt
+  only after a piece's hex changes - `Piece.__setattr__` counts those), and per-map tables
+  built once (`HexMap.open_land`, `tec_mp`, `land_nb`). 24 ordinary and 4 look-ahead games
+  played on old and new code: identical final VP and byte-identical move logs in all 28.
+  Normal game 13.9 -> 9.4 s, look-ahead game 409 -> 265 s (both runs sharing the CPU).
+  Weights restamped (same values). A C++/Rust rewrite was considered and not done: it would
+  double the rules code to keep in step, and the retrain failed for lack of the right
+  opponent, not for lack of speed. Further speed-ups need caching LOC results between moves.
 * **3602 (Leningrad) is a Soviet supply source again** (2026-12-15; the user confirmed it -
   the CSV export of the rechecked map had dropped it, the map editor still has it). Soviet
   supply sources: 3602, 4401, 5504, 5509, 5513, 5518. `test_rules.py` 127/127 (a check for
@@ -264,8 +275,8 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
 **Last synced 2026-12-15** by the desktop session (full `sync-from-github.ps1` run), up to
-the commit that wrote this line: supply-line guard, off-map LOC fix, rechecked map,
-optimised setup, interim weights.
+the commit that wrote this line: supply-line guard, off-map LOC fix, rechecked map with 3602
+restored, optimised setup, interim weights, the faster simulator.
 
 **To update it:**
 
@@ -317,18 +328,24 @@ lists every toolbar button without clicking one.
      `bench_search.py` (last measured on the old rules: Axis +4.7, Soviet -2.7 VP);
    - run it after every pending rules fix: any change to the engine, simulator, policy or
      `data/*.csv` makes trained weights stale again.
-2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
+2. **Guard-count bug** (found 2026-12-15 while explaining the AI, not fixed yet): in
+   `Policy.activate`, after a unit moves the code updates `f["guards"]` (how many units
+   already guard each railroad danger hex) from `cur.hex`, which `game.move` has already set to
+   the destination - so in the simulator the count never changes and every later unit sees
+   the danger hexes as unguarded. Fix: remember `src = cur.hex` before the move. It changes AI
+   moves, so re-run `bench_raid.py` (96 seeds, both opponents) before and after.
+3. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
    opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
-3. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The
+4. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The
    AI should keep units on or next to its railroad where Soviet units are near, and attack a
    unit that has cut it. At setup the chat should say "... the optimised setup".
-4. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
+5. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
    terminal: `git pull`, `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`,
    then F1 > "Codespaces: Rebuild Container"). After that it updates itself. Until then it
    runs code from before the rules audit (retreats could leave the play area there).
-5. The user's dad wants to play: add him as a collaborator on the repo (Settings >
+6. The user's dad wants to play: add him as a collaborator on the repo (Settings >
    Collaborators), then he opens the Codespaces link from `web/README.md` with his own account.
-6. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
+7. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
    reports only start and end of a drag). Retreat paths are credited.
-7. Optional: rename the branch to `main` - then update the links in `README.md`,
+8. Optional: rename the branch to `main` - then update the links in `README.md`,
    `web/README.md`, `.devcontainer`, `launch/sync-from-github.ps1` and this file.

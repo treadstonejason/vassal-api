@@ -200,6 +200,8 @@ def main():
                     help="the weights in weights_trained.json even if made for other code")
     ap.add_argument("--search", action="store_true", help="the Axis uses the look-ahead (slow)")
     ap.add_argument("--workers", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--only", choices=("ordinary", "cutter"),
+                    help="play only against the ordinary Soviet, or only the supply-cutter")
     ap.add_argument("--set", action="append", default=[], metavar="WEIGHT=VALUE",
                     help="override one weight for both sides, e.g. --set rail_guard=0.5")
     a = ap.parse_args()
@@ -209,12 +211,13 @@ def main():
     print(f"weights: {'weights_trained.json as it is' if a.file else 'hand-set' if a.handset else ava_ai.trained_status()}"
           f"{', Axis look-ahead' if a.search else ''}{', ' + str(overrides) if overrides else ''}; "
           f"{a.games} seeds x (ordinary Soviet, supply-cutter)", flush=True)
-    jobs = [(a.seed + i, raid, mode, a.search, overrides) for i in range(a.games) for raid in (False, True)]
+    sides = {"ordinary": (False,), "cutter": (True,)}.get(a.only, (False, True))
+    jobs = [(a.seed + i, raid, mode, a.search, overrides) for i in range(a.games) for raid in sides]
     t0 = time.time()
     with Pool(a.workers) as pool:
         res = pool.map(play_one, jobs)
     target = E.vp_target("Leningrad")
-    for raid in (False, True):
+    for raid in sides:
         r = [x for x in res if x["raid"] == raid]
         n = len(r)
         print(f"vs {'supply-cutter' if raid else 'ordinary Soviet'}: Axis {sum(x['vp'] for x in r) / n:5.1f} VP, "

@@ -65,7 +65,7 @@
   "rail_guard": 1.0,
   "raid": 0.15
  },
- "fingerprint": "26898ff502d92e15",
+ "fingerprint": "a92d58fc3d2a1061",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -110,6 +110,11 @@
    "from": "786d3c738f69b2b4",
    "to": "26898ff502d92e15",
    "why": "INTERIM until the retrain: weights trained before the rules audit, the supply-line fix (loc_cut, rail_guard, raid - added at their hand-set values) and the rechecked map; kept so the live AI does not fall back to all hand-set weights. bench_raid on the new code with these weights: 49.1 VP vs the ordinary Soviet, 51.6 vs the supply-cutter (96 games)"
+  },
+  {
+   "from": "26898ff502d92e15",
+   "to": "a92d58fc3d2a1061",
+   "why": "INTERIM, still the same weights: 3602 (Leningrad) restored as a Soviet supply source (the user confirmed it 2026-12-15; the CSV export had dropped it). The retrain of 2026-12-15 made both sides weaker in cross-play, so these weights stay."
   }
  ]
 }

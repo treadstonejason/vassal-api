@@ -1260,7 +1260,7 @@ hex,x,y,terrain,city,supply,in_play,checked
 3533,2437,2600,,,,,
 3534,2437,2678,,,,,
 3601,2505,65,light_woods,,,Y,Y
-3602,2505,143,major_city,,,Y,Y
+3602,2505,143,major_city,,soviet,Y,Y
 3603,2505,221,major_city,,,Y,Y
 3604,2505,299,light_woods,Y,,Y,Y
 3605,2505,377,light_woods,,,Y,Y

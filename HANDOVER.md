@@ -51,11 +51,19 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **3602 (Leningrad) is a Soviet supply source again** (2026-12-15; the user confirmed it -
+  the CSV export of the rechecked map had dropped it, the map editor still has it). Soviet
+  supply sources: 3602, 4401, 5504, 5509, 5513, 5518. `test_rules.py` 127/127 (a check for
+  3602 added), selftest 46/46, map check clean (every unit starts in supply, the optimised
+  setup is still legal), `audit_game.py` 30 games without violations - Axis VP mean 50.0
+  (40-58), up from 44.5 without it: 3602 counts for 16.3 as well as for the city. The weights
+  were restamped again (same values - the retrain made both sides weaker in cross-play, so
+  they stay). Benchmarks in the entries below were measured without 3602.
+
 * **Map data rechecked by hand** (2026-12-15; the user rechecked `leningrad_terrain.csv` and
   `leningrad_hexsides.csv` against the printed map). Play area 1,408 -> 1,148 hexes (mostly
-  sea outside the border; 26 land hexes in the north-west are now outside it). 3602
-  (Leningrad) is no longer a Soviet supply source, so the 16.3 breakthrough VP and the Soviet
-  LOC change; 0225 is no longer a city; 15 terrain and about 85 river/road/railroad
+  sea outside the border; 26 land hexes in the north-west are now outside it). 0225 is no
+  longer a city; 15 terrain and about 85 river/road/railroad
   corrections; the border hexsides are complete (`border` column, for reference only).
   Checked: every start hex, setup-zone hex, supply source and city is land in the play area,
   the AI's setup is legal and all units start in supply. `test_rules.py` 126/126 (map counts

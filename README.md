@@ -232,7 +232,7 @@ scenario border traced from their line colours onto hexsides.
 - Rechecked by hand against the printed map (2026-12-15): terrain, the play area, rivers,
   roads, railroads, the start line, the scenario border and the supply sources. 1,148 hexes
   are in the Leningrad play area (inside the thick black border); Axis supply sources 0129,
-  0130, 0133; Soviet supply sources 4401, 5504, 5509, 5513, 5518. The `border` column of
+  0130, 0133; Soviet supply sources 3602 (Leningrad), 4401, 5504, 5509, 5513, 5518. The `border` column of
   `leningrad_hexsides.csv` marks the thick black border's hexsides (for reference - the rules
   use `in_play` in `leningrad_terrain.csv`).
 - `data/leningrad_map_check.jpg` is a picture of the first, automatic trace - before the

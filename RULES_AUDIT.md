@@ -10,7 +10,7 @@ rule and finding each rule's code in the three places that apply rules:
 Status: ✅ correct · 🔧 was wrong, fixed in this audit · ➖ does not arise in the Leningrad
 scenario · ⚠️ known limit / your decision.
 
-Tests: `python test_rules.py` (128), `python selftest.py` (46), `python audit_game.py --games 8`
+Tests: `python test_rules.py` (139), `python selftest.py` (46), `python audit_game.py --games 8`
 (plays simulated games and checks every move, attack, retreat, advance, reinforcement and
 score against the rules: 0 violations).
 
@@ -31,7 +31,7 @@ score against the rules: 0 violations).
 | 10.7 | The second advance hex: the live game wrongly barred unbridged major rivers (only prohibited hexsides are barred) and neither the live game nor the AI barred the start line for Soviet units. One shared rule now. | engine, live, AI |
 | 14.2 | A fortress is "treated as a combat unit": its owner chooses which takes each step. You are now asked (fortress suggested first) when the AI attacks your fortified hex. | live |
 | 11.2 | Not implemented. At each Supply Check you (as the Axis) may withdraw units that can trace an LOC to the Available box - one dialog, "No withdrawals" ticked. | live |
-| 9.1 | Units move one at a time: a unit's move is over once the next unit starts. The move checker let you re-drag any unit; now only the last one moved can be corrected. | live |
+| 9.1 | Units move one at a time: a unit's move is over once the next unit starts. The audit first enforced this (only the last unit moved could be corrected); the user had it removed on 2026-12-15 - see the 9.1 row below. | (not enforced) |
 
 ## Reported from play after the audit
 
@@ -55,7 +55,7 @@ score against the rules: 0 violations).
 | 8.1 Activation (all in range, any formation, once per activation, HQs never activate HQs) | ✅ 🔧 | |
 | 8.2 Command range 4, fixed at activation, not across impassable/sea | ✅ | `HexMap.command_range` |
 | 8.3 Nationality | ➖ | all Axis units in this scenario are German |
-| 9.1 One unit at a time, normal or strategic, Soviets never across the start line | ✅ 🔧 | |
+| 9.1 One unit at a time, normal or strategic, Soviets never across the start line | ⚠️ | house rule, by choice: you may move your units in any order and correct any of them until you attack or press Next; each is always checked from where it started the activation |
 | 9.2 TEC, minor river +1, road 1 MP, EZOC +2 in / +2 out, major river (start adjacent, all MP, no EZOC either side, bridge exempt) | ✅ | `View.reachable`; TEC checked against the printed chart |
 | 9.2 Mountains | ➖ | none on the map |
 | 9.3 Strategic movement (½ MP, start on road, stay on it, no EZOC, no railroads) | ✅ | `reachable_strategic` |
@@ -68,11 +68,11 @@ score against the rules: 0 violations).
 | 10.7 Advance (vacated hex first, foot 1, mech 2 unless the first hex caps it, EZOC ignored, stacking) | ✅ 🔧 | `max_advance`, `second_advance_hexes` |
 | 10.8 Eliminated units (Soviet foot/HQ to Available, the rest to Eliminated) | ✅ | `broken_unit_goes_to` |
 | 11.1 Supply (step loss, Eliminated box, Soviet first, Axis from turn 4) | ✅ 🔧 | |
-| 11.2 Axis withdrawal to Available | 🔧 | new dialog |
+| 11.2 Axis withdrawal to Available | 🔧 | new dialog; they return at full strength (same ruling as 12.3) |
 | 11.3 / 14.1 Fortress (friendly major city with LOC, not next to an enemy, +1 then +2, two steps a hex; 18.1: one step a check, three hexes) | ✅ | `can_build_fortress` |
 | 12.1 Reinforcement hexes | ✅ 🔧 | |
 | 12.2 Number, excess lost; 18.1 3PzG on top on turn 7 | ✅ | |
-| 12.3 Soviet foot/HQ return, mech and supply losses never | ✅ | |
+| 12.3 Soviet foot/HQ return, mech and supply losses never | ✅ 🔧 | they return at full strength (user's ruling 2026-12-15; the rulebook only says "normal reinforcements") - before, they came back on their reduced side |
 | 13.0 HQs (ZOC, combat, no activation off the map, Soviet HQ to Available, supply loss final) | ✅ | |
 | 14.2 Fortress effects (1 per step, no EZOC, no stacking, combat losses only, R/RR to steps) | ✅ 🔧 | owner's choice added |
 | 14.3 Restrictions, countermix | ✅ 🔧 | |

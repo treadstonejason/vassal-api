@@ -698,6 +698,19 @@ class Leningrad:
     def to_available(self, unit):
         return self.b.command(unit.id, "Send to Available Box")
 
+    def restore_available(self, side=None):
+        """
+        Units enter from the Available box at full strength, whatever state they left the map in
+        (4.0: units start at full strength; 12.3 and 11.2 bring them back as "normal
+        reinforcements"; the user's ruling). Flips every reduced unit waiting in the box(es)
+        back to its full-strength side and returns them. Reads the board afresh: a unit that
+        took two steps at once is reduced on the board but not yet in the caller's view.
+        """
+        reduced = [u for u in self.view().units(side, "available") if u.flipped]
+        for u in reduced:
+            self.flip(u)
+        return reduced
+
     def place_reinforcement(self, unit, hexname):
         return self.move(unit, hexname)
 

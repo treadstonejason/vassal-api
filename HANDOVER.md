@@ -43,13 +43,30 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (128), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (139), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **Full strength from the Available box, and free re-moves** (2026-12-15, desktop session;
+  both asked for by the user, see section 6).
+  - A unit broken in combat went to the Available box on its reduced side and came back as a
+    reinforcement at half strength, in the live game and in the simulator (the user's turn 5
+    game had 14 such Soviet units waiting). Now every unit in the box is turned to its
+    full-strength side: when it gets there (combat, 11.2 withdrawal), again when a
+    Reinforcements chit is drawn (so games begun on older code are put right), and units you
+    drag in are checked at Next. `Leningrad.restore_available`, `Controller._restore_available`,
+    `SimGame.remove` / `from_live`.
+  - The "X's move finished when Y began moving" block is gone: any of your units can be moved
+    again, in any order, until you attack or press Next. Each is still checked from the hex it
+    started the activation in, so it never gets more than one legal move.
+  - 11 new `test_rules.py` checks (139), which run the live controller against a small
+    stand-in bridge; the 8 strength checks fail on the old code. selftest 46/46, 20 audited
+    games without violations. Weights restamped (same values). `bench_raid.py --games 96
+    --file`: Axis 48.5 -> 48.6 VP (ordinary Soviet), 51.0 -> 51.1 (supply-cutter) - no change.
 
 * **Guard-count fix** (2026-12-15, desktop session; found while explaining the AI to the
   user). In `Policy.activate`, after a unit moved, `f["guards"]` (how many units already
@@ -254,7 +271,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 128 rules tests
+python test_rules.py          # 139 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
@@ -327,6 +344,11 @@ lists every toolbar button without clicking one.
 
 * **10.2**: attacks are made one at a time, seeing each result (house rule; the rulebook has
   all attacks declared first). Recorded in `RULES_AUDIT.md`.
+* **12.0**: every unit entering from the Available box enters at **full strength**, whatever
+  state it left the map in (2026-12-15). The rulebook does not say it in so many words: 12.3
+  and 11.2 only call them "normal reinforcements".
+* **9.1**: the player may re-move any activated unit, in any order, until attacking or pressing
+  Next (2026-12-15). Do not bring back the "only the last unit moved" check.
 * ATK is only the player's marker; the AI never sets it; it comes off after the attack.
 * Red crosses last for the activation (10.1 is per combat segment), not the whole turn.
 * No standalone web remake of the game - the web version is VASSAL itself in a browser.

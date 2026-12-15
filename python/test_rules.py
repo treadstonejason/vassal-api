@@ -808,11 +808,184 @@ def more():
        u_gd.hex == dest_gd and probe_f["guards"][h_gd] == 1,
        f"{u_gd.label} {u_gd.hex} (wanted {dest_gd}), guards {probe_f['guards']}")
 
+class _FakeBridge:
+    """Just enough of the VASSAL bridge to run the live reinforcement code: raw pieces with
+    the module's "Flip" and "Send to Available Box" commands, and moves."""
+    def __init__(self, raw):
+        self.raw = {p["id"]: p for p in raw}
+
+    def pieces(self):
+        return [dict(p, properties=dict(p["properties"])) for p in self.raw.values()]
+
+    def decks(self):
+        return []
+
+    def info(self):
+        return {"gameStarted": True}
+
+    def command(self, pid, name=None, **_):
+        p = self.raw[pid]
+        if name == "Flip":
+            p["properties"]["_Level"] = "1" if p["properties"]["_Level"] == "-1" else "-1"
+        else:
+            box = A.AVAILABLE_BOX[p["properties"]["Side"]] if "Available" in name else A.ELIMINATED_BOX
+            p.update(map=A.DISPLAY, board="Leningrad Card", zone=box, location=box)
+
+    def move(self, pid, location=None, map=None, board=None, **_):
+        self.raw[pid].update(map=map, board=board, zone=None, location=location)
+
+    def chat(self, text):
+        pass
+
+
+def full_strength_entry():
+    """12.0 (user ruling 2026-12-15): whatever leaves the map for the Available box - broken in
+    combat (10.8, 12.3) or withdrawn (11.2) - comes back at full strength."""
+    import copy
+    import ava_control as C
+
+    # the simulator
+    g = SimGame(seed=46)
+    u = next(p for p in g.units_of("Soviet") if p.kind == "unit" and p.stats.get("has_reduced_side", True)
+             and not p.stats.get("mechanized") and p.stats.get("reduced_defense") is not None)
+    full = (u.attack, u.defense)
+    g.apply_losses(g.view(), [u], 2)
+    ok("12.3 sim: a unit broken in combat waits in the Available box at full strength",
+       u in g.available["Soviet"] and not u.flipped and (u.attack, u.defense) == full,
+       (u.label, u.box, u.flipped))
+    g.turn = 5
+    g.available["Soviet"] = [u]
+    g.do_reinforcements("Soviet", {"Soviet": Policy(DEFAULT_WEIGHTS), "Axis": Policy(DEFAULT_WEIGHTS)})
+    ok("12.0 sim: it enters the map at full strength", bool(u.hex) and not u.flipped, (u.hex, u.flipped))
+
+    # the look-ahead's copy of a live board whose box still holds a reduced unit
+    g2 = SimGame(seed=46)
+    w = next(p for p in g2.available["Soviet"] if p.kind == "unit" and p.stats.get("has_reduced_side", True))
+    v2 = g2.view()
+    v2.pieces = [copy.copy(p) for p in g2.pieces]
+    next(p for p in v2.pieces if p.id == w.id).flipped = True
+    g3 = SimGame.from_live(v2, g2.control, 5, [])
+    ok("12.0 look-ahead copy: units in the Available box count at full strength",
+       not any(p.flipped for p in g3.available["Soviet"]) and w.id in g3.by_id)
+
+    # the live game's own code, on a stand-in for VASSAL
+    def live(human):
+        s = SimGame(seed=47)
+        raw = []
+        for p in s.pieces:
+            if p.kind not in ("unit", "hq"):
+                continue
+            on = bool(p.hex)
+            raw.append({"id": p.id, "name": p.name, "map": A.MAP if on else A.DISPLAY,
+                        "board": A.BOARD if on else "Leningrad Card",
+                        "zone": None if on else p.box, "location": p.hex or p.box, "x": 0, "y": 0,
+                        "properties": {"Type": "HQ" if p.kind == "hq" else "Unit", "Side": p.side,
+                                       "_Level": "-1"}})
+        game = A.Leningrad(bridge=_FakeBridge(raw))
+        game._hexmap = s.hm
+        c = object.__new__(C.Controller)
+        c.game, c.human, c.ai = game, human, {E.enemy_of(human)}
+        c.st, c.log = C.fresh_state(), []
+        c.policies = {x: Policy(DEFAULT_WEIGHTS) for x in ("Axis", "Soviet")}
+        c.say = c.log.append
+        c._center_on = lambda hexes: None
+        c._finish_chit = lambda: "done"
+        c._wait = lambda text, **k: "wait"
+        A.View.turn, keep = (lambda self: 5), A.View.turn
+        return c, (lambda: setattr(A.View, "turn", keep))
+
+    c, undo = live("Soviet")
+    try:
+        x = next(p for p in c.view().units("Soviet", "map", kinds=("unit",))
+                 if E.broken_unit_goes_to(p) == "available" and p.stats.get("has_reduced_side", True))
+        c.apply_loss(x, "flip")
+        c.apply_loss(x, "eliminate")                    # x is now an out-of-date copy: 'not flipped'
+        y = c.view().by_id[x.id]
+        ok("12.3 live: a unit broken in combat waits in the Available box at full strength",
+           y.box == A.AVAILABLE_BOX["Soviet"] and not y.flipped, (y.label, y.box, y.flipped))
+        # a game begun on older code: reduced units already in the box
+        box = c.view().units("Soviet", "available", kinds=("unit",))
+        for p in box:
+            c.game.flip(p)
+        act = {"code": "Sov Reinforcement", "side": "Soviet"}
+        ok("12.0 live: your reinforcements chit first restores the box",
+           c._reinforcements(act) == "wait"
+           and not any(p.flipped for p in c.view().units("Soviet", "available")), c.log[-2:])
+        # you drag one in and flip it by hand: Next puts it right, and places the rest in full
+        hexes = E.reinforcement_hexes(c.view(), "Soviet")
+        c.game.b.move(box[0].id, location=hexes[0], map=A.MAP, board=A.BOARD)
+        c.game.flip(box[0])
+        c._reinforcements(act)
+        came = [c.view().by_id[i] for i in act["avail"] if c.view().by_id[i].hex]
+        ok("12.0 live: every unit you bring in is at full strength",
+           len(came) == act["due"] and not any(p.flipped for p in came),
+           [(p.label, p.hex, p.flipped) for p in came])
+    finally:
+        undo()
+
+    # 9.1 (user ruling 2026-12-15): move your units in any order and correct any of them until you
+    # attack or press Next; each is checked from where it started this activation
+    c, undo = live("Soviet")
+    try:
+        v = c.view()
+        hq = next(h for h in v.hqs("Soviet", "map") if len(v.activated_by(h)) >= 2)
+        us = [p for p in v.activated_by(hq) if len(v.reachable(p)) > 2][:2]
+        start = {p.id: p.hex for p in us}
+        c.st["setup"], c.st["act"] = {"Axis": True, "Soviet": True}, {
+            "stage": "human", "side": "Soviet", "units": [p.id for p in us], "start": start}
+        c.moved, c._legal_cache, c.guard = set(), {}, True
+        pos = lambda h: (A.MAP, h, None)
+
+        def drag(p, h):
+            src = c.view().by_id[p.id].hex
+            c.game.b.move(p.id, location=h, map=A.MAP, board=A.BOARD)
+            good, why = c._drag_allowed(c.view(), c.view().by_id[p.id], pos(src), pos(h))
+            if good:
+                c.moved.add(p.id)
+            return good, why
+        a, b = us
+        a1, a2 = [h for h in v.reachable(a) if h != a.hex][:2]
+        b1 = next(h for h in v.reachable(b) if h not in (b.hex, a1, a2))
+        first, second, again = drag(a, a1), drag(b, b1), drag(a, a2)
+        ok("9.1 live: a unit can be moved again after another has moved", first[0] and second[0] and again[0],
+           (first, second, again))
+        far = next(h for h in c.game.hexmap.open_land
+                   if h not in c._legal_moves(a.id) and not c.view().at(h))
+        ok("9.2 live: but never further than one move from where it started", not drag(a, far)[0], far)
+        c.game.b.move(a.id, location=a2, map=A.MAP, board=A.BOARD)
+        c.st["act"]["combat"] = True
+        ok("5.0 live: and not after you have attacked", not drag(a, a1)[0])
+    finally:
+        undo()
+
+    c, undo = live("Axis")
+    try:
+        for p in c.view().units("Soviet", "available", kinds=("unit",)):
+            c.game.flip(p)
+        before = {p.id for p in c.view().units("Soviet", "available")}
+        c._reinforcements({"code": "Sov Reinforcement", "side": "Soviet"})
+        came = [p for p in c.view().units("Soviet", "map") if p.id in before]
+        ok("12.0 live: the AI's reinforcements come in at full strength",
+           len(came) > 0 and not any(p.flipped for p in came), [(p.label, p.flipped) for p in came])
+        # 11.2: a reduced German unit you withdraw
+        z = next(p for p in c.view().units("Axis", "map", kinds=("unit",))
+                 if p.stats.get("has_reduced_side", True) and E.Supply(c.view(), "Axis").in_supply(p))
+        c.game.flip(z)
+        c._ask = lambda title, msg, opts, **k: [next(i for i, o in enumerate(opts) if o.startswith(z.label + " at"))]
+        c._axis_withdrawals()
+        z = c.view().by_id[z.id]
+        ok("11.2 live: a withdrawn unit waits in the Available box at full strength",
+           z.box == A.AVAILABLE_BOX["Axis"] and not z.flipped, (z.label, z.box, z.flipped))
+    finally:
+        undo()
+
+
 def main():
     offline()
     integrated()
     targeted()
     more()
+    full_strength_entry()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:
         print("  FAIL", f)

@@ -1328,6 +1328,7 @@ class Controller:
             except Exception as exc:
                 self.say(f"11.2: could not withdraw {u.label}: {exc}")
         if chosen:
+            self._restore_available("Axis")                 # they return at full strength
             self.say("11.2: withdrawn to the Axis Available box: " + ", ".join(u.label for u in chosen))
 
     def _supply_losses(self, v, turn):
@@ -1410,11 +1411,37 @@ class Controller:
             self.say(f"14.1: fortress build failed: {exc}")
 
     # ---------------------------------------------------------------- 12.0 reinforcements
+    def _restore_available(self, side):
+        """Every unit waiting in `side`'s Available box is turned to its full-strength side."""
+        try:
+            back = self.game.restore_available(side)
+        except Exception as exc:
+            self.say(f"12.0: could not restore the {side} Available box to full strength: {exc}")
+            return []
+        return back
+
+    def _entered_full_strength(self, act):
+        """The same for units you have already dragged onto the map this Reinforcements chit
+        (one can be flipped by hand, or have been placed before this check existed)."""
+        v = self.view()
+        for i in act.get("avail", []):
+            u = v.by_id.get(i)
+            if u is not None and u.hex and u.flipped:
+                try:
+                    self.game.flip(u)
+                    self.say(f"12.0: {u.label} enters at full strength.")
+                except Exception as exc:
+                    self.say(f"12.0: could not restore {u.label} to full strength: {exc}")
+
     def _reinforcements(self, act):
         st = self.st
+        side = act["side"] or ("Axis" if (act["code"] or "").startswith("Axis") else "Soviet")
+        back = self._restore_available(side)
+        if back:
+            self.say(f"12.0: {len(back)} reduced {side} unit(s) in the Available box are back at "
+                     f"full strength: {', '.join(u.label for u in back)}.")
         v = self.view()
         turn = v.turn() or 1
-        side = act["side"] or ("Axis" if (act["code"] or "").startswith("Axis") else "Soviet")
         due = E.reinforcements_due(turn, side)
         box = A.AVAILABLE_BOX[side]
         waiting = [p for p in v.pieces if p.kind in ("unit", "hq") and p.side == side and p.box == box]
@@ -1446,6 +1473,7 @@ class Controller:
                 f"source and is not in an enemy ZOC: {', '.join(hexes[:18])}"
                 f"{' ...' if len(hexes) > 18 else ''}. Press Next when done - any still due "
                 f"are placed for you.")
+        self._entered_full_strength(act)
         placed = [i for i in act.get("avail", []) if (self.view().by_id.get(i) and self.view().by_id[i].hex)]
         left = act["due"] - len(placed)
         if left > 0:
@@ -1813,6 +1841,7 @@ class Controller:
             else:
                 if not supply and E.broken_unit_goes_to(unit) == "available":
                     self.game.to_available(unit)
+                    self._restore_available(unit.side)      # it returns at full strength
                 else:
                     self.game.eliminate(unit)
         except Exception as exc:
@@ -1989,7 +2018,6 @@ class Controller:
                 if ok:
                     if self._human_combat_open(piece.side) == "activation":
                         self.moved.add(pid)
-                        (self.st.get("act") or {})["lastMoved"] = pid
                     continue
                 if self._revert(pid, src):
                     where = dst[1] or dst[2] or "there"
@@ -2021,12 +2049,9 @@ class Controller:
                 return False, f"{piece.label} is not activated by this HQ (8.1/8.2)"
             if not dest:
                 return False, "units move from hex to hex (9.1)"
-            last = act.get("lastMoved")
-            if piece.id in self.moved and last and piece.id != last:
-                lab = v.by_id[last].label if last in v.by_id else "another unit"
-                return False, (f"{piece.label}'s move finished when {lab} began moving - units "
-                               f"move one at a time (9.1); only the last unit moved can still be "
-                               f"corrected")
+            # any unit may be moved again, and in any order, until you attack or press Next
+            # (user's ruling; 9.1 has units move one at a time) - always checked from where it
+            # started this activation, so it can never go further than one legal move
             if dest not in self._legal_moves(piece.id):
                 return False, (f"{dest} is beyond {piece.label}'s movement allowance from "
                                f"{act['start'].get(piece.id)} (9.2 TEC costs, +2 MP to enter/"

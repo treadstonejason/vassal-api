@@ -204,6 +204,7 @@ class SimGame:
             self.eliminated.append(piece)
         else:
             piece.box = A.AVAILABLE_BOX[piece.side]
+            piece.flipped = False         # it comes back at full strength (12.3, user ruling)
             self.available[piece.side].append(piece)
 
     def validate(self):
@@ -597,6 +598,7 @@ class SimGame:
             elif q.kind == "fort":
                 pass
             elif q.box == A.AVAILABLE_BOX.get(q.side):
+                q.flipped = False             # it enters at full strength (12.3, user ruling)
                 g.available[q.side].append(q)
             elif q.box == A.ELIMINATED_BOX:
                 g.eliminated.append(q)

@@ -207,9 +207,9 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `unpacked\bridge\AVA-AI-Bridge\...`), a `web version` folder, and the repo clone in
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
-**Last synced 2026-12-14** by the desktop session, up to the commit that wrote this line
-(files changed after the full sync were copied one by one while VASSAL was open; the module
-file has not changed since).
+**Last synced 2026-12-15** by the desktop session (full `sync-from-github.ps1` run), up to
+the commit that wrote this line: supply-line guard, off-map LOC fix, rechecked map,
+optimised setup, interim weights.
 
 **To update it:**
 

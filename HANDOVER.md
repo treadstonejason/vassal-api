@@ -43,13 +43,21 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (139), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (142), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **HQ range shown automatically** (2026-12-15, desktop session; asked for by the user). When a
+  chit activates an HQ - the player's, the AI's or Manstein's - the module's own "Command
+  Radius" shading is switched on for it, and off again when that activation ends
+  (`Controller._show_range` / `_hide_range`; the HQ is remembered in the saved state, so a
+  sidecar restart still switches it off). Shading the player switched on by hand is left alone.
+  It is a plain 4-hex circle that moves with the HQ: the units activated are still the ones in
+  the chat line, fixed when the chit was drawn (8.2). 3 new checks (142).
 
 * **Full strength from the Available box, and free re-moves** (2026-12-15, desktop session;
   both asked for by the user, see section 6).
@@ -271,7 +279,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 139 rules tests
+python test_rules.py          # 142 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)

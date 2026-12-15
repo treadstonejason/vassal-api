@@ -608,6 +608,37 @@ class Controller:
         except Exception:
             pass                            # an older plugin without /center: never mind
 
+    # ---- the activated HQ's command range (8.2), shaded on the map by the module itself
+    RANGE_COMMAND = "Command Radius"        # an on/off command every HQ has (Ctrl+Shift+R)
+
+    def _show_range(self, act, hq):
+        """Shade the command range of the HQ a chit has just activated. Range shading the player
+        has already switched on by hand is left alone, and stays theirs to switch off."""
+        try:
+            cur = self.view().by_id.get(hq.id)
+            if cur is None or self._range_on(cur):
+                return
+            self.game.b.command(hq.id, self.RANGE_COMMAND)
+            act["range"] = hq.id            # ours to switch off again (kept in the saved state)
+        except Exception:
+            pass                            # only a display aid: never hold up the game for it
+
+    def _hide_range(self, act):
+        """End of the activation: the shading _show_range switched on goes off again."""
+        hid = (act or {}).pop("range", None)
+        if hid is None:
+            return
+        try:
+            cur = self.view().by_id.get(hid)
+            if cur is not None and self._range_on(cur):
+                self.game.b.command(hid, self.RANGE_COMMAND)
+        except Exception:
+            pass
+
+    @staticmethod
+    def _range_on(hq):
+        return ((hq.raw or {}).get("properties") or {}).get("_Active") == "true"
+
     # ---- the look-ahead's copy of the live game
     @staticmethod
     def _sim_code(code):
@@ -857,6 +888,7 @@ class Controller:
         if chit is not None:
             side = self.chit_side(chit)
             self.game.finish_chit(chit, "Soviet" if side in ("both", None) else side)
+        self._hide_range(self.st.get("act"))
         self.st["act"] = None
         self.reset_registry()
         return {"ok": True, "chitDone": True}
@@ -1545,6 +1577,7 @@ class Controller:
                 return self._finish_chit()    # it already ran (an error came after it)
             act["aiRan"] = True
             self.say(f"AI {side}: the {hq.label} at {hq.hex} activates {len(active)} unit(s).")
+            self._show_range(act, hq)
             pol = self.policies[side]
             pol.last_choice = None
             pol.activate(self.game, v, hq, active)
@@ -1566,6 +1599,7 @@ class Controller:
             self.reset_registry()
             names = ", ".join(f"{u.label} ({u.hex})" for u in active)
             self._center_on([hq.hex])
+            self._show_range(act, hq)
             return self._wait(
                 f"YOUR ACTIVATION - {act['name']}: the {hq.label} at {hq.hex} activates "
                 f"{len(active)} unit(s): {names}. 1) MOVE: drag them (the app checks each move "

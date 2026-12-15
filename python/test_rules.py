@@ -827,6 +827,8 @@ class _FakeBridge:
         p = self.raw[pid]
         if name == "Flip":
             p["properties"]["_Level"] = "1" if p["properties"]["_Level"] == "-1" else "-1"
+        elif name == "Command Radius":
+            p["properties"]["_Active"] = "false" if p["properties"].get("_Active") == "true" else "true"
         else:
             box = A.AVAILABLE_BOX[p["properties"]["Side"]] if "Available" in name else A.ELIMINATED_BOX
             p.update(map=A.DISPLAY, board="Leningrad Card", zone=box, location=box)
@@ -957,6 +959,37 @@ def full_strength_entry():
         ok("5.0 live: and not after you have attacked", not drag(a, a1)[0])
     finally:
         undo()
+
+    # 8.2: the activated HQ's command range is shaded while its activation lasts
+    for who, side, code in (("yours", "Soviet", "8A"), ("the AI's", "Axis", "16A"), ("Manstein's", "Axis", "Manstein")):
+        c, undo = live("Soviet")
+        try:
+            lit = lambda: [h.hex and h.label for h in c.view().hqs(None, "map") if c._range_on(h)]
+            hq = c.view().hq(E.INTERRUPT_HQ.get(code, code))
+            other_hq = next(h for h in c.view().hqs(None, "map") if h.id != hq.id)
+            c.game.b.command(other_hq.id, "Command Radius")        # one you switched on yourself
+            during = []
+
+            class Quiet:
+                variants = []
+
+                def activate(self, *a):
+                    during.append(lit())
+            c.policies = {"Axis": Quiet(), "Soviet": Quiet()}
+            c.moved = set()
+            c.current_chit = lambda: None
+            del c._finish_chit                                      # the real one
+            act = c.st["act"] = {"code": code, "side": side, "name": f"{code} chit"}
+            c.st["setup"] = {"Axis": True, "Soviet": True}
+            c._activation(act)
+            if side == "Soviet":
+                during.append(lit())
+                c._activation(act)                                 # Next: your activation is over
+            ok(f"8.2 live: {who} activated HQ shows its command range, then it goes off again",
+               len(during) == 1 and sorted(during[0]) == sorted([hq.label, other_hq.label])
+               and lit() == [other_hq.label], (during, lit()))
+        finally:
+            undo()
 
     c, undo = live("Axis")
     try:

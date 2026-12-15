@@ -769,6 +769,45 @@ def more():
     ok("10.5 two step losses on one unit eliminate it",
        [how for how, _ in plan_l] == ["flip", "eliminate"], plan_l)
 
+    # AI (3.3 railroad guard): a unit that moves next to a danger hex counts as guarding it for
+    # the units that move after it (the count used to read the unit's hex after the move)
+    g_gd = SimGame(seed=45)
+    v_gd = g_gd.view()
+    hm_gd = g_gd.hm
+    hq_gd = next(p for p in g_gd.units_of("Axis") if p.kind == "hq")
+    u_gd = dest_gd = h_gd = None
+    for u in (p for p in g_gd.units_of("Axis") if p.kind == "unit"):
+        for n in hm_gd.neighbours(u.hex):
+            if n in hm_gd.open_land and not v_gd.at(n):
+                far = [m for m in hm_gd.neighbours(n) if hm_gd.distance(m, u.hex) == 2]
+                if far:
+                    u_gd, dest_gd, h_gd = u, n, far[0]
+                    break
+        if u_gd:
+            break
+    probe_f = {"guards": {h_gd: 0}}
+
+    class _GuardProbe(Policy):
+        def plan_attacks(self, game, view, units, f, max_targets=None):
+            return set()
+
+        def _fields(self, game, view, side):
+            return {}
+
+        def _loc_fields(self, view, side, f):
+            return probe_f
+
+        def choose_move(self, game, view, unit, f=None):
+            return dest_gd if unit.id == u_gd.id else None
+
+        def attacks(self, game):
+            return []
+
+    _GuardProbe(DEFAULT_WEIGHTS).activate(g_gd, v_gd, hq_gd, [u_gd])
+    ok("AI 3.3: a unit that moves next to a railroad danger hex counts as guarding it",
+       u_gd.hex == dest_gd and probe_f["guards"][h_gd] == 1,
+       f"{u_gd.label} {u_gd.hex} (wanted {dest_gd}), guards {probe_f['guards']}")
+
 def main():
     offline()
     integrated()

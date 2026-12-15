@@ -65,7 +65,7 @@
   "rail_guard": 1.0,
   "raid": 0.15
  },
- "fingerprint": "9969c8cd11d28fef",
+ "fingerprint": "5b4603195c9263c9",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -120,6 +120,11 @@
    "from": "a92d58fc3d2a1061",
    "to": "9969c8cd11d28fef",
    "why": "Same weights: the simulator speed-up (e60cbf8) changes no game - 28 games played on the old and new code gave identical move logs."
+  },
+  {
+   "from": "9969c8cd11d28fef",
+   "to": "5b4603195c9263c9",
+   "why": "Same weights: guard-count fix (the simulator now counts railroad guards the way the live game always did)."
   }
  ]
 }

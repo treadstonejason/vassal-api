@@ -43,13 +43,35 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (126), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (128), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **Guard-count fix** (2026-12-15, desktop session; found while explaining the AI to the
+  user). In `Policy.activate`, after a unit moved, `f["guards"]` (how many units already
+  guard each railroad danger hex) was updated from `cur.hex` - which `SimGame.move` had already
+  set to the destination, so in the simulator the count never changed and every later unit
+  saw the danger hexes as unguarded. The live game was never affected (a live move goes
+  through VASSAL and leaves the policy's piece object where it was), so training, benchmarks
+  and the look-ahead's trial games were playing a slightly different AI from the one the user
+  meets. Now the source hex is remembered before the move, and only units (not HQs) count.
+  New `test_rules.py` check (128; it fails on the old code). `bench_raid.py --games 96
+  --file`, same seeds:
+
+  | | vs ordinary Soviet: VP / wins / supply losses / exposure | vs supply-cutter: VP / wins / supply losses / exposure |
+  |---|---|---|
+  | before the fix | 49.4 / 41 / 2.08 / 3.2 | 51.2 / 52 / 4.02 / 4.7 |
+  | fixed | 48.5 / 36 / 1.74 / 2.4 | 51.0 / 47 / 4.17 / 4.8 |
+  | fixed, `rail_guard` 0 (no guarding) | 49.3 / 42 / 2.02 / 4.4 | 50.8 / 54 / 5.38 / 8.2 |
+
+  So guarding (as the live game plays it) cuts the supply-cutter's toll from 5.4 to 4.2 units
+  a game and the units one Soviet unit could cut off from 8.2 to 4.8; the VP differences are
+  within the noise of 96 games. Weights restamped (same values). selftest 46/46,
+  `audit_game.py` 20 games without violations (Axis VP mean 49.5).
 
 * **Simulator 1.5-1.8x faster, no game changed** (2026-12-15, desktop session; the user asked
   for faster training). Profiled a game: most time went to finding the pieces in a hex (a scan
@@ -232,7 +254,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 126 rules tests
+python test_rules.py          # 128 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
@@ -328,24 +350,18 @@ lists every toolbar button without clicking one.
      `bench_search.py` (last measured on the old rules: Axis +4.7, Soviet -2.7 VP);
    - run it after every pending rules fix: any change to the engine, simulator, policy or
      `data/*.csv` makes trained weights stale again.
-2. **Guard-count bug** (found 2026-12-15 while explaining the AI, not fixed yet): in
-   `Policy.activate`, after a unit moves the code updates `f["guards"]` (how many units
-   already guard each railroad danger hex) from `cur.hex`, which `game.move` has already set to
-   the destination - so in the simulator the count never changes and every later unit sees
-   the danger hexes as unguarded. Fix: remember `src = cur.hex` before the move. It changes AI
-   moves, so re-run `bench_raid.py` (96 seeds, both opponents) before and after.
-3. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
+2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
    opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
-4. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The
+3. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The
    AI should keep units on or next to its railroad where Soviet units are near, and attack a
    unit that has cut it. At setup the chat should say "... the optimised setup".
-5. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
+4. The user's **Codespace** predates the self-update feature: it needs one rebuild (in its
    terminal: `git pull`, `mkdir -p /workspaces/.ava-data && cp -r /data/home /workspaces/.ava-data/`,
    then F1 > "Codespaces: Rebuild Container"). After that it updates itself. Until then it
    runs code from before the rules audit (retreats could leave the play area there).
-6. The user's dad wants to play: add him as a collaborator on the repo (Settings >
+5. The user's dad wants to play: add him as a collaborator on the repo (Settings >
    Collaborators), then he opens the Codespaces link from `web/README.md` with his own account.
-7. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
+6. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
    reports only start and end of a drag). Retreat paths are credited.
-8. Optional: rename the branch to `main` - then update the links in `README.md`,
+7. Optional: rename the branch to `main` - then update the links in `README.md`,
    `web/README.md`, `.devcontainer`, `launch/sync-from-github.ps1` and this file.

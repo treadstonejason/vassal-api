@@ -713,15 +713,17 @@ class Policy:
                 continue
             dest = self.choose_move(game, view, cur, f)
             if dest:
+                src = cur.hex           # game.move puts the piece itself in its new hex
                 try:
                     game.move(cur, dest, "move")
                 except Exception:
                     continue            # e.g. the hex filled up meanwhile (3.1): stay put
                 view = game.view()
-                if f.get("guards"):
-                    # the danger hexes it left and the ones it now guards
+                if f.get("guards") and cur.kind == "unit":
+                    # the danger hexes it left and the ones it now guards, so the units still
+                    # to move see which are covered (HQs are not counted as guards)
                     for h in f["guards"]:
-                        f["guards"][h] += (hm.distance(dest, h) <= 1) - (hm.distance(cur.hex, h) <= 1)
+                        f["guards"][h] += (hm.distance(dest, h) <= 1) - (hm.distance(src, h) <= 1)
         self.attacks(game)
         self._active_ids = set()
         self._act_hq_hex = None

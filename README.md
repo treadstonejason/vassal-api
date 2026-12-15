@@ -76,7 +76,7 @@ python/vassal_bridge.py       Python client for the bridge API (any module)
 python/train.py               self-play training of both sides -> weights_trained.json
 python/playoff.py             the AI plays itself in the simulator and prints the results
 python/autoplay.py            the AI plays both sides in VASSAL (to watch)
-python/test_rules.py          rulebook conformance tests (142)
+python/test_rules.py          rulebook conformance tests (148)
 python/selftest.py            engine checks against the rulebook's worked examples (46)
 python/audit_game.py          plays whole games and flags any rule broken along the way
 data/                         terrain, hexsides, units and deployment for the Leningrad map

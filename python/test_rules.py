@@ -1013,12 +1013,82 @@ def full_strength_entry():
         undo()
 
 
+def ai_mistakes():
+    """Four mistakes the Axis AI made in the user's game of 2026-12-15."""
+    from ava_ai import dist_field
+    w = dict(DEFAULT_WEIGHTS)
+
+    def board(place):
+        """A turn 6 board with only these pieces on the map: {label: hex}."""
+        g = SimGame(seed=48)
+        g.turn, g.cup = 6, []
+        for p in g.pieces:
+            if p.kind in ("unit", "hq"):
+                p.hex = place.get(p.label)
+                if not p.hex:
+                    p.box = A.ELIMINATED_BOX
+        g.available = {"Axis": [], "Soviet": []}
+        missing = set(place) - {p.label for p in g.pieces if p.hex}
+        assert not missing, f"no such piece: {missing}"
+        return g, {p.label: p for p in g.pieces if p.hex}
+
+    # 1. distance: land outside the black border (2.1) is not a way to Tallinn
+    hm = SimGame(seed=48).hm
+    d = dist_field(hm, ["1704", "3602", "3603", "3702"])
+    ok("AI: with Riga taken, the north-west coast is not nearer Tallinn than Riga is",
+       d["0814"] > d["1017"] > d["1419"], (d["0814"], d["1017"], d["1419"]))
+
+    # 2. infantry parked beside Riga makes room for the panzers
+    place = {"27A11": "1419", "8A23T": "1419", "16A32": "1420", "16A235": "1420",
+             "18A1": "1319", "16A126": "1319", "18A291": "1318", "18A21": "1318",
+             "4Pz1Pz": "1321", "4Pz6Pz": "1321", "4PzG HQ": "1322"}
+    g, at = board(place)
+    v = g.view()
+    start = {k: p.hex for k, p in at.items()}
+    reach = {k: set(v.reachable(p, ignore_stacking=True)) | set(E.reachable_strategic(v, p, ignore_stacking=True))
+             for k, p in at.items() if p.side == "Axis"}
+    fought = []
+    real = g.resolve_attack
+    g.resolve_attack = lambda view, att, t, die, **k: fought.append((t, {u.label for u in att}, {u.label: u.hex for u in att}))
+    g.activate_hq("Axis", "4PzG", {"Axis": Policy(w), "Soviet": Policy(w)})
+    riga = next((x for x in fought if x[0] == "1419"), None)
+    ok("AI: the panzers change places with the infantry beside Riga and attack it",
+       riga is not None and {"4Pz1Pz", "4Pz6Pz"} <= riga[1], fought)
+    ok("AI: ... every unit with one legal move of its own, and no hex over the limit (3.1, 9.2)",
+       not g.validate() and all(at[k].hex == start[k] or at[k].hex in reach[k] for k in reach),
+       {k: (start[k], at[k].hex) for k in reach})
+    g.resolve_attack = real
+
+    # 3. no advance after combat out of every HQ's command range (8.2, 10.7)
+    for hq_at, goes in (("1223", False), ("1319", True)):
+        g, at = board({"4Pz8Pz": "1621", "4PzG HQ": hq_at, "27A HQ": "2415"})
+        p = Policy(w)
+        p._side_turn = "Axis"
+        view = g.view()
+        rng = [g.hm.distance(hq_at, h) for h in ("1621", "1620")]
+        p._advance(g, view, [at["4Pz8Pz"]], "1620", p._fields(g, view, "Axis"))
+        ok(f"AI: a panzer {'advances' if goes else 'does not advance'} when its HQ is at {hq_at} "
+           f"({rng[0]} -> {rng[1]} hexes)", (at["4Pz8Pz"].hex != "1621") == goes, at["4Pz8Pz"].hex)
+
+    # 4. no unit is sent off alone, far from every HQ, to make an attack
+    g, at = board({"4Pz6Pz": "1721", "18A HQ": "1422", "1Mal": "2226", "27A HQ": "2415"})
+    p = Policy(w)
+    p._side_turn = "Axis"
+    v = g.view()
+    f = p._fields(g, v, "Axis")
+    far = [n for n in g.hm.neighbours("2226") if n in v.reachable(at["4Pz6Pz"])]
+    used = p.plan_attacks(g, v, [at["4Pz6Pz"]], f)
+    ok("AI: a panzer is not sent alone to attack 7 hexes from the nearest HQ",
+       bool(far) and not used, (far, used, at["4Pz6Pz"].hex))
+
+
 def main():
     offline()
     integrated()
     targeted()
     more()
     full_strength_entry()
+    ai_mistakes()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:
         print("  FAIL", f)

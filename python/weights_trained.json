@@ -30,7 +30,10 @@
   "zoc_penalty": 0.4246,
   "loc_cut": 1.0,
   "rail_guard": 1.0,
-  "raid": 0.15
+  "raid": 0.15,
+  "swap_in": 0.3,
+  "attack_leash": 6,
+  "advance_loose": 8.0
  },
  "Soviet": {
   "advance_bias": 0.2167,
@@ -63,9 +66,12 @@
   "zoc_penalty": 0.2205,
   "loc_cut": 1.0,
   "rail_guard": 1.0,
-  "raid": 0.15
+  "raid": 0.15,
+  "swap_in": 0.3,
+  "attack_leash": 6,
+  "advance_loose": 8.0
  },
- "fingerprint": "89f079f630077b94",
+ "fingerprint": "ef6f666e461050ad",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -130,6 +136,11 @@
    "from": "5b4603195c9263c9",
    "to": "89f079f630077b94",
    "why": "Same weights: units in the Available box return at full strength (user ruling on 12.0/12.3/11.2)."
+  },
+  {
+   "from": "89f079f630077b94",
+   "to": "ef6f666e461050ad",
+   "why": "Same weights: the planner swaps stronger units in beside a target, no attacks or advances out of HQ range, distances stay inside the play area."
   }
  ]
 }

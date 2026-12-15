@@ -47,10 +47,17 @@ DEFAULT_WEIGHTS = {
                             # within reach would cut the railroad LOC (3.3)
     "raid": 0.15,           # Soviet: per Axis unit cut off, for heading to a hex that cuts its
                             # railroad LOC (3.3)
+    "swap_in": 0.3,         # attacks: pull weaker units of ours out of the hexes next to the target
+                            # to make room for stronger ones (3.1) when that makes the attack
+                            # worth at least this much more; negative = never
+    "attack_leash": 6,      # attacks: no unit goes further than this from every HQ of ours to make
+                            # one (8.2) unless the target is a major city; 0 = no limit
+    "advance_loose": 8.0,   # 10.7: cost of advancing out of every HQ's command range (8.2) - the
+                            # next activation would leave the unit behind
 }
 
 # weights that are structural switches rather than preferences: never mutated or jittered
-FIXED_KEYS = {"plan_targets", "leash_range"}
+FIXED_KEYS = {"plan_targets", "leash_range", "swap_in", "attack_leash", "advance_loose"}
 
 WEIGHTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights_trained.json")
 
@@ -123,15 +130,17 @@ def _nb(hm):
 
 
 def dist_field(hm, sources):
-    """Hex distance from a set of source hexes across passable terrain."""
-    land_nb = hm.land_nb                 # neighbours that are not lake or sea
+    """Hex distance from a set of source hexes over land inside the play area (2.1). It used to
+    run through the land outside the black border too, so with Riga taken the Axis thought the
+    north-west coast was close to Tallinn and marched its infantry there."""
+    land_nb, open_land = hm.land_nb, hm.open_land
     dist = {s: 0 for s in sources if s in hm.pos}
     q = deque(dist)
     while q:
         h = q.popleft()
         d = dist[h] + 1
         for n in land_nb[h]:
-            if n in dist:
+            if n in dist or n not in open_land:
                 continue
             dist[n] = d
             q.append(n)
@@ -546,6 +555,9 @@ class Policy:
             reach[u.id] = r
         enemy_hexes = sorted({p.hex for p in view.units(enemy, "map") if p.hex})
         used, committed = set(), []
+        majors = view.major_city_hexes()
+        swap_in = self.w.get("swap_in", -1)
+        wide = {}                 # unit -> hexes it could end in if our own units made room
         for _ in range(max_targets):
             best = None
             for t in enemy_hexes:
@@ -562,6 +574,7 @@ class Policy:
                 for u in cands:
                     opts = [n for n in spots if (n in reach[u.id] or n == u.hex)
                             and (room[n] > 0 or n == u.hex)
+                            and (t in majors or self._on_leash(hm, u, n, f))
                             and not (u.side == "Soviet" and E._start_line(hm, n, t))]   # 10.1
                     if not opts:
                         continue
@@ -573,20 +586,25 @@ class Policy:
                     g.hex = n
                     ghosts.append(g)
                     gh.append(n)
-                if not ghosts:
-                    continue
-                combat = E.plan_combat(view, ghosts, t)
-                if combat.cancelled:
-                    continue
-                val = self.target_value(view, f, combat, t, side, gh)
-                if val <= self.w["attack_threshold"] + 0.3:
+                val, out = None, []
+                if ghosts:
+                    combat = E.plan_combat(view, ghosts, t)
+                    if not combat.cancelled:
+                        val = self.target_value(view, f, combat, t, side, gh)
+                if swap_in >= 0:
+                    sw = self._swap_plan(view, f, units, reach, wide, used, spots, t, side)
+                    if sw is not None and (val is None or sw[0] > val + swap_in):
+                        val, ghosts, out = sw
+                if val is None or val <= self.w["attack_threshold"] + 0.3:
                     continue
                 if best is None or val > best[0]:
-                    best = (val, t, ghosts)
+                    best = (val, t, ghosts, out)
             if best is None:
                 break
-            val, t, ghosts = best
+            val, t, ghosts, out = best
             committed.append(t)
+            if out:
+                view = self._make_room(game, view, f, ghosts, out, used)
             for g in ghosts:
                 used.add(g.id)
                 cur = view.by_id.get(g.id)
@@ -597,6 +615,115 @@ class Policy:
                         continue
                     view = game.view()
         return used
+
+    def _on_leash(self, hm, unit, dest, f):
+        """Whether `dest` is near enough to one of our HQs to send a unit there for an attack.
+        The HQ moves last and can follow a little way, but a unit further out than that is left
+        there alone, out of command (8.2). One already out there is free to act."""
+        limit = self.w.get("attack_leash", 0)
+        hqs = (f.get("hqs") or {}).values()
+        if not limit or not hqs or dest == unit.hex:
+            return True
+
+        def near(h):
+            return any(hm.distance(q, h) <= limit for q in hqs)
+        return near(dest) or not near(unit.hex)
+
+    def _swap_plan(self, view, f, units, reach, wide, used, spots, target, side):
+        """
+        The same attack with the hexes next to the target cleared for our strongest units:
+        weaker activated units of ours standing there move out first (3.1: two units a hex, so
+        infantry parked beside a city keeps the panzers out of the attack). Returns
+        (value, attackers placed, units that must leave) or None when nobody would change
+        places. Every unit still makes one legal move of its own (9.1, 9.2).
+        """
+        import copy
+        hm = view.game.hexmap
+        free = [u for u in units if u.id in reach and u.id not in used and u.hex]
+        parked = [u for u in free if u.hex in spots]
+        if not parked:
+            return None
+        loc = f.get("loc")
+        ids = {u.id for u in parked}
+        room = {n: A.STACK_LIMIT - sum(1 for p in view.at(n) if p.id not in ids) for n in spots}
+        placed, changed = [], False
+        for u in sorted(free, key=lambda u: (-(u.attack or 0), u.id not in ids)):
+            if not u.attack:
+                continue
+            if u.id not in wide:
+                r = dict(A.View.reachable(view, u, ignore_stacking=True))
+                for h, mp in E.reachable_strategic(view, u, ignore_stacking=True).items():
+                    r.setdefault(h, mp)
+                wide[u.id] = {h: c for h, c in r.items()
+                              if loc is None or loc.traced(h) or h == u.hex}
+            opts = [n for n in spots if room[n] > 0 and (n == u.hex or n in wide[u.id])
+                    and (target in view.major_city_hexes() or self._on_leash(hm, u, n, f))
+                    and not (u.side == "Soviet" and E._start_line(hm, n, target))]   # 10.1
+            if not opts:
+                continue
+            # full strength first (no river), then staying put, then the cheaper move
+            n = min(opts, key=lambda n: (bool(E._river(hm, n, target)), n != u.hex,
+                                         wide[u.id].get(n, 0)))
+            room[n] -= 1
+            g = copy.copy(u)
+            g.hex = n
+            placed.append(g)
+        here = {g.id: g.hex for g in placed}
+        out = [u for u in parked if u.id not in here]
+        if not out:
+            return None
+        # each unit that leaves needs somewhere of its own to go
+        for u in out:
+            if not any(h not in spots and h != u.hex for h in reach[u.id]):
+                return None
+        combat = E.plan_combat(view, placed, target)
+        if combat.cancelled:
+            return None
+        return self.target_value(view, f, combat, target, side, [g.hex for g in placed]), placed, out
+
+    def _make_room(self, game, view, f, ghosts, out, used):
+        """Carry out the first half of a _swap_plan: the units that give up their place move to
+        the best hex they can reach, and the attackers are put in an order in which each finds
+        room. Returns the new view."""
+        keep = {g.hex for g in ghosts}
+        for u in sorted(out, key=lambda u: (u.attack or 0)):
+            cur = view.by_id.get(u.id)
+            if cur is None or not cur.hex:
+                continue
+            loc = f.get("loc")
+            opts = [h for h in A.View.reachable(view, cur) if h != cur.hex and h not in keep
+                    and (loc is None or loc.traced(h))]
+            if not opts:
+                continue
+            dest = max(opts, key=lambda h: (self.move_score(game, view, cur, h, f), h))
+            try:
+                game.move(cur, dest, "move")
+            except Exception:
+                continue
+            used.add(u.id)
+            view = game.view()
+        # a unit moving from one of these hexes to another may have to wait for its room
+        waiting = list(ghosts)
+        while waiting:
+            for g in waiting:
+                cur = view.by_id.get(g.id)
+                if cur is None or cur.hex == g.hex or view.stack_room(g.hex, g.side) > 0:
+                    break
+            else:
+                break                       # no room for the rest: they stay where they are
+            waiting.remove(g)
+            used.add(g.id)
+            if cur is not None and cur.hex != g.hex:
+                try:
+                    game.move(cur, g.hex, "move")
+                except Exception:
+                    continue
+                view = game.view()
+        for g in waiting:
+            cur = view.by_id.get(g.id)
+            if cur is not None:
+                g.hex = cur.hex
+        return view
 
     def attacks(self, game):
         """Pick legal attacks: one hex per unit, one attack per hex (10.1)."""
@@ -658,6 +785,21 @@ class Policy:
             self._advance(game, view, attackers, target, self._fields(game, view, side))
         return plans
 
+    def _loose(self, view, unit, dest, src, f):
+        """Cost of an advance (10.7) from `src` to `dest` that leaves every HQ's command range
+        (8.2). The HQ has already moved, so nobody could order the unit on, or back, in the
+        next activation: it stays out there alone and is cut off. A major city is worth it."""
+        cost = self.w.get("advance_loose", 0)
+        hqs = (f.get("hqs") or {}).values()
+        if not cost or unit.kind != "unit" or dest in view.major_city_hexes():
+            return 0.0
+        hm = view.game.hexmap
+        rng = E.COMMAND_RANGE_HEXES
+
+        def commanded(h):
+            return any(hm.distance(q, h) <= rng for q in hqs)
+        return cost if commanded(src) and not commanded(dest) else 0.0
+
     def _advance(self, game, view, attackers, target, f):
         """Rule 10.7. Take the ground if the policy thinks the ground is worth having."""
         for u in attackers:
@@ -671,7 +813,8 @@ class Policy:
             if not limit:
                 continue
             gain = self.move_score(game, view, u, target, f) - \
-                self.move_score(game, view, u, u.hex, f)
+                self.move_score(game, view, u, u.hex, f) - \
+                self._loose(view, u, target, u.hex, f)
             if gain + self.w["advance_bias"] > 0:
                 try:
                     game.move(u, target, "advance")
@@ -685,7 +828,8 @@ class Policy:
                     best = None
                     for n in E.second_advance_hexes(view, u, target):
                         g2 = self.move_score(game, view, u, n, f) - \
-                            self.move_score(game, view, u, target, f)
+                            self.move_score(game, view, u, target, f) - \
+                            self._loose(view, u, n, target, f)
                         if best is None or g2 > best[0]:
                             best = (g2, n)
                     if best and best[0] + self.w["advance_bias"] > 0:

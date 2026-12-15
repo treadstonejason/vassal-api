@@ -43,13 +43,34 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (142), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (148), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **Four AI mistakes from the user's won game fixed** (2026-12-15, desktop session; he beat the
+  Axis AI 38 VP to the 54 it needed). All in `ava_ai.py`, one test each (they fail on the old AI):
+  - `_swap_plan` / `_make_room` (`swap_in`): weaker units parked beside a target move out so that
+    stronger ones can attack. Six infantry beside Riga had kept the panzers away, and the AI
+    made five 1-1 attacks on it. From a copy of that board: Riga taken in 21 of 60 tries (0 before).
+  - `_loose` (`advance_loose`): no advance after combat out of every HQ's range, except into a
+    major city. `_on_leash` (`attack_leash`): no unit goes further than 6 hexes from every HQ to
+    make an attack, unless on a major city. Both lost panzers had been sent out alone.
+  - `dist_field` ran through land outside the play area (847 hexes), so with Riga taken the
+    north-west coast looked 14 hexes from Tallinn (24 in fact) and ten infantry units went there.
+  - Measured on the same seeds, ordinary policies (no look-ahead), against the unchanged Soviet:
+
+    | 120 games each | before: VP / wins / supply losses | after |
+    |---|---|---|
+    | ordinary Soviet | 48.4 / 45 / 1.63 | 52.0 / 73 / 2.28 |
+    | supply-cutter | 51.7 / 67 / 3.60 | 53.4 / 84 / 6.06 |
+
+    The army now goes further forward, so a Soviet who cuts the railroad costs it more steps
+    than before (6 a game, not 3.6) although it wins more. Something for the next training.
+    Units idle on the north-west coast at the end: 3.9 -> 0; Tallinn taken 49% -> 75%.
 
 * **HQ range shown automatically** (2026-12-15, desktop session; asked for by the user). When a
   chit activates an HQ - the player's, the AI's or Manstein's - the module's own "Command
@@ -279,7 +300,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 142 rules tests
+python test_rules.py          # 148 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)

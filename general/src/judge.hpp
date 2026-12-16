@@ -4,7 +4,7 @@
 #include "general.hpp"
 
 struct Judge {
-    static constexpr int rings=5,facts=9+7*(4+2*rings)+24,H1=96,H2=48;
+    static constexpr int rings=5,facts=9+7*(4+2*rings)+27,H1=96,H2=48;
     static constexpr int size=2*facts+facts*H1+H1+H1*H2+H2+H2*2+2;
     std::vector<float> w;                                // means, 1/deviations, then the layers (weights by input, biases)
     bool ready() const { return int(w.size())==size; }
@@ -44,7 +44,10 @@ struct Judge {
         int dead=0,source=0;
         for(U i=0;i<N;++i) dead+=pieces[i].side==Soviet && pieces[i].mech && g.board[2+3*i]==Eliminated;
         for(Word h:g.sources) source=std::max(source,g.sourceControl(h)==Axis?ax.traced[at(h)]?2:1:0);
-        for(float v:{rail*.1f,north*.1f,northMech*.2f,units[1]*.05f,units[2]*.05f,full[1]*.05f,full[2]*.05f,mech[1]*.1f,mech[2]*.1f,cut[1]*.1f,cut[2]*.1f,hq[1]*.3f,hq[2]*.2f,
+        float danger=0,open=0; int alone=0;               // what reinforcements by rail could do behind the front; empty cities
+        g.railDanger(danger,open);
+        for(Word c:ground.town) alone+=g.control(c)==Axis && !g.stack[c];
+        for(float v:{danger*.1f,open*.1f,float(alone),rail*.1f,north*.1f,northMech*.2f,units[1]*.05f,units[2]*.05f,full[1]*.05f,full[2]*.05f,mech[1]*.1f,mech[2]*.1f,cut[1]*.1f,cut[2]*.1f,hq[1]*.3f,hq[2]*.2f,
                      power[1]*.01f,power[2]*.01f,deep*.1f,dead*.1f,source*.5f,g.g.queues[1].size()*.1f,g.g.queues[2].size()*.05f,float(g.board[0]),g.score()*.02f,g.turns.axis?1.f:0.f,g.turns.soviet?1.f:0.f}) x[k++]=v;
     }
     // out[0]: log-odds of "good"; out[1]: final points / 10

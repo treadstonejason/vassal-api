@@ -52,6 +52,14 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **The general guards its rear** (2026-12-16, after the user had won 18 and 41 VP to 54 by sending
+  reinforcements by rail to empty towns behind the Germans): `general/src/general.hpp`, "railways behind
+  the front". It works out what a Soviet arrival by rail (12.1) would cut off, and posts as few units as it
+  can to stop that; a garrison for Kaunas. The practice Soviets do the trick themselves (`Crail`, `Ctown`,
+  `Cdeep`), `foe1.txt` and `foe2.txt` make the look-ahead expect it, and the judge sees how open the
+  railways are. Same dice, 250 tries a decision, v Soviets with the user's trick (`foe2.txt`): the version
+  before 42.9 VP, 1 win of 12; this one **56.5 VP, 12 of 12** (it expects this kind of Soviet).
+  On the Python rules v the ordinary AI without look-ahead: 5 of 6, 54.8 VP with 0.6 s a move.
 * **Four missing railroad hexsides** (2026-12-16, found in the user's game: no reinforcements for
   Tallinn): 1905-2006, and 4212-4312-4413-4513 south of Lake Ilmen. Tallinn's railroad was not
   connected to the rest. Every railroad hexside was then compared with the printed map; the other 321
@@ -497,14 +505,9 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
-0. **The general must hold its rear.** A garrison for Kaunas and units on the railroad behind the front
-   from about turn 3, as settings the tuner can set; a Soviet plan that raids, so that its look-ahead
-   expects raids; then a new judge. Measure against the learned Soviet with the look-ahead on. The
-   In the user's game of 2026-12-16 six reinforcements came by rail to Siauliai, Panevezys and Kaunas
-   on turn 8 (12.1), cut off the whole German army and won 18 VP to 54: the general must block the
-   railroads behind its front too, e.g. at Daugavpils. The
-   tools and logs are in the desktop folder `general-work`, the details in `AVA_AI_HANDOFF.md`.
-   It has not been played in real VASSAL by its makers yet, only through the sidecar on a stand-in.
+0. **The general goes on learning.** The training of both sides in turns was cut short (one round of
+   30 steps for the Germans); in the user's position of turn 4 (2026-12-16, second game) Panevezys still
+   stays open to Soviet trains. Tools and logs: the desktop folder `general-work` (`duel/`).
 1. **The top 3 improvements** (asked for by the user, given to them 2026-12-16):
    - Battle plans for the look-ahead: done, tested, and no better (section 3). The learner is the
      way to a stronger AI instead: it already beats this one as the Soviet.

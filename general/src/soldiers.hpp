@@ -361,7 +361,7 @@ struct Soldiers:PlayerGame {
         if(f.openers.empty() && cands.size()>1) if(int n=regained(cands)) for(Word e:cands) f.openers.push_back({e,float(n)/cands.size()});
     }
     // Hexes near the Axis railway where one Soviet unit would cut off `n` Axis units.
-    std::vector<std::pair<Word,int>> cuts(const Lines& s,const Near& close,int most){
+    std::vector<std::pair<Word,int>> cuts(const Lines& s,const Near& close,int most) const {
         std::vector<std::pair<Word,int>> out;
         using Set=std::bitset<Ground::most>;
         auto& G=ground;
@@ -645,7 +645,8 @@ struct Soldiers:PlayerGame {
             walkers.push_back({i,cost,false});
             auto& c=walkers.back().cost;
             int own=at(pos(i));
-            for(int x=0;x<cap;++x) if(!f.sup.traced[x] && x!=own) c[x]=none;
+            const bool still=bound(i);
+            for(int x=0;x<cap;++x) if((still || !f.sup.traced[x]) && x!=own) c[x]=none;
         }
         std::stable_sort(walkers.begin(),walkers.end(),[&](auto& a,auto& b){return attack(a.i)>attack(b.i);});
         List targets;
@@ -829,7 +830,7 @@ struct Soldiers:PlayerGame {
         if(!any) return;
         seen.reset();
         maps(side,f);
-        orders(side);
+        fighting=true; orders(side); fighting=false;
         auto gather=[&](Word t){
             who.clear();
             for(auto i:x.active) if(!x.used[i] && pos(i)!=offboard) around(pos(i),[&](Word n,int e){if(n==t && !(side==Soviet && (e&Line))) who.push_back({i,pos(i)});});
@@ -889,6 +890,10 @@ struct Soldiers:PlayerGame {
         return true;
     }
     // ---------------------------------------------------------------- reinforcements
+    virtual void arriving(int){}                         // before each reinforcement is placed
+    virtual float arriveWorth(int,Word) const { return 0; }
+    bool fighting=false;                                 // only attacks are left in this activation: nobody moves any more
+    virtual bool bound(U) const { return false; }        // does this unit have to stay where it is (it may still fight from there)?
     void arrive(int side){
         auto& q=g.queues[side];
         U due=side==Axis?allowance[g.turn].axis:allowance[g.turn].soviet;
@@ -910,12 +915,14 @@ struct Soldiers:PlayerGame {
         if(side==Axis) railway(f);
         for(U k=0;k<due && !q.empty();++k){
             Word dest=offboard; float top=-1e9f;
+            arriving(side);
             for(Word h:choices) if(room(h,side)){
                 int x=at(h);
                 float s=-W[Wobjective]*f.objective[x]-W[Wsupply]*(*f.supply)[x];
                 if(f.hasGuard) s+=W[Wrailguard]*guardValue(offboard,h,f);
                 if(f.hasRiver) s+=riverValue(offboard,h,f);
                 if(!f.hqs.empty()){ int d=999; for(auto& p:f.hqs) d=std::min(d,distance(p.second,h)); s+=W[Wreinfhq]*(d<=int(radius)?1:-.25f*(d-int(radius))); }
+                s+=arriveWorth(side,h);
                 if(s>top){top=s;dest=h;}
             }
             if(dest==offboard) break;

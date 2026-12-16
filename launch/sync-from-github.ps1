@@ -109,6 +109,11 @@ foreach ($p in $pairs) {
     $a = (Get-FileHash -LiteralPath $p.Src -Algorithm SHA256).Hash
     # an equal file is left alone: the module is locked while VASSAL is open, but seldom changes
     if (-not (Test-Path -LiteralPath $p.Dst) -or (Get-FileHash -LiteralPath $p.Dst -Algorithm SHA256).Hash -ne $a) {
+        if ($p.Dst -like '*.dll' -and (Test-Path -LiteralPath $p.Dst)) {
+            # a running game holds on to the old library; it may be renamed, though, and the next start takes the new one
+            Remove-Item -LiteralPath "$($p.Dst).old" -Force -ErrorAction SilentlyContinue
+            Move-Item -LiteralPath $p.Dst -Destination "$($p.Dst).old" -Force -ErrorAction SilentlyContinue
+        }
         Copy-Item -LiteralPath $p.Src -Destination $p.Dst -Force
     }
     $b = (Get-FileHash -LiteralPath $p.Dst -Algorithm SHA256).Hash

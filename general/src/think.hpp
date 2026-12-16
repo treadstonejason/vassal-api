@@ -41,6 +41,8 @@ struct Thinker {
         add("Leningrad",[](Plan_& p){p.d[Lmech]=10;p.d[Lpull]=5;});
         add("hold the line",[](Plan_& p){p.w[Wobjective]*=.3f;p.w[Wstay]=3;p.w[Wterrain]*=2;p.d[Tpull]*=.3f;});
         add("guard the railway",[](Plan_& p){p.w[Wrailguard]*=4;p.w[Wloccut]*=2;});
+        add("stop the railways behind us",[](Plan_& p){p.d[Gturn]=3;p.d[Gmany]=5;p.d[Gleast]=3;p.d[Gpull]=std::max(p.d[Gpull],8.f);p.d[Gkaunas]=1;p.d[Gkturn]=3;});
+        add("everybody to the front",[](Plan_& p){p.d[Gmany]=p.d[Gkaunas]=0;});
         add("stay together",[](Plan_& p){p.w[Wstack]*=3;p.w[Wleash]*=3;p.w[Whqcover]*=2;});
         add("loose reins",[](Plan_& p){p.w[Wleash]=0;p.d[Tleash]=0;p.w[Wattackleash]=10;});
         std::mt19937 r(5);                               // and small random changes of the usual way
@@ -195,8 +197,9 @@ struct Thinker {
         now.maps(side,f);
         if(side==Axis) now.railway(f);
         std::vector<std::pair<float,int>> a;
+        now.arriving(side);
         for(int h:hexes){
-            float s=-W[Wobjective]*f.objective[at(h)]-W[Wsupply]*(*f.supply)[at(h)];
+            float s=-W[Wobjective]*f.objective[at(h)]-W[Wsupply]*(*f.supply)[at(h)]+now.arriveWorth(side,h);
             if(f.hasGuard) s+=W[Wrailguard]*now.guardValue(offboard,h,f);
             if(f.hasRiver) s+=now.riverValue(offboard,h,f);
             if(!f.hqs.empty()){ int d=999; for(auto& p:f.hqs) d=std::min(d,distance(p.second,h)); s+=W[Wreinfhq]*(d<=int(radius)?1:-.25f*(d-int(radius))); }

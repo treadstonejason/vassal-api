@@ -1,0 +1,119 @@
+[
+  {
+    "separate_us": 3926.9999833777547,
+    "seed": 131,
+    "reference_score": 35,
+    "events": 632,
+    "bytes": 1314,
+    "replay_us": 21.060500002931803,
+    "counts": {
+      "Flip": 60,
+      "Remove": 44,
+      "Move": 422,
+      "Begin": 9,
+      "Claim": 11,
+      "SupplyRemove": 21,
+      "Order": 10,
+      "Deploy": 46,
+      "Build": 6,
+      "ClearMarker": 3
+    }
+  },
+  {
+    "separate_us": 4070.5999708734453,
+    "seed": 132,
+    "reference_score": 44,
+    "events": 585,
+    "bytes": 1314,
+    "replay_us": 17.01350003713742,
+    "counts": {
+      "Flip": 33,
+      "Remove": 40,
+      "Move": 429,
+      "Begin": 9,
+      "Claim": 16,
+      "Build": 6,
+      "Order": 9,
+      "Deploy": 40,
+      "ClearMarker": 3
+    }
+  },
+  {
+    "separate_us": 4152.6000131852925,
+    "seed": 133,
+    "reference_score": 44,
+    "events": 669,
+    "bytes": 1314,
+    "replay_us": 20.927999867126346,
+    "counts": {
+      "Flip": 36,
+      "Remove": 39,
+      "Move": 504,
+      "Begin": 9,
+      "Claim": 23,
+      "Order": 9,
+      "Deploy": 40,
+      "Build": 5,
+      "ClearMarker": 3,
+      "Absorb": 1
+    }
+  },
+  {
+    "separate_us": 4167.900013271719,
+    "seed": 134,
+    "reference_score": 43,
+    "events": 676,
+    "bytes": 1314,
+    "replay_us": 19.55849991645664,
+    "counts": {
+      "Flip": 40,
+      "Remove": 41,
+      "Move": 508,
+      "Claim": 20,
+      "Begin": 9,
+      "Order": 9,
+      "Deploy": 40,
+      "Build": 5,
+      "Absorb": 1,
+      "ClearMarker": 3
+    }
+  },
+  {
+    "separate_us": 4428.699961863458,
+    "seed": 135,
+    "reference_score": 44,
+    "events": 689,
+    "bytes": 1314,
+    "replay_us": 20.389500132296234,
+    "counts": {
+      "Flip": 34,
+      "Remove": 40,
+      "Move": 519,
+      "Begin": 9,
+      "Claim": 22,
+      "Order": 10,
+      "Deploy": 46,
+      "Build": 6,
+      "ClearMarker": 3
+    }
+  },
+  {
+    "separate_us": 3956.2000310979784,
+    "seed": 136,
+    "reference_score": 44,
+    "events": 628,
+    "bytes": 1314,
+    "replay_us": 19.990500004496425,
+    "counts": {
+      "Flip": 41,
+      "Remove": 41,
+      "Move": 461,
+      "Claim": 18,
+      "Begin": 9,
+      "Order": 9,
+      "Deploy": 40,
+      "Build": 6,
+      "ClearMarker": 3
+    }
+  }
+]

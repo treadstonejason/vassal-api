@@ -1,0 +1,68 @@
+[
+  {
+    "seed": 131,
+    "score": 35,
+    "checks": 108,
+    "calls": 108,
+    "arrivals": 3,
+    "plans": 12,
+    "placements": 46,
+    "commands": 613,
+    "random_words": 128
+  },
+  {
+    "seed": 132,
+    "score": 44,
+    "checks": 99,
+    "calls": 99,
+    "arrivals": 3,
+    "plans": 10,
+    "placements": 40,
+    "commands": 567,
+    "random_words": 161
+  },
+  {
+    "seed": 133,
+    "score": 44,
+    "checks": 101,
+    "calls": 101,
+    "arrivals": 3,
+    "plans": 10,
+    "placements": 40,
+    "commands": 651,
+    "random_words": 146
+  },
+  {
+    "seed": 134,
+    "score": 43,
+    "checks": 107,
+    "calls": 107,
+    "arrivals": 3,
+    "plans": 10,
+    "placements": 40,
+    "commands": 658,
+    "random_words": 149
+  },
+  {
+    "seed": 135,
+    "score": 44,
+    "checks": 103,
+    "calls": 103,
+    "arrivals": 3,
+    "plans": 12,
+    "placements": 46,
+    "commands": 670,
+    "random_words": 136
+  },
+  {
+    "seed": 136,
+    "score": 44,
+    "checks": 101,
+    "calls": 101,
+    "arrivals": 3,
+    "plans": 10,
+    "placements": 40,
+    "commands": 610,
+    "random_words": 131
+  }
+]

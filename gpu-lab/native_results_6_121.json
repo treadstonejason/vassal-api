@@ -1,0 +1,116 @@
+{
+  "config": {
+    "workers": 6,
+    "rounds": 1,
+    "seed": 121,
+    "no_gpu": false
+  },
+  "runs": [
+    {
+      "mode": "python",
+      "seconds": 3.544355700025335,
+      "seed": 121,
+      "results": [
+        [
+          45,
+          "75cbea04e991faa07bc29f2bfa14c22c6bf9aded3c19748e1c00a868740c5e41"
+        ],
+        [
+          44,
+          "0eb9db806baaa6afe61492b9ea917b369eba66c51bbfd9115edba35fadcc1522"
+        ],
+        [
+          53,
+          "5289112db7157607593b3b4d1c200c29d06acdb2b291104d90bc7ec6b622f87d"
+        ],
+        [
+          43,
+          "d38f6dca4570869c60ee6c6ef617ee8338c1ba11a681a519df386a2a01941317"
+        ],
+        [
+          34,
+          "0943800c7f4ff8596ecf1e44e352f5cb6adf25146742385e54bcf56a3e875942"
+        ],
+        [
+          45,
+          "cd497119a3256425aece29abbd1624cdc6eec4c9ddef16494fca81d3e1329a54"
+        ]
+      ]
+    },
+    {
+      "mode": "gpu",
+      "seconds": 2.5212622999679297,
+      "seed": 121,
+      "results": [
+        [
+          45,
+          "75cbea04e991faa07bc29f2bfa14c22c6bf9aded3c19748e1c00a868740c5e41"
+        ],
+        [
+          44,
+          "0eb9db806baaa6afe61492b9ea917b369eba66c51bbfd9115edba35fadcc1522"
+        ],
+        [
+          53,
+          "5289112db7157607593b3b4d1c200c29d06acdb2b291104d90bc7ec6b622f87d"
+        ],
+        [
+          43,
+          "d38f6dca4570869c60ee6c6ef617ee8338c1ba11a681a519df386a2a01941317"
+        ],
+        [
+          34,
+          "0943800c7f4ff8596ecf1e44e352f5cb6adf25146742385e54bcf56a3e875942"
+        ],
+        [
+          45,
+          "cd497119a3256425aece29abbd1624cdc6eec4c9ddef16494fca81d3e1329a54"
+        ]
+      ]
+    },
+    {
+      "mode": "cpp",
+      "seconds": 1.76726900000358,
+      "seed": 121,
+      "results": [
+        [
+          45,
+          "75cbea04e991faa07bc29f2bfa14c22c6bf9aded3c19748e1c00a868740c5e41"
+        ],
+        [
+          44,
+          "0eb9db806baaa6afe61492b9ea917b369eba66c51bbfd9115edba35fadcc1522"
+        ],
+        [
+          53,
+          "5289112db7157607593b3b4d1c200c29d06acdb2b291104d90bc7ec6b622f87d"
+        ],
+        [
+          43,
+          "d38f6dca4570869c60ee6c6ef617ee8338c1ba11a681a519df386a2a01941317"
+        ],
+        [
+          34,
+          "0943800c7f4ff8596ecf1e44e352f5cb6adf25146742385e54bcf56a3e875942"
+        ],
+        [
+          45,
+          "cd497119a3256425aece29abbd1624cdc6eec4c9ddef16494fca81d3e1329a54"
+        ]
+      ]
+    }
+  ],
+  "checks": [
+    7438,
+    27731,
+    2951,
+    432,
+    41342,
+    432,
+    372,
+    2704,
+    189891,
+    95,
+    2609
+  ]
+}

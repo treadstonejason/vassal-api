@@ -1,0 +1,97 @@
+{
+  "changed": [],
+  "completed_games": 30,
+  "config": {
+    "cpu": false,
+    "games": 3,
+    "generations": 1,
+    "holdout": 6,
+    "population": 1,
+    "seed": 873,
+    "sigma": 0.1,
+    "workers": 6
+  },
+  "experimental": true,
+  "history": [
+    {
+      "accepted_for_experiment": false,
+      "best_index": 0,
+      "confirmation": [],
+      "first_seed": 873000000000,
+      "generation": 1,
+      "side": "Axis",
+      "signed_vp": [
+        54.666666666666664,
+        50.833333333333336
+      ]
+    },
+    {
+      "accepted_for_experiment": false,
+      "best_index": 0,
+      "confirmation": [],
+      "first_seed": 873000000006,
+      "generation": 1,
+      "side": "Soviet",
+      "signed_vp": [
+        -46,
+        -51.333333333333336
+      ]
+    }
+  ],
+  "holdout_first_seed": 873000000012,
+  "installed": false,
+  "seconds": 30.807,
+  "source": "d15bab2a7f05b35f",
+  "source_weights_sha256": "e4bc5dbc97fed7351ac81664523d6077c76f89df1b8caabbc5c1eaa05cc59bb6",
+  "validation": {
+    "axis_only": {
+      "axis_wins": 4,
+      "mean_vp": 50.5,
+      "scores": [
+        55,
+        54,
+        55,
+        45,
+        40,
+        54
+      ]
+    },
+    "baseline": {
+      "axis_wins": 4,
+      "mean_vp": 50.5,
+      "scores": [
+        55,
+        54,
+        55,
+        45,
+        40,
+        54
+      ]
+    },
+    "both": {
+      "axis_wins": 4,
+      "mean_vp": 50.5,
+      "scores": [
+        55,
+        54,
+        55,
+        45,
+        40,
+        54
+      ]
+    },
+    "soviet_only": {
+      "axis_wins": 4,
+      "mean_vp": 50.5,
+      "scores": [
+        55,
+        54,
+        55,
+        45,
+        40,
+        54
+      ]
+    }
+  },
+  "workers_used": 6
+}

@@ -1,0 +1,47 @@
+{
+  "schedules": 240,
+  "games": [
+    {
+      "seed": 131,
+      "checks": 108,
+      "score": 35,
+      "turn": 9,
+      "log_hash": "8c11ca5736713de8055122e3cf81c1eae26b29dca12388cc2b0e90473bba066f"
+    },
+    {
+      "seed": 132,
+      "checks": 99,
+      "score": 44,
+      "turn": 9,
+      "log_hash": "7d67724150f7350da40409f46c28a7a63738b6fb0d6b076e0b1a2ce6ed229de3"
+    },
+    {
+      "seed": 133,
+      "checks": 101,
+      "score": 44,
+      "turn": 9,
+      "log_hash": "4b95d9367c74a8468b0473215a5b760d0b1d6517fae3e13cdf46bb45bc74c9a7"
+    },
+    {
+      "seed": 134,
+      "checks": 107,
+      "score": 43,
+      "turn": 9,
+      "log_hash": "fc6a23fd8a6d4c4d0b6dd82732c7863711f74c375dff696bc063a60aa518aeb2"
+    },
+    {
+      "seed": 135,
+      "checks": 103,
+      "score": 44,
+      "turn": 9,
+      "log_hash": "385c788da9c8283e67f92792458f5466663782b8d76aaf3b638cfb7717ea7fe5"
+    },
+    {
+      "seed": 136,
+      "checks": 101,
+      "score": 44,
+      "turn": 9,
+      "log_hash": "b7294f6810354c645d3b78660601860ec43be03ea90977f4cd3e61ec20ab83e5"
+    }
+  ]
+}

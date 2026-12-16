@@ -1,0 +1,7 @@
+version,seeds,workers,cpu_seconds,graph_seconds,combined_seconds
+regular_only,101-106,6,6.608,6.429,10.249
+regular_only,107-112,6,11.485,8.969,7.383
+regular_only,113-118,6,14.349,5.622,9.153
+including_HQ,101-106,6,10.983,8.195,6.772
+including_HQ,107-112,6,10.547,7.587,6.405
+including_HQ,113-118,6,10.629,7.599,6.619

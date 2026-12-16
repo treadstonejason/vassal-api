@@ -1,0 +1,19 @@
+{
+  "first": 1,
+  "games": 128,
+  "checks": {
+    "combats": 6453,
+    "advances": 3675,
+    "scheduler": 13438,
+    "event_0": 1152,
+    "event_2": 1133,
+    "moves": 34532,
+    "event_1": 9989,
+    "supply": 1152,
+    "event_6": 1024,
+    "scores": 1152,
+    "placements": 5402,
+    "event_7": 128,
+    "event_3": 12
+  }
+}

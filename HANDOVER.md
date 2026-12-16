@@ -62,6 +62,10 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     Axis VP 29.8 as the Axis and 41.7 as the Soviet; the current AI itself gets 43.0, random
     moves 15.5 and 47.8. Longer runs are going on.
   - On the user's PC it lives in `ava ai/learner`, with the runs (`runs/`, not on GitHub).
+* **`gpu-lab/` is a copy of the user's side project** `Desktop/AVA GPU Lab`, made with another AI
+  (2026-12-16, at the user's request, as a backup). The folder on the Desktop is the original and
+  stays read only for us; do not edit the copy, only replace it with a newer one when asked. Its
+  programs expect to sit next to `ava ai` on the Desktop, so they do not run from here.
 
 * **The AI understands the major river; both sides retrained** (2026-12-16, desktop session; the
   user: "you cannot cross over major river if its ZOC enemy you need bridge, thus i can park my

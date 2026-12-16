@@ -1,0 +1,302 @@
+{
+  "config": {
+    "workers": 6,
+    "rounds": 3,
+    "seed": 131,
+    "no_gpu": false
+  },
+  "runs": [
+    {
+      "mode": "python",
+      "seconds": 3.3957989999908023,
+      "seed": 131,
+      "results": [
+        [
+          35,
+          "4dede38dba41bd454022cad8fd88356677ed7e484d8d06c589cdeff73b9fec7d"
+        ],
+        [
+          44,
+          "eeea488c852e983a1b58e11ece4ee65f50fa6612fe65cbb66034434092c58c56"
+        ],
+        [
+          44,
+          "9ede9a6428149a366bf3d003eb8b754f56c1f90df80e02def6b29aa367adf6f3"
+        ],
+        [
+          43,
+          "cfe9b01154814176da80de47c1948925a8bbf13b8e95da37ece614ecabd95ca9"
+        ],
+        [
+          44,
+          "bae5eb1b78ddf479080a324a9478ff5f947e0e1226ba8057ff7e35180ebd7841"
+        ],
+        [
+          44,
+          "1dd1004b7b5c09feb7c8c6f63ec2ed5d5448df94bb889c890cb2d2582f68a819"
+        ]
+      ]
+    },
+    {
+      "mode": "gpu",
+      "seconds": 2.550040200003423,
+      "seed": 131,
+      "results": [
+        [
+          35,
+          "4dede38dba41bd454022cad8fd88356677ed7e484d8d06c589cdeff73b9fec7d"
+        ],
+        [
+          44,
+          "eeea488c852e983a1b58e11ece4ee65f50fa6612fe65cbb66034434092c58c56"
+        ],
+        [
+          44,
+          "9ede9a6428149a366bf3d003eb8b754f56c1f90df80e02def6b29aa367adf6f3"
+        ],
+        [
+          43,
+          "cfe9b01154814176da80de47c1948925a8bbf13b8e95da37ece614ecabd95ca9"
+        ],
+        [
+          44,
+          "bae5eb1b78ddf479080a324a9478ff5f947e0e1226ba8057ff7e35180ebd7841"
+        ],
+        [
+          44,
+          "1dd1004b7b5c09feb7c8c6f63ec2ed5d5448df94bb889c890cb2d2582f68a819"
+        ]
+      ]
+    },
+    {
+      "mode": "cpp",
+      "seconds": 1.9064224000321701,
+      "seed": 131,
+      "results": [
+        [
+          35,
+          "4dede38dba41bd454022cad8fd88356677ed7e484d8d06c589cdeff73b9fec7d"
+        ],
+        [
+          44,
+          "eeea488c852e983a1b58e11ece4ee65f50fa6612fe65cbb66034434092c58c56"
+        ],
+        [
+          44,
+          "9ede9a6428149a366bf3d003eb8b754f56c1f90df80e02def6b29aa367adf6f3"
+        ],
+        [
+          43,
+          "cfe9b01154814176da80de47c1948925a8bbf13b8e95da37ece614ecabd95ca9"
+        ],
+        [
+          44,
+          "bae5eb1b78ddf479080a324a9478ff5f947e0e1226ba8057ff7e35180ebd7841"
+        ],
+        [
+          44,
+          "1dd1004b7b5c09feb7c8c6f63ec2ed5d5448df94bb889c890cb2d2582f68a819"
+        ]
+      ]
+    },
+    {
+      "mode": "gpu",
+      "seconds": 2.4505173999932595,
+      "seed": 137,
+      "results": [
+        [
+          44,
+          "f4b7beb359a8b3600c6028983dad7de81a4f9cb4a6727c02ea7c3365eba2773b"
+        ],
+        [
+          53,
+          "8aa965646241073c81ba726500256544b2413ab9ea8545f982248290f0a7afdc"
+        ],
+        [
+          45,
+          "dc81e2faa33113a1b87112dd0a7184e147bf5e9ae242b24f940c12b539389bf1"
+        ],
+        [
+          45,
+          "7efc1617d5134f93542696f74c5e85559e0fe9085e2672e1ecb95753a5726c60"
+        ],
+        [
+          43,
+          "de94ec4eb7d7f9d4f571bede78d8911e2cca325f2507a66dca970f9dcdb55602"
+        ],
+        [
+          44,
+          "63d0ce33c6030556034e2651ed1d79fb15993d9a2e3f335d303c199474d2b579"
+        ]
+      ]
+    },
+    {
+      "mode": "cpp",
+      "seconds": 1.8145179999992251,
+      "seed": 137,
+      "results": [
+        [
+          44,
+          "f4b7beb359a8b3600c6028983dad7de81a4f9cb4a6727c02ea7c3365eba2773b"
+        ],
+        [
+          53,
+          "8aa965646241073c81ba726500256544b2413ab9ea8545f982248290f0a7afdc"
+        ],
+        [
+          45,
+          "dc81e2faa33113a1b87112dd0a7184e147bf5e9ae242b24f940c12b539389bf1"
+        ],
+        [
+          45,
+          "7efc1617d5134f93542696f74c5e85559e0fe9085e2672e1ecb95753a5726c60"
+        ],
+        [
+          43,
+          "de94ec4eb7d7f9d4f571bede78d8911e2cca325f2507a66dca970f9dcdb55602"
+        ],
+        [
+          44,
+          "63d0ce33c6030556034e2651ed1d79fb15993d9a2e3f335d303c199474d2b579"
+        ]
+      ]
+    },
+    {
+      "mode": "python",
+      "seconds": 3.5194291999796405,
+      "seed": 137,
+      "results": [
+        [
+          44,
+          "f4b7beb359a8b3600c6028983dad7de81a4f9cb4a6727c02ea7c3365eba2773b"
+        ],
+        [
+          53,
+          "8aa965646241073c81ba726500256544b2413ab9ea8545f982248290f0a7afdc"
+        ],
+        [
+          45,
+          "dc81e2faa33113a1b87112dd0a7184e147bf5e9ae242b24f940c12b539389bf1"
+        ],
+        [
+          45,
+          "7efc1617d5134f93542696f74c5e85559e0fe9085e2672e1ecb95753a5726c60"
+        ],
+        [
+          43,
+          "de94ec4eb7d7f9d4f571bede78d8911e2cca325f2507a66dca970f9dcdb55602"
+        ],
+        [
+          44,
+          "63d0ce33c6030556034e2651ed1d79fb15993d9a2e3f335d303c199474d2b579"
+        ]
+      ]
+    },
+    {
+      "mode": "cpp",
+      "seconds": 1.855293200002052,
+      "seed": 143,
+      "results": [
+        [
+          43,
+          "bc271d4c4f69fd055b501427fa365dd2918f9b2156d32455e4b2d32450eebbfe"
+        ],
+        [
+          35,
+          "a9f803a987d6f26718e3a6caec1647910296d45330e8b80ad4f1ec5e15c537cd"
+        ],
+        [
+          30,
+          "2a58fd3a98895f804f471b8e0a5be6e98a125be95defdeee0e6bc95f3d15fcab"
+        ],
+        [
+          45,
+          "b0ffb69f363ea1fd5061d2603899e28e138904bc9fc6311ac02d7f05c75e748b"
+        ],
+        [
+          42,
+          "17da35cd3b42844d6ddc8ce7c51b7dc7342caa12b64545960e88a6b051995d70"
+        ],
+        [
+          44,
+          "24118e3796795e6413088cd66d062d92b528879a1c5d091059b6a7b12817415e"
+        ]
+      ]
+    },
+    {
+      "mode": "python",
+      "seconds": 3.9671347999828868,
+      "seed": 143,
+      "results": [
+        [
+          43,
+          "bc271d4c4f69fd055b501427fa365dd2918f9b2156d32455e4b2d32450eebbfe"
+        ],
+        [
+          35,
+          "a9f803a987d6f26718e3a6caec1647910296d45330e8b80ad4f1ec5e15c537cd"
+        ],
+        [
+          30,
+          "2a58fd3a98895f804f471b8e0a5be6e98a125be95defdeee0e6bc95f3d15fcab"
+        ],
+        [
+          45,
+          "b0ffb69f363ea1fd5061d2603899e28e138904bc9fc6311ac02d7f05c75e748b"
+        ],
+        [
+          42,
+          "17da35cd3b42844d6ddc8ce7c51b7dc7342caa12b64545960e88a6b051995d70"
+        ],
+        [
+          44,
+          "24118e3796795e6413088cd66d062d92b528879a1c5d091059b6a7b12817415e"
+        ]
+      ]
+    },
+    {
+      "mode": "gpu",
+      "seconds": 2.8627749000443146,
+      "seed": 143,
+      "results": [
+        [
+          43,
+          "bc271d4c4f69fd055b501427fa365dd2918f9b2156d32455e4b2d32450eebbfe"
+        ],
+        [
+          35,
+          "a9f803a987d6f26718e3a6caec1647910296d45330e8b80ad4f1ec5e15c537cd"
+        ],
+        [
+          30,
+          "2a58fd3a98895f804f471b8e0a5be6e98a125be95defdeee0e6bc95f3d15fcab"
+        ],
+        [
+          45,
+          "b0ffb69f363ea1fd5061d2603899e28e138904bc9fc6311ac02d7f05c75e748b"
+        ],
+        [
+          42,
+          "17da35cd3b42844d6ddc8ce7c51b7dc7342caa12b64545960e88a6b051995d70"
+        ],
+        [
+          44,
+          "24118e3796795e6413088cd66d062d92b528879a1c5d091059b6a7b12817415e"
+        ]
+      ]
+    }
+  ],
+  "checks": [
+    7197,
+    28518,
+    2785,
+    429,
+    37462,
+    429,
+    369,
+    2743,
+    185796,
+    88,
+    2655
+  ]
+}

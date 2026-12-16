@@ -1,0 +1,19 @@
+run,turn,side,serial_s,parallel_s,hybrid_s,plan
+1,2,Axis,4.39,0.931,0.883,hold the line
+1,2,Soviet,0.356,0.111,0.103,normal
+1,5,Axis,5.285,1.4,1.281,maneuver only
+1,5,Soviet,5.811,1.808,1.773,normal
+1,8,Axis,8.341,6.362,5.656,maneuver only
+1,8,Soviet,8.921,6.488,2.419,normal
+2,2,Axis,6.662,2.017,1.331,hold the line
+2,2,Soviet,0.621,0.242,0.208,normal
+2,5,Axis,9.141,2.193,2.131,maneuver only
+2,5,Soviet,7.153,1.746,1.982,normal
+2,8,Axis,9.386,2.171,2.088,maneuver only
+2,8,Soviet,9.511,2.543,3.64,normal
+3,2,Axis,7.441,1.576,2.241,hold the line
+3,2,Soviet,0.631,0.572,0.163,normal
+3,5,Axis,12.049,1.942,1.904,maneuver only
+3,5,Soviet,6.899,2.13,1.842,normal
+3,8,Axis,8.274,2.87,2.603,maneuver only
+3,8,Soviet,8.945,2.6,2.933,normal

@@ -1,0 +1,240 @@
+[
+  {
+    "seed": 131,
+    "native": false,
+    "score": 35,
+    "timings": {
+      "session.py:162 begin": [
+        9,
+        0.967,
+        2.368
+      ],
+      "session.py:48 play": [
+        1,
+        0.75,
+        6233.222
+      ],
+      "session.py:139 tick": [
+        108,
+        5.46,
+        6.717
+      ],
+      "session.py:174 play": [
+        1,
+        0.021,
+        6383.103
+      ],
+      "turns.py:69 begin": [
+        9,
+        0.162,
+        28.456
+      ],
+      "sequence_test.py:110 reinforcement_order": [
+        12,
+        1.217,
+        2.603
+      ],
+      "turns.py:59 play": [
+        1,
+        4.063,
+        6230.149
+      ],
+      "ava_sim.py:476 do_reinforcements": [
+        12,
+        5.142,
+        807.821
+      ],
+      "sequence_test.py:56 do_reinforcements": [
+        12,
+        0.251,
+        808.104
+      ],
+      "ava_ai.py:1073 choose_reinforcement_hex": [
+        46,
+        82.642,
+        725.237
+      ],
+      "ava_ai.py:1155 reinforcement_order": [
+        12,
+        0.037,
+        1.27
+      ]
+    }
+  },
+  {
+    "seed": 131,
+    "native": true,
+    "score": 35,
+    "timings": {
+      "session.py:162 begin": [
+        9,
+        0.487,
+        1.056
+      ],
+      "session.py:48 play": [
+        1,
+        0.765,
+        5501.771
+      ],
+      "session.py:139 tick": [
+        108,
+        4.446,
+        6.258
+      ],
+      "session.py:82 arrivals": [
+        9,
+        0.311,
+        0.339
+      ],
+      "session.py:102 deploy": [
+        12,
+        10.556,
+        800.294
+      ],
+      "session.py:174 play": [
+        1,
+        0.013,
+        5580.776
+      ],
+      "turns.py:69 begin": [
+        9,
+        0.188,
+        30.445
+      ],
+      "turns.py:59 play": [
+        1,
+        3.172,
+        5499.445
+      ],
+      "sequence_test.py:56 do_reinforcements": [
+        12,
+        0.45,
+        800.77
+      ],
+      "ava_ai.py:1073 choose_reinforcement_hex": [
+        46,
+        70.863,
+        729.695
+      ]
+    }
+  },
+  {
+    "seed": 132,
+    "native": true,
+    "score": 44,
+    "timings": {
+      "session.py:162 begin": [
+        9,
+        0.528,
+        1.058
+      ],
+      "session.py:48 play": [
+        1,
+        2.39,
+        5545.193
+      ],
+      "session.py:139 tick": [
+        99,
+        4.471,
+        5.743
+      ],
+      "session.py:82 arrivals": [
+        9,
+        0.226,
+        0.252
+      ],
+      "session.py:102 deploy": [
+        10,
+        11.427,
+        633.93
+      ],
+      "session.py:174 play": [
+        1,
+        0.022,
+        5629.43
+      ],
+      "turns.py:69 begin": [
+        9,
+        0.12,
+        26.2
+      ],
+      "turns.py:59 play": [
+        1,
+        1.247,
+        5540.951
+      ],
+      "sequence_test.py:56 do_reinforcements": [
+        10,
+        0.222,
+        634.183
+      ],
+      "ava_ai.py:1073 choose_reinforcement_hex": [
+        40,
+        63.958,
+        578.947
+      ]
+    }
+  },
+  {
+    "seed": 132,
+    "native": false,
+    "score": 44,
+    "timings": {
+      "session.py:162 begin": [
+        9,
+        0.733,
+        3.2
+      ],
+      "session.py:48 play": [
+        1,
+        0.781,
+        4218.496
+      ],
+      "session.py:139 tick": [
+        99,
+        3.528,
+        5.755
+      ],
+      "session.py:174 play": [
+        1,
+        0.011,
+        4293.346
+      ],
+      "turns.py:69 begin": [
+        9,
+        0.137,
+        22.646
+      ],
+      "sequence_test.py:110 reinforcement_order": [
+        10,
+        0.11,
+        0.898
+      ],
+      "turns.py:59 play": [
+        1,
+        1.902,
+        4216.263
+      ],
+      "ava_sim.py:476 do_reinforcements": [
+        10,
+        3.647,
+        442.185
+      ],
+      "sequence_test.py:56 do_reinforcements": [
+        10,
+        0.188,
+        442.397
+      ],
+      "ava_ai.py:1073 choose_reinforcement_hex": [
+        40,
+        38.092,
+        400.485
+      ],
+      "ava_ai.py:1155 reinforcement_order": [
+        10,
+        0.025,
+        0.708
+      ]
+    }
+  }
+]

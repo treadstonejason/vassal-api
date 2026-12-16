@@ -1,0 +1,58 @@
+{
+  "scores": [
+    45,
+    54,
+    45,
+    55,
+    55,
+    53,
+    53,
+    57,
+    45,
+    47,
+    55,
+    55,
+    54,
+    54,
+    55,
+    55,
+    54,
+    55,
+    54,
+    55,
+    55,
+    55,
+    41,
+    42
+  ],
+  "rows": [
+    {
+      "workers": 11,
+      "gpu": false,
+      "batch": 8,
+      "seconds": 35.115,
+      "games_per_min": 41.01
+    },
+    {
+      "workers": 11,
+      "gpu": false,
+      "batch": 24,
+      "seconds": 16.651,
+      "games_per_min": 86.48
+    },
+    {
+      "workers": 6,
+      "gpu": true,
+      "batch": 24,
+      "seconds": 20.188,
+      "games_per_min": 71.33
+    },
+    {
+      "workers": 8,
+      "gpu": true,
+      "batch": 24,
+      "seconds": 20.283,
+      "games_per_min": 71.0
+    }
+  ]
+}

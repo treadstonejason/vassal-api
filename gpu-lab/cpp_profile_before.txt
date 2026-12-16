@@ -1,0 +1,96 @@
+         20044734 function calls (20044718 primitive calls) in 20.557 seconds
+
+   Ordered by: cumulative time
+   List reduced from 339 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        2    0.000    0.000   20.558   10.279 ava_sim.py:511(play)
+        2    0.001    0.001   20.237   10.118 ava_sim.py:518(finish)
+      171    0.001    0.000   20.191    0.118 ava_sim.py:367(resolve_chit)
+      131    0.014    0.000   17.553    0.134 ava_sim.py:419(activate_hq)
+      119    0.116    0.001   17.493    0.147 ava_ai.py:1033(activate)
+      154    0.001    0.000   16.436    0.107 ava_sim.py:407(do_chit)
+      534    0.212    0.000   12.187    0.023 ava_ai.py:260(_fields)
+      676    5.810    0.009    9.635    0.014 ava_ai.py:219(route_field)
+      119    0.024    0.000    5.819    0.049 ava_ai.py:918(attacks)
+      171    0.001    0.000    3.755    0.022 ava_sim.py:375(try_interrupt)
+ 11045794    3.623    0.000    3.623    0.000 {method 'get' of 'dict' objects}
+       22    0.016    0.001    2.519    0.115 ava_sim.py:476(do_reinforcements)
+       86    0.091    0.001    2.342    0.027 ava_ai.py:1073(choose_reinforcement_hex)
+      119    0.004    0.000    2.167    0.018 move_eval.py:36(plan)
+      119    0.282    0.002    2.164    0.018 ava_ai.py:721(plan_attacks)
+      790    0.002    0.000    2.141    0.003 move_eval.py:41(choose)
+      790    0.299    0.000    2.139    0.003 move_eval.py:112(choose)
+      139    0.211    0.002    2.026    0.015 ava_ai.py:431(_loc_fields)
+      304    0.005    0.000    1.542    0.005 ava_ai.py:360(_race_field)
+      119    0.544    0.005    1.101    0.009 move_eval.py:49(prepare)
+      760    0.221    0.000    1.054    0.001 ava_engine.py:239(__init__)
+   510670    0.680    0.000    0.974    0.000 ava_leningrad.py:220(distance)
+     1401    0.545    0.000    0.954    0.001 ava_ai.py:499(_cone)
+   135547    0.496    0.000    0.865    0.000 ava_leningrad.py:494(at)
+   768591    0.744    0.000    0.744    0.000 {built-in method _heapq.heappop}
+    29895    0.069    0.000    0.576    0.000 {built-in method builtins.min}
+     5107    0.295    0.000    0.538    0.000 native_core.py:87(reach)
+    10140    0.390    0.000    0.447    0.000 ava_leningrad.py:479(units)
+     1553    0.270    0.000    0.446    0.000 native_core.py:73(trace)
+   522126    0.286    0.000    0.446    0.000 ava_leningrad.py:259(is_water)
+       89    0.066    0.001    0.445    0.005 ava_sim.py:274(resolve_attack)
+      534    0.022    0.000    0.433    0.001 ava_engine.py:504(loc_openers)
+     3899    0.168    0.000    0.410    0.000 ava_ai.py:822(_swap_plan)
+     2554    0.038    0.000    0.382    0.000 native_core.py:127(<lambda>)
+      139    0.002    0.000    0.381    0.003 gpu_graph.py:46(query)
+      230    0.162    0.001    0.379    0.002 ava_ai.py:377(_river_fields)
+      139    0.124    0.001    0.379    0.003 gpu_graph.py:59(compute)
+      314    0.126    0.000    0.373    0.001 ava_engine.py:537(regained)
+     1546    0.156    0.000    0.358    0.000 ava_leningrad.py:547(enemy_zoc)
+       65    0.004    0.000    0.347    0.005 ava_engine.py:718(retreat_plan)
+    32386    0.039    0.000    0.341    0.000 ava_leningrad.py:506(occupant_side)
+        2    0.000    0.000    0.318    0.159 ava_sim.py:716(run_surprise_attack)
+        2    0.001    0.001    0.318    0.159 ava_ai.py:1113(surprise_attacks)
+   765566    0.307    0.000    0.307    0.000 {built-in method _heapq.heappush}
+    36412    0.121    0.000    0.307    0.000 ava_leningrad.py:566(stack_room)
+
+
+         20044734 function calls (20044718 primitive calls) in 20.557 seconds
+
+   Ordered by: internal time
+   List reduced from 339 to 35 due to restriction <35>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      676    5.810    0.009    9.635    0.014 ava_ai.py:219(route_field)
+ 11045794    3.623    0.000    3.623    0.000 {method 'get' of 'dict' objects}
+   768591    0.744    0.000    0.744    0.000 {built-in method _heapq.heappop}
+   510670    0.680    0.000    0.974    0.000 ava_leningrad.py:220(distance)
+     1401    0.545    0.000    0.954    0.001 ava_ai.py:499(_cone)
+      119    0.544    0.005    1.101    0.009 move_eval.py:49(prepare)
+   135547    0.496    0.000    0.865    0.000 ava_leningrad.py:494(at)
+    10140    0.390    0.000    0.447    0.000 ava_leningrad.py:479(units)
+   765566    0.307    0.000    0.307    0.000 {built-in method _heapq.heappush}
+      790    0.299    0.000    2.139    0.003 move_eval.py:112(choose)
+     5107    0.295    0.000    0.538    0.000 native_core.py:87(reach)
+  1532010    0.293    0.000    0.293    0.000 {built-in method builtins.abs}
+   522126    0.286    0.000    0.446    0.000 ava_leningrad.py:259(is_water)
+      119    0.282    0.002    2.164    0.018 ava_ai.py:721(plan_attacks)
+     1553    0.270    0.000    0.446    0.000 native_core.py:73(trace)
+   576731    0.235    0.000    0.235    0.000 {method 'append' of 'list' objects}
+   324754    0.227    0.000    0.227    0.000 ava_leningrad.py:217(neighbours)
+      760    0.221    0.000    1.054    0.001 ava_engine.py:239(__init__)
+      534    0.212    0.000   12.187    0.023 ava_ai.py:260(_fields)
+      139    0.211    0.002    2.026    0.015 ava_ai.py:431(_loc_fields)
+     3899    0.168    0.000    0.410    0.000 ava_ai.py:822(_swap_plan)
+       65    0.165    0.003    0.226    0.003 ava_engine.py:284(_dist_field)
+      230    0.162    0.001    0.379    0.002 ava_ai.py:377(_river_fields)
+     1546    0.156    0.000    0.358    0.000 ava_leningrad.py:547(enemy_zoc)
+      314    0.126    0.000    0.373    0.001 ava_engine.py:537(regained)
+      139    0.124    0.001    0.379    0.003 gpu_graph.py:59(compute)
+    12541    0.123    0.000    0.148    0.000 native_core.py:23(ptr)
+    36412    0.121    0.000    0.307    0.000 ava_leningrad.py:566(stack_room)
+      907    0.118    0.000    0.160    0.000 gpu_graph.py:29(field)
+   285123    0.117    0.000    0.117    0.000 {built-in method builtins.len}
+      119    0.116    0.001   17.493    0.147 ava_ai.py:1033(activate)
+   125897    0.104    0.000    0.277    0.000 ava_ai.py:1095(<genexpr>)
+     3132    0.101    0.000    0.258    0.000 ava_ai.py:531(hq_score)
+   347712    0.097    0.000    0.097    0.000 {method 'setdefault' of 'dict' objects}
+   263323    0.094    0.000    0.094    0.000 {method 'popleft' of 'collections.deque' objects}
+
+

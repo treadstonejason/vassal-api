@@ -1,0 +1,28 @@
+{
+  "pieces": 108,
+  "hexes": 1995,
+  "city_count": 7,
+  "board_bytes": 664,
+  "branches": 3119,
+  "actions": {
+    "1": 247,
+    "2": 22,
+    "3": 1,
+    "0": 2849
+  },
+  "invalid": 4,
+  "passed": 1,
+  "python_ms": 133.65999999223277,
+  "speedup": 134.031804270984,
+  "median_batch_ms": 0.9972259995993226,
+  "branches_per_second": 3127676,
+  "extra_cases": 10,
+  "game_scores": {
+    "131": 35,
+    "132": 44,
+    "133": 44,
+    "134": 43,
+    "135": 44,
+    "136": 44
+  }
+}

@@ -1,0 +1,358 @@
+[
+  {
+    "mode": "old",
+    "seed": 131,
+    "seconds": 3.5091425999999046,
+    "traces": [
+      [
+        35,
+        "4dede38dba41bd454022cad8fd88356677ed7e484d8d06c589cdeff73b9fec7d"
+      ],
+      [
+        44,
+        "eeea488c852e983a1b58e11ece4ee65f50fa6612fe65cbb66034434092c58c56"
+      ],
+      [
+        44,
+        "9ede9a6428149a366bf3d003eb8b754f56c1f90df80e02def6b29aa367adf6f3"
+      ],
+      [
+        43,
+        "cfe9b01154814176da80de47c1948925a8bbf13b8e95da37ece614ecabd95ca9"
+      ],
+      [
+        44,
+        "bae5eb1b78ddf479080a324a9478ff5f947e0e1226ba8057ff7e35180ebd7841"
+      ],
+      [
+        44,
+        "1dd1004b7b5c09feb7c8c6f63ec2ed5d5448df94bb889c890cb2d2582f68a819"
+      ]
+    ],
+    "counts": [
+      0,
+      0
+    ]
+  },
+  {
+    "mode": "native",
+    "seed": 131,
+    "seconds": 1.761811000003945,
+    "traces": [
+      [
+        35,
+        "4dede38dba41bd454022cad8fd88356677ed7e484d8d06c589cdeff73b9fec7d"
+      ],
+      [
+        44,
+        "eeea488c852e983a1b58e11ece4ee65f50fa6612fe65cbb66034434092c58c56"
+      ],
+      [
+        44,
+        "9ede9a6428149a366bf3d003eb8b754f56c1f90df80e02def6b29aa367adf6f3"
+      ],
+      [
+        43,
+        "cfe9b01154814176da80de47c1948925a8bbf13b8e95da37ece614ecabd95ca9"
+      ],
+      [
+        44,
+        "bae5eb1b78ddf479080a324a9478ff5f947e0e1226ba8057ff7e35180ebd7841"
+      ],
+      [
+        44,
+        "1dd1004b7b5c09feb7c8c6f63ec2ed5d5448df94bb889c890cb2d2582f68a819"
+      ]
+    ],
+    "counts": [
+      2199,
+      2032
+    ]
+  },
+  {
+    "mode": "native",
+    "seed": 137,
+    "seconds": 2.0256688999943435,
+    "traces": [
+      [
+        44,
+        "f4b7beb359a8b3600c6028983dad7de81a4f9cb4a6727c02ea7c3365eba2773b"
+      ],
+      [
+        53,
+        "8aa965646241073c81ba726500256544b2413ab9ea8545f982248290f0a7afdc"
+      ],
+      [
+        45,
+        "dc81e2faa33113a1b87112dd0a7184e147bf5e9ae242b24f940c12b539389bf1"
+      ],
+      [
+        45,
+        "7efc1617d5134f93542696f74c5e85559e0fe9085e2672e1ecb95753a5726c60"
+      ],
+      [
+        43,
+        "de94ec4eb7d7f9d4f571bede78d8911e2cca325f2507a66dca970f9dcdb55602"
+      ],
+      [
+        44,
+        "63d0ce33c6030556034e2651ed1d79fb15993d9a2e3f335d303c199474d2b579"
+      ]
+    ],
+    "counts": [
+      2246,
+      2080
+    ]
+  },
+  {
+    "mode": "old",
+    "seed": 137,
+    "seconds": 3.4014544999809004,
+    "traces": [
+      [
+        44,
+        "f4b7beb359a8b3600c6028983dad7de81a4f9cb4a6727c02ea7c3365eba2773b"
+      ],
+      [
+        53,
+        "8aa965646241073c81ba726500256544b2413ab9ea8545f982248290f0a7afdc"
+      ],
+      [
+        45,
+        "dc81e2faa33113a1b87112dd0a7184e147bf5e9ae242b24f940c12b539389bf1"
+      ],
+      [
+        45,
+        "7efc1617d5134f93542696f74c5e85559e0fe9085e2672e1ecb95753a5726c60"
+      ],
+      [
+        43,
+        "de94ec4eb7d7f9d4f571bede78d8911e2cca325f2507a66dca970f9dcdb55602"
+      ],
+      [
+        44,
+        "63d0ce33c6030556034e2651ed1d79fb15993d9a2e3f335d303c199474d2b579"
+      ]
+    ],
+    "counts": [
+      0,
+      0
+    ]
+  },
+  {
+    "mode": "old",
+    "seed": 143,
+    "seconds": 3.349559299997054,
+    "traces": [
+      [
+        43,
+        "bc271d4c4f69fd055b501427fa365dd2918f9b2156d32455e4b2d32450eebbfe"
+      ],
+      [
+        35,
+        "a9f803a987d6f26718e3a6caec1647910296d45330e8b80ad4f1ec5e15c537cd"
+      ],
+      [
+        30,
+        "2a58fd3a98895f804f471b8e0a5be6e98a125be95defdeee0e6bc95f3d15fcab"
+      ],
+      [
+        45,
+        "b0ffb69f363ea1fd5061d2603899e28e138904bc9fc6311ac02d7f05c75e748b"
+      ],
+      [
+        42,
+        "17da35cd3b42844d6ddc8ce7c51b7dc7342caa12b64545960e88a6b051995d70"
+      ],
+      [
+        44,
+        "24118e3796795e6413088cd66d062d92b528879a1c5d091059b6a7b12817415e"
+      ]
+    ],
+    "counts": [
+      0,
+      0
+    ]
+  },
+  {
+    "mode": "native",
+    "seed": 143,
+    "seconds": 2.8194673999678344,
+    "traces": [
+      [
+        43,
+        "bc271d4c4f69fd055b501427fa365dd2918f9b2156d32455e4b2d32450eebbfe"
+      ],
+      [
+        35,
+        "a9f803a987d6f26718e3a6caec1647910296d45330e8b80ad4f1ec5e15c537cd"
+      ],
+      [
+        30,
+        "2a58fd3a98895f804f471b8e0a5be6e98a125be95defdeee0e6bc95f3d15fcab"
+      ],
+      [
+        45,
+        "b0ffb69f363ea1fd5061d2603899e28e138904bc9fc6311ac02d7f05c75e748b"
+      ],
+      [
+        42,
+        "17da35cd3b42844d6ddc8ce7c51b7dc7342caa12b64545960e88a6b051995d70"
+      ],
+      [
+        44,
+        "24118e3796795e6413088cd66d062d92b528879a1c5d091059b6a7b12817415e"
+      ]
+    ],
+    "counts": [
+      2247,
+      2029
+    ]
+  },
+  {
+    "mode": "native",
+    "seed": 149,
+    "seconds": 3.114307900017593,
+    "traces": [
+      [
+        39,
+        "ff418fe6226f8bcaab580db464ae33fdafa4b1dd977db5b116bad9ca0452f451"
+      ],
+      [
+        44,
+        "f2b37f4f555da6b8442d629ce393883c60e409534e0082127dc150d4832aed85"
+      ],
+      [
+        45,
+        "cf5bb996725291fbcaabb107158b05bf478743221595b4348dc4fc0790cf6124"
+      ],
+      [
+        43,
+        "c2323814d395ff69c0bba130f94aca3b37359188f0aa7f826967982217c9eda0"
+      ],
+      [
+        44,
+        "c822edf80d2684f934b1e7bbe9fd2022eaba3258ec42fbbc36f67d4b137811ab"
+      ],
+      [
+        34,
+        "bf241aebeca77fbefdcce7c1b66584df2d025856eab31ea7ade7534dcf8f74d2"
+      ]
+    ],
+    "counts": [
+      2269,
+      2078
+    ]
+  },
+  {
+    "mode": "old",
+    "seed": 149,
+    "seconds": 3.3112577999709174,
+    "traces": [
+      [
+        39,
+        "ff418fe6226f8bcaab580db464ae33fdafa4b1dd977db5b116bad9ca0452f451"
+      ],
+      [
+        44,
+        "f2b37f4f555da6b8442d629ce393883c60e409534e0082127dc150d4832aed85"
+      ],
+      [
+        45,
+        "cf5bb996725291fbcaabb107158b05bf478743221595b4348dc4fc0790cf6124"
+      ],
+      [
+        43,
+        "c2323814d395ff69c0bba130f94aca3b37359188f0aa7f826967982217c9eda0"
+      ],
+      [
+        44,
+        "c822edf80d2684f934b1e7bbe9fd2022eaba3258ec42fbbc36f67d4b137811ab"
+      ],
+      [
+        34,
+        "bf241aebeca77fbefdcce7c1b66584df2d025856eab31ea7ade7534dcf8f74d2"
+      ]
+    ],
+    "counts": [
+      0,
+      0
+    ]
+  },
+  {
+    "mode": "old",
+    "times": [
+      1.6617410000180826,
+      0.6738813000265509,
+      1.8544132999959402,
+      0.9093301999964751,
+      1.8610767999780364,
+      2.2619016999960877
+    ],
+    "choices": [
+      "race for a bridge",
+      "hold the river",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ]
+  },
+  {
+    "mode": "native",
+    "times": [
+      0.6625116000068374,
+      0.335053600021638,
+      0.7498749000369571,
+      0.5591652999864891,
+      1.1432206999743357,
+      1.7799508000025526
+    ],
+    "choices": [
+      "race for a bridge",
+      "hold the river",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ]
+  },
+  {
+    "mode": "native",
+    "times": [
+      0.6686649000039324,
+      0.3596116999979131,
+      0.8598978000227362,
+      0.5734747999813408,
+      1.0950062000192702,
+      1.5849809999926947
+    ],
+    "choices": [
+      "race for a bridge",
+      "hold the river",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ]
+  },
+  {
+    "mode": "old",
+    "times": [
+      1.9829450999968685,
+      0.7195658999844454,
+      1.5048168000066653,
+      1.0969581999816,
+      2.1805777000263333,
+      2.5916028000065126
+    ],
+    "choices": [
+      "race for a bridge",
+      "hold the river",
+      "normal",
+      "normal",
+      "normal",
+      "normal"
+    ]
+  }
+]

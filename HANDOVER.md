@@ -51,6 +51,16 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Two fixes and a faster look-ahead** (2026-12-16, desktop session):
+  - A Manstein held until the cup is empty (7.3) opens a combat segment of its own, so units that
+    fought in the last activation may attack again (10.1). The live game already did this; the
+    practice games and the look-ahead (`ava_sim.activate_hq`) did not.
+  - `train_league.py` stamps its result for the code it was trained on. Started from an older file
+    it kept the old stamp, and the AI ignored the result and played with the hand-set weights.
+  - The look-ahead plays out only one of several plans that come to the same board: the same
+    decisions in 12 of 12 whole games, 1.6x faster as the Axis and 2.5x as the Soviet.
+  - Tried and left out: battle plans (the whole army on one target, garrisons, falling back, cutting
+    the railroad). In 110 games the Axis got +0.5 VP (+- 0.8) and the Soviet nothing, for 35% more time.
 * **The learner: an AI that teaches itself from the rules alone** (2026-12-16, desktop session; the
   user: "it needs to be able to see all the things that it can do and be able to do them, then
   through many training it will learn"). In `learner/`, with its own README. An experiment: it is
@@ -415,7 +425,7 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
 **Last synced 2026-12-16** by the desktop session: every file in `python/` and the four docs, up to
-the commit "The AI understands the major river". The module file is unchanged since 2026-12-14.
+the commit "Look-ahead: skip plans that come to the same board". The module file is unchanged since 2026-12-14.
 
 **To update it:**
 
@@ -460,12 +470,9 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
-1. **The top 3 improvements** (asked for by the user, given to them 2026-12-16; none started):
-   - **Real battle plans for the look-ahead.** Today's plans mostly change the appetite for
-     attacks. Add ones that move the army differently: the Axis massing everything on one
-     bridge, the Soviet counter-attacking stretched or weak units (it makes about 0.4 attacks a
-     game), falling back to a second line. The Axis needs it most: 10 wins in 150 against a
-     Soviet that holds the river.
+1. **The top 3 improvements** (asked for by the user, given to them 2026-12-16):
+   - Battle plans for the look-ahead: done, tested, and no better (section 3). The learner is the
+     way to a stronger AI instead: it already beats this one as the Soviet.
    - **C++ and all cores for the thinking.** The user's side project `Desktop/AVA GPU Lab` (made
      with another AI; read only) moved the hot loops to C++: about 3x faster, games identical
      to the Python. The live look-ahead also runs on one core. It has to follow the river

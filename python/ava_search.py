@@ -52,6 +52,13 @@ RIVER_VARIANTS = {
 }
 
 
+def _board(g):
+    """Everything that decides how a trial goes on: the pieces, control, the chits and the dice."""
+    return (tuple((p.id, p.hex, p.flipped, p.box) for p in g.pieces), tuple(sorted(g.control.items())),
+            tuple(str(getattr(p, "id", p)) for p in g.eliminated), tuple(g.cup), g.zhukov, tuple(sorted(g.just_retreated)), tuple(sorted(g.attacked_hexes)),
+            tuple(sorted(g.attacked_unit_ids)), g.rng.getstate())
+
+
 def variant_weights(weights, changes):
     out = dict(weights)
     for k, (op, v) in changes.items():
@@ -188,6 +195,9 @@ class SearchPolicy(Policy):
         ids = [u.id for u in units]
         self._n += 1
         results = []
+        # plans that move the same units to the same hexes with the same dice are one plan: the
+        # rest of the trial is played out only for the first of them
+        seen = [{} for _ in range(self.rollouts)]
         for name, changes in self.variants or SEARCH_VARIANTS + RIVER_VARIANTS[side]:
             w = variant_weights(self.w, changes)
             if changes and w == self.w:
@@ -201,7 +211,10 @@ class SearchPolicy(Policy):
                 if hq2 is None:
                     continue
                 Policy(w).activate(g, g.view(), hq2, mine)
-                total += self._score(g, side)
+                board = _board(g)
+                if board not in seen[m]:
+                    seen[m][board] = self._score(g, side)
+                total += seen[m][board]
             results.append((sign * total / max(1, self.rollouts), name, w))
         base = results[0][0]
         best = max(results, key=lambda r: r[0])

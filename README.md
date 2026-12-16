@@ -82,6 +82,7 @@ python/autoplay.py            the AI plays both sides in VASSAL (to watch)
 python/test_rules.py          rulebook conformance tests (182)
 python/selftest.py            engine checks against the rulebook's worked examples (46)
 python/audit_game.py          plays whole games and flags any rule broken along the way
+learner/                      an experiment: an AI that teaches itself the game (own README)
 data/                         terrain, hexsides, units and deployment for the Leningrad map
 rules/                        the rulebook (PDF) and its text
 map-editor/                   a viewer/editor for the map data

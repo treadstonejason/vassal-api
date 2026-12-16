@@ -1307,6 +1307,35 @@ def rules_review():
     ok("10.6(5) a unit in a crowd goes on until there is room", not rp["eliminated"]
        and g.view().stack_room(rp["path"][-1], "Soviet") > 0 and len(rp["path"]) >= 3, (filled, rp["path"]))
 
+    # ---- the user's final rulings (RULES_AUDIT.md): a failure here means one was undone.
+    # 12.0 full strength and 9.1 re-moving a unit are covered in full_strength_entry()
+    # 8.1: 4PzG activates twice a turn, the same units both times
+    g, at = board({"4Pz1Pz": "1319", "4Pz6Pz": "1318", "4PzG HQ": "1219", "27A HQ": "2415"})
+    twice = []
+    spy = Policy(w)
+    spy.activate = lambda game, view, hq, units: twice.append({u.label for u in units})
+    for chit in ("4PzG", "Manstein"):
+        g.do_chit(chit, {"Axis": spy, "Soviet": spy})
+    ok("RULING 8.1: 4PzG activates twice a turn, the same units both times",
+       len(twice) == 2 and twice[0] == twice[1] and {"4Pz1Pz", "4Pz6Pz"} <= twice[0], twice)
+    # 10.2: one attack at a time - the next is chosen after the result of the last
+    g, at = board({"4Pz1Pz": "2520", "4Pz6Pz": "2523", "4PzG HQ": "2420", "27A11": "2620", "27A16": "2623",
+                   "8A HQ": "3702"})
+    ids = {k: p.id for k, p in at.items()}
+    c, undo = _live_game(g, "Axis", {"stage": "human", "side": "Axis", "combat": False, "control0": {},
+                                     "units": [ids["4Pz1Pz"], ids["4Pz6Pz"]],
+                                     "start": {ids["4Pz1Pz"]: "2520", ids["4Pz6Pz"]: "2523"}})
+    try:
+        c._unbadge = lambda *a, **k: None
+        c.game.roll = lambda: 4
+        first = c._execute_attack(c.view(), [ids["4Pz1Pz"]], "2620")
+        fought = [l for l in c.log if l.startswith("COMBAT 2620")]
+        second = c._execute_attack(c.view(), [ids["4Pz6Pz"]], "2623")
+        ok("RULING 10.2: you see one attack's result before you choose the next",
+           first.get("ok") and fought and second.get("ok"), (first, fought, second))
+    finally:
+        undo()
+
     # ---- 6.2 the same chits to choose from, live and in the simulator
     for turn in (1, 3, 5, 8):
         g = SimGame(seed=48)

@@ -10,9 +10,21 @@ rule and finding each rule's code in the three places that apply rules:
 Status: ✅ correct · 🔧 was wrong, fixed in this audit · ➖ does not arise in the Leningrad
 scenario · ⚠️ known limit / your decision.
 
-Tests: `python test_rules.py` (171), `python selftest.py` (46), `python audit_game.py --games 8`
+Tests: `python test_rules.py` (173), `python selftest.py` (46), `python audit_game.py --games 8`
 (plays simulated games and checks every move, attack, retreat, advance, reinforcement and
 score against the rules: 0 violations).
+
+## Final rulings by the user (settled 2026-12-16)
+
+These are decided. A reviewer may note them, but they are not findings: do not change them, and do
+not ask about them again, unless the user brings them up. Each has a test that fails if it is undone.
+
+| Rule | Ruling | Against the rulebook? |
+|---|---|---|
+| 10.2 | Attacks are made one at a time; you see each result before choosing the next. Both sides. | Yes, a house rule (all attacks are declared first) |
+| 9.1 | Any activated unit may be moved again, in any order, until you attack or press Next - never further than one legal move from where it started. | Yes, a house rule (one unit finishes before the next starts) |
+| 11.2, 12.3 | Units return from the Available box at full strength. Both sides. | No, the rulebook does not say |
+| p. 4, 7.3, 8.1 | 4PzG activates twice a turn, by its own chit and by Manstein, with the same units both times. | No, the rulebook contradicts itself here |
 
 ## Fixed in this audit
 

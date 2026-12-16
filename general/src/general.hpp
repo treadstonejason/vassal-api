@@ -28,6 +28,24 @@ enum Dial {
     Gturn,Gmany,Gpull,Gleast,Gtown,Gmech,Garrive,Gkaunas,Gkturn,
     // garrisons against Soviets on foot: units that stay in Kaunas, Riga, Tallinn when an enemy is so near
     Gnkaunas,Gnriga,Gntallinn,Gnear,
+    // the Axis's HQs never come back (10.8): how much one alone costs, and one the enemy can hit
+    Hescort,Hrisk,
+    // the Soviet: worth of hitting an HQ, of taking back a city (on foot, and by reinforcements next to it)
+    Chq,Cback,
+    // the Axis: Leningrad stands open: panzers and infantry that go there together, pull, the HQ's pull, since when
+    Omech,Ofoot,Opull,Ohq,Oturn,
+    // the reserve (second line): panzers and infantry kept for intruders behind the front, pull, from when; how much
+    // the rest of the army cares about them meanwhile; how much bolder the attacks get when time runs out
+    Vmech,Vfoot,Vpull,Vturn,Vrest,Vbold,
+    // the line: from when, the most units it may keep, how bad a way through must be, how far Soviets are expected to
+    // walk, what a city counts, how much rather infantry than panzers
+    Lturn,Lmany,Lleast,Ldeep,Ltown,Linf,
+    // pockets: what it costs to stand where one Soviet move would cut us off, for panzers and for infantry; how far away
+    // the Soviet who could do it may be; from when
+    Pmech,Pfoot,Pnear,Pturn,
+    // the last turns: from this turn on an HQ may go alone (nobody needs it any more, nobody can answer in time), and
+    // how hard the HQs and the panzers are drawn to cities that stand empty
+    Hlate,Epull,Emech,
     DIALS };
 using Dials=std::array<float,DIALS>;
 struct DialInfo { const char* name; float start,scale,low,high; };
@@ -41,8 +59,14 @@ constexpr DialInfo dialInfo[DIALS]={
     {"Cmech",1,.8f,-1,8},{"Clone",.5f,.8f,-2,8},{"Cgarr",1,1.2f,0,6},{"Cgturn",4,1,1,9},{"Cgpull",3,1,0,12},{"Chunt",4,2,0,14},{"Chpull",1.5f,.8f,0,10},{"Chrange",8,2,2,20},{"Clate",0,.4f,-3,3},{"Cdanger",0,.2f,0,4},
     {"Crail",0,.4f,0,4},{"Ctown",0,3,0,30},{"Crturn",5,1.2f,4,9},{"Cdeep",0,1.2f,0,8},{"Cdpull",2,.8f,0,10},{"Cdturn",4,1.2f,1,9},
     {"Gturn",3,1,1,9},{"Gmany",2,1,0,6},{"Gpull",5,1.5f,0,20},{"Gleast",4,1.5f,1,20},{"Gtown",5,2,0,25},{"Gmech",6,2,-5,20},{"Garrive",5,3,0,40},{"Gkaunas",0,.8f,0,3},{"Gkturn",4,1.2f,1,9},
-    {"Gnkaunas",0,.8f,0,3},{"Gnriga",0,.8f,0,3},{"Gntallinn",0,.8f,0,3},{"Gnear",5,1.5f,1,14}};
-constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || i>=Gturn:i>=Cmech && i<Gturn; }
+    {"Gnkaunas",0,.8f,0,3},{"Gnriga",0,.8f,0,3},{"Gntallinn",0,.8f,0,3},{"Gnear",5,1.5f,1,14},
+    {"Hescort",40,8,20,120},{"Hrisk",10,3,3,60},{"Chq",0,1.5f,0,15},{"Cback",0,1.5f,0,15},
+    {"Omech",0,2,0,12},{"Ofoot",0,1.5f,0,8},{"Opull",3,1,0,12},{"Ohq",2,.8f,0,12},{"Oturn",4,1,4,9},
+    {"Vmech",0,1.5f,0,6},{"Vfoot",0,1.5f,0,8},{"Vpull",3,1,0,14},{"Vturn",3,1,2,9},{"Vrest",1,.3f,0,2},{"Vbold",0,.4f,-3,3},
+    {"Lturn",2,1,1,9},{"Lmany",0,2,0,14},{"Lleast",5,1.5f,1,20},{"Ldeep",6,1.5f,2,14},{"Ltown",8,2,0,25},{"Linf",8,2,0,25},
+    {"Pmech",0,1,0,12},{"Pfoot",0,1,0,12},{"Pnear",4,1,1,8},{"Pturn",4,1,2,9},
+    {"Hlate",9,.6f,8,10},{"Epull",4,1,0,14},{"Emech",0,1.5f,0,8}};
+constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || i>=Omech:(i>=Cmech && i<Gturn) || i==Chq || i==Cback; }
 inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
 
 const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
@@ -78,7 +102,8 @@ struct General:Soldiers {
         aim=offboard;
         hit=false;
         anchor.fill(offboard);
-        if(side==Axis && leads[Axis]) axisOrders();
+        pockets=0;
+        if(side==Axis && leads[Axis]){ if(!fighting) findPockets(); axisOrders(); }
         if(side==Soviet && leads[Soviet]) sovietOrders();
         if(leads[side]) danger(side);
     }
@@ -87,7 +112,7 @@ struct General:Soldiers {
     bool hit=false; Far peril;
     void danger(int side){
         auto& D=dial[side];
-        if(side==Axis?D[Dmech]<=0 && D[Dfoot]<=0:D[Cdanger]<=0) return;
+        if(side==Soviet && D[Cdanger]<=0) return;
         hit=true;
         peril.fill(0);
         for(U i=0;i<N;++i) if(unit(i) && pieces[i].side==3-side && pos(i)!=offboard){
@@ -96,15 +121,54 @@ struct General:Soldiers {
             for(int x=0;x<cap;++x) peril[x]+=r[x]<=far?a:0;
         }
     }
+    // Where would one Soviet move cut us off? The worst few cuts, each with the railway that would be left.
+    std::array<Pocket,4> pocket; int pockets=0;
+    void findPockets(){
+        pockets=0;
+        auto& D=dial[Axis];
+        if((D[Pmech]<=0 && D[Pfoot]<=0) || g.turn<D[Pturn]) return;
+        List who; for(U i=0;i<N;++i) if(unit(i) && pieces[i].side==Soviet && pos(i)!=offboard) who.push_back(pos(i));
+        if(who.empty()) return;
+        Near close; nearest(close,who);
+        Lines s; supplyOf(Axis,owner,zones,s);
+        static thread_local std::vector<Pocket> all; all.clear();
+        cuts(s,close,int(D[Pnear]),&all);
+        std::sort(all.begin(),all.end(),[](auto& a,auto& b){return a.lost>b.lost;});
+        for(auto& p:all){ if(pockets==4) break; bool twin=false; for(int k=0;k<pockets;++k) twin|=pocket[k].alive==p.alive; if(!twin) pocket[pockets++]=p; }
+    }
+    float pocketRisk(U i,Word h) const {
+        float s=0;
+        for(int k=0;k<pockets;++k) s+=(ground.near7[at(h)]&pocket[k].alive).none();
+        return s*(pieces[i].mech?dial[Axis][Pmech]:dial[Axis][Pfoot]);
+    }
+    bool careful(int side) const override { return leads[side] && side==Axis; }
+    float extraHQ(U i,Word h) const override {
+        const int side=pieces[i].side;
+        if(side!=Axis || !leads[side] || int(g.turn)>=int(dial[Axis][Hlate]+.5f)) return 0;
+        auto& D=dial[side];
+        int close=0,near=0; float guard=1;
+        for(U j=0;j<N;++j) if(unit(j) && pieces[j].side==side && pos(j)!=offboard){
+            int d=distance(pos(j),h);
+            close+=d<=1; near+=d<=3;
+            if(d==0) guard+=defense(j);
+        }
+        float s=0;
+        if(!close) s-=D[Hescort];
+        if(near<3) s-=D[Hescort]*.25f*(3-near);
+        if(hit) s-=D[Hrisk]*std::min(1.f,10*peril[at(h)]/(2*guard*(1+.5f*terrain[h].shift)));       // peril: attack / 10
+        return s;
+    }
     float extraPlace(U i,Word h) const override {
         if(anchor[i]!=offboard) return -dial[Axis][Gpull]*ground.far[at(anchor[i])][at(h)];
-        if(!hit || pieces[i].hq) return 0;
+        if(pieces[i].hq) return 0;
         int side=pieces[i].side; auto& D=dial[side];
+        const float caught=side==Axis && pockets?pocketRisk(i,h):0;
+        if(!hit) return -caught;
         int x=at(h);
         int mates=stack[h]-(pos(i)==h);                  // alone or with somebody, and who stands next to it
         around(h,[&](Word n,int){mates+=owner[n]==side && n!=pos(i);});
         float risk=peril[x]/((1+.5f*terrain[h].shift)*(1+.35f*std::min(mates,4)));
-        return side==Axis?-(pieces[i].mech?D[Dmech]:D[Dfoot])*risk+D[Dstack]*std::min(mates,3)*.3f:-D[Cdanger]*risk;
+        return -caught+(side==Axis?-(pieces[i].mech?D[Dmech]:D[Dfoot])*risk+D[Dstack]*std::min(mates,3)*.3f:-D[Cdanger]*risk);
     }
     // ---------------------------------------------------------------- railways behind the front
     // Reinforcements arrive by rail wherever nobody stands in the way. What would an arrival do, and who stops it?
@@ -230,6 +294,17 @@ struct General:Soldiers {
             harmOf(D[Crail],D[Ctown],false);
             for(size_t r=0;r<ground.rail.size();++r) arrival[ground.rail[r]]=harm[r];
         }
+        if(side==Soviet && (D[Chq]>0 || D[Cback]>0)) weakSpots([&](Word h,float v){
+            for(int x=0;x<ground.L;++x) if(int d=ground.far[at(h)][x];d>=1 && d<=3) arrival[x]=std::max(arrival[x],v*(1.2f-.2f*d));
+        });
+    }
+    // Lone HQs and weakly held cities of the Axis: what hitting them is worth.
+    template<class F> void weakSpots(F&& tell) const {
+        auto& D=dial[Soviet];
+        std::array<float,M> guard; guard.fill(0);
+        for(U i=0;i<N;++i) if(pieces[i].counts && pieces[i].side==Axis && pos(i)!=offboard) guard[pos(i)]+=defense(i);
+        for(U i=0;i<N;++i) if(pieces[i].counts && pieces[i].hq && pieces[i].side==Axis && pos(i)!=offboard) tell(pos(i),D[Chq]*6/(2+guard[pos(i)]));
+        for(Word c:ground.town) if(control(c)==Axis && terrain[c].source!=Axis) tell(c,D[Cback]*4/(2+guard[c]));
     }
     float arriveWorth(int,Word h) const override { return arrival[at(h)]; }
     Far toTallinn,toPrey,toCut;
@@ -272,10 +347,111 @@ struct General:Soldiers {
                 float s=gain*std::min(near,8)/((guard+1)*(1+.4f*friends)*(1+.5f*terrain[h].shift));
                 if(s>top){top=s;prey=h;}
             }
+            if(D[Chq]>0 || D[Cback]>0) weakSpots([&](Word h,float v){
+                int near=0; for(U j=0;j<N;++j) near+=pieces[j].counts && !pieces[j].hq && pieces[j].side==Soviet && pos(j)!=offboard && distance(pos(j),h)<=6;
+                if(float s=.15f*v*std::min(near,8);s>top){top=s;prey=h;}
+            });
             if(prey!=offboard){ route(Soviet,{{prey,0.f}},W[Wcross],W[Wblock],toPrey); send(toPrey,int(D[Chunt]),D[Chpull],D[Chrange]); }
         }
     }
-    float threshold(int side) const override { return w[side][Wthreshold]+(side==Soviet && leads[side]?dial[side][Clate]*(int(g.turn)-5)*.25f:0); }
+    float threshold(int side) const override { return w[side][Wthreshold]+(!leads[side]?0:side==Soviet?dial[side][Clate]*(int(g.turn)-5)*.25f:-dial[side][Vbold]*(int(g.turn)-5)*.25f); }
+    bool leningradIsOpen() const;
+    // The line. Which of our stacks stand in the way of a walk to a city or to the railway that feeds us? They stay;
+    // everybody else is free to attack. Where a way is open all the same, the nearest free unit closes it.
+    struct Walk {
+        std::array<std::uint8_t,cap> cover{};
+        std::array<float,cap> worth{};
+        std::array<short,cap> came;
+        std::array<short,64> from; int n=0,deep=6;
+        void add(Word h,int c){ int i=at(h); cover[i]+=c; for(int k=0;k<ground.nbs[i];++k) cover[ground.nb[i][k].n]+=c; }
+        float worst(int& where){
+            std::bitset<cap> seen; std::array<short,cap> q; std::array<std::uint8_t,cap> d; int end=0; float top=0; where=-1;
+            for(int k=0;k<n;++k) if(!seen[from[k]]){seen[from[k]]=true;d[from[k]]=0;came[from[k]]=-1;q[end++]=from[k];}
+            for(int j=0;j<end;++j){
+                int i=q[j];
+                if(d[i]){ float v=worth[i]*(1-.5f*d[i]/deep); if(v>top){top=v;where=i;} }
+                if(d[i]>=deep) continue;
+                for(int k=0;k<ground.nbs[i];++k){ auto [x,f]=ground.nb[i][k]; if(seen[x] || cover[x] || (Ground::major(f) && !Ground::bridge(f))) continue; seen[x]=true; d[x]=d[i]+1; came[x]=i; q[end++]=x; }
+            }
+            return top;
+        }
+    };
+    void line(std::array<bool,N>& given){
+        auto& D=dial[Axis];
+        int left=int(D[Lmany]);
+        if(left<1 || g.turn<D[Lturn]) return;
+        static thread_local Walk W_; Walk& k_=W_; k_.cover.fill(0); k_.worth.fill(0); k_.n=0; k_.deep=std::max(2,int(D[Ldeep]));
+        for(U i=0;i<N && k_.n<64;++i) if(unit(i) && pieces[i].side==Soviet && pos(i)!=offboard) k_.from[k_.n++]=at(pos(i));
+        if(!k_.n) return;
+        harmOf(1,0,true);
+        for(size_t r=0;r<ground.rail.size();++r) k_.worth[ground.rail[r]]=harm[r];
+        for(Word c:ground.town) if(control(c)==Axis) k_.worth[at(c)]+=D[Ltown];
+        struct Stack { Word h,who; float key; bool fixed; };
+        std::array<Stack,40> a; int n=0;
+        for(Word i=0;i<N;++i) if(unit(i) && pieces[i].side==Axis && pos(i)!=offboard){
+            float v=attack(i)+20.f*pieces[i].mech;
+            int k=0; while(k<n && a[k].h!=pos(i)) ++k;
+            if(k==n){ if(n==40) continue; a[n++]={pos(i),given[i]?Word(offboard):i,given[i]?99.f:v,bool(given[i])}; k_.add(pos(i),1); }
+            else { a[k].fixed|=bool(given[i]); if(!given[i] && v<a[k].key){a[k].key=v;a[k].who=i;} }
+        }
+        std::sort(a.begin(),a.begin()+n,[](auto& x,auto& y){return x.key>y.key;});
+        auto post=[&](Word i,Word h){ given[i]=true; anchor[i]=h; task[i]={&idle,0,0,0,0,0}; };
+        int where;
+        const float now_=k_.worst(where),least=std::max(D[Lleast],now_+.5f);        // a way that is open already does not tie anybody down
+        for(int k=0;k<n;++k) if(!a[k].fixed && a[k].who!=offboard){
+            k_.add(a[k].h,-1);
+            if(k_.worst(where)<least) continue;          // it can go
+            k_.add(a[k].h,1);
+            if(left<=0) break;
+            --left; post(a[k].who,a[k].h); a[k].who=offboard;
+        }
+        // and ways that are open
+        for(int tries=0;left>0 && tries<4;++tries){
+            float before=k_.worst(where);
+            if(before<D[Lleast] || where<0) return;
+            Word bestH=offboard,bestWho=offboard; float low=1e9f;
+            for(int x=where,steps=0;x>=0 && steps<16;x=k_.came[x],++steps){
+                Word h=ground.land[x];
+                if(owner[h]==Soviet || (owner[h]==Axis && !room(h,Axis)) || k_.came[x]<0) continue;
+                for(int k=0;k<n;++k) if(Word i=a[k].who;i!=offboard && !given[i]) if(float v=ground.far[at(a[k].h)][x]+(pieces[i].mech?D[Linf]:0)+.3f*steps;v<low){low=v;bestH=h;bestWho=i;}
+            }
+            if(bestH==offboard || low>14+D[Linf]) return;
+            --left; post(bestWho,bestH); k_.add(bestH,1);
+        }
+    }
+    // Where the reserve waits: the railway hex from which Kaunas, Riga, Siauliai and Panevezys are nearest.
+    static int hub(){
+        static const int best=[]{ int b=0,low=1<<30; for(int i:ground.rail) if(ground.toSource[Axis][i]<30){ int far=0; for(Word h:{KAUNAS,RIGA,ground.named(1025),ground.named(1426)}) far=std::max<int>(far,ground.dry[at(h)][i]==none?99:ground.dry[at(h)][i]); if(far<low){low=far;b=i;} } return b; }();
+        return best;
+    }
+    Far toBreach,toEmpty;
+    void reserve(std::array<bool,N>& given){
+        auto& D=dial[Axis]; auto& W=w[Axis];
+        int mechs=int(D[Vmech]),foot=int(D[Vfoot]);
+        if((mechs<1 && foot<1) || g.turn<D[Vturn]) return;
+        // the front: how far from home the middle of the army is; whoever of the enemy stands well behind it is an intruder
+        std::array<int,64> far; int n=0;
+        for(U i=0;i<N && n<64;++i) if(unit(i) && pieces[i].side==Axis && pos(i)!=offboard) far[n++]=ground.toSource[Axis][at(pos(i))];
+        if(!n) return;
+        std::sort(far.begin(),far.begin()+n);
+        const int front=far[n/2];
+        Goals to;
+        for(U i=0;i<N;++i) if(pieces[i].counts && pieces[i].side==Soviet && pos(i)!=offboard && !ground.soviet(pos(i)) && ground.toSource[Axis][at(pos(i))]<=front) to.push_back({pos(i),0.f});
+        for(Word c:{KAUNAS,RIGA}) if(control(c)!=Axis && ground.toSource[Axis][at(c)]<=front) to.push_back({c,0.f});
+        if(to.empty()) to.push_back({ground.land[hub()],0.f});
+        route(Axis,to,W[Wcross],W[Wblock],toBreach);
+        std::array<std::pair<float,Word>,64> a; int m=0;
+        for(U i=0;i<N && m<64;++i) if(unit(i) && pieces[i].side==Axis && pos(i)!=offboard && !given[i]) a[m++]={toBreach[at(pos(i))],i};
+        std::sort(a.begin(),a.begin()+m);
+        for(int k=0;k<m;++k){
+            int& left=pieces[a[k].second].mech?mechs:foot;
+            if(left<=0) continue;
+            --left; given[a[k].second]=true; task[a[k].second]={&toBreach,D[Vpull],0,0,0,0};
+        }
+        calm=true;                                       // it is being seen to: the others go on
+    }
+    bool calm=false;
+    float huntShare() const override { return calm?dial[Axis][Vrest]:1; }
     void axisOrders(){
         auto& D=dial[Axis]; auto& W=w[Axis];
         std::array<Word,40> units; int n=0,north=0;
@@ -302,6 +478,16 @@ struct General:Soldiers {
             }
             if(lead!=offboard){given[lead]=true;task[lead]={&way[hqSlot],hqPull};}
         };
+        // the last dash: whoever is fast and near goes for the cities and the supply hexes nobody holds
+        if(int(g.turn)>=int(D[Hlate]+.5f) && D[Epull]>0){
+            Goals to;
+            for(Word h:ground.town) if(control(h)!=Axis && !stack[h] && !fort[h]) to.push_back({h,0.f});
+            if(!to.empty()){
+                route(Axis,to,W[Wcross],W[Wblock],toEmpty);
+                for(Word i=0;i<N;++i) if(pieces[i].counts && pieces[i].hq && pieces[i].side==Axis && pos(i)!=offboard && toEmpty[at(pos(i))]<=2*speed(i)){ given[i]=true; task[i]={&toEmpty,D[Epull],0,0,0,0}; }
+                pick(toEmpty,int(D[Emech]),0,{&toEmpty,D[Epull],0,0,0,0},3,0);
+            }
+        }
         // garrisons: the nearest units, infantry rather than panzers, the weak rather than the strong
         for(int c=0;c<3;++c){
             Word city=c==0?KAUNAS:c==1?RIGA:TALLINN;
@@ -320,6 +506,9 @@ struct General:Soldiers {
             for(int k=0;k<std::min(m,many);++k){ Word i=a[k].second; given[i]=true; anchor[i]=city; task[i]={&idle,0,0,0,0,0}; }
         }
         if(!fighting) rear(&given);
+        if(!fighting) line(given);
+        calm=false;
+        reserve(given);
         bool riga=control(RIGA)==Axis,tallinn=control(TALLINN)==Axis;
         auto line=[&](Word to,int slot){ route(Axis,{{to,0.f}},W[Wcross],W[Wblock],way[slot]); };
         // one raid on a supply source late in the game
@@ -337,12 +526,21 @@ struct General:Soldiers {
             std::sort(a.begin(),a.begin()+m);
             for(int k=0;k<m && keep-->0;++k) given[a[k].second]=true;      // no task: the nearest city and the railway guide it
         }
+        bool gone=D[Omech]>=1 && g.turn>=D[Oturn] && leningradIsOpen();
+        if(D[Omech]>=1 && !gone) for(Word h:LENINGRAD) gone=gone || control(h)==Axis;      // and there it stays
+        if(gone){
+            Goals to;
+            for(Word h:LENINGRAD) if(control(h)!=Axis || !stack[h]) to.push_back({h,0.f});
+            if(to.empty()) for(Word h:LENINGRAD) to.push_back({h,0.f});
+            route(Axis,to,W[Wcross],W[Wblock],way[3]);
+            pick(way[3],int(D[Omech]),int(D[Ofoot]),{&way[3],D[Opull],0,0,0,D[Tleash]},3,D[Ohq]);
+        }
         if(!tallinn && g.turn>=D[Tturn] && (riga || north>=D[Tnorth])){
             line(TALLINN,0);
             aim=TALLINN;
             pick(way[0],int(D[Tmech]),int(D[Tfoot]),{&way[0],D[Tpull],D[Tthreat],D[Tsupply],D[Thunt],D[Tleash]},0,D[Thq]);
         }
-        if(tallinn && D[Lmech]>=1){
+        if(tallinn && !gone && D[Lmech]>=1){
             Goals to;
             for(Word h:LENINGRAD) if(control(h)!=Axis) to.push_back({h,0.f});
             if(!to.empty()){ route(Axis,to,W[Wcross],W[Wblock],way[3]); pick(way[3],int(D[Lmech]),int(D[Lmech]),{&way[3],D[Lpull],0,0,0,D[Tleash]},3,D[Thq]); }
@@ -398,8 +596,22 @@ struct General:Soldiers {
         owner=o.owner; stack=o.stack; fort=o.fort; zones=o.zones; moves=o.moves; fights=o.fights; placed=o.placed; checks=o.checks;
         gone=o.gone; back=o.back; met=o.met; actHQ=o.actHQ;
         for(int s:{1,2}){w[s]=o.w[s];dial[s]=o.dial[s];leads[s]=o.leads[s];}
+        calm=false; pockets=0;
     }
 };
+
+// Has the Soviet left Leningrad? Anybody can see it: from turn 5 all three hexes are empty, or earlier no unit is
+// near. Soviets who do this come with everything behind the front instead; all others hold at least one hex.
+inline bool leningradOpen(const General& g){
+    const int turn=g.turns.turn;
+    if(turn<4) return false;
+    bool empty=true; int near=0;
+    for(Word h:LENINGRAD) empty=empty && !g.stack[h];
+    for(U i=0;i<N;++i) if(g.unit(i) && pieces[i].side==Soviet && g.pos(i)!=offboard){ int d=99; for(Word h:LENINGRAD) d=std::min(d,int(ground.far[at(h)][at(g.pos(i))])); near+=d<=2; }
+    return (turn>=5 && empty) || (turn<=6 && !near);
+}
+
+inline bool General::leningradIsOpen() const { return leningradOpen(*this); }
 
 // How good a final score is for the Axis: mostly whether it wins, with a slope so that near misses count.
 inline double good(int vp){ return 1/(1+std::exp(-(vp-53.5)/3.5)); }

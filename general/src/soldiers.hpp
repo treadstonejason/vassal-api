@@ -361,7 +361,8 @@ struct Soldiers:PlayerGame {
         if(f.openers.empty() && cands.size()>1) if(int n=regained(cands)) for(Word e:cands) f.openers.push_back({e,float(n)/cands.size()});
     }
     // Hexes near the Axis railway where one Soviet unit would cut off `n` Axis units.
-    std::vector<std::pair<Word,int>> cuts(const Lines& s,const Near& close,int most) const {
+    struct Pocket { int lost; std::bitset<Ground::most> alive; };     // a cut: how many units it starves, the railway left after it
+    std::vector<std::pair<Word,int>> cuts(const Lines& s,const Near& close,int most,std::vector<Pocket>* keep=nullptr) const {
         std::vector<std::pair<Word,int>> out;
         using Set=std::bitset<Ground::most>;
         auto& G=ground;
@@ -401,6 +402,7 @@ struct Soldiers:PlayerGame {
                 for(int j=0;j<end;++j){ alive[q[j]]=true; for(short y:G.railNb[q[j]]){ if(y<0) break; if(left[y]){left[y]=0;q[end++]=y;} } }
                 for(auto& r:reachOf) x.lost+=(r&alive).none();
                 known.push_back(x);
+                if(keep && x.lost) keep->push_back({x.lost,alive});
             }
             if(x.lost>=2) out.push_back({G.land[c],x.lost});
         }
@@ -527,7 +529,7 @@ struct Soldiers:PlayerGame {
         auto& t=task[i];
         s-=t.way?t.pull*(*t.way)[at(h)]:.15f*W[Wobjective]*f.objective[at(h)];
         if(h==from) s+=W[Wstay];
-        return s;
+        return s+extraHQ(i,h);
     }
     float guardValue(Word from,Word h,const Maps& f) const {
         float sum=0;
@@ -567,7 +569,7 @@ struct Soldiers:PlayerGame {
         if(!f.sup.traced[x]) s-=W[Woos]*f.oos;
         if(f.hasRace && !t.way) s-=(pieces[i].mech?W[Wrace]:W[Wracefoot])*f.race[x];
         if(actHQ!=offboard){ int over=distance(h,actHQ)-int(W[Wleashrange]); if(over>0) s-=(t.way?t.leash:W[Wleash])*over; }
-        if(f.hasHunt && from!=offboard && (*f.supply)[at(from)]<=f.median) s-=(t.way?t.hunt:W[Whunt])*f.hunt[x];
+        if(f.hasHunt && from!=offboard && (*f.supply)[at(from)]<=f.median) s-=(t.way?t.hunt:W[Whunt]*(f.side==Axis?huntShare():1))*f.hunt[x];
         if(f.hasGuard) s+=W[Wrailguard]*guardValue(from,h,f);
         if(f.hasRaid) s+=W[Wraid]*f.raid[x];
         if(f.hasRiver) s+=riverValue(from,h,f);
@@ -878,7 +880,9 @@ struct Soldiers:PlayerGame {
             auto key=[&](Word i){return std::tuple(int(pieces[i].hq),-attack(i),-speed(i));};
             return key(a)<key(b);
         });
+        bool fresh=!careful(side);
         for(auto i:rest){
+            if(pieces[i].hq && !fresh){ maps(side,f,true); fresh=true; }      // the HQs follow the units: where are they now?
             Word from=pos(i),dest=chooseMove(i,f);
             if(dest==from) continue;
             go(i,dest);
@@ -893,6 +897,9 @@ struct Soldiers:PlayerGame {
     virtual void arriving(int){}                         // before each reinforcement is placed
     virtual float arriveWorth(int,Word) const { return 0; }
     bool fighting=false;                                 // only attacks are left in this activation: nobody moves any more
+    virtual float huntShare() const { return 1; }        // how much those without an order care about enemies behind the front
+    virtual float extraHQ(U,Word) const { return 0; }    // the general's care for an HQ
+    virtual bool careful(int) const { return false; }    // is there a general who wants the HQs to see where the units went?
     virtual bool bound(U) const { return false; }        // does this unit have to stay where it is (it may still fight from there)?
     void arrive(int side){
         auto& q=g.queues[side];

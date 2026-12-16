@@ -5,18 +5,8 @@
 #pragma once
 #include "judge.hpp"
 
-// Has the Soviet left Leningrad? Anybody can see it: from turn 5 all three hexes are empty, or earlier no unit is
-// near. Soviets who do this come with everything behind the front instead; all others hold at least one hex.
-inline bool leningradOpen(const General& g){
-    const int turn=g.turns.turn;
-    if(turn<4) return false;
-    bool empty=true; int near=0;
-    for(Word h:LENINGRAD) empty=empty && !g.stack[h];
-    for(U i=0;i<N;++i) if(g.unit(i) && pieces[i].side==Soviet && g.pos(i)!=offboard){ int d=99; for(Word h:LENINGRAD) d=std::min(d,int(ground.far[at(h)][at(g.pos(i))])); near+=d<=2; }
-    return (turn>=5 && empty) || (turn<=6 && !near);
-}
-
 struct Thinker {
+    Thinker* rival=nullptr;                              // for tests: the other side thinks too
     Thinker* open=nullptr;                               // who thinks instead once Leningrad is open
     Thinker& fit(const General& g){ return open && leningradOpen(g)?*open:*this; }
     int side=Axis;
@@ -53,13 +43,27 @@ struct Thinker {
             p.d[Sriga]=k==0?-15:15;p.d[Smid]=k==1?-15:15;p.d[Seast]=k==2?-15:15;});
         add("raid on a supply source",[](Plan_& p){p.d[Rmech]=3;p.d[Rturn]=3;p.d[Rpull]=6;});
         add("Leningrad",[](Plan_& p){p.d[Lmech]=10;p.d[Lpull]=5;});
+        add("panzers to Leningrad",[](Plan_& p){p.d[Omech]=5;p.d[Ofoot]=1;p.d[Oturn]=4;p.d[Opull]=std::max(p.d[Opull],4.f);p.d[Ohq]=std::max(p.d[Ohq],4.f);});
+        add("nobody to Leningrad",[](Plan_& p){p.d[Omech]=p.d[Ofoot]=0;});
         add("hold the line",[](Plan_& p){p.w[Wobjective]*=.3f;p.w[Wstay]=3;p.w[Wterrain]*=2;p.d[Tpull]*=.3f;});
         add("guard the railway",[](Plan_& p){p.w[Wrailguard]*=4;p.w[Wloccut]*=2;});
         add("stop the railways behind us",[](Plan_& p){p.d[Gturn]=3;p.d[Gmany]=5;p.d[Gleast]=3;p.d[Gpull]=std::max(p.d[Gpull],8.f);p.d[Gkaunas]=1;p.d[Gkturn]=3;});
         add("hold every city",[](Plan_& p){p.d[Gnkaunas]=p.d[Gnriga]=p.d[Gntallinn]=2;p.d[Gnear]=std::max(p.d[Gnear],7.f);p.d[Gpull]=std::max(p.d[Gpull],8.f);});
         add("everybody to the front",[](Plan_& p){p.d[Gmany]=p.d[Gkaunas]=p.d[Gnkaunas]=p.d[Gnriga]=p.d[Gntallinn]=0;});
+        add("out of the pockets",[](Plan_& p){p.d[Pmech]=5;p.d[Pfoot]=4;p.d[Pturn]=2;p.d[Pnear]=5;});
+        add("keep a closed line",[](Plan_& p){p.d[Lmany]=10;p.d[Lturn]=2;p.d[Lleast]=4;p.d[Gpull]=std::max(p.d[Gpull],6.f);});
+        add("no line",[](Plan_& p){p.d[Lmany]=0;});
+        add("a strong reserve",[](Plan_& p){p.d[Vmech]=3;p.d[Vfoot]=4;p.d[Vturn]=2;p.d[Vpull]=std::max(p.d[Vpull],4.f);p.d[Vrest]=0;});
+        add("no reserve",[](Plan_& p){p.d[Vmech]=p.d[Vfoot]=0;});
         add("stay together",[](Plan_& p){p.w[Wstack]*=3;p.w[Wleash]*=3;p.w[Whqcover]*=2;});
         add("loose reins",[](Plan_& p){p.w[Wleash]=0;p.d[Tleash]=0;p.w[Wattackleash]=10;});
+        if(side==Soviet){
+            add("hunt the HQs",[](Plan_& p){p.d[Chq]=10;p.d[Chunt]=8;p.d[Chpull]=4;p.d[Chrange]=14;});
+            add("take the cities back",[](Plan_& p){p.d[Cback]=10;p.d[Chunt]=8;p.d[Chpull]=4;p.d[Chrange]=14;});
+            add("cut them off",[](Plan_& p){p.d[Cdeep]=8;p.d[Cdpull]=5;p.d[Cdturn]=2;});
+            add("everybody home",[](Plan_& p){p.w[Wobjective]=2.5f;p.d[Chunt]=p.d[Cdeep]=0;});
+            add("Tallinn",[](Plan_& p){p.d[Cgarr]=4;p.d[Cgturn]=1;p.d[Cgpull]=5;});
+        }
         for(auto& p:more){ ideas.push_back(p); names.push_back("another plan"); }
         std::mt19937 r(5);                               // and small random changes of the usual way and of the other plans
         std::normal_distribution<float> gauss;
@@ -267,7 +271,9 @@ struct Thinker {
             if(e==Over) return g.score();
             g.note(e);
             U code=e==AxisInterrupt || e==AxisEnd?4:e==Draw?t.drawn:0;
-            if(code>=4 && code!=10 && ((code&1)?Soviet:Axis)==side) fit(g).activate(g,code); else g.eventOf(e);
+            if(code>=4 && code!=10 && ((code&1)?Soviet:Axis)==side) fit(g).activate(g,code);
+            else if(rival && code>=4 && code!=10) rival->activate(g,code);
+            else g.eventOf(e);
             if(t.phase==Over) return g.score();
         }
         throw std::runtime_error("game failed to terminate");

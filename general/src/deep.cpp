@@ -14,6 +14,9 @@ int main(int argc,char** argv) try {
     // OPEN: plan, judge, expected enemies ... for when Leningrad is open (other plans of its own after a +)
     Plan_ openOwn; std::vector<Plan_> openMore,openFoes; Judge openJudge;
     if(const char* e=std::getenv("OPEN")){ std::istringstream s(e); std::string f,j; s>>f>>j; openOwn=loadPlan(f); openJudge.load(j); while(s>>f) if(f[0]=='+') openMore.push_back(loadPlan(f.substr(1))); else openFoes.push_back(f=="-"?Plan_{side==Axis?sovietWeights:axisWeights,freshDials()}:loadPlan(f)); }
+    // RIVAL: tries per decision of the other side, then the enemies it expects
+    int rivalTries=0; std::vector<Plan_> rivalFoes;
+    if(const char* e=std::getenv("RIVAL")){ std::istringstream s(e); s>>rivalTries; for(std::string f;s>>f;) rivalFoes.push_back(loadPlan(f)); if(rivalFoes.empty()) rivalFoes.push_back(own); }
     bool foeLeads=argc>5 && std::string(argv[5])!="-";
     int first=argc>6?std::atoi(argv[6]):700000;
     Judge judge; int ahead=2;
@@ -35,6 +38,8 @@ int main(int argc,char** argv) try {
             mind.side=side; mind.own=own; mind.more=more; mind.foes=expect; mind.budget=budget; mind.judge=judge.ready()?&judge:nullptr; mind.ahead=ahead; mind.dice=U(first+k)*1000ull; mind.prepare();
             Thinker other;
             if(openJudge.ready()){ other.side=side; other.own=openOwn; other.more=openMore; other.foes=openFoes; other.budget=budget; other.judge=&openJudge; other.ahead=ahead; other.dice=U(first+k)*1000ull+500; other.prepare(); mind.open=&other; }
+            Thinker second;
+            if(rivalTries){ second.side=3-side; second.own=foe; second.foes=rivalFoes; second.budget=rivalTries; second.judge=mind.judge; second.ahead=ahead; second.dice=U(first+k)*1000ull+900; second.prepare(); mind.rival=&second; }
             int v=mind.play(*g);
             std::lock_guard l(lock);
             ++n; vp+=v; sq+=double(v)*v; won+=v>=goal; sure+=good(v);

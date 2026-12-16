@@ -83,7 +83,7 @@ class GeneralPolicy(SearchPolicy):
             return
         # the same for when the enemy leaves Leningrad empty (it then goes there, and expects him behind its front)
         if plans("open_" + side.lower()) and path("open_judge.bin") and not self.lib.openSecond(
-                self.desk, b"|".join(plans("open_" + side.lower())), b"|".join(plans("open_foe") + [b"-"]), path("open_judge.bin")):
+                self.desk, b"|".join(plans("open_" + side.lower())), b"|".join(plans("open_foe")), path("open_judge.bin")):
             self.say(f"The general has no plan for an open Leningrad: {self.lib.lastTrouble().decode(errors='replace')}")
         import ava_sim as S
         names = sorted(S.SimGame(seed=0).hm.pos)

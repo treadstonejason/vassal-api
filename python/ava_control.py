@@ -1456,17 +1456,22 @@ class Controller:
         if "Axis" not in self.human_sides():
             return
         v = self.view()
+        last = (v.turn() or 1) >= A.LAST_TURN       # still allowed, but the game ends now: say what it costs
         sup = E.Supply(v, "Axis")
         cands = [u for u in v.units("Axis", "map") if u.hex and sup.in_supply(u)]
         if not cands:
             return
-        opts = ["No withdrawals"] + [f"{u.label} at {u.hex}" + (" (HQ)" if u.kind == "hq" else "")
-                                     for u in cands]
+        def note(u):
+            point = last and u.kind == "unit" and not u.flipped and (u.stats or {}).get("mechanized")
+            return (" (HQ)" if u.kind == "hq" else "") + (" - COSTS YOU 1 POINT" if point else "")
+        opts = ["No withdrawals"] + [f"{u.label} at {u.hex}" + note(u) for u in cands]
         pick = self._ask("Withdraw units (11.2)?",
                          "Supply Check: you may take Axis units that can trace a line of "
                          "communications off the map into the Axis Available box; they can "
                          "return as normal reinforcements later. Tick the units, or leave "
-                         "'No withdrawals'.", opts, multi=True, min=1, max=len(opts), default=[0])
+                         "'No withdrawals'." + (" NOTE: this is the last Supply Check. The game ends now, so nothing can "
+                                                "come back, and only units on the map count for points." if last else ""),
+                         opts, multi=True, min=1, max=len(opts), default=[0])
         chosen = [cands[i - 1] for i in (pick or []) if i >= 1]
         for u in chosen:
             try:

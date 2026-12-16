@@ -44,7 +44,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | German AI | `python/ava_general.py`, `python/general/`; C++ sources in `general/` | Leads the Germans; needs Windows and AVX2, otherwise the AI below plays them |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model), `python/ava_setup.py` (the German setup fitted to yours) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (209), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (210), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
@@ -52,6 +52,19 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Better plain orders for the general, and no more lone HQs** (2026-12-16, after the user won 36 VP to 54:
+  the 4PzG HQ had run to Leningrad alone on turn 6 and died; German HQs never return, 10.8). New in
+  `general/src/general.hpp`: HQs need units beside them (`Hescort`, `Hrisk`) until the last turns; a line
+  that keeps the ways to the cities and the railroad shut before anybody attacks (`L..`); a reserve for
+  intruders, so that the army does not turn round (`V..`); pockets (`P..`, only an idea of the look-ahead);
+  panzers for an open Leningrad (`O..`); from turn 8 a dash for cities nobody holds (`Hlate`, `Epull`,
+  `Emech`). The model was HoI3 after Semper Fi (stances, reserves, pockets). Without look-ahead, v Soviets
+  who leave Leningrad and come back for it: 31 VP before (HQs kept safe), 44 after training.
+  Earlier test wins with Leningrad came mostly from that lone HQ, against Soviets who never came back;
+  treat them with care. New exam: the Soviet thinks ahead as well (`RIVAL` in `deep.cpp`) and returns to
+  lost cities (`open_foe1.txt`); 12 games, 80 tries: before 42.8 VP, 4 wins; now 52.8 VP, 5 wins.
+* **Withdrawing in the last Supply Check** (11.2) is still offered, as the rules allow, but the question
+  now says that nothing can return and marks the units that cost a point (the user lost 53 to 54 that way).
 * **The general notices an open Leningrad** (2026-12-16). In both of the user's games of that day
   Leningrad stood empty from turn 4 on and everything fought behind the German front. Practice Soviets
   trained against the version before found the same (`general/src/signs.cpp` shows what tells the kinds
@@ -428,7 +441,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 209 rules tests
+python test_rules.py          # 210 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)

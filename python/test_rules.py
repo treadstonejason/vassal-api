@@ -1017,6 +1017,18 @@ def full_strength_entry():
            z.box == A.AVAILABLE_BOX["Axis"] and not z.flipped, (z.label, z.box, z.flipped))
     finally:
         undo()
+    # ... allowed in the last Supply Check too, but then it says what it costs (it cost the user a game, 53 to 54)
+    asked = {}
+    for turn in (A.LAST_TURN - 1, A.LAST_TURN):
+        c, undo = _live_game(SimGame(seed=3), "Axis", turn=turn)
+        c._ask = lambda title, msg, opts, **k: asked.update({turn: (msg, opts)}) or [0]
+        try:
+            c._axis_withdrawals()
+        finally:
+            undo()
+    warned = {t: ("last Supply Check" in m, sum("COSTS YOU 1 POINT" in o for o in opts)) for t, (m, opts) in asked.items()}
+    ok("11.2 live: withdrawing is offered on every turn, with a warning in the last Supply Check",
+       warned[A.LAST_TURN - 1] == (False, 0) and warned[A.LAST_TURN][0] and warned[A.LAST_TURN][1] >= 5, warned)
 
 
 def ai_mistakes():

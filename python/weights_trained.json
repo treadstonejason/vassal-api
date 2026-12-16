@@ -71,7 +71,7 @@
   "attack_leash": 6,
   "advance_loose": 8.0
  },
- "fingerprint": "ef6f666e461050ad",
+ "fingerprint": "d15bab2a7f05b35f",
  "generations": 15,
  "minutes": 105.9,
  "validation": {
@@ -141,6 +141,11 @@
    "from": "89f079f630077b94",
    "to": "ef6f666e461050ad",
    "why": "Same weights: the planner swaps stronger units in beside a target, no attacks or advances out of HQ range, distances stay inside the play area."
+  },
+  {
+   "from": "ef6f666e461050ad",
+   "to": "d15bab2a7f05b35f",
+   "why": "Same weights: cities are taken on the way through (3.4), Zhukov's Command is declared as the unit arrives (18.1), chits of absent HQs may be selected (6.2), exact retreat search (10.6)."
   }
  ]
 }

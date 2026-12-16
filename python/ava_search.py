@@ -58,7 +58,8 @@ class SearchPolicy(Policy):
 
     For each activation it tries every plan in SEARCH_VARIANTS on copies of the game
     (SimGame.clone - its own dice, and the rest of the cup reshuffled, since the order of the
-    draws to come is unknown), plays each copy on to the end of the turn - the enemy's
+    draws to come is unknown; the enemy chits in it are a guess, SimGame.hide_from, since the
+    selection is secret, 6.1), plays each copy on to the end of the turn - the enemy's
     replies and the Supply Check included, both sides playing their ordinary policy - and
     scores the position reached with the fitted evaluator (ava_value). Every plan is tried on
     the same dice, so they are compared fairly. The plan with the best average is then played
@@ -145,6 +146,7 @@ class SearchPolicy(Policy):
             total = 0.0
             for m in range(self.rollouts):
                 g = sim.clone(seed=self._n * 1000 + m)
+                g.hide_from(side, drawn=chit)
                 pols = self._rollout_policies(g, side)
                 g.just_retreated, g.attacked_hexes, g.attacked_unit_ids = set(), set(), set()
                 if play:
@@ -179,6 +181,7 @@ class SearchPolicy(Policy):
             total = 0.0
             for m in range(self.rollouts):
                 g = game.clone(seed=self._n * 1000 + m)
+                g.hide_from(side)
                 hq2 = g.by_id.get(hq.id)
                 mine = [g.by_id[i] for i in ids if i in g.by_id]
                 if hq2 is None:

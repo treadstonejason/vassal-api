@@ -24,6 +24,8 @@ this file was read out of that rulebook, not inferred from the module.
     E.plan_combat(v, attackers, "0725")         # 10.2-10.4
     E.vp_score(v)                               # 16.1-16.3
 """
+import copy
+import heapq
 from collections import deque
 from dataclasses import dataclass, field
 
@@ -725,13 +727,15 @@ def retreat_plan(view, unit, hexes):
     that ends nearest a friendly supply source (6) - the order of the rulebook's retreat
     example, where a step loss is avoided before the shortest line of communications is
     sought. A unit that cannot retreat is eliminated (7).
-    Returns {"unit", "path", "step_losses", "eliminated"}.
+    Where several end hexes are equally good by all of that, the rule leaves the choice to the
+    owning player: "options" lists one path to each of them, the one in "path" first.
+    Returns {"unit", "path", "step_losses", "eliminated", "options"}.
     """
     hm = view.game.hexmap
     supply = Supply(view, unit.side)
     ezoc = supply.ezoc
     dist = supply.dist
-    out = {"unit": unit, "path": [], "step_losses": 0, "eliminated": False}
+    out = {"unit": unit, "path": [], "step_losses": 0, "eliminated": False, "options": []}
     start = unit.hex
     if not start:
         out["eliminated"] = True
@@ -769,38 +773,39 @@ def retreat_plan(view, unit, hexes):
             return out
 
     def extend(path):
-        """10.6(5): from an overstacked end, retreat further - the nearest legal hex with
-        room, preferring no enemy ZOC and then nearness to supply. None if impossible."""
-        path = list(path)
-        for _ in range(6):
-            end = path[-1]
+        """10.6(5): the ways on from an end hex that is full, hex by hex until there is room.
+        {end hex: path}, each by the route that loses the fewest steps, then the shortest."""
+        done, seen = {}, set(path) | {start}
+        heap = [(sum(1 for h in path if h in ezoc), len(path), path)]
+        while heap:
+            lost, k, p = heapq.heappop(heap)
+            end = p[-1]
             if room_after(end) > 0:
-                return path
-            options = [n for n in hm.neighbours(end) if n != start and n not in path
-                       and step_ok(end, n, len(path))]
-            if not options:
-                return None
-            options.sort(key=lambda n: (n in ezoc, room_after(n) <= 0, dist.get(n, 999)))
-            path.append(options[0])
-        return path if room_after(path[-1]) > 0 else None
+                done.setdefault(end, p)
+                continue
+            if end in seen and len(p) > len(path):
+                continue
+            seen.add(end)
+            for n in hm.neighbours(end):
+                if n not in seen and n not in p and step_ok(end, n, k):
+                    heapq.heappush(heap, (lost + (n in ezoc), k + 1, p + [n]))
+        return list(done.values())
 
-    best = None
+    best, ends = None, {}
     for path in paths:
-        full = extend(path)
-        if full is None:
-            key = (1, 99, 1, 999)
-            full = path
-        else:
-            key = (0, sum(1 for h in full if h in ezoc), int(len(full) > len(path)),
+        for full in ([path] if room_after(path[-1]) > 0 else extend(path)):
+            key = (sum(1 for h in full if h in ezoc), int(len(full) > len(path)),
                    dist.get(full[-1], 999))
-        if best is None or key < best[0]:
-            best = (key, full)
-    key, full = best
-    if key[0] == 1:
+            if best is None or key < best:
+                best, ends = key, {}
+            if key == best:
+                ends.setdefault(full[-1], full)
+    if best is None:
         out["eliminated"] = True
         return out
-    out["path"] = full
-    out["step_losses"] = key[1]
+    out["options"] = list(ends.values())
+    out["path"] = out["options"][0]
+    out["step_losses"] = best[0]
     return out
 
 
@@ -960,21 +965,114 @@ def surprise_attack(view):
     return out
 
 
+# ------------------------------------------------------------------ 6.2 chit selection
+ARMY_CHOICE = ("34A", "3SA", "52A", "54A")      # 18.1: the Soviet army chits that come later
+
+
+def armies_available(turn):
+    """18.1 / turn track: how many of ARMY_CHOICE the Soviet has by now (one more each turn 4-7)."""
+    return max(0, min(len(ARMY_CHOICE), turn - 3))
+
+
+def chit_pool(side, turn, armies=(), reinforcement="Soviet Reinforcement"):
+    """
+    6.2 / 18.1: the command chits a side may select from this turn (the Supply Check is always in
+    the cup). Whether the chit's HQ is on the map makes no difference: such a chit may be
+    selected, and activates nobody if it is drawn while the HQ is still away (13.0).
+    """
+    if side == "Axis":
+        return ["4PzG", "16A", "18A", "Manstein"] + (["Axis Reinforcement"] if turn >= 4 else [])
+    pool = ["8A", "11A"]
+    if turn >= 2:
+        pool.append("27A")
+    if turn >= 3:
+        pool.append("23A")
+    if turn >= 4:
+        pool.append(reinforcement)
+        pool += list(armies)[:armies_available(turn)]
+    return pool
+
+
+# ------------------------------------------------------------------ 3.4 cities on the way
+def control_hexes(hm):
+    """The hexes whose control is tracked: cities, towns and supply sources (3.4, 16.3)."""
+    out = getattr(hm, "_ava_control_hexes", None)
+    if out is None:
+        out = hm._ava_control_hexes = frozenset(
+            h for h in hm.open_land
+            if hm.is_city(h) or hm.terrain_of(h) == "major_city" or hm.supply(h))
+    return out
+
+
+def cities_passed(view, unit, src, dest, wanted):
+    """
+    3.4: "a major city or town hex is controlled by the player whose unit last entered it" - the
+    hexes of `wanted` that `unit` can enter on its way from src to dest in one legal move (9.2,
+    9.3). Passing through costs a moving unit nothing, so of all its legal routes it is taken
+    to use the one that enters the most of them. `view` is the board with the rest of the units
+    where they are; where the unit itself stands in it does not matter.
+    """
+    hm = view.game.hexmap
+    if not src or not dest or src == dest or src not in hm.pos or dest not in hm.pos:
+        return []
+    mp = unit.movement if unit.movement is not None else 4
+    spots = [h for h in wanted if h not in (src, dest)
+             and hm.distance(src, h) + hm.distance(h, dest) <= 2 * mp]
+    spots = [h for h in spots if not any(p.side != unit.side and p.kind in ("unit", "hq", "fort")
+                                         for p in view.at(h))]
+    if not spots:
+        return []
+    spots = sorted(spots, key=lambda h: (hm.distance(src, h) + hm.distance(h, dest), h))[:4]
+    ghost = copy.copy(unit)
+
+    def normal(cur, left, todo):
+        ghost.hex = cur
+        reach = view.reachable(ghost, mp=left, ignore_stacking=True) if left > 0 else {}
+        if cur != src:                  # 9.2: an unbridged major river is a whole move by itself
+            reach = {h: c for h, c in reach.items()
+                     if not (_river(hm, cur, h) == "major" and not _road(hm, cur, h)
+                             and not _rail(hm, cur, h))}
+        best = [] if dest in reach else None
+        for c in todo:
+            if c in reach:
+                on = normal(c, left - reach[c], [x for x in todo if x != c])
+                if on is not None and (best is None or len(on) + 1 > len(best)):
+                    best = [c] + on
+        return best
+
+    def strategic(cur, left, todo):
+        ghost.hex = cur
+        reach = {h: c for h, c in reachable_strategic(view, ghost, ignore_stacking=True).items() if c <= left}
+        best = [] if dest in reach else None
+        for c in todo:
+            if c in reach:
+                on = strategic(c, left - reach[c], [x for x in todo if x != c])
+                if on is not None and (best is None or len(on) + 1 > len(best)):
+                    best = [c] + on
+        return best
+    return max(normal(src, mp, spots) or [], strategic(src, mp, spots) or [], key=len)
+
+
 # ------------------------------------------------------------------ 18.1 Zhukov's Command
+def next_to_leningrad(hm):
+    """The hexes of Leningrad and those adjacent to it."""
+    out = getattr(hm, "_ava_near_leningrad", None)
+    if out is None:
+        out = set(LENINGRAD_CITIES)
+        for c in LENINGRAD_CITIES:
+            out.update(hm.neighbours(c))
+        hm._ava_near_leningrad = out
+    return out
+
+
 def zhukov_available(view):
     """
     Rule 18.1: the Soviet may declare Zhukov's Command once an Axis unit is adjacent to
     Leningrad. While declared the Soviet may hold the Reinforcements chit in hand as an
     interrupt; the Manstein interrupt cannot cancel it.
     """
-    hm = view.game.hexmap
-    for u in view.units("Axis", "map"):
-        if not u.hex:
-            continue
-        near = set(hm.neighbours(u.hex)) | {u.hex}
-        if near & set(LENINGRAD_CITIES):
-            return True
-    return False
+    near = next_to_leningrad(view.game.hexmap)
+    return any(u.hex in near for u in view.units("Axis", "map"))
 
 
 # ------------------------------------------------------------------ 7.3 interrupt commands

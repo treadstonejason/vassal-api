@@ -84,6 +84,8 @@ def fresh_state():
         "held": {"Axis": None, "Soviet": None},     # 6.3 Manstein / 18.1 Zhukov chits in hand
         "zhukov": 0,                                # turn Zhukov's Command was declared (0 = not)
         "armies": [],                               # 18.1 Soviet army chits made available
+        "seen": [],                                 # chits drawn face up so far (7.1 #4)
+        "returned": [],                             # ... and sent back to this turn's cup (7.3)
         "act": None,                                # the chit being resolved right now
         "control": {},                              # 3.4 city / supply-hex control changes
         "track": [],                                # units moved off the turn track (3PzG)
@@ -100,6 +102,7 @@ class Controller:
         self._depth = 0
         self.live = live
         self.game = A.Leningrad()
+        self.game.on_move = self._on_move
         # one policy per side: trained weights when weights_trained.json matches this code,
         # with the look-ahead (ava_search.SearchPolicy) unless AVA_LOOKAHEAD=0: before each of its
         # activations the AI tries several plans on a simulator copy of the board, plays each
@@ -507,6 +510,26 @@ class Controller:
             self.apply_loss(u, "eliminate" if u.flipped else "flip")
             self.say(f"10.5: {u.label} takes a step loss")
 
+    def _choose_retreat(self, unit, rp, target, result):
+        """10.6: the owning player retreats his units. The rule's priorities (no elimination, the
+        fewest step losses, no overstacking, the shortest way to supply) often leave several
+        hexes that are equally good; you choose between those. Returns the path."""
+        v = self.view()
+        hm = v.game.hexmap
+        labels = []
+        for path in rp["options"]:
+            h = path[-1]
+            t = (hm.terrain_of(h) or "").replace("_", " ")
+            with_ = " + ".join(p.label for p in v.at(h) if p.kind in ("unit", "hq", "fort") and p.id != unit.id)
+            labels.append(f"{h}" + (f" ({t})" if t else "") + (f", with {with_}" if with_ else "")
+                          + (f", by {', '.join(path[:-1])}" if len(path) > 1 else ""))
+        loss = f" It loses {rp['step_losses']} step(s) on the way either way." if rp["step_losses"] else ""
+        pick = self._ask(f"{unit.label} must retreat",
+                         f"The attack on {target} ({result}) makes {unit.label} retreat. These hexes are "
+                         f"equally good by 10.6(6), so the choice is yours.{loss}",
+                         labels, default=[0], focus=[unit.hex] + [p[-1] for p in rp["options"]])
+        return rp["options"][pick[0] if pick else 0]
+
     def _human_fortress_losses(self, target, ids, steps, why):
         """14.2 / 10.5 for a fortified hex you hold: one choice per step between the fortress
         and your units there, until only one kind is left. Returns the steps still to take
@@ -669,7 +692,8 @@ class Controller:
                   "Soviet": "Soviet Reinforcement" if held.get("Soviet") else None},
             zhukov=self.st.get("zhukov"), armies=self.st.get("armies") or [],
             attacked_hexes=self.attacked_hexes, attacked_unit_ids=self.attacked_unit_ids,
-            just_retreated=self.just_retreated, seed=random.randrange(1 << 30))
+            just_retreated=self.just_retreated, seed=random.randrange(1 << 30),
+            seen=self.st.get("seen") or [], returned=self.st.get("returned") or [])
 
     # ---- the "Attacked" badge (a layer on every unit; see bridge/add_ai_bridge.py)
     BADGE_PROP = "Attacked_Active"
@@ -860,6 +884,13 @@ class Controller:
         return self._resolve_chit(v, chit)
 
     # ---------------------------------------------------------------- one chit
+    def _note(self, what, code):
+        """What both players know about the chits (7.1 #4): "seen" / "returned" in the state."""
+        codes = self.st.setdefault(what, [])
+        code = self._sim_code(code)
+        if code not in codes:
+            codes.append(code)
+
     def _resolve_chit(self, v, chit):
         st = self.st
         act = st.get("act")
@@ -869,6 +900,7 @@ class Controller:
                    "side": self.chit_side(chit), "stage": "new"}
             st["act"] = act
             self.reset_registry()
+            self._note("seen", code)
             who = {"both": "both sides", None: "?"}.get(act["side"], act["side"])
             self.say(f"--- chit drawn: {chit.name} ({who}) ---")
         if act["stage"] in ("new", "ask"):
@@ -889,7 +921,11 @@ class Controller:
             side = self.chit_side(chit)
             self.game.finish_chit(chit, "Soviet" if side in ("both", None) else side)
         self._hide_range(self.st.get("act"))
+        # 3.4: settle who entered which city before the next chit - several AI chits can follow
+        # in one go, and a unit may move on before anybody has looked
+        self._update_control()
         self.st["act"] = None
+        self._check_zhukov()
         self.reset_registry()
         return {"ok": True, "chitDone": True}
 
@@ -1001,6 +1037,7 @@ class Controller:
             return {"ok": False, "error": "Manstein chit not found"}
         drawn = v.current_chit()
         if drawn is not None and drawn.id != man.id:
+            self._note("returned", drawn.code or drawn.name)
             self.game.chit_to_cup(drawn)
         self.game.b.move(man.id, map=A.ACTIVATIONS, location=A.CURRENT_CHIT)
         self.st["held"]["Axis"] = None
@@ -1018,6 +1055,7 @@ class Controller:
             return {"ok": False, "error": "Soviet Reinforcement chit not found"}
         drawn = v.current_chit()
         if drawn is not None and drawn.id != sr.id:
+            self._note("returned", drawn.code or drawn.name)
             self.game.chit_to_cup(drawn)
         self.game.b.move(sr.id, map=A.ACTIVATIONS, location=A.CURRENT_CHIT)
         self.st["held"]["Soviet"] = None
@@ -1029,22 +1067,13 @@ class Controller:
 
     # ---------------------------------------------------------------- 6.0 selection
     def _selectable(self, v, side, turn):
-        if side == "Axis":
-            pool = ["4PzG", "16A", "18A", "Manstein"]
-            if turn >= 4:
-                pool.append("Axis Reinforcement")
-            return pool
-        pool = ["8A", "11A"]
-        if turn >= 2:
-            pool.append("27A")
-        if turn >= 3:
-            pool.append("23A")
-        if turn >= 4:
-            pool.append(SOV_REINF)
+        """6.2 / 18.1: the chits this side may select from (ava_engine.chit_pool, the same rule
+        as the simulator). The Soviet first gets its new army chit of turns 4-7."""
+        if side == "Soviet":
             # 18.1 / turn track: "Soviet Army x1" on turns 4, 5, 6 and 7 - one more army chit
             # of the Soviet player's choice becomes available each of those turns
             armies = list(self.st.get("armies") or [])
-            while len(armies) < min(len(ARMY_CHOICE), turn - 3):
+            while len(armies) < E.armies_available(turn):
                 left = [c for c in ARMY_CHOICE if c not in armies]
                 on_map = [c for c in left if v.hq(c) is not None and v.hq(c).hex]
                 rec = (on_map or left)[0]
@@ -1057,8 +1086,7 @@ class Controller:
                     rec = left[pick[0]] if pick else rec
                 armies.append(rec)
             self.st["armies"] = armies
-            pool += armies
-        return pool
+        return E.chit_pool(side, turn, self.st.get("armies") or [], reinforcement=SOV_REINF)
 
     def do_selection(self):
         """6.0: each side puts its turn-track number of chits in the cup; Manstein is held in
@@ -1069,12 +1097,12 @@ class Controller:
             turn = v.turn() or 1
             self.recycle_used_chits()
             v = self.view()
-            # 18.1 Zhukov's Command: declared when an Axis unit is next to Leningrad
-            if not st.get("zhukov") and turn > 1 and E.zhukov_available(v):
-                st["zhukov"] = turn
-                self.say("18.1: an Axis unit stands next to Leningrad - the Soviet declares "
-                         "Zhukov's Command (from next turn the Soviet Reinforcements chit may be held).")
+            # 18.1 Zhukov's Command is declared as an Axis unit gets next to Leningrad. A unit
+            # already there now (a game saved by an older version) arrived last turn at the latest
+            if turn > 1:
+                self._check_zhukov(v, turn - 1)
             st["held"] = {"Axis": None, "Soviet": None}
+            st["returned"] = []
             summary = {}
             for side in SIDES:
                 row = A.TURN_TRACK[turn]
@@ -1093,7 +1121,8 @@ class Controller:
                         st["held"]["Axis"] = "Manstein"
                         chosen.append("Manstein (held in hand, 6.3)")
                         continue
-                    if (code == SOV_REINF and st.get("zhukov") and st["zhukov"] < turn):
+                    if code == SOV_REINF and st.get("zhukov") and st["zhukov"] < turn \
+                            and self._hold_reinforcements():
                         st["held"]["Soviet"] = SOV_REINF
                         chosen.append("Soviet Reinforcements (held - Zhukov's Command)")
                         continue
@@ -1114,6 +1143,63 @@ class Controller:
                     self.say(f"6.2: the {side} selects {len(summary[side])} chit(s)")
             self.say(f"6.2: {cup} chits are in the cup (with the Supply Check).")
             return {"ok": True, "selection": summary, "cup": cup}
+
+    def _hold_reinforcements(self):
+        """18.1 Zhukov's Command: the Soviet "may hold" the Reinforcements chit instead of putting
+        it in the cup. The AI always does; you are asked."""
+        if "Soviet" not in self.human_sides():
+            return True
+        pick = self._ask("Zhukov's Command", "18.1: you may hold the Soviet Reinforcements chit in your "
+                         "hand this turn and play it in place of any chit that is drawn (the Zhukov "
+                         "button), or put it in the cup like the others.",
+                         ["Hold it in my hand", "Put it in the cup"], default=[0])
+        return not pick or pick[0] == 0
+
+    def _check_zhukov(self, v=None, turn=None):
+        """18.1: has an Axis unit got next to Leningrad? While your own units are still moving
+        nothing is declared: the move can be taken back until you attack or press Next."""
+        act = self.st.get("act") or {}
+        if self.st.get("zhukov") or self._still_moving(act):
+            return
+        v = v or self.view()
+        near = E.next_to_leningrad(v.game.hexmap)
+        there = sorted(u.hex for u in v.units("Axis", "map") if u.hex in near)
+        if there:
+            self._declare_zhukov(there[0], turn)
+
+    def _declare_zhukov(self, hexname, turn=None):
+        self.st["zhukov"] = turn or self.turn() or 1
+        self.say(f"18.1: an Axis unit has reached Leningrad ({hexname}) - the Soviet declares Zhukov's "
+                 f"Command: from the next turn on, the Soviet Reinforcements chit may be held in hand.")
+
+    @staticmethod
+    def _still_moving(act):
+        """A human movement segment that can still be changed (user's ruling on 9.1)."""
+        return bool(act) and act.get("stage") == "human" and not act.get("combat")
+
+    def _on_move(self, unit, dest, why):
+        """Called by ava_leningrad.Leningrad.move just before a unit moves (the AI's moves, every
+        retreat and advance): 3.4 cities it enters on the way, 18.1 reaching Leningrad."""
+        if self._still_moving(self.st.get("act") or {}) or self.st.get("review"):
+            return                                  # your own moves: see _update_control
+        v = self.view()
+        u = v.by_id.get(unit.id, unit)
+        if why == "move":
+            for h in E.cities_passed(v, u, u.hex, dest, self._not_ours(v, u.side)):
+                self._entered([h], u.side)
+                if h in v.major_city_hexes() or v.game.hexmap.supply(h):
+                    self.say(f"3.4: {u.label} passes through {self._city_name(v, h) or h} ({h}) - the "
+                             f"{u.side} now controls it.")
+        if u.side == "Axis" and not self.st.get("zhukov") and dest in E.next_to_leningrad(v.game.hexmap):
+            self._declare_zhukov(dest)
+
+    @staticmethod
+    def _not_ours(v, side):
+        """The hexes that score (major cities 16.1, Soviet supply sources 16.3) `side` does not
+        control. Towns change hands too (3.4), but nothing in this scenario depends on them."""
+        hm = v.game.hexmap
+        return [h for h in E.control_hexes(hm)
+                if (h in v.major_city_hexes() or hm.supply(h) == "soviet") and E.control_of(v, h) != side]
 
     def _ask_chits(self, v, side, turn, pool, limit, recommended):
         """6.1-6.3: the human picks this turn's chits; the AI's choice is pre-selected. When
@@ -1279,22 +1365,31 @@ class Controller:
         hm = v.game.hexmap
         ctrl = self.st["control"]
         self._publish_control(v)
-        changed = []
-        names = {p.hex: p.name.split(" Control")[0] for p in v.pieces
-                 if p.kind == "control" and p.hex and " Control" in (p.name or "")}
+        before = dict(self.game.control)
+        act = self.st.get("act") or {}
+        if self._still_moving(act) and "control0" in act:
+            # your moves can be changed or taken back until you attack or press Next: work it
+            # out afresh each time, from how things stood when this activation began
+            ctrl.clear()
+            ctrl.update(act["control0"])
+            self._publish_control(v)
+            for uid, start in (act.get("start") or {}).items():
+                u = v.by_id.get(uid)
+                if u is not None and u.hex and u.hex != start:
+                    self._entered(E.cities_passed(v, u, start, u.hex, self._not_ours(v, u.side)), u.side)
         for u in v.units(None, "map"):
             h = u.hex
-            if not h or not (hm.is_city(h) or h in v.major_city_hexes() or hm.supply(h)):
-                continue
-            now = E.control_of(v, h)
-            if now != u.side:
+            if h and h in E.control_hexes(hm) and E.control_of(v, h) != u.side:
                 ctrl[h] = u.side
                 self.game.control[h] = u.side
-                if h in v.major_city_hexes() and h not in [c[1] for c in changed]:
-                    changed.append((u.side, h, names.get(h, "")))
         self._publish_control(v)
-        for side, h, name in changed:
-            self.say(f"3.4: the {side} now controls {name + ' ' if name else ''}({h}).")
+        names = {p.hex: p.name.split(" Control")[0] for p in v.pieces
+                 if p.kind == "control" and p.hex and " Control" in (p.name or "")}
+        changed = [(self.game.control.get(h), h) for h in sorted(v.major_city_hexes())
+                   if self.game.control.get(h) != before.get(h)]
+        for side, h in changed:
+            back = " again" if ctrl.get(h) == (act.get("control0") or {}).get(h) else ""
+            self.say(f"3.4: the {side} now controls {names.get(h, '') + ' ' if names.get(h) else ''}({h}){back}.")
         self._sync_markers(v if not changed else None)
 
     def _sync_markers(self, v=None):
@@ -1596,6 +1691,7 @@ class Controller:
             act["units"] = [u.id for u in active]
             act["start"] = {u.id: u.hex for u in active}
             act["combat"] = False
+            act["control0"] = dict(self.st["control"])      # 3.4, in case a move is taken back
             self.reset_registry()
             names = ", ".join(f"{u.label} ({u.hex})" for u in active)
             self._center_on([hq.hex])
@@ -1776,8 +1872,10 @@ class Controller:
         self.attacked_defender[target] = E.enemy_of(attacker_side)
         self._unbadge(attackers)            # your ATK marks were for this attack: used up
         act = self.st.get("act")
-        if human_attacks and act and act.get("stage") == "human":
+        if human_attacks and self._still_moving(act):
+            self._update_control()            # 3.4: the moves are final now
             act["combat"] = True              # 5.0(4): the movement segment is over
+            self._check_zhukov()
 
         defenders = [d for d in combat.defenders if d.hex]
         defender_side = defenders[0].side if defenders else other(attacker_side)
@@ -1831,6 +1929,9 @@ class Controller:
                 if d is None or not d.hex:
                     continue
                 rp = E.retreat_plan(self.view(), d, def_retreat)
+                left = 1 if d.flipped or (d.stats and not d.stats.get("has_reduced_side", True)) else 2
+                if d.side in self.human_sides() and len(rp["options"]) > 1 and rp["step_losses"] < left:
+                    rp["path"] = self._choose_retreat(d, rp, target, result)
                 if rp["step_losses"]:
                     for how, u in E.step_loss_plan(self.view(), [d], rp["step_losses"]):
                         self.apply_loss(u, how)

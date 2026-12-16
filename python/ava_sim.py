@@ -144,6 +144,10 @@ class SimGame:
         self.breakthrough = [h for h in self.hm.pos if self.hm.supply(h) == "soviet"]
         self.just_retreated = set()
         self.zhukov = False
+        self.armies = []                    # 18.1: the Soviet army chits made available so far
+        # what both players have seen of the chits (7.1 #4): every chit drawn so far, and those
+        # an interrupt sent back into this turn's cup
+        self.seen, self.returned = set(), set()
         self.held = {"Axis": None, "Soviet": None}
         self.attacked_hexes = set()       # 10.1 per combat segment
         self.attacked_unit_ids = set()    # 10.1 per combat segment
@@ -190,7 +194,17 @@ class SimGame:
     # ---------------------------------------------------------------- movement
     def move(self, piece, dest, why=""):
         src = piece.hex
+        if why == "move" and src and src != dest:      # 3.4: cities entered on the way
+            far = 2 * (piece.movement or 4)
+            todo = [h for h, s in self.control.items() if s != piece.side and h != dest
+                    and self.hm.distance(src, h) + self.hm.distance(h, dest) <= far]
+            for h in E.cities_passed(self.view(), piece, src, dest, todo) if todo else ():
+                self.set_control(h, piece.side)
+                self.log.append(f"  {piece.label} passes through {h} and takes it (3.4)")
         piece.hex = dest
+        if not self.zhukov and piece.side == "Axis" and dest in E.next_to_leningrad(self.hm):
+            self.zhukov = True                         # 18.1: declared as the unit enters
+            self.log.append("  Zhukov's Command declared (18.1)")
         self.set_control(dest, piece.side)
         self.log.append(f"{piece.label} {src}->{dest} {why}".strip())
 
@@ -301,36 +315,16 @@ class SimGame:
     # ---------------------------------------------------------------- phases
     def selectable_pool(self, side):
         """The chits this side may put in the cup this turn (6.2), before any policy picks."""
-        if side == "Axis":
-            pool = ["4PzG", "16A", "18A", "Manstein"]
-            if self.turn >= 4:
-                pool.append("Axis Reinforcement")
-        else:
-            pool = ["8A", "11A"]
-            if self.turn >= 2:
-                pool.append("27A")
-            if self.turn >= 3:
-                pool.append("23A")
-            if self.turn >= 4:
-                pool.append("Soviet Reinforcement")
-                # 18.1 / turn track: "Soviet Army x1" on turns 4, 5, 6 and 7 - one more army
-                # chit of the Soviet player's choice each of those turns (cumulative)
-                armies = getattr(self, "armies", [])
-                while len(armies) < min(4, self.turn - 3):
-                    left = [c for c in ("34A", "3SA", "52A", "54A") if c not in armies]
-                    on_map = [c for c in left if self.hq_of("Soviet", c) is not None]
-                    armies.append((on_map or left)[0])
-                self.armies = armies
-                pool += list(armies)
-        # 8.1 / 12.1: a chit for an HQ that is not on the map cannot be selected
-        ARMY_CHOICE = ("34A", "3SA", "52A", "54A")
-        def selectable(code):
-            if code.endswith("Reinforcement"):
-                return True
-            if code in ARMY_CHOICE:
-                return True      # 18.1: these army chits are selectable from turn 4 anyway
-            return self.hq_of(side, E.INTERRUPT_HQ.get(code, code)) is not None
-        return [c for c in pool if selectable(c)]
+        if side == "Soviet":
+            # 18.1 / turn track: "Soviet Army x1" on turns 4, 5, 6 and 7 - one more army chit
+            # of the Soviet player's choice each of those turns (cumulative)
+            armies = list(self.armies)
+            while len(armies) < E.armies_available(self.turn):
+                left = [c for c in E.ARMY_CHOICE if c not in armies]
+                on_map = [c for c in left if self.hq_of("Soviet", c) is not None]
+                armies.append((on_map or left)[0])
+            self.armies = armies
+        return E.chit_pool(side, self.turn, self.armies)
 
     def selection(self, side, policies=None):
         row = A.TURN_TRACK[self.turn]
@@ -368,6 +362,7 @@ class SimGame:
         self.rng.shuffle(self.cup)
         self.cup_total = len(self.cup)
         self.used = []
+        self.returned = set()
 
     def resolve_chit(self, chit, policies):
         self.just_retreated = set()          # a combat segment is one activation
@@ -387,6 +382,7 @@ class SimGame:
                                                                             game=self, chit=chit):
             self.held["Soviet"] = None
             self.cup.insert(self.rng.randint(0, len(self.cup)), chit)   # back into the cup (7.3)
+            self.returned.add(chit)
             self.log.append("  Zhukov's Command: Soviet Reinforcements as an interrupt (18.1)")
             self.do_reinforcements("Soviet", policies)
             return True
@@ -394,6 +390,7 @@ class SimGame:
                 and policies["Axis"].wants_interrupt("Axis", owner, left, total, game=self, chit=chit):
             self.held["Axis"] = None
             self.cup.insert(self.rng.randint(0, len(self.cup)), chit)   # back into the cup (7.3)
+            self.returned.add(chit)
             self.log.append("  Manstein interrupt (7.3)")
             self.activate_hq("Axis", E.INTERRUPT_HQ["Manstein"], policies)
             return True
@@ -409,6 +406,7 @@ class SimGame:
 
     def do_chit(self, chit, policies):
         self.used.append(chit)
+        self.seen.add(chit)
         if chit == "Supply Check":
             self.do_supply()
             return
@@ -556,7 +554,8 @@ class SimGame:
 
     @classmethod
     def from_live(cls, view, control, turn, cup, used=(), held=None, zhukov=False, armies=(),
-                  attacked_hexes=(), attacked_unit_ids=(), just_retreated=(), seed=0):
+                  attacked_hexes=(), attacked_unit_ids=(), just_retreated=(), seed=0,
+                  seen=(), returned=()):
         """
         A simulator copy of a game in progress on the live module, for the look-ahead.
         `view` is the live board (ava_leningrad.View); the rest is what the sidecar knows:
@@ -622,6 +621,8 @@ class SimGame:
         g.held.update(held or {})
         g.zhukov = bool(zhukov)
         g.armies = list(armies)
+        g.seen = set(seen) | set(used)
+        g.returned = set(returned)
         g.track_arrivals = []
         g.just_retreated = set(just_retreated)
         g.attacked_hexes = set(attacked_hexes)
@@ -656,10 +657,55 @@ class SimGame:
         g.just_retreated = set(self.just_retreated)
         g.attacked_hexes = set(self.attacked_hexes)
         g.attacked_unit_ids = set(self.attacked_unit_ids)
+        g.seen, g.returned = set(self.seen), set(self.returned)
         for name in ("track_arrivals", "armies"):
             if name in self.__dict__:
                 g.__dict__[name] = list(self.__dict__[name])
         return g
+
+    def hide_from(self, side, drawn=None):
+        """
+        6.1: "Players may not inspect the chits in the cup, nor face down chits held by their
+        opponent." In a copy of the game that `side` uses to think ahead, replaces the other
+        side's chits in the cup that `side` has not seen by a guess: as many chits, taken from
+        those the other player could have selected and has not yet drawn this turn, likelier
+        the more units their HQ activates now. Known are the number of chits, the mandatory
+        Reinforcements (6.2), the ones drawn, and the ones an interrupt sent back (7.3). The
+        guess uses this copy's dice and never looks at the real selection. `drawn` is the chit
+        on the table, when the question is what to do about it.
+        """
+        opp = E.enemy_of(side)
+
+        def known(c):
+            return self.chit_owner(c) != opp or c.endswith("Reinforcement") or c in self.returned
+        keep = sorted(c for c in self.cup if known(c))
+        n = len(self.cup) - len(keep)
+        view, units = self.view(), {}
+
+        def weight(c):
+            if c not in units:
+                hq = self.hq_of(opp, c)
+                units[c] = 0.2 if hq is None else 1.0 + len(E.activated_units(view, hq)[0])
+            return units[c]
+
+        def pick(codes, k):
+            """k of the codes, at random, weighted by the units each HQ would activate."""
+            codes, out = list(codes), []
+            while codes and len(out) < k:
+                c = self.rng.choices(codes, [weight(c) for c in codes])[0]
+                codes.remove(c)
+                out.append(c)
+            return out
+        if opp == "Soviet":                 # 18.1: which armies it has chosen is not announced
+            shown = [c for c in E.ARMY_CHOICE if c in self.seen or c in self.returned or c == drawn]
+            self.armies = shown + pick([c for c in E.ARMY_CHOICE if c not in shown],
+                                       E.armies_available(self.turn) - len(shown))
+        if n:
+            gone = set(self.used) | set(keep) | {drawn, "Manstein", "Guderian"}
+            could = [c for c in E.chit_pool(opp, self.turn, self.armies)
+                     if c not in gone and not c.endswith("Reinforcement")]
+            self.cup = keep + pick(could, n)
+            self.rng.shuffle(self.cup)
 
     def declare_zhukov(self):
         """18.1: Zhukov's Command is declared once an Axis unit is adjacent to Leningrad."""

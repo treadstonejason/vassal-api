@@ -43,13 +43,30 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (148), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (171), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **Second rules review: six fixes** (2026-12-15/16, desktop session; the user brought a review
+  of ten points and said "fix all"). The verdict on every point is in `RULES_AUDIT.md`,
+  "Second review". What changed:
+  - 6.1: `SimGame.hide_from(side, drawn)` replaces the enemy chits the searching side has not
+    seen with a legal guess in every look-ahead copy. Public knowledge is kept in the state as
+    `seen` and `returned`. Never hand a search the real cup without it.
+  - 18.1: Zhukov's Command is declared as the Axis unit arrives (`_on_move`, `_check_zhukov`;
+    `SimGame.move`), and a human Soviet is asked each turn whether to hold the chit.
+  - 3.4: `ava_engine.cities_passed()` - cities on the way, live and sim, both sides. During your
+    movement segment control is worked out afresh from `act["control0"]` at every step, so a
+    move taken back gives the city back; it is final once you attack or press Next.
+  - 10.6: `retreat_plan()["options"]` lists every equally good end hex; `_choose_retreat` asks.
+  - 6.2: `ava_engine.chit_pool()` is the one list of selectable chits, live and sim.
+  - Checked: 23 new tests; seven games played to the end by the real controller on a stand-in
+    for VASSAL (random legal and illegal drags, take-backs, random answers), no errors. AI
+    strength unchanged (60 games, 52.3 -> 52.5 VP). Weights restamped, same values.
 
 * **Four AI mistakes from the user's won game fixed** (2026-12-15, desktop session; he beat the
   Axis AI 38 VP to the 54 it needed). All in `ava_ai.py`, one test each (they fail on the old AI):
@@ -300,7 +317,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 148 rules tests
+python test_rules.py          # 171 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
@@ -342,9 +359,8 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `unpacked\bridge\AVA-AI-Bridge\...`), a `web version` folder, and the repo clone in
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
-**Last synced 2026-12-15** by the desktop session (full `sync-from-github.ps1` run), up to
-the commit that wrote this line: supply-line guard, off-map LOC fix, rechecked map with 3602
-restored, optimised setup, interim weights, the faster simulator.
+**Last synced 2026-12-16** by the desktop session: every file in `python/` and the four docs, up to
+the commit "Second rules review: six fixes". The module file is unchanged since 2026-12-14.
 
 **To update it:**
 
@@ -412,7 +428,6 @@ lists every toolbar button without clicking one.
    runs code from before the rules audit (retreats could leave the play area there).
 5. The user's dad wants to play: add him as a collaborator on the repo (Settings >
    Collaborators), then he opens the Codespaces link from `web/README.md` with his own account.
-6. Known limit: a city a unit only passes through (without stopping) is not credited (VASSAL
-   reports only start and end of a drag). Retreat paths are credited.
+6. (Done 2026-12-16: cities a unit only passes through are credited, 3.4.)
 7. Optional: rename the branch to `main` - then update the links in `README.md`,
    `web/README.md`, `.devcontainer`, `launch/sync-from-github.ps1` and this file.

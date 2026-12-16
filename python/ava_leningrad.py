@@ -686,6 +686,9 @@ class Leningrad:
                     raise ValueError(f"{hexname} is occupied by the other side (3.1)")
                 if current.kind in ("unit", "hq") and view.stack_room(hexname, current.side) <= 0:
                     raise ValueError(f"{hexname} already holds {STACK_LIMIT} units (3.1)")
+        hook = getattr(self, "on_move", None)       # the sidecar: cities and Leningrad (3.4, 18.1)
+        if hook is not None and hexname in self.hexmap.pos:
+            hook(unit, hexname, why)
         return self.b.move(unit.id, location=hexname, map=MAP, board=BOARD)
 
     def flip(self, unit):

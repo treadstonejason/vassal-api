@@ -287,14 +287,20 @@ def targeted():
     problems = E.Deployment().violations(setup_view)
     ok("4.0 the setup position is legal (zones, stacking, HQ hex)", problems == [], problems[:3])
 
-    # 8.1 / 12.1 a chit whose HQ is off the map is not selectable
+    # 6.2 / 13.0 a chit whose HQ is off the map may be selected; the AI prefers others
     g6 = SimGame(seed=26)
     hq8 = g6.hq_of("Soviet", "8A")
     g6.remove(hq8)                       # Soviet HQ goes to the Available box (13.0)
     g6.turn = 4
     pols = {"Soviet": pol, "Axis": pol}
-    soviet_picks = g6.selection("Soviet", pols)
-    ok("8.1 an off-map HQ's chit is never selected", "8A" not in soviet_picks, soviet_picks)
+    ok("6.2 / 13.0 the chit of an HQ that is off the map may be selected",
+       "8A" in g6.selectable_pool("Soviet"), g6.selectable_pool("Soviet"))
+    g6.turn, where = 8, {p.id: p.hex for p in g6.pieces}
+    ok("6.2 the AI picks the chits of HQs on the map first",
+       "8A" not in pol.choose_chits(g6, "Soviet", ["8A", "11A", "27A", "23A"], 3))
+    g6.do_chit("8A", pols)
+    ok("13.0 drawn while its HQ is away, it activates nobody",
+       all(p.hex == where[p.id] for p in g6.pieces))
 
 
 def more():
@@ -1082,6 +1088,239 @@ def ai_mistakes():
        bool(far) and not used, (far, used, at["4Pz6Pz"].hex))
 
 
+def _live_game(sim, human, act=None, turn=5):
+    """The sidecar's Controller on a stand-in for VASSAL set up like `sim`. Returns (controller, undo)."""
+    import ava_control as C
+    raw = [{"id": p.id, "name": p.name, "map": A.MAP if p.hex else A.DISPLAY,
+            "board": A.BOARD if p.hex else "Leningrad Card", "zone": None if p.hex else p.box,
+            "location": p.hex or p.box, "x": 0, "y": 0,
+            "properties": {"Type": "HQ" if p.kind == "hq" else "Unit", "Side": p.side, "_Level": "-1"}}
+           for p in sim.pieces if p.kind in ("unit", "hq")]
+    raw += [{"id": f"ctl{h}", "name": "Sov Control / Axis Control", "map": A.MAP, "board": A.BOARD,
+             "zone": None, "location": h, "x": 0, "y": 0, "properties": {"Type": "Control", "_Level": "-1"}}
+            for h in sim.major]
+    game = A.Leningrad(bridge=_FakeBridge(raw))
+    game._hexmap = sim.hm
+    c = object.__new__(C.Controller)
+    c.game, c.human, c.ai = game, human, {"Axis", "Soviet"} - {human}
+    c.st, c.log, c.dialogs, c.guard = C.fresh_state(), [], False, True
+    c.say = c.log.append
+    c._center_on = lambda hexes: None
+    c._sync_markers = c._show_range = c._hide_range = lambda *a, **k: None
+    c.policies = {x: Policy(DEFAULT_WEIGHTS) for x in ("Axis", "Soviet")}
+    c.st["setup"], c.st["act"] = {"Axis": True, "Soviet": True}, act
+    game.on_move = c._on_move
+    c.reset_registry()
+    A.View.turn, keep = (lambda self: turn), A.View.turn
+    c._publish_control()
+    return c, (lambda: setattr(A.View, "turn", keep))
+
+
+def rules_review():
+    """The findings of the second rules review (AVA_RULES_REVIEW.md, 2026-12-15) that were real."""
+    import ava_search
+    w = dict(DEFAULT_WEIGHTS)
+    pols = {"Axis": Policy(w), "Soviet": Policy(w)}
+
+    def board(place, seed=48):
+        g = SimGame(seed=seed)
+        for p in g.pieces:
+            if p.kind in ("unit", "hq"):
+                p.hex = place.get(p.label)
+                if not p.hex:
+                    p.box = A.ELIMINATED_BOX
+        g.available = {"Axis": [], "Soviet": []}
+        missing = set(place) - {p.label for p in g.pieces if p.hex}
+        assert not missing, f"no such piece: {missing}"
+        return g, {p.label: p for p in g.pieces if p.hex}
+
+    # ---- 6.1: the look-ahead knows no more about your chits than you have shown
+    g = SimGame(seed=52)
+    g.turn = 6
+    g.begin_turn(pols)
+    secret = ["8A", "11A", "27A", "23A", "34A", "3SA"]
+    for p in g.pieces:                                       # all these HQs are on the map
+        if p.kind == "hq" and p.side == "Soviet" and not p.hex:
+            p.hex = next(h for h in ("3402", "3403", "3404", "3405", "3406", "3407", "3408", "3409")
+                         if g.hm.in_play(h) and not g.view().at(h))
+    hq = g.hq_of("Axis", "4PzG")
+    reports, guesses = [], []
+    for mine in (secret[:4], secret[2:]):
+        h = g.clone(seed=1)
+        h.armies, h.seen, h.returned, h.used = ["34A", "3SA", "52A"], {"8A"}, set(), []
+        h.cup = ["16A", "18A", "Supply Check", "Soviet Reinforcement"] + mine
+        sp = ava_search.SearchPolicy(w, opponent_weights=w, rollouts=1, seed=5, horizon="act",
+                                     value=type("V", (), {"value": staticmethod(lambda q: float(len("".join(q.cup)) + 7 * q.cup.index("Supply Check")))}))
+        sp.activate(h, h.view(), h.by_id[hq.id], [h.by_id[hq.id]])
+        reports.append(sp.last_report)
+        k = h.clone(seed=3)
+        k.hide_from("Axis")
+        guesses.append((k.cup, k.armies))
+    ok("6.1 AI: two different secret selections look the same to it",
+       reports[0] == reports[1] and guesses[0] == guesses[1], (reports, guesses))
+    cup = guesses[0][0]
+    theirs = [c for c in cup if c not in ("16A", "18A", "Supply Check", "Soviet Reinforcement")]
+    ok("6.1 AI: ... its guess is a legal selection of the right size (6.2)",
+       len(cup) == 8 and len(set(theirs)) == 4 and set(theirs) <= {"8A", "11A", "27A", "23A", *E.ARMY_CHOICE}, cup)
+    h = g.clone(seed=1)
+    h.armies, h.seen, h.used = ["34A", "3SA", "52A"], {"8A"}, ["11A"]
+    h.cup, h.returned = ["16A", "Supply Check", "27A", "3SA", "23A"], {"3SA"}
+    many = []
+    for s in range(30):
+        k = h.clone(seed=s)
+        k.hide_from("Axis", drawn="8A")
+        many.append(k.cup)
+    ok("6.1 AI: ... with every chit it has seen this turn: drawn, on the table, or sent back (7.3)",
+       all("3SA" in c and "11A" not in c and "8A" not in c and len(c) == 5 for c in many), many[:3])
+    ok("6.1 AI: ... and the rest differs from guess to guess", len({tuple(sorted(c)) for c in many}) > 1)
+
+    # ---- 18.1 Zhukov's Command: declared as the unit gets there, the chit held from the next turn
+    place = {"4Pz1Pz": "3406", "4PzG HQ": "3307", "27A HQ": "2415", "8A HQ": "3802"}
+    near = sorted(E.next_to_leningrad(SimGame(seed=1).hm) - set(E.LENINGRAD_CITIES))
+    g, at = board(place)
+    spot = next(h for h in near if h in g.view().reachable(at["4Pz1Pz"]))
+    g.turn, g.cup = 6, []
+    g.move(at["4Pz1Pz"], spot, "move")
+    g.move(at["4Pz1Pz"], "3406", "retreat")                  # and thrown out again at once
+    g.turn = 7
+    g.begin_turn(pols)
+    ok("18.1 sim: an Axis unit next to Leningrad on turn 6: the Soviet may hold its chit on turn 7",
+       g.zhukov and g.held["Soviet"] == "Soviet Reinforcement", (spot, g.held))
+
+    import ava_control as C
+    g, at = board(place)
+    pid = at["4Pz1Pz"].id
+    chits = [type("Chit", (), {"code": c, "side": s, "id": c, "name": c, "box": None, "kind": "chit"})
+             for s, cs in (("Axis", ("4PzG", "16A", "18A", "Manstein", "Axis Reinforcement")),
+                           ("Soviet", ("8A", "11A", "27A", "23A", C.SOV_REINF) + E.ARMY_CHOICE)) for c in cs]
+    chits.append(type("Chit", (), {"code": "Supply Check", "side": None, "id": "sc", "name": "Supply Check",
+                                   "box": A.CUP, "kind": "chit"}))
+
+    def selection(c, turn):
+        import contextlib
+        real = A.View.chits, A.View.cup, A.View.turn
+        A.View.chits = lambda self, side=None: [x for x in chits if side in (None, x.side)]
+        A.View.cup, A.View.turn = (lambda self: {"count": 0}), (lambda self: turn)
+        c._op = lambda: contextlib.nullcontext(c)
+        c.game.chit_to_cup = lambda chit: None
+        c.game.b.move = lambda pid, **k: _FakeBridge.move(c.game.b, pid, **k) if pid in c.game.b.raw else None
+        c.recycle_used_chits = lambda: None
+        try:
+            c.do_selection()
+        finally:
+            A.View.chits, A.View.cup, A.View.turn = real
+        return c.st["held"]["Soviet"]
+    c, undo = _live_game(g, "Soviet", {"stage": "go", "side": "Axis"}, turn=6)
+    try:
+        c.game.move(c.view().by_id[pid], spot, "move")
+        declared = c.st["zhukov"]
+        c.game.move(c.view().by_id[pid], "3406", "retreat", force=True)
+        c.st["act"] = None
+        ok("18.1 live: declared the moment the unit gets there, even if it leaves again", declared == 6, declared)
+        ok("18.1 live: ... and the chit is held from the next turn", selection(c, 7) == C.SOV_REINF)
+        c._ask = lambda title, *a, **k: [1] if "Zhukov" in title else list(k.get("default") or [])
+        ok("18.1 live: you may put it in the cup instead", selection(c, 8) is None)
+    finally:
+        undo()
+
+    # ---- 3.4 a city is taken by driving through it, and given back when the move is taken back
+    place = {"4Pz1Pz": "1319", "4PzG HQ": "1219", "27A HQ": "2415"}
+    g, at = board(place)
+    g.turn = 5
+    g.move(at["4Pz1Pz"], "1520", "move")
+    ok("3.4 sim: a panzer that drives through Riga takes it", g.control["1419"] == "Axis", g.log[-2:])
+    g, at = board(dict(place, **{"8A HQ": "1419"}))
+    ok("3.4: ... but not through a city that is held",
+       not E.cities_passed(g.view(), at["4Pz1Pz"], "1319", "1520", ["1419"]))
+    g, at = board(dict(place, **{"4Pz1Pz": "1321"}))
+    v = g.view()
+    far = [h for h in v.reachable(at["4Pz1Pz"]) if E.cities_passed(v, at["4Pz1Pz"], "1321", h, ["1419"])
+           and g.hm.distance("1321", "1419") + g.hm.distance("1419", h) > at["4Pz1Pz"].movement]
+    ok("3.4: ... nor by a detour longer than its move", not far, far)
+
+    g, at = board(place)
+    pid = at["4Pz1Pz"].id
+    c, undo = _live_game(g, "Axis", {"stage": "human", "side": "Axis", "units": [pid], "start": {pid: "1319"},
+                                     "combat": False, "control0": {}})
+    try:
+        def drag(h):
+            c.game.b.move(pid, location=h, map=A.MAP, board=A.BOARD)
+            c._update_control()
+            return E.control_of(c.view(), "1419")
+        seen = [drag("1419"), drag("1319"), drag("1520"), drag("1319")]
+        eq("3.4 live: your unit stops in Riga / goes back / drives through / goes back",
+           seen, ["Axis", "Soviet", "Axis", "Soviet"])
+        drag("1520")
+        c.current_chit = lambda: None
+        c._finish_chit()
+        c.game.b.move(pid, location="1319", map=A.MAP, board=A.BOARD)
+        c._update_control()
+        eq("3.4 live: once the activation is over the city stays yours", E.control_of(c.view(), "1419"), "Axis")
+    finally:
+        undo()
+    c, undo = _live_game(g, "Soviet", {"stage": "go", "side": "Axis"})
+    try:
+        c.game.move(c.view().by_id[pid], "1520", "move")
+        eq("3.4 live: the AI takes a city it drives through too", E.control_of(c.view(), "1419"), "Axis")
+    finally:
+        undo()
+
+    # ---- 10.6 retreats: equally good hexes are the owner's choice, and no limit on 10.6(5)
+    g, at = board({"27A11": "2620", "8A HQ": "3702", "4Pz1Pz": "2520", "4PzG HQ": "2420"})
+    rp = E.retreat_plan(g.view(), at["27A11"], 2)
+    dist = E.Supply(g.view(), "Soviet").dist
+    ends = [p[-1] for p in rp["options"]]
+    ok("10.6 every equally good end hex is offered, each once and equally near supply",
+       len(ends) > 1 and len(set(ends)) == len(ends) and len({dist[h] for h in ends}) == 1
+       and rp["path"] == rp["options"][0], (ends, [dist.get(h) for h in ends]))
+    uid = at["27A11"].id
+    c, undo = _live_game(g, "Soviet")
+    try:
+        asked = []
+        c._ask = lambda title, text, options, **k: asked.append(options) or [len(options) - 1]
+        path = c._choose_retreat(c.view().by_id[uid], rp, "2620", "RR")
+        ok("10.6 live: you are asked, and your choice is used", path == rp["options"][-1]
+           and len(asked[0]) == len(ends) and all(e in o for e, o in zip(ends, asked[0])), asked)
+    finally:
+        undo()
+    # a corridor of full hexes, longer than the six extra hexes the search used to allow
+    g = SimGame(seed=48)
+    hm = g.hm
+    units = [p for p in g.pieces if p.kind == "unit" and p.side == "Soviet"]
+    foes = [p for p in g.pieces if p.kind == "unit" and p.side == "Axis"]
+    for p in g.pieces:
+        if p.kind in ("unit", "hq"):
+            p.hex = None
+    start = "2620"
+    units[0].hex = start
+    ring = {h for h in hm.open_land if 0 < hm.distance(start, h) <= 3 and hm.in_play(h)}
+    inner = sorted(ring)
+    free = iter(units[1:])
+    filled = 0
+    for h in sorted(inner, key=lambda h: (hm.distance(start, h), h)):
+        pair = [next(free, None), next(free, None)]
+        if pair[1] is None:
+            break
+        pair[0].hex = pair[1].hex = h
+        filled += 1
+    rp = E.retreat_plan(g.view(), units[0], 1)
+    ok("10.6(5) a unit in a crowd goes on until there is room", not rp["eliminated"]
+       and g.view().stack_room(rp["path"][-1], "Soviet") > 0 and len(rp["path"]) >= 3, (filled, rp["path"]))
+
+    # ---- 6.2 the same chits to choose from, live and in the simulator
+    for turn in (1, 3, 5, 8):
+        g = SimGame(seed=48)
+        g.turn = turn
+        g.remove(g.hq_of("Soviet", "8A"))
+        sim = [c.replace("Soviet Rein", "Sov Rein") for c in g.selectable_pool("Soviet")]
+        c, undo = _live_game(g, "Axis", turn=turn)
+        try:
+            live = c._selectable(c.view(), "Soviet", turn)
+        finally:
+            undo()
+        eq(f"6.2 turn {turn}: the live game and the simulator offer the same chits", live, sim)
+
+
 def main():
     offline()
     integrated()
@@ -1089,6 +1328,7 @@ def main():
     more()
     full_strength_entry()
     ai_mistakes()
+    rules_review()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:
         print("  FAIL", f)

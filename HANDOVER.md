@@ -43,7 +43,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model), `python/ava_setup.py` (the German setup fitted to yours) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (182), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (186), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
@@ -371,7 +371,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 182 rules tests
+python test_rules.py          # 186 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)

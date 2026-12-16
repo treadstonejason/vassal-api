@@ -417,6 +417,9 @@ class SimGame:
         self.activate_hq(side, E.INTERRUPT_HQ.get(chit, chit), policies)
 
     def activate_hq(self, side, hq_code, policies):
+        # 10.1 counts per combat segment, and every activation has its own (9.1, 10.0): also that
+        # of a Manstein held until the cup is empty (7.3), right after another HQ's attacks
+        self.just_retreated, self.attacked_hexes, self.attacked_unit_ids = set(), set(), set()
         hq = self.hq_of(side, hq_code)
         if hq is None:
             return

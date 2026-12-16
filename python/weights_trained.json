@@ -87,7 +87,7 @@
   "attack_leash": 6,
   "advance_loose": 8.0
  },
- "fingerprint": "e0ec49fc8ff57afd",
+ "fingerprint": "e8667396dc560936",
  "generations": 15,
  "minutes": 105.9,
  "restamped": [
@@ -160,6 +160,11 @@
    "from": "d15bab2a7f05b35f",
    "to": "e0ec49fc8ff57afd",
    "why": "river training 2026-12-16 (league), merged with the rules fixes"
+  },
+  {
+   "from": "e0ec49fc8ff57afd",
+   "to": "e8667396dc560936",
+   "why": "attack limits are per activation also for a Manstein held to the end of the turn (10.1)"
   }
  ],
  "league": {

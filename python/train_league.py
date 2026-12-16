@@ -68,6 +68,19 @@ def turned(w, keys, delta, scale=1.0):
     return out
 
 
+def start_from(path):
+    """The weights file to start from, stamped for the code the training runs on. The stamp in the
+    file belongs to the code it was made with; copied as it is, a run from older weights would give
+    a file that the AI ignores as out of date (ava_ai.side_weights)."""
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    now, was = code_fingerprint(), doc.get("fingerprint")
+    if was != now:
+        doc.setdefault("restamped", []).append({"from": was, "to": now, "why": "train_league.py started from it"})
+        doc["fingerprint"] = now
+    return doc
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--side", choices=("Axis", "Soviet"), required=True)
@@ -87,8 +100,7 @@ def main():
     import numpy as np
 
     side, sign = a.side, 1.0 if a.side == "Axis" else -1.0
-    with open(a.start, encoding="utf-8") as f:
-        doc = json.load(f)
+    doc = start_from(a.start)
     cur = load(side, a.start)
     if side == "Axis":
         league = [("plain", load("Soviet", p)) for p in a.soviet_file]

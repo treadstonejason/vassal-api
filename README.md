@@ -79,7 +79,7 @@ python/train.py               the older self-play trainer -> weights_trained.jso
 python/opponents.py           scripted test opponents (the river line)
 python/playoff.py             the AI plays itself in the simulator and prints the results
 python/autoplay.py            the AI plays both sides in VASSAL (to watch)
-python/test_rules.py          rulebook conformance tests (182)
+python/test_rules.py          rulebook conformance tests (186)
 python/selftest.py            engine checks against the rulebook's worked examples (46)
 python/audit_game.py          plays whole games and flags any rule broken along the way
 learner/                      an experiment: an AI that teaches itself the game (own README)

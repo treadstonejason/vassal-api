@@ -1435,6 +1435,51 @@ def rules_review():
         eq(f"6.2 turn {turn}: the live game and the simulator offer the same chits", live, sim)
 
 
+def held_manstein():
+    """7.3 / 10.1: a Manstein held until the cup is empty opens a combat segment of its own."""
+    class Watch(Policy):
+        seen = None
+
+        def wants_interrupt(self, *a, **k):
+            return False
+
+        def activate(self, game, view, hq, units):
+            if not game.cup and game.held["Axis"] is None and hq.code == "4PzG":
+                self.seen = (set(game.attacked_unit_ids), set(game.attacked_hexes), set(game.just_retreated))
+
+    g = SimGame(seed=5)
+    axis, soviet = Watch(), Watch()
+    g.begin_turn({"Axis": axis, "Soviet": soviet})
+    g.cup = []
+    unit = next(p for p in g.units_of("Axis") if p.kind == "unit")
+    foe = next(p for p in g.units_of("Soviet") if p.kind == "unit")
+    g.attacked_unit_ids, g.attacked_hexes, g.just_retreated = {unit.id}, {foe.hex}, {foe.id}
+    ok("7.3 Manstein is still in hand when the cup is empty", g.held["Axis"] == "Manstein", g.held)
+    g.finish({"Axis": axis, "Soviet": soviet}, stop_before_turn=2)
+    eq("10.1 Manstein at the end of the turn: units and hexes of the last segment may fight again",
+       axis.seen, (set(), set(), set()))
+
+
+def league_stamp():
+    """Weights trained from an older file carry the stamp of the code they were trained on."""
+    import json
+    import tempfile
+    import ava_ai
+    import train_league
+    with open(ava_ai.WEIGHTS_FILE, encoding="utf-8") as f:
+        doc = json.load(f)
+    doc["fingerprint"] = "made-for-old-code"
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "old.json")
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(doc, f)
+        new = train_league.start_from(path)
+    eq("league trainer: the result is stamped for the code it was trained on", new["fingerprint"],
+       ava_ai.code_fingerprint())
+    ok("league trainer: the weights themselves are not touched",
+       all(new[s] == doc[s] for s in ("Axis", "Soviet")))
+
+
 def main():
     offline()
     integrated()
@@ -1444,6 +1489,8 @@ def main():
     ai_mistakes()
     river_and_setup()
     rules_review()
+    held_manstein()
+    league_stamp()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:
         print("  FAIL", f)

@@ -1535,6 +1535,56 @@ def general():
     ok("general: without its library it is the ordinary look-ahead AI", not lone.ready)
 
 
+def drags():
+    """Every unit you drag is checked, whatever the program is doing at that moment (found in the user's
+    game of 2026-12-16: a reinforcement stood in 2525 although the railroad was cut at Daugavpils)."""
+    import threading
+    g = SimGame(seed=48)
+    place = {"4Pz6Pz": "2224", "4PzG HQ": "1823", "27A182": "2324", "8A HQ": "2222"}
+    for p in g.pieces:
+        if p.kind in ("unit", "hq"):
+            p.hex = place.get(p.label)
+            if not p.hex:
+                p.box = A.AVAILABLE_BOX["Soviet"] if p.side == "Soviet" else A.ELIMINATED_BOX
+    new = [p.id for p in g.pieces if p.side == "Soviet" and p.kind == "unit" and not p.hex][:8]
+    tank = next(p.id for p in g.pieces if p.label == "4Pz6Pz")
+    c, undo = _live_game(g, "Soviet", {"stage": "place", "side": "Soviet", "avail": new, "due": 6})
+    try:
+        c.lock, c._depth, c._raw_state, c._has_prop, c._ready_said = threading.RLock(), 0, "", False, True
+        c._watch_bridge()
+        c.last_positions = c._positions()
+        drag = lambda pid, h: _FakeBridge.move(c.game.b, pid, location=h, map=A.MAP, board=A.BOARD)
+        at = lambda pid: c.view().by_id[pid].hex
+
+        def look():                                          # any button, click or page that asks the program something
+            with c._op():
+                pass
+        drag(new[0], "2525")
+        look()
+        ok("12.1 live: a reinforcement on a cut railroad is sent back, also when another request comes first",
+           at(new[0]) is None, at(new[0]))
+        ok("12.1 live: ... and the message says where the railroad is cut",
+           any("cut in 2324" in m or "cut in 2425" in m for m in c.log), c.log)
+        with c._op():                                        # while the program is busy
+            drag(new[1], "2525")
+        look()
+        ok("12.1 live: ... also when you drag it while the program is busy", at(new[1]) is None, at(new[1]))
+        drag(new[2], "2523")
+        look()
+        drag(new[2], "2626")
+        look()
+        ok("12.1 live: a legal one stays, and goes back there from a wrong second place", at(new[2]) == "2523", at(new[2]))
+        with c._op():
+            c.game.b.move(tank, location="2124", map=A.MAP, board=A.BOARD)
+        look()
+        ok("5.0 live: the AI's own moves are not taken for yours", at(tank) == "2124", at(tank))
+        drag(tank, "2224")
+        look()
+        ok("5.0 live: ... but you cannot drag its units", at(tank) == "2124", at(tank))
+    finally:
+        undo()
+
+
 def league_stamp():
     """Weights trained from an older file carry the stamp of the code they were trained on."""
     import json
@@ -1566,6 +1616,7 @@ def main():
     rules_review()
     held_manstein()
     general()
+    drags()
     league_stamp()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:

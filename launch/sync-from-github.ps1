@@ -106,8 +106,11 @@ foreach ($p in $pairs) {
     if (-not (Test-Path -LiteralPath $p.Src)) { [void]$bad.Add("missing in repo: $($p.Src)"); continue }
     $dir = Split-Path -Parent $p.Dst
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    Copy-Item -LiteralPath $p.Src -Destination $p.Dst -Force
     $a = (Get-FileHash -LiteralPath $p.Src -Algorithm SHA256).Hash
+    # an equal file is left alone: the module is locked while VASSAL is open, but seldom changes
+    if (-not (Test-Path -LiteralPath $p.Dst) -or (Get-FileHash -LiteralPath $p.Dst -Algorithm SHA256).Hash -ne $a) {
+        Copy-Item -LiteralPath $p.Src -Destination $p.Dst -Force
+    }
     $b = (Get-FileHash -LiteralPath $p.Dst -Algorithm SHA256).Hash
     if ($a -eq $b) { $copied++ } else { [void]$bad.Add("hash mismatch: $($p.Dst)") }
 }
@@ -124,5 +127,5 @@ if ($bad.Count) {
     exit 1
 }
 Write-Host "logs, control_config.json and saved games were left untouched."
-Write-Host "Close VASSAL before syncing: the module file cannot be replaced while it is open."
+Write-Host "A new module file can only be copied while VASSAL is closed."
 exit 0

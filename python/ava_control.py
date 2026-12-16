@@ -104,6 +104,7 @@ class Controller:
         self.live = live
         self.game = A.Leningrad()
         self.game.on_move = self._on_move
+        self._watch_bridge()
         # one policy per side: trained weights when weights_trained.json matches this code,
         # with the look-ahead (ava_search.SearchPolicy) unless AVA_LOOKAHEAD=0: before each of its
         # activations the AI tries several plans on a simulator copy of the board, plays each
@@ -204,6 +205,7 @@ class Controller:
             try:
                 if self._depth == 1:
                     self._sync_state()
+                    self._check_drags()          # whatever you dragged comes first: Next may follow at once
                 yield self
             finally:
                 self._depth -= 1
@@ -218,7 +220,7 @@ class Controller:
                         pass
                     self._save_state()
                     try:
-                        self.last_positions = self._positions()
+                        self._remember_positions()
                     except Exception:
                         pass
 
@@ -263,6 +265,7 @@ class Controller:
         if raw == self._raw_state:
             return
         self._raw_state = raw
+        self.last_positions = {}                          # another position on the board: nobody dragged it there
         if raw:
             try:
                 st = fresh_state()
@@ -2191,23 +2194,47 @@ class Controller:
                 pass
 
     def _guard_tick(self):
-        with self._op():
+        with self._op():                         # every entry point checks the drags first
+            pass
+
+    def _watch_bridge(self):
+        """Note which pieces the program itself moves (bridge calls "move" and "command"); every
+        other change of place is a drag of yours, to be checked."""
+        self._mine = set()
+
+        def noting(call):
+            def run(pid, *args, **kw):
+                self._mine.add(pid)
+                return call(pid, *args, **kw)
+            return run
+        self.game.b.move = noting(self.game.b.move)
+        self.game.b.command = noting(self.game.b.command)
+
+    def _remember_positions(self):
+        """The places the next drag is measured from. A unit you dragged while the program was busy
+        keeps its old place here until _check_drags has looked at it: taking over every place at
+        once let such drags through unchecked (a reinforcement on a cut railroad, 2026-12-16)."""
+        now, old = self._positions(), self.last_positions
+        self.last_positions = {pid: at if not self.guard or pid in self._mine or pid not in old else old[pid]
+                               for pid, at in now.items()}
+        self._mine.clear()
+
+    def _check_drags(self):
+        if not self.guard or not self.last_positions:
+            return
+        try:
             if not self.info().get("gameStarted"):
                 return
-            now = self._positions()
-            prev = self.last_positions
-            if not prev:
-                return
+            now, prev = self._positions(), self.last_positions
             changed = [(pid, prev[pid], now[pid]) for pid in now if pid in prev and prev[pid] != now[pid]]
-            if not changed:
-                return
-            v = self.view()
+            v = self.view() if changed else None
             for pid, src, dst in changed:
                 piece = v.by_id.get(pid)
                 if piece is None:
                     continue
                 ok, why = self._drag_allowed(v, piece, src, dst)
                 if ok:
+                    prev[pid] = dst
                     if self._human_combat_open(piece.side) == "activation":
                         self.moved.add(pid)
                     continue
@@ -2215,6 +2242,38 @@ class Controller:
                     where = dst[1] or dst[2] or "there"
                     self.say(f"Move undone: {piece.label} back to {src[1] or src[2]} - {why}")
                 v = self.view()
+        except Exception as exc:
+            self._log_only(f"(the check of dragged units failed: {exc!r})")
+
+    def _why_not_by_rail(self, v, side, h):
+        """12.1 in words: why a reinforcement cannot enter at `h`."""
+        hm = v.game.hexmap
+        foes = {p.hex for p in v.units(other(side), "map")}
+        zoc = v.enemy_zoc(side)
+        track = lambda a: [n for n in hm.neighbours(a) if E._rail(hm, a, n)
+                           and not (side == "Soviet" and E._start_line(hm, a, n))]
+        if not track(h):
+            return f"there is no railroad in {h}"
+        if h in zoc:
+            return f"{h} is in an enemy zone of control"
+        sources, came, queue = set(E.Supply(v, side).sources), {h: None}, [h]
+        for a in queue:                                   # along the rails, as if nobody were in the way
+            if a in sources:
+                way = []
+                while a is not None:
+                    way.append(a)
+                    a = came[a]
+                cut = next((x for x in reversed(way) if x in foes or x in zoc), None)
+                if cut:
+                    return (f"the railroad from {h} to your supply source is cut in {cut}, "
+                            + ("which the enemy holds" if cut in foes else
+                               "an enemy zone of control (it counts here even where your own units stand)"))
+                break
+            for n in track(a):
+                if n not in came:
+                    came[n] = a
+                    queue.append(n)
+        return f"the railroad in {h} does not lead to one of your supply sources"
 
     def _drag_allowed(self, v, piece, src, dst):
         st = self.st
@@ -2258,7 +2317,7 @@ class Controller:
             if piece.id not in (act.get("avail") or []) or not dest:
                 return False, "only units from your Available box enter now (12.1)"
             if dest not in E.reinforcement_hexes(v, side):
-                return False, f"{dest} is not a railroad hex your reinforcements can reach (12.1)"
+                return False, self._why_not_by_rail(v, side, dest) + " (12.1)"
             occ = v.at(dest)
             if any(p.side != side for p in occ) or len(occ) > A.STACK_LIMIT:
                 return False, f"{dest} is full (3.1)"

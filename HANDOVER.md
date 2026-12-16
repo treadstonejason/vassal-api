@@ -2,7 +2,7 @@
 
 Written for the next Claude session working on this project (in the cloud on this repo, or in
 the desktop app on the user's PC in the `ava ai` folder), and for the user. Last updated
-2026-12-15, branch `claude/nifty-clarke-uhhkt8`.
+2026-12-16, branch `claude/nifty-clarke-uhhkt8`.
 
 ## 0. Keep this file current
 
@@ -42,8 +42,9 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Sidecar | `python/ava_control.py` (port 8770) | Runs the game in VASSAL: sequence of play, chit draws, the AI's turns, checks your drags (undoes illegal moves), asks your decisions in dialogs, scores |
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
+| German AI | `python/ava_general.py`, `python/general/`; C++ sources in `general/` | Leads the Germans; needs Windows and AVX2, otherwise the AI below plays them |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model), `python/ava_setup.py` (the German setup fitted to yours) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (186), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (198), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
@@ -51,6 +52,21 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **A C++ general leads the Germans** (2026-12-16, desktop session; `general/README.md`):
+  - `python/ava_general.py` + `python/general/` (`general.dll`, `axis.txt`, `judge.bin`): before each
+    activation, attack, Manstein and reinforcement it tries up to 48 ideas on copies of the board and
+    plays them on for two turns. About 4 seconds per activation, 10 at most. The ready line ends with
+    "the Germans led by the C++ general"; the environment variable `AVA_GENERAL=0` switches it off.
+  - Against the ordinary Soviet AI without look-ahead it won 12 of 12 whole games (56.2 VP; the AI
+    before it wins about 4-6%). Against the learned Soviet (`learner/`) an earlier build won 0 of 12
+    (28.2 VP): one or two Soviet units go behind it on turns 4-5, retake Kaunas and cut its supply.
+    That is the next thing to improve (section 7).
+* **Every dragged unit is checked** (2026-12-16, found in the user's game): a drag just before another
+  request to the sidecar (a click, a button, the AI's turn) was never looked at, so a reinforcement
+  could stand on a railroad cut by the Germans. And a refused reinforcement now says why (12.1), e.g.
+  "the railroad from 2626 to your supply source is cut in 2425, an enemy zone of control".
+* `sync-from-github.ps1` leaves equal files alone, so it also runs while VASSAL is open as long as the
+  module itself has not changed.
 * **Two fixes and a faster look-ahead** (2026-12-16, desktop session):
   - A Manstein held until the cup is empty (7.3) opens a combat segment of its own, so units that
     fought in the last activation may attack again (10.1). The live game already did this; the
@@ -381,7 +397,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 186 rules tests
+python test_rules.py          # 198 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
@@ -425,11 +441,11 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
 **Last synced 2026-12-16** by the desktop session: every file in `python/` and the four docs, up to
-the commit "Look-ahead: skip plans that come to the same board". The module file is unchanged since 2026-12-14.
+the commit "Check every dragged unit; the Germans' general in the docs". The module file is unchanged since 2026-12-14.
 
 **To update it:**
 
-1. Close VASSAL (the module file cannot be replaced while it is open).
+1. Close VASSAL if the module file has changed (it cannot be replaced while VASSAL is open).
 2. In the `ava ai` folder run `powershell -NoProfile -ExecutionPolicy Bypass -File
    sync-from-github.ps1`. It pulls the clone itself and must end with
    `verified byte-identical: N / N` and exit 0. (The script syncs into the folder it sits in,
@@ -470,10 +486,15 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
+0. **The general must hold its rear.** A garrison for Kaunas and units on the railroad behind the front
+   from about turn 3, as settings the tuner can set; a Soviet plan that raids, so that its look-ahead
+   expects raids; then a new judge. Measure against the learned Soviet with the look-ahead on. The
+   tools and logs are in the desktop folder `general-work`, the details in `AVA_AI_HANDOFF.md`.
+   It has not been played in real VASSAL by its makers yet, only through the sidecar on a stand-in.
 1. **The top 3 improvements** (asked for by the user, given to them 2026-12-16):
    - Battle plans for the look-ahead: done, tested, and no better (section 3). The learner is the
      way to a stronger AI instead: it already beats this one as the Soviet.
-   - **C++ and all cores for the thinking.** The user's side project `Desktop/AVA GPU Lab` (made
+   - **C++ and all cores for the thinking.** Done for the Germans (the general, section 3). The user's side project `Desktop/AVA GPU Lab` (made
      with another AI; read only) moved the hot loops to C++: about 3x faster, games identical
      to the Python. The live look-ahead also runs on one core. It has to follow the river
      changes in `ava_ai.py` first, fall back to Python, and be checked against it on 100+ games.

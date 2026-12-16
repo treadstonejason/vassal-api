@@ -79,7 +79,7 @@ python/train.py               the older self-play trainer -> weights_trained.jso
 python/opponents.py           scripted test opponents (the river line)
 python/playoff.py             the AI plays itself in the simulator and prints the results
 python/autoplay.py            the AI plays both sides in VASSAL (to watch)
-python/test_rules.py          rulebook conformance tests (186)
+python/test_rules.py          rulebook conformance tests (198)
 python/selftest.py            engine checks against the rulebook's worked examples (46)
 python/audit_game.py          plays whole games and flags any rule broken along the way
 learner/                      an experiment: an AI that teaches itself the game (own README)
@@ -116,7 +116,10 @@ VASSAL's Solo seat, so it can move the AI's pieces, and remembers which side is 
 
 ### How the AI decides (look-ahead)
 
-Every AI activation is planned with a look-ahead (`ava_search.SearchPolicy`):
+On Windows the Germans are led by a general written in C++ (`python/general/`, explained in
+`general/README.md`): up to 48 ideas per decision, each played on for two turns. The Soviets, and the
+Germans wherever that file cannot run, plan every activation with a look-ahead
+(`ava_search.SearchPolicy`):
 
 1. The sidecar copies the live board into the simulator (`SimGame.from_live`): every unit,
    city control, the chits still in the cup (in an unknown order), held interrupts.

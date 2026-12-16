@@ -399,7 +399,7 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
 **Last synced 2026-12-16** by the desktop session: every file in `python/` and the four docs, up to
-the commit "Second rules review: six fixes". The module file is unchanged since 2026-12-14.
+the commit "The AI understands the major river". The module file is unchanged since 2026-12-14.
 
 **To update it:**
 

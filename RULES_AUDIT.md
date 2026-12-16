@@ -47,7 +47,7 @@ checked against the rulebook text and the code:
 
 | # | Point | Finding |
 |---|---|---|
-| 1 | 4PzG activating the same unit twice (8.1: "each time by a different headquarters") | Kept: "Panzergruppe HQ have two command chits ... and so can be activated twice each turn" (p. 4), and 17.6 (optional) only adds a supply condition for "its second activation of the turn". The text is in tension; no official ruling was found. |
+| 1 | 4PzG activating the same unit twice (8.1: "each time by a different headquarters") | Kept: "Panzergruppe HQ have two command chits ... and so can be activated twice each turn" (p. 4), and 17.6 (optional) only adds a supply condition for "its second activation of the turn". The text is in tension and no official ruling was found; the user confirmed on 2026-12-16 that twice a turn, with the same units, is how it is meant. |
 | 2 | 6.1: the AI's look-ahead knew which chits the enemy had put in the cup | 🔧 Was wrong. It matters from turn 4 on, for the Soviet only (the Axis always selects everything). In 16 test positions the forecasts changed with the secret in 9 and the plan chosen in 2. |
 | 3 | 18.1: Zhukov's Command a turn late in the live game | 🔧 Was wrong: it was noticed only at the next selection. The choice to hold the chit was also made for you. |
 | 4 | 10.2: attacks declared one at a time | House rule, kept. |

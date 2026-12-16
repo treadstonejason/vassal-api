@@ -394,6 +394,8 @@ lists every toolbar button without clicking one.
   and 11.2 only call them "normal reinforcements".
 * **9.1**: the player may re-move any activated unit, in any order, until attacking or pressing
   Next (2026-12-15). Do not bring back the "only the last unit moved" check.
+* **8.1**: 4PzG activates twice a turn (its own chit and Manstein), and the same units may act
+  both times (2026-12-16). Do not add a "different HQ" check for it.
 * ATK is only the player's marker; the AI never sets it; it comes off after the attack.
 * Red crosses last for the activation (10.1 is per combat segment), not the whole turn.
 * No standalone web remake of the game - the web version is VASSAL itself in a browser.

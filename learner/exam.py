@@ -116,6 +116,8 @@ class Table(S.SimGame):
         return [c for c in (LABELS[int(x)] for x in text[1:cut]) if c in pool]
 
     def activate_hq(self, side, code, policies):
+        # 10.1 counts per combat segment, also when a held Manstein is played at the end of the turn
+        self.just_retreated, self.attacked_hexes, self.attacked_unit_ids = set(), set(), set()
         if side not in self.seats:
             return super().activate_hq(side, code, policies)
         self.follow(self.ask(side, 1, CODE[code]))

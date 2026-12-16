@@ -73,10 +73,13 @@ python/ava_leningrad.py       map, units, tables (TEC, CRT, turn track) and the 
 python/ava_sim.py             a fast simulator of the same rules, for testing and training
 python/ava_actions.py         the legal options at each decision point (menus, tests)
 python/vassal_bridge.py       Python client for the bridge API (any module)
-python/train.py               self-play training of both sides -> weights_trained.json
+python/ava_setup.py           fits the German setup to the Soviet one (4.0 #2)
+python/train_league.py        trains one side against several kinds of opponent
+python/train.py               the older self-play trainer -> weights_trained.json
+python/opponents.py           scripted test opponents (the river line)
 python/playoff.py             the AI plays itself in the simulator and prints the results
 python/autoplay.py            the AI plays both sides in VASSAL (to watch)
-python/test_rules.py          rulebook conformance tests (173)
+python/test_rules.py          rulebook conformance tests (182)
 python/selftest.py            engine checks against the rulebook's worked examples (46)
 python/audit_game.py          plays whole games and flags any rule broken along the way
 data/                         terrain, hexsides, units and deployment for the Leningrad map
@@ -115,9 +118,10 @@ Every AI activation is planned with a look-ahead (`ava_search.SearchPolicy`):
 
 1. The sidecar copies the live board into the simulator (`SimGame.from_live`): every unit,
    city control, the chits still in the cup (in an unknown order), held interrupts.
-2. The AI tries 9 plans on copies of that board: its normal play, an all-out attack, a
+2. The AI tries 10 or 11 plans on copies of that board: its normal play, an all-out attack, a
    cautious one, a push for the cities, holding the line, one big attack, many attacks,
-   maneuver only and guarding the railroad. Each is the trained policy with a few
+   maneuver only and guarding the railroad; for the Germans also a race for a bridge, for the
+   Soviets holding the river or leaving it. Each is the trained policy with a few
    preferences turned up or down.
 3. Each copy is played on to the end of the turn - the opponent's activations, the Supply
    Check and the rest of the cup included - twice, with different dice and draw orders; every
@@ -152,6 +156,16 @@ often most of the army, a step loss each at the next Supply Check (11.1). The AI
   opponent only, not part of the game), and reports Axis supply losses, wins, and how many
   Axis units one Soviet move could cut off.
 
+### The major river (9.2)
+
+A unit cannot cross a major river away from a bridge if either hex is in an enemy ZOC. So Soviet
+units on the hexes behind the three bridges (1419 Riga, 1921, 2324), and a few more standing one hex
+back from the rest, close the whole river. Both sides know this (`ava_ai.river_map`): the Soviet AI
+holds the bridges and the hexes that shut the other crossings (`bridge_hold`, `river_hold`), the
+German AI heads for the weakest bridge early (`bridge_race`) and values ground across the river
+(`bridgehead`). Both were trained against each other and against a scripted opponent that holds
+the line (`opponents.RiverLinePolicy`, a test opponent only).
+
 ### The setup (4.0)
 
 Each side's units are placed by `ava_engine.Deployment.solve()`: the setup found best by
@@ -159,6 +173,10 @@ Each side's units are placed by `ava_engine.Deployment.solve()`: the setup found
 one, else a legal fill-in. The optimiser tries swapping units within each formation's zone,
 plays every candidate through the surprise attack and the first turns on the same dice, and
 keeps what the VP model rates better for that side.
+
+You set up first as the Soviet (4.0 #2). If your setup differs from the usual one, the German AI
+tries about 100 legal changes to its own against it (`ava_setup.py`, about 40 seconds) and uses
+one only if it does better twice, on fresh dice.
 
 ## 3. What the AI can see and do
 

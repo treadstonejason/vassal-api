@@ -10,7 +10,7 @@ rule and finding each rule's code in the three places that apply rules:
 Status: ✅ correct · 🔧 was wrong, fixed in this audit · ➖ does not arise in the Leningrad
 scenario · ⚠️ known limit / your decision.
 
-Tests: `python test_rules.py` (173), `python selftest.py` (46), `python audit_game.py --games 8`
+Tests: `python test_rules.py` (182), `python selftest.py` (46), `python audit_game.py --games 8`
 (plays simulated games and checks every move, attack, retreat, advance, reinforcement and
 score against the rules: 0 violations).
 
@@ -79,7 +79,7 @@ checked against the rulebook text and the code:
 | 3.2 ZOC (six hexes, not into sea, across major rivers) | ✅ | `View.enemy_zoc`; fortress hexes free of enemy ZOC (14.2) |
 | 3.3 LOC (no enemy hex, EZOC only with a friend in it, may end in EZOC, no lake/sea, Soviet not across start line, Axis rail + 6) | ✅ | `Supply`; mountains ➖ (none on the Leningrad map). Re-read against the rulebook 2026-12-14; an LOC stays inside the play area (2.1, fixed that day). The AI's `loc_cut_values` / `loc_openers` only look ahead with these rules; they change no rule |
 | 3.4 City control (start line split, then last to enter) | ✅ 🔧 | a city on the way counts too: VASSAL only tells where a unit started and stopped, so the unit is taken to use the legal route (9.2, 9.3) that enters the most cities - passing through costs it nothing. Taking a move back gives the city back. Not tracked on the way: plain towns, which nothing in this scenario depends on |
-| 4.0 Setup (zones, area/range/hex, HQ hex, Soviet first, full strength) | ✅ | `Deployment`; tests. The AI's optimised setup (`data/leningrad_ai_deployment.csv`) is used only if `violations()` finds it legal |
+| 4.0 Setup (zones, area/range/hex, HQ hex, Soviet first, full strength) | ✅ | `Deployment`; tests. The AI's optimised setup (`data/leningrad_ai_deployment.csv`), and the German one fitted to yours (`ava_setup.py`), are used only if `violations()` finds them legal |
 | 5.0 Sequence, End Phase (turn track units to Available) | ✅ | live `_turn_track_arrivals`, sim `begin_turn` |
 | 6.1-6.3 Selection (secret; SU/GER numbers, Supply Check always, Reinforcements must be picked, Manstein held and counted) | ✅ 🔧 | the AI's look-ahead guesses the enemy chits it has not seen (`SimGame.hide_from`); a chit whose HQ is off the map may be selected (13.0), live and sim alike (`ava_engine.chit_pool`) |
 | 7.1-7.3 Drawing, resolution, Manstein (any chit; before the End Phase if unused) | ✅ 🔧 | see fixes |

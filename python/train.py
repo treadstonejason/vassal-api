@@ -32,11 +32,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from ava_ai import DEFAULT_WEIGHTS, Policy, WEIGHTS_FILE, code_fingerprint   # noqa: E402
+from ava_ai import DEFAULT_WEIGHTS, FIXED_KEYS, Policy, WEIGHTS_FILE, code_fingerprint  # noqa: E402
 from ava_sim import SimGame                                                 # noqa: E402
 
 AXIS_WIN = 54.0
-FIXED = {"plan_targets", "leash_range"}          # whole numbers: not mutated
+FIXED = FIXED_KEYS                               # whole numbers and on/off switches: not mutated
 BOUNDS = {"manstein_at": (0.0, 1.0), "zhukov_at": (0.0, 1.0),
           "attack_threshold": (-1.0, 3.0)}
 TRAINABLE = [k for k in sorted(DEFAULT_WEIGHTS) if k not in FIXED]

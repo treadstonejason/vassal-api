@@ -31,7 +31,8 @@ MODEL_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "value_mod
 FEATURES = ["bias", "vp", "phase",
             "ax_str", "sv_str", "ax_oos", "sv_oos",
             "city_near", "city_adj", "city_def", "city_risk",
-            "len_dist", "sv_units", "ax_units"]
+            "len_dist", "sv_units", "ax_units",
+            "across", "bridges", "river_shut"]
 
 LENINGRAD = ("3602", "3603", "3702")
 
@@ -76,7 +77,29 @@ def features(game):
             cdef += sum(_strength(x) for h in [c] + list(hm.neighbours(c)) for x in sov_at.get(h, ()))
     len_dist = min((hm.distance(c, h) for c in LENINGRAD for h in fighters), default=30)
     return [1.0, float(vp), phase, ax_str, sv_str, ax_oos, sv_oos,
-            near, adj, cdef, risk, float(len_dist), float(len(sv)), float(len(ax))]
+            near, adj, cdef, risk, float(len_dist), float(len(sv)), float(len(ax))] + _river(view, hm, ax, sv)
+
+
+def _river(view, hm, ax, sv):
+    """The major river (9.2): Axis strength on the Soviet side of it, how many of the hexes the
+    bridges lead to the Axis holds or has emptied, and how much of the rest the Soviet closes."""
+    from ava_ai import river_map
+    rm = river_map(hm)
+    home = rm.home["Soviet"]
+    ax_at, sv_at = {u.hex for u in ax}, {u.hex for u in sv}
+    zoc = view.enemy_zoc("Axis")
+    shut = free = 0
+    ends = set()
+    for a, b, bridged in rm.crossings:
+        if bridged:
+            ends.add(a if rm.part[a] in home else b)
+        elif a in zoc or b in zoc or a in sv_at or b in sv_at:
+            shut += 1
+        else:
+            free += 1
+    return [sum(_strength(u) for u in ax if rm.part.get(u.hex) in home),
+            float(sum(1 for h in ends if h in ax_at or h not in sv_at)),
+            shut / max(1, shut + free)]
 
 
 class ValueModel:
@@ -121,8 +144,11 @@ def play_and_record(seed, sigma=0.25):
     from ava_ai import Policy, side_weights
     rng = random.Random(seed * 7919 + 1)
     g = S.SimGame(seed=seed)
-    pol = {"Axis": Policy(_noisy(side_weights("Axis"), rng, sigma)),
-           "Soviet": Policy(_noisy(side_weights("Soviet"), rng, sigma))}
+    # a third of the games each: the river as the weights have it, ignored, and at its strongest
+    river = rng.choice(({}, dict(river_hold=0.0, bridge_hold=0.0), dict(river_hold=25.0, bridge_hold=50.0)))
+    race = rng.choice(({}, dict(bridge_race=0.0, bridge_race_foot=0.0), dict(bridge_race=8.0, bridge_race_foot=3.0)))
+    pol = {"Axis": Policy(_noisy(dict(side_weights("Axis"), **race), rng, sigma)),
+           "Soviet": Policy(_noisy(dict(side_weights("Soviet"), **river), rng, sigma))}
     rows = []
     orig = g.resolve_chit
 

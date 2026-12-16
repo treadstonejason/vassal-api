@@ -33,19 +33,11 @@ if HERE not in sys.path:
 
 import ava_engine as E                     # noqa: E402
 import ava_leningrad as A                  # noqa: E402
-from ava_ai import Policy, DEFAULT_WEIGHTS, WEIGHTS_FILE    # noqa: E402
+from ava_ai import DEFAULT_WEIGHTS, WEIGHTS_FILE    # noqa: E402
+from ava_setup import evaluate as try_setups, neighbours    # noqa: E402
 from ava_sim import SimGame                # noqa: E402
 
 OUT = os.path.join(A.DATA, "leningrad_ai_deployment.csv")
-_VALUE = None
-
-
-def _value_model():
-    global _VALUE
-    if _VALUE is None:
-        import ava_value
-        _VALUE = ava_value.ValueModel.load()
-    return _VALUE
 
 
 def current_setup():
@@ -68,71 +60,8 @@ def file_weights(side):
     return w
 
 
-def play_from(job):
-    """Predicted final Axis VP after the surprise attack and `turns` turns, from `setup`."""
-    setup, seed, turns = job
-    g = SimGame(seed=seed)
-    for p in g.pieces:
-        h = setup.get((p.side, p.name))
-        if h and p.hex:
-            p.hex = h
-    pols = {"Axis": Policy(file_weights("Axis")), "Soviet": Policy(file_weights("Soviet"))}
-    g.policies = pols
-    g.run_surprise_attack(pols)
-    g.begin_turn(pols)
-    g.finish(pols, stop_before_turn=1 + turns)
-    if getattr(g, "over", False):
-        return float(g.vp_score()["total"])
-    return _value_model().value(g)
-
-
-def legal(setup, side, dep, units):
-    vars_ = [E.UnitVar(u.id, u.name, u.side, u.kind, setup[(u.side, u.name)], u.formation, u)
-             for u in units if u.side == side]
-    return not dep.violations(vars_)
-
-
-def neighbours(setup, side, dep, units):
-    """Every legal one-step change of `side`'s setup: swaps and single moves within a
-    formation. HQs stay on their HQ hex (4.0 #4)."""
-    mine = [u for u in units if u.side == side and u.kind == "unit" and u.formation]
-    by_f = {}
-    for u in mine:
-        by_f.setdefault(u.formation, []).append(u)
-    out = []
-    for f, us in by_f.items():
-        for i in range(len(us)):
-            for j in range(i + 1, len(us)):
-                a, b = us[i], us[j]
-                ha, hb = setup[(side, a.name)], setup[(side, b.name)]
-                if ha == hb:
-                    continue
-                s = dict(setup)
-                s[(side, a.name)], s[(side, b.name)] = hb, ha
-                out.append((f"swap {a.name}<->{b.name}", s))
-        z = dep.zones[f]
-        hexes = set(z["area"]) | set(z["range"]) | set(z["hex"])     # not the HQ's own hex
-        count = {}
-        for (sd, name), h in setup.items():
-            if sd == side:
-                count[h] = count.get(h, 0) + 1
-        for u in us:
-            for h in sorted(hexes):
-                if h == setup[(side, u.name)] or count.get(h, 0) >= E.STACK_LIMIT:
-                    continue
-                s = dict(setup)
-                s[(side, u.name)] = h
-                if legal(s, side, dep, units):
-                    out.append((f"move {u.name} {setup[(side, u.name)]}->{h}", s))
-    return out
-
-
 def evaluate(pool, setups, seeds, turns):
-    """Mean predicted Axis VP of each setup over the seeds (same seeds for every setup)."""
-    jobs = [(s, sd, turns) for s in setups for sd in seeds]
-    vals = pool.map(play_from, jobs, chunksize=max(1, len(jobs) // (pool._processes * 8)))
-    n = len(seeds)
-    return [sum(vals[i * n:(i + 1) * n]) / n for i in range(len(setups))]
+    return try_setups(pool, setups, seeds, turns, {s: file_weights(s) for s in ("Axis", "Soviet")})
 
 
 def write(setup):

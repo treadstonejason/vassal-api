@@ -1088,6 +1088,91 @@ def ai_mistakes():
        bool(far) and not used, (far, used, at["4Pz6Pz"].hex))
 
 
+class _HerePool:
+    """A multiprocessing Pool that works in this process."""
+    _processes = 1
+
+    class map_async:
+        def __init__(self, fn, jobs, chunksize=1):
+            self.get = lambda timeout=None: [fn(j) for j in jobs]
+
+
+def river_and_setup():
+    """9.2: what the AI knows about the major river. 4.0 #2: the Axis setup fitted to the Soviet one."""
+    import ava_search
+    import ava_setup
+    import ava_value
+    from ava_ai import river_map
+    g = SimGame(seed=51)
+    hm = g.hm
+    rm = river_map(hm)
+    home = rm.home["Soviet"]
+    ends = {a if rm.part[a] in home else b for a, b, bridged in rm.crossings if bridged}
+    eq("9.2 AI: the hexes the bridges lead to", sorted(ends), ["1419", "1921", "2324"])
+
+    # the user's line: the three bridges and four units one hex back close the whole river
+    w = dict(DEFAULT_WEIGHTS)
+    for p in g.pieces:
+        if p.kind in ("unit", "hq"):
+            p.hex = None
+            p.box = A.ELIMINATED_BOX
+    g.available = {"Axis": [], "Soviet": []}
+    line = ["1419", "1921", "2324", "1719", "2222", "2625", "2725"]
+    foot = [p for p in g.pieces if p.side == "Soviet" and p.kind == "unit" and (p.defense or 0) > 0]
+    for p, h in zip(foot, line):
+        p.hex = h
+    axis = next(p for p in g.pieces if p.side == "Axis" and p.kind == "unit" and p.stats.get("mechanized"))
+    west = [a if rm.part[b] in home else b for a, b, bridged in rm.crossings if not bridged]
+    over = []
+    for h in sorted(set(west)):
+        axis.hex = h
+        over += [(h, t) for t in A.View.reachable(g.view(), axis) if rm.part.get(t) in home]
+    eq("9.2: with the bridges held and units one hex back, no Axis unit can cross", over, [])
+    ok("9.2 AI: ... and the score estimate sees the river as closed",
+       ava_value.features(g)[ava_value.FEATURES.index("river_shut")] == 1.0)
+
+    # the German race: a panzer is drawn to the weakest bridge until the army is across
+    axis.hex = "1823"
+    pol = Policy(dict(w, bridge_race=8.0))
+    race = pol._fields(g, g.view(), "Axis").get("race") or {}
+    ok("9.2 AI: the race counts the hexes to a bridge", race and race["1822"] < race["1823"] < race["1423"],
+       {h: race.get(h) for h in ("1822", "1823", "1423")})
+    ok("9.2 AI: ... and only the Axis runs it", "race" not in pol._fields(g, g.view(), "Soviet"))
+
+    # the look-ahead offers each side only the river plans that mean something to it
+    names = {s: {n for n, _ in ava_search.RIVER_VARIANTS[s]} for s in ("Axis", "Soviet")}
+    ok("look-ahead: the Axis can try a race for a bridge, the Soviet holding the river",
+       "race for a bridge" in names["Axis"] and "hold the river" in names["Soviet"] and not names["Axis"] & names["Soviet"], names)
+
+    # the fitted setup: legal, HQs where they belong, the Soviet units untouched
+    dep = E.Deployment()
+    units = ava_setup.start_units(dep)
+    usual = {(u.side, u.name): u.hex for u in units}
+    near = ava_setup.neighbours(usual, "Axis", dep, units)
+    ok("4.0 AI setup: every change it considers is a legal setup of its own side",
+       near and all(ava_setup.legal(s, "Axis", dep, units) and all(s[k] == h for k, h in usual.items()
+                    if k[0] == "Soviet" or k[1].endswith("HQ")) for _, s in near), len(near))
+    real, calls = ava_setup.evaluate, []
+    soviet = {n: h for (s, n), h in usual.items() if s == "Soviet"}
+    good = next(s for what, s in near if "4Pz1Pz<->4Pz269" in what)
+
+    def judged(gain_late):
+        def evaluate(pool, setups, seeds, turns, weights, until=None):
+            calls.append((turns, len(setups)))
+            return [50.0 + ((1.0 if turns < 2 else gain_late) if s == good else 0.0) for s in setups]
+        return evaluate
+    try:
+        ava_setup.evaluate = judged(1.0)
+        r = ava_setup.adapt(soviet, {}, _HerePool, dep=dep, budget=1e9)
+        eq("4.0 #2 AI setup: a change that still helps after turn 2 is used", r["setup"], good)
+        ava_setup.evaluate = judged(0.0)
+        r = ava_setup.adapt(soviet, {}, _HerePool, dep=dep, budget=1e9)
+        ok("4.0 #2 AI setup: one that only helps the surprise attack is not",
+           r["setup"] == usual and not r["changed"] and r["tried"] > 50, r["changed"])
+    finally:
+        ava_setup.evaluate = real
+
+
 def _live_game(sim, human, act=None, turn=5):
     """The sidecar's Controller on a stand-in for VASSAL set up like `sim`. Returns (controller, undo)."""
     import ava_control as C
@@ -1357,6 +1442,7 @@ def main():
     more()
     full_strength_entry()
     ai_mistakes()
+    river_and_setup()
     rules_review()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:

@@ -8,6 +8,7 @@ supply, threat, and the expected value of a CRT roll). `train.py` evolves those 
 import json
 import os
 from collections import deque
+from heapq import heappop, heappush
 
 import ava_leningrad as A
 import ava_engine as E
@@ -50,6 +51,18 @@ DEFAULT_WEIGHTS = {
     "swap_in": 0.3,         # attacks: pull weaker units of ours out of the hexes next to the target
                             # to make room for stronger ones (3.1) when that makes the attack
                             # worth at least this much more; negative = never
+    "river_cross": 2.0,     # 9.2: how many hexes longer a way is for having to cross the major
+                            # river where there is no bridge (a whole move)
+    "river_block": 6.0,     # ... and where an enemy ZOC on either bank forbids it altogether
+    "river_hold": 0.0,      # defending behind the river: per crossing our ZOC closes
+    "bridge_hold": 0.0,     # ... and for standing in the hex a bridge leads to
+    "bridgehead": 3.0,      # attacks: throwing the enemy out of the hex a bridge leads to, or off
+                            # a bridgehead on our side of the river
+    "bridge_race": 0.0,     # Axis: mechanized units, per hex closer to the weakest bridge over the
+                            # river, until enough of the army is across
+    "bridge_race_foot": 0.0,  # ... and the infantry
+    "oos_early": 1.0,       # Axis: share of oos_penalty that counts on turns 1-2 (15.1: it does not
+                            # check supply before turn 4, so it can outrun its railroad for a while)
     "attack_leash": 6,      # attacks: no unit goes further than this from every HQ of ours to make
                             # one (8.2) unless the target is a major city; 0 = no limit
     "advance_loose": 8.0,   # 10.7: cost of advancing out of every HQ's command range (8.2) - the
@@ -147,6 +160,87 @@ def dist_field(hm, sources):
     return dist
 
 
+class RiverMap:
+    """
+    The major river as the AI sees it, worked out once per map. A major river hexside without a
+    bridge can only be crossed from bank to bank with a whole move, and not at all while either
+    bank is in an enemy ZOC (9.2) - so a side behind the river can close it with a few units
+    standing one hex back, where they cannot even be attacked, and hold the bridges in strength.
+
+      crossings   [(a, b, bridged)] every major river hexside between two land hexes
+      part        {hex: n} which piece of land it is on once the river cuts the map
+    """
+
+    def __init__(self, hm):
+        self.crossings, self.edge = [], {}
+        land = hm.open_land
+        for a in sorted(land):
+            for b in hm._nb[a]:
+                if b in land and a < b:
+                    river, road, rail, _ = hm._edge.get((a, b), hm.NO_EDGE)
+                    if river == "major":
+                        bridged = bool(road or rail)
+                        self.crossings.append((a, b, bridged))
+                        self.edge[(a, b)] = self.edge[(b, a)] = bridged
+        self.part = {}
+        for s in sorted(land):
+            if s in self.part:
+                continue
+            n = len(set(self.part.values()))
+            self.part[s] = n
+            q = deque([s])
+            while q:
+                h = q.popleft()
+                for m in hm._nb[h]:
+                    if m in land and m not in self.part and (h, m) not in self.edge:
+                        self.part[m] = n
+                        q.append(m)
+        # each side's home ground: the land its supply sources are on
+        self.home = {side: {self.part[h] for h in land if hm.supply(h) == side.lower()}
+                     for side in ("Axis", "Soviet")}
+
+    def banks(self, side):
+        """[(our bank, their bank, bridged)] for a side whose home ground ends at the river."""
+        out = []
+        for a, b, bridged in self.crossings:
+            mine = [h for h in (a, b) if self.part[h] in self.home[side]]
+            if len(mine) == 1:
+                out.append((mine[0], b if mine[0] == a else a, bridged))
+        return out
+
+
+def river_map(hm):
+    r = getattr(hm, "_ava_river", None)
+    if r is None:
+        r = hm._ava_river = RiverMap(hm)
+    return r
+
+
+def route_field(hm, sources, ezoc, enemy_set, cross, block):
+    """dist_field, but the major river costs what it costs to cross (9.2): nothing extra at a
+    bridge, `cross` hexes more elsewhere, `block` where an enemy ZOC closes the crossing."""
+    edge = river_map(hm).edge
+    nb, land = hm.land_nb, hm.open_land
+    start = sources if isinstance(sources, dict) else dict.fromkeys(sources, 0.0)
+    dist = {s: d for s, d in start.items() if s in hm.pos}
+    q = sorted((d, s) for s, d in dist.items())
+    while q:
+        d, h = heappop(q)
+        if d > dist[h]:
+            continue
+        for n in nb[h]:
+            if n not in land:
+                continue
+            c = d + 1.0
+            bridged = edge.get((h, n))
+            if bridged is False:
+                c += block if (h in ezoc or n in ezoc or h in enemy_set or n in enemy_set) else cross
+            if c < dist.get(n, 1e9):
+                dist[n] = c
+                heappush(q, (c, n))
+    return dist
+
+
 class _Arrival:
     """A reinforcement not yet on the map, for scoring where it should arrive."""
     kind = "unit"
@@ -185,7 +279,7 @@ class Policy:
                       [h for h in view.major_city_hexes() if ctrl.get(h) == "Soviet"]
             own_sources = [h for h in hm.pos
                            if hm.supply(h) == ("axis" if side == "Axis" else "soviet")]
-            base = {"objective": dist_field(hm, targets) if targets else {},
+            base = {"objective": dist_field(hm, targets) if targets else {}, "targets": targets,
                     "supply": dist_field(hm, own_sources) if own_sources else {}}
             cache[key] = base
         enemy = E.enemy_of(side)
@@ -242,12 +336,97 @@ class Policy:
         median = mine[len(mine) // 2] if mine else 0
         stragglers = [h for h in enemy_hexes if sd.get(h, 99) < median or h in openers]
         hunt = dist_field(hm, stragglers) if stragglers else {}
-        return {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
-                "objective": base["objective"], "supply": base["supply"],
-                "ezoc": view.enemy_zoc(side), "loc": sup, "friends": friends,
-                "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
-                "hunt": hunt, "median": median, "punch": punch, "lost": lost_field,
-                "enemy_set": enemy_set, "openers": openers}
+        ezoc = view.enemy_zoc(side)
+        # 9.2: the way to the cities, with the major river and the bridges in it
+        objective = base["objective"]
+        if base["targets"] and river_map(hm).crossings and \
+                (self.w.get("river_cross", 0) or self.w.get("river_block", 0)):
+            objective = route_field(hm, base["targets"], ezoc, enemy_set,
+                                    self.w.get("river_cross", 0), self.w.get("river_block", 0))
+        f = {"enemy": dist_field(hm, enemy_hexes) if enemy_hexes else {},
+             "objective": objective, "supply": base["supply"],
+             "ezoc": ezoc, "loc": sup, "friends": friends,
+             "blockers": blockers, "engaged": engaged, "hqs": hq_hexes,
+             "hunt": hunt, "median": median, "punch": punch, "lost": lost_field,
+             "enemy_set": enemy_set, "openers": openers}
+        if self.w.get("river_hold", 0) or self.w.get("bridge_hold", 0):
+            self._river_fields(hm, side, f)
+        if side == "Axis":
+            f["oos"] = self.w.get("oos_early", 1.0) if turn <= 2 else 1.0
+            if self.w.get("bridge_race", 0) or self.w.get("bridge_race_foot", 0):
+                self._race_field(view, hm, f)
+        return f
+
+    def _race_field(self, view, hm, f):
+        """f["race"]: how far each hex is from a way over the river - the hexes the bridges lead
+        to on the Soviet side, the strongly held ones counting as further off. Off once five of
+        our units are across: the bridgehead is won and the cities are the goal again."""
+        rm = river_map(hm)
+        soviet = rm.home["Soviet"]
+        if sum(1 for h in f["friends"] if rm.part.get(h) in soviet) >= 5:
+            return
+        ends = {}
+        for a, b, bridged in rm.crossings:
+            if bridged:
+                h = a if rm.part[a] in soviet else b
+                guard = sum(p.defense or 0 for p in view.at(h) if p.side == "Soviet")
+                ends[h] = 0.5 * guard * (1 + hm.defense_shifts(h))
+        if ends:
+            f["race"] = route_field(hm, ends, f["ezoc"], f["enemy_set"], 4.0, 8.0)
+
+    def _river_fields(self, hm, side, f):
+        """
+        Where a unit of `side` helps to close the river in front of its home ground (9.2).
+        f["river"]: {hex: [(what, value)]} - `what` is an unbridged crossing that our ZOC closes
+        from there, or the hex a bridge leads to, which has to be stood on. Crossings the enemy
+        is near count most. f["river_held"]: {what: units of ours doing it already}.
+        """
+        near = f["enemy"]
+        spots, done = {}, set()
+        for mine, theirs, bridged in river_map(hm).banks(side):
+            d = min(near.get(theirs, 99), near.get(mine, 99))
+            v = 1.0 if d <= 3 else 0.7 if d <= 6 else 0.4 if d <= 10 else 0.15
+            if bridged:
+                if ("bridge", mine) in done:
+                    continue
+                done.add(("bridge", mine))
+                spots.setdefault(mine, []).append((("bridge", mine), v))
+                continue
+            what = ("crossing", mine, theirs)
+            # on the bank itself the unit can be attacked across the river; one hex back not
+            spots.setdefault(mine, []).append((what, 0.7 * v))
+            for n in hm.land_nb[mine]:
+                if n in hm.open_land and river_map(hm).part[n] == river_map(hm).part[mine]:
+                    spots.setdefault(n, []).append((what, v))
+        held = {}
+        for h in f["friends"]:
+            for what, _ in spots.get(h, ()):
+                held[what] = held.get(what, 0) + 1
+        f["river"], f["river_held"] = spots, held
+
+    def _river_value(self, unit, hexname, f):
+        """What standing at `hexname` adds to the river line; what others do already counts
+        for much less (a bridge is worth a second unit, though)."""
+        spots = f["river"]
+        if hexname not in spots:
+            return 0.0
+        mine = {what for what, _ in spots.get(unit.hex, ())} if unit.hex else ()
+        total = 0.0
+        for what, v in spots[hexname]:
+            others = max(0, f["river_held"].get(what, 0) - (what in mine))
+            if what[0] == "bridge":
+                total += self.w.get("bridge_hold", 0) * v / (1.0 + others)
+            else:
+                total += self.w.get("river_hold", 0) * v / (1.0 + 2.0 * others)
+        return total
+
+    @staticmethod
+    def _river_moved(f, src, dest):
+        """A unit has moved: the units still to move see the river line as it is now."""
+        if f.get("river"):
+            for h, step in ((src, -1), (dest, 1)):
+                for what, _ in f["river"].get(h, ()):
+                    f["river_held"][what] = f["river_held"].get(what, 0) + step
 
     def _loc_fields(self, view, side, f):
         """
@@ -414,7 +593,10 @@ class Policy:
         score += w["supply"] * -f["supply"].get(hexname, 40)
         loc = f.get("loc")
         if loc is not None and not loc.traced(hexname):
-            score -= w.get("oos_penalty", 0)
+            score -= w.get("oos_penalty", 0) * f.get("oos", 1.0)
+        if f.get("race"):
+            mech = bool(unit.stats and unit.stats.get("mechanized"))
+            score -= w.get("bridge_race" if mech else "bridge_race_foot", 0) * f["race"].get(hexname, 40)
         act = getattr(self, "_act_hq_hex", None)
         if act and unit.kind == "unit" and w.get("leash", 0):
             d = hm.distance(hexname, act)
@@ -429,6 +611,8 @@ class Policy:
             score += w.get("rail_guard", 0) * self._guard_value(view, unit, hexname, f)
         if f.get("raid"):
             score += w.get("raid", 0) * f["raid"].get(hexname, 0.0)
+        if f.get("river") and unit.kind == "unit":
+            score += self._river_value(unit, hexname, f)
         if hexname == unit.hex:
             score += w["stay"]
         return score
@@ -509,6 +693,12 @@ class Policy:
         ctrl = getattr(view.game, "control", None) or {}
         if target in view.major_city_hexes() and E.control_of(view, target) != side:
             ev += w.get("capture", 0) * p_vacate
+        # 9.2: the hex a bridge leads to on the Soviet side of the river. While the Soviet holds
+        # it the way over is barred; once the Axis does, it is a bridgehead
+        rm = river_map(hm)
+        if w.get("bridgehead", 0) and rm.part.get(target) in rm.home["Soviet"] \
+                and any(rm.edge.get((target, n)) for n in hm._nb[target]):
+            ev += w["bridgehead"] * p_vacate
         if target in f.get("blockers", ()):
             ev += w.get("loc_clear", 0) * p_vacate
         # 3.3: the unit cuts our LOC - emptying its hex reconnects this many of ours
@@ -863,6 +1053,8 @@ class Policy:
                 except Exception:
                     continue            # e.g. the hex filled up meanwhile (3.1): stay put
                 view = game.view()
+                if cur.kind == "unit":
+                    self._river_moved(f, src, dest)
                 if f.get("guards") and cur.kind == "unit":
                     # the danger hexes it left and the ones it now guards, so the units still
                     # to move see which are covered (HQs are not counted as guards)
@@ -895,6 +1087,8 @@ class Policy:
             # 3.3: reinforcements arrive on the railroad - just where a guard is needed
             if f.get("guard"):
                 s += self.w.get("rail_guard", 0) * self._guard_value(view, _Arrival(side), h, f)
+            if f.get("river"):
+                s += self._river_value(_Arrival(side), h, f)
             # 8.2 / 12.1: a reinforcement placed beyond every HQ's command range is never
             # activated - it just sits on the railroad for the rest of the game
             if hqs:

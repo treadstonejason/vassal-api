@@ -42,14 +42,52 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Sidecar | `python/ava_control.py` (port 8770) | Runs the game in VASSAL: sequence of play, chit draws, the AI's turns, checks your drags (undoes illegal moves), asks your decisions in dialogs, scores |
 | Rules engine | `python/ava_engine.py`, `python/ava_leningrad.py` | Every rule: movement, ZOC, supply, combat, retreats, advance, reinforcements, fortresses, VP. Shared by everything below |
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
-| AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (173), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model), `python/ava_setup.py` (the German setup fitted to yours) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
+| Tests | `python/test_rules.py` (182), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
 | Windows launchers | `launch/` | `AVA AI.bat` starts VASSAL + the sidecar; `sync-from-github.ps1` updates the desktop folder |
 
 ## 3. What has been done (newest first)
+
+* **The AI understands the major river; both sides retrained** (2026-12-16, desktop session; the
+  user: "you cannot cross over major river if its ZOC enemy you need bridge, thus i can park my
+  units 1 tile after river and put everything on 3 bridgeheads ... germans would learn to race to
+  take at least 1 bridgehead").
+  - What it sees (`ava_ai.py`, `river_map`): the two banks, the three bridges (they lead to 1419
+    Riga, 1921 and 2324) and which crossings enemy units or their ZOC close (9.2). Units at 1719,
+    2222, 2625 and 2725 close everything else. New weights: `river_hold`, `bridge_hold` (Soviet),
+    `bridge_race`, `bridge_race_foot`, `oos_early` (Axis).
+  - Look-ahead plans: "race for a bridge" (Axis), "hold the river" / "leave the river" (Soviet).
+  - `opponents.RiverLinePolicy` is the user's trick as a scripted TEST opponent.
+  - Training: the new `train_league.py` (one regression over paired games per step, each step
+    confirmed on fresh games, opponents = ordinary Soviet, river line, supply-cutter). 2.7 hours.
+  - Result on 150 fresh seeds each, no look-ahead, Axis wins (mean VP) [Axis units lost for good]:
+
+    | | old Soviet | trained Soviet | river-line script | supply-cutter |
+    |---|---|---|---|---|
+    | old Axis | 100 (52.3) [0.8] | 4 (38.3) [10.7] | 12 (40.7) [8.2] | 118 (54.2) [1.2] |
+    | trained Axis | 105 (52.6) [0.1] | 10 (42.5) [3.2] | 29 (44.3) [3.9] | 120 (54.3) [0.5] |
+
+    The Soviet gained 10-14 VP, the Axis 4 against a held river and nothing lost elsewhere. The
+    river line is still far better for the Soviet than the Axis's answer to it: AI v AI the
+    Soviet now wins about 14 games in 15.
+  - The VP model has three new features (`across`, `bridges`, `river_shut`) and was refitted on 600
+    games. It says little before turn 2 (R2 0.03 on turn 1, 0.24 on turn 2).
+* **The German setup answers yours** (2026-12-16; asked for by the user). `ava_setup.adapt()`: the
+  Soviet sets up first (4.0 #2), so when you are the Soviet the AI tries about 100 legal changes to
+  its own setup against yours (about 40 s, 90 s at most) and uses one only if it wins twice on
+  fresh dice; else the usual setup. The chat says which. **It adds no measurable strength**:
+  against 18 random Soviet setups (10 mild, 8 wild) it changed
+  something in 3, and those changes were worth -0.1 +- 0.35 VP over 600 pairs of full games.
+  `AVA_LOOKAHEAD=0` turns it off.
+* **Setups re-tuned: nothing better found** (2026-12-16). `optimize_deployment.py` found a Soviet
+  setup the VP model liked by 1.9 VP; in 300 full games it was worth -0.3 +- 0.5, so it was not
+  used. **Judge setups on full games, not with the VP model after two turns.**
+* **Look-ahead with the new weights**: 44 paired games: Axis +2.1 +- 1.1 VP, Soviet -2.9 +- 1.0 VP.
+  The Soviet chose its normal plan 80% of the time: most plans differ only in how eager they are to
+  attack, and it hardly attacks, so they play out the same.
 
 * **Second rules review: six fixes** (2026-12-15/16, desktop session; the user brought a review
   of ten points and said "fix all"). The verdict on every point is in `RULES_AUDIT.md`,
@@ -317,11 +355,12 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 173 rules tests
+python test_rules.py          # 182 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
-python train.py --minutes 100       # retrain the weights (writes weights_trained.json)
+python train_league.py --side Axis --start w.json --soviet-file s.json --minutes 60 --out w2.json   # the better trainer
+python train.py --minutes 100       # the old trainer (writes weights_trained.json)
 python ava_value.py --games 400     # refit the VP model (after retraining)
 python compare_weights.py OLD.json NEW.json --games 200   # retrained weights vs the ones in use, per side
 python bench_raid.py --games 96 --axis-file A.json --soviet-file B.json   # supply line, each side from its own file
@@ -405,23 +444,20 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
-1. **A retrain that actually helps.** The 100-minute run on 2026-12-15 made both sides
-   weaker (section 3), so the weights in use are still INTERIM: trained before the rules
-   audit, plus `rail_guard`, `loc_cut`, `raid` at their hand-set values, restamped for the
-   current code (`restamped` in `weights_trained.json`). The VP model is from the old map but
-   predicts current games as well as a refit did. Next time:
-   - the Axis must meet supply raids in training, or `rail_guard` is tuned away: score it
-     partly against the supply-cutter (`bench_raid.SupplyCutterPolicy`) or a Soviet with a
-     higher `raid` (a `train.py` change; `train.py` is outside the fingerprint);
-   - less noise when starting from tuned weights: more games per trial (`--games 24`),
-     smaller steps (`--sigma 0.1`), `PYTHONHASHSEED=0`, and a longer run if needed;
-   - keep a side only if `compare_weights.py` (200 seeds) and `bench_raid.py --axis-file /
-     --soviet-file` (96 seeds, both opponents) show it at least as good against fixed
-     opponents, with no rise in supply losses;
-   - then refit the VP model, keep it only if it predicts fresh games better, and re-run
-     `bench_search.py` (last measured on the old rules: Axis +4.7, Soviet -2.7 VP);
-   - run it after every pending rules fix: any change to the engine, simulator, policy or
-     `data/*.csv` makes trained weights stale again.
+1. **The top 3 improvements** (asked for by the user, given to them 2026-12-16; none started):
+   - **Real battle plans for the look-ahead.** Today's plans mostly change the appetite for
+     attacks. Add ones that move the army differently: the Axis massing everything on one
+     bridge, the Soviet counter-attacking stretched or weak units (it makes about 0.4 attacks a
+     game), falling back to a second line. The Axis needs it most: 10 wins in 150 against a
+     Soviet that holds the river.
+   - **C++ and all cores for the thinking.** The user's side project `Desktop/AVA GPU Lab` (made
+     with another AI; read only) moved the hot loops to C++: about 3x faster, games identical
+     to the Python. The live look-ahead also runs on one core. It has to follow the river
+     changes in `ava_ai.py` first, fall back to Python, and be checked against it on 100+ games.
+   - **Learn from the user's own games.** The best fixes all came from games the user played
+     (supply raid, river line). Record every live game move by move, so each can be replayed,
+     its mistakes found, and its ideas turned into training opponents.
+   Also: the VP model says almost nothing on turns 1-2; a model that sees the whole board could.
 2. On the next fresh `AVA AI.bat` start, confirm the ready line appears as soon as the game
    opens (section 5, step 3) - the fix was tested only against a stand-in bridge.
 3. Next live game as the Soviet: try cutting the Axis railroad behind the front again. The

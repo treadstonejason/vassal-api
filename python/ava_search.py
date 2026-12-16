@@ -39,6 +39,18 @@ SEARCH_VARIANTS = [
                             "attack_threshold": ("add", 0.3)}),
 ]
 
+# 9.2: plans for the major river. Only for the side they mean something to.
+RIVER_VARIANTS = {
+    # get over it before the Soviet can close it: everything that moves heads for the weakest
+    # bridge, and throwing the Soviet out of the hex behind one is worth more
+    "Axis": [("race for a bridge", {"bridge_race": ("set", 8.0), "bridge_race_foot": ("set", 3.0),
+                                    "bridgehead": ("set", 10.0)})],
+    # close it: the bridges held in strength, single units one hex back from the other crossings
+    # (more than the trained Soviet does anyway: it has 59 and 60)
+    "Soviet": [("hold the river", {"river_hold": ("set", 120.0), "bridge_hold": ("set", 120.0)}),
+               ("leave the river", {"river_hold": ("set", 0.0), "bridge_hold": ("set", 0.0)})],
+}
+
 
 def variant_weights(weights, changes):
     out = dict(weights)
@@ -80,7 +92,7 @@ class SearchPolicy(Policy):
         self.value = value
         self.rollouts = rollouts
         self.horizon = horizon
-        self.variants = variants or SEARCH_VARIANTS
+        self.variants = variants          # None: SEARCH_VARIANTS and the side's river plans
         self.opponent_weights = opponent_weights
         self.margin = margin
         self.exact_from = exact_from      # from this turn on, trials run to the real end
@@ -176,8 +188,10 @@ class SearchPolicy(Policy):
         ids = [u.id for u in units]
         self._n += 1
         results = []
-        for name, changes in self.variants:
+        for name, changes in self.variants or SEARCH_VARIANTS + RIVER_VARIANTS[side]:
             w = variant_weights(self.w, changes)
+            if changes and w == self.w:
+                continue                      # what it does anyway
             total = 0.0
             for m in range(self.rollouts):
                 g = game.clone(seed=self._n * 1000 + m)

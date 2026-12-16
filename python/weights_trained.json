@@ -1,86 +1,95 @@
 {
  "Axis": {
-  "advance_bias": 0.6612,
+  "objective": 2.6213,
+  "terrain": 0.5006,
+  "stack": 0.8195,
+  "zoc_penalty": 0.4246,
+  "threat": 0.1594,
+  "supply": 0.2759,
+  "stay": 0.0626,
   "attack_threshold": 0.2403,
-  "capture": 8.4387,
+  "loss_weight": 1.4779,
+  "retreat_value": 0.6033,
   "def_step_value": 2.9541,
-  "hq_abandon": 1.5429,
-  "hq_cover": 0.9803,
-  "hq_exposed": 3.2355,
+  "advance_bias": 0.7352,
+  "oos_penalty": 29.9201,
+  "hq_cover": 0.4053,
+  "reinf_hq": 3.3796,
   "hq_rescue": 0.4818,
-  "hunt": 1.3743,
+  "manstein_at": 1.0,
+  "zhukov_at": 0.7809,
+  "hq_abandon": 0.9805,
+  "hq_exposed": 3.8959,
   "leash": 1.0792,
   "leash_range": 6,
   "loc_clear": 3.206,
-  "loss_weight": 1.1077,
-  "manstein_at": 1.0,
-  "objective": 4.2257,
-  "oos_penalty": 17.2965,
-  "plan_targets": 4,
-  "rear": 1.5828,
-  "reinf_hq": 10.7038,
-  "retreat_value": 0.6606,
-  "stack": 0.8375,
-  "stay": 0.0594,
-  "supply": 0.3184,
-  "terrain": 0.4767,
-  "threat": 0.1594,
+  "capture": 8.4387,
   "trap": 0.6041,
-  "zhukov_at": 0.7809,
-  "zoc_penalty": 0.4246,
-  "loc_cut": 1.0,
-  "rail_guard": 1.0,
+  "rear": 1.5828,
+  "plan_targets": 4,
+  "hunt": 0.3575,
+  "loc_cut": 1.0237,
+  "rail_guard": 1.4547,
   "raid": 0.15,
   "swap_in": 0.3,
+  "river_cross": 0.8899,
+  "river_block": 1.339,
+  "river_hold": 0.0,
+  "bridge_hold": 0.0,
+  "bridgehead": 4.6836,
+  "bridge_race": 2.0,
+  "bridge_race_foot": 1.0,
+  "oos_early": 0.7378,
   "attack_leash": 6,
   "advance_loose": 8.0
  },
  "Soviet": {
-  "advance_bias": 0.2167,
+  "objective": 1.3057,
+  "terrain": 0.3308,
+  "stack": 1.2394,
+  "zoc_penalty": 0.2204,
+  "threat": 0.2662,
+  "supply": 0.2297,
+  "stay": 1.1382,
   "attack_threshold": 1.013,
-  "capture": 9.1531,
+  "loss_weight": 0.906,
+  "retreat_value": 0.5966,
   "def_step_value": 0.5243,
-  "hq_abandon": 1.3008,
-  "hq_cover": 0.3137,
-  "hq_exposed": 6.6482,
+  "advance_bias": 0.2167,
+  "oos_penalty": 8.3353,
+  "hq_cover": 0.2398,
+  "reinf_hq": 2.8713,
   "hq_rescue": 0.4589,
-  "hunt": 1.6604,
+  "manstein_at": 0.6186,
+  "zhukov_at": 1.0,
+  "hq_abandon": 1.3168,
+  "hq_exposed": 6.6482,
   "leash": 1.2312,
   "leash_range": 6,
   "loc_clear": 1.1153,
-  "loss_weight": 0.906,
-  "manstein_at": 0.6186,
-  "objective": 1.4643,
-  "oos_penalty": 8.3353,
-  "plan_targets": 4,
-  "rear": 1.9396,
-  "reinf_hq": 8.5992,
-  "retreat_value": 0.5966,
-  "stack": 2.14,
-  "stay": 0.9963,
-  "supply": 0.2799,
-  "terrain": 0.3308,
-  "threat": 0.2662,
+  "capture": 14.8887,
   "trap": 0.6313,
-  "zhukov_at": 1.0,
-  "zoc_penalty": 0.2205,
+  "rear": 1.9396,
+  "plan_targets": 4,
+  "hunt": 1.6604,
   "loc_cut": 1.0,
   "rail_guard": 1.0,
-  "raid": 0.15,
+  "raid": 0.3189,
   "swap_in": 0.3,
+  "river_cross": 1.0,
+  "river_block": 1.9402,
+  "river_hold": 59.1021,
+  "bridge_hold": 60.0,
+  "bridgehead": 4.0,
+  "bridge_race": 0.0,
+  "bridge_race_foot": 0.0,
+  "oos_early": 1.0,
   "attack_leash": 6,
   "advance_loose": 8.0
  },
- "fingerprint": "d15bab2a7f05b35f",
+ "fingerprint": "e0ec49fc8ff57afd",
  "generations": 15,
  "minutes": 105.9,
- "validation": {
-  "games": 40,
-  "handset_vs_handset": 44.55,
-  "handset_vs_trained_soviet": 40.92,
-  "trained_axis_vs_handset": 48.27,
-  "trained_vs_trained": 46.12
- },
  "restamped": [
   {
    "from": "fccc5e4e5b3f62d6",
@@ -146,6 +155,81 @@
    "from": "ef6f666e461050ad",
    "to": "d15bab2a7f05b35f",
    "why": "Same weights: cities are taken on the way through (3.4), Zhukov's Command is declared as the unit arrives (18.1), chits of absent HQs may be selected (6.2), exact retreat search (10.6)."
+  },
+  {
+   "from": "d15bab2a7f05b35f",
+   "to": "e0ec49fc8ff57afd",
+   "why": "river training 2026-12-16 (league), merged with the rules fixes"
   }
- ]
+ ],
+ "league": {
+  "how": "train_league.py 2026-12-15/16, steps kept, gain in VP for that side on fresh games",
+  "Axis": [
+   {
+    "side": "Axis",
+    "step": 1,
+    "gain": 0.79,
+    "se": 0.5
+   },
+   {
+    "side": "Axis",
+    "step": 2,
+    "gain": 0.66,
+    "se": 0.47
+   },
+   {
+    "side": "Axis",
+    "step": 2,
+    "gain": 0.92,
+    "se": 0.5
+   },
+   {
+    "side": "Axis",
+    "step": 3,
+    "gain": 1.4,
+    "se": 0.52
+   }
+  ],
+  "Soviet": [
+   {
+    "side": "Soviet",
+    "step": 1,
+    "gain": 1.41,
+    "se": 0.67
+   },
+   {
+    "side": "Soviet",
+    "step": 2,
+    "gain": 1.16,
+    "se": 0.66
+   }
+  ],
+  "check": {
+   "games": 150,
+   "old Axis v old Soviet": [
+    52.3,
+    100
+   ],
+   "old Axis v new Soviet": [
+    38.3,
+    4
+   ],
+   "new Axis v old Soviet": [
+    52.6,
+    105
+   ],
+   "new Axis v new Soviet": [
+    42.5,
+    10
+   ],
+   "new Axis v river line": [
+    44.3,
+    29
+   ],
+   "old Axis v river line": [
+    40.7,
+    12
+   ]
+  }
+ }
 }

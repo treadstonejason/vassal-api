@@ -1681,7 +1681,7 @@ class Controller:
             plan = ""
             if getattr(pol, "last_choice", None):
                 gain = abs(getattr(pol, "last_gain", 0) or 0)
-                plan = (f" Plan: '{pol.last_choice}' - best of {len(pol.variants)} tried ahead "
+                plan = (f" Plan: '{pol.last_choice}' - best of {len(pol.last_report)} tried ahead "
                         f"to the end of the turn" + (f", about {gain:.1f} VP better than its usual play."
                                                      if pol.last_choice != "normal" else "."))
             self.say(f"AI {side}: {code} activation done.{plan}")
@@ -1794,6 +1794,9 @@ class Controller:
         vars_ = [E.UnitVar(u.id, u.name, u.side, u.kind, u.hex,
                            E.formation_of(u.name, u.side, u.hex, dep.zones), u) for u in units]
         plan = dep.solve(vars_)
+        how = "the optimised setup" if getattr(dep, "used_preferred", False) else "a standard legal setup"
+        if side == "Axis" and getattr(dep, "used_preferred", False):
+            plan, how = self._fit_to_soviet(v, vars_, plan, how)
         moved, errors = 0, []
         for uid, hexname in plan.items():
             piece = self.view().by_id.get(uid)
@@ -1804,11 +1807,37 @@ class Controller:
                 moved += 1
             except Exception as exc:
                 errors.append(f"{piece.label}: {exc}")
-        how = "the optimised setup" if getattr(dep, "used_preferred", False) else "a standard legal setup"
         self.say(f"4.0: {side} deployed ({moved} units placed in their deployment zones, {how}).")
         if errors:
             self.say("4.0: some units could not be placed: " + "; ".join(errors[:5]))
         return {"ok": not errors, "side": side, "moved": moved, "errors": errors}
+
+    def _fit_to_soviet(self, view, vars_, plan, how):
+        """4.0 #2: the Axis sets up second, so the AI fits its setup to yours (ava_setup.adapt).
+        Returns (plan, how); the usual ones when yours is the usual Soviet setup, when nothing
+        better turns up, or if the search fails. AVA_LOOKAHEAD=0 turns it off."""
+        soviet = {p.name: p.hex for p in view.units("Soviet", "map", kinds=("unit", "hq")) if p.hex}
+        known = E.load_ai_deployment() or {}
+        if "Axis" in self.human_sides() or os.environ.get("AVA_LOOKAHEAD", "1") == "0" \
+                or all(known.get(("Soviet", n)) == h for n, h in soviet.items()):
+            return plan, how
+        self.say("4.0: the Axis AI is studying the Soviet setup before it places its units "
+                 "(about a minute)...")
+        try:
+            import multiprocessing
+            import ava_setup
+            base = {("Axis", u.name): plan[u.id] for u in vars_}
+            with multiprocessing.get_context("spawn").Pool(max(1, (os.cpu_count() or 2) - 2)) as pool:
+                r = ava_setup.adapt(soviet, {s: self.policies[s].w for s in SIDES}, pool, base=base)
+        except Exception as exc:
+            self.say(f"4.0: that did not work ({exc}); the usual setup is used.")
+            return plan, how
+        if not r["changed"]:
+            return plan, ("the optimised setup; no time to finish comparing others" if r.get("late") else
+                          f"the optimised setup; {r['tried']} others tried against yours, none was better")
+        fitted = {u.id: r["setup"][("Axis", u.name)] for u in vars_}
+        return fitted, ("fitted to the Soviet setup: " + ", ".join(
+            f"{n} to {b}" for n, (_, b) in sorted(r["changed"].items())))
 
     @staticmethod
     def _hq_setup_hex(piece, start_hex=None):

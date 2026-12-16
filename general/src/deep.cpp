@@ -9,6 +9,11 @@ int main(int argc,char** argv) try {
     std::vector<Plan_> expect;                           // EXPECT: plan files of the enemies it thinks about, - = the shipped one
     if(const char* e=std::getenv("EXPECT")){ std::istringstream s(e); for(std::string f;s>>f;) expect.push_back(f=="-"?Plan_{side==Axis?sovietWeights:axisWeights,freshDials()}:loadPlan(f)); }
     if(expect.empty()) expect.push_back(foe);
+    std::vector<Plan_> more;                             // MORE: other plans of its own
+    if(const char* e=std::getenv("MORE")){ std::istringstream s(e); for(std::string f;s>>f;) more.push_back(loadPlan(f)); }
+    // OPEN: plan, judge, expected enemies ... for when Leningrad is open (other plans of its own after a +)
+    Plan_ openOwn; std::vector<Plan_> openMore,openFoes; Judge openJudge;
+    if(const char* e=std::getenv("OPEN")){ std::istringstream s(e); std::string f,j; s>>f>>j; openOwn=loadPlan(f); openJudge.load(j); while(s>>f) if(f[0]=='+') openMore.push_back(loadPlan(f.substr(1))); else openFoes.push_back(f=="-"?Plan_{side==Axis?sovietWeights:axisWeights,freshDials()}:loadPlan(f)); }
     bool foeLeads=argc>5 && std::string(argv[5])!="-";
     int first=argc>6?std::atoi(argv[6]):700000;
     Judge judge; int ahead=2;
@@ -27,7 +32,9 @@ int main(int argc,char** argv) try {
             auto g=std::make_unique<General>(U(first+k));
             g->w[3-side]=foe.w; g->dial[3-side]=foe.d; g->leads[3-side]=foeLeads;
             Thinker mind;
-            mind.side=side; mind.own=own; mind.foes=expect; mind.budget=budget; mind.judge=judge.ready()?&judge:nullptr; mind.ahead=ahead; mind.dice=U(first+k)*1000ull; mind.prepare();
+            mind.side=side; mind.own=own; mind.more=more; mind.foes=expect; mind.budget=budget; mind.judge=judge.ready()?&judge:nullptr; mind.ahead=ahead; mind.dice=U(first+k)*1000ull; mind.prepare();
+            Thinker other;
+            if(openJudge.ready()){ other.side=side; other.own=openOwn; other.more=openMore; other.foes=openFoes; other.budget=budget; other.judge=&openJudge; other.ahead=ahead; other.dice=U(first+k)*1000ull+500; other.prepare(); mind.open=&other; }
             int v=mind.play(*g);
             std::lock_guard l(lock);
             ++n; vp+=v; sq+=double(v)*v; won+=v>=goal; sure+=good(v);

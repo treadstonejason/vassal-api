@@ -26,6 +26,8 @@ enum Dial {
     // must be in danger, what an empty city counts, how much rather infantry than panzers, reinforcements there;
     // the garrison of Kaunas and from when
     Gturn,Gmany,Gpull,Gleast,Gtown,Gmech,Garrive,Gkaunas,Gkturn,
+    // garrisons against Soviets on foot: units that stay in Kaunas, Riga, Tallinn when an enemy is so near
+    Gnkaunas,Gnriga,Gntallinn,Gnear,
     DIALS };
 using Dials=std::array<float,DIALS>;
 struct DialInfo { const char* name; float start,scale,low,high; };
@@ -38,7 +40,8 @@ constexpr DialInfo dialInfo[DIALS]={
     {"Dmech",.3f,.4f,0,8},{"Dfoot",.1f,.2f,0,5},{"Dstack",0,.4f,-2,5},
     {"Cmech",1,.8f,-1,8},{"Clone",.5f,.8f,-2,8},{"Cgarr",1,1.2f,0,6},{"Cgturn",4,1,1,9},{"Cgpull",3,1,0,12},{"Chunt",4,2,0,14},{"Chpull",1.5f,.8f,0,10},{"Chrange",8,2,2,20},{"Clate",0,.4f,-3,3},{"Cdanger",0,.2f,0,4},
     {"Crail",0,.4f,0,4},{"Ctown",0,3,0,30},{"Crturn",5,1.2f,4,9},{"Cdeep",0,1.2f,0,8},{"Cdpull",2,.8f,0,10},{"Cdturn",4,1.2f,1,9},
-    {"Gturn",3,1,1,9},{"Gmany",2,1,0,6},{"Gpull",5,1.5f,0,20},{"Gleast",4,1.5f,1,20},{"Gtown",5,2,0,25},{"Gmech",6,2,-5,20},{"Garrive",5,3,0,40},{"Gkaunas",0,.8f,0,3},{"Gkturn",4,1.2f,1,9}};
+    {"Gturn",3,1,1,9},{"Gmany",2,1,0,6},{"Gpull",5,1.5f,0,20},{"Gleast",4,1.5f,1,20},{"Gtown",5,2,0,25},{"Gmech",6,2,-5,20},{"Garrive",5,3,0,40},{"Gkaunas",0,.8f,0,3},{"Gkturn",4,1.2f,1,9},
+    {"Gnkaunas",0,.8f,0,3},{"Gnriga",0,.8f,0,3},{"Gntallinn",0,.8f,0,3},{"Gnear",5,1.5f,1,14}};
 constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || i>=Gturn:i>=Cmech && i<Gturn; }
 inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
 
@@ -299,11 +302,22 @@ struct General:Soldiers {
             }
             if(lead!=offboard){given[lead]=true;task[lead]={&way[hqSlot],hqPull};}
         };
-        if(D[Gkaunas]>=1 && g.turn>=D[Gkturn] && control(KAUNAS)==Axis){
-            std::array<std::pair<float,Word>,40> a;
-            for(int k=0;k<n;++k) a[k]={ground.far[at(KAUNAS)][at(pos(units[k]))]+.1f*attack(units[k])+(pieces[units[k]].mech?D[Gmech]:0),units[k]};
-            std::sort(a.begin(),a.begin()+n);
-            for(int k=0;k<std::min(n,int(D[Gkaunas]));++k){ Word i=a[k].second; given[i]=true; anchor[i]=KAUNAS; task[i]={&idle,0,0,0,0,0}; }
+        // garrisons: the nearest units, infantry rather than panzers, the weak rather than the strong
+        for(int c=0;c<3;++c){
+            Word city=c==0?KAUNAS:c==1?RIGA:TALLINN;
+            if(control(city)!=Axis) continue;
+            int many=c==0 && g.turn>=D[Gkturn]?int(D[Gkaunas]):0;
+            if(int more=int(D[Gnkaunas+c]);more>many){
+                bool close=false;
+                for(U i=0;i<N && !close;++i) close=unit(i) && pieces[i].side==Soviet && pos(i)!=offboard && ground.far[at(city)][at(pos(i))]<=D[Gnear];
+                if(close) many=more;
+            }
+            if(many<1) continue;
+            many=std::min(many,2);                       // what fits into a hex (3.1)
+            std::array<std::pair<float,Word>,40> a; int m=0;
+            for(int k=0;k<n;++k) if(!given[units[k]]) a[m++]={ground.far[at(city)][at(pos(units[k]))]+.1f*attack(units[k])+(pieces[units[k]].mech?D[Gmech]:0),units[k]};
+            std::sort(a.begin(),a.begin()+m);
+            for(int k=0;k<std::min(m,many);++k){ Word i=a[k].second; given[i]=true; anchor[i]=city; task[i]={&idle,0,0,0,0,0}; }
         }
         if(!fighting) rear(&given);
         bool riga=control(RIGA)==Axis,tallinn=control(TALLINN)==Axis;

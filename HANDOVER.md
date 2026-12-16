@@ -52,6 +52,20 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **The general notices an open Leningrad** (2026-12-16). In both of the user's games of that day
+  Leningrad stood empty from turn 4 on and everything fought behind the German front. Practice Soviets
+  trained against the version before found the same (`general/src/signs.cpp` shows what tells the kinds
+  apart) and beat it 11 of 12. When `leningradOpen` (`think.hpp`) sees it, a second set of plans, expected
+  enemies and judge takes over (`python/general/open_*`): Leningrad instead of Tallinn. Otherwise it plays
+  as before. New too: garrisons that stay in Kaunas, Riga and Tallinn while Soviets are near on foot, and
+  more than one plan of its own (`axis2.txt` ...). Same dice, 12 games, 150 tries a decision:
+
+  | Soviets | before | now |
+  |---|---|---|
+  | who leave Leningrad (`open_foe1.txt`) | 1 of 12, 36.8 VP | 9 of 12, 64.4 VP |
+  | who only use the rail trick (`foe2.txt`) | the same play | 9 of 12, 54.8 VP |
+
+  The learned Soviet (`learner/`) beat the version before 12 of 12 (32.8 VP for the Axis); not measured since.
 * **The general guards its rear** (2026-12-16, after the user had won 18 and 41 VP to 54 by sending
   reinforcements by rail to empty towns behind the Germans): `general/src/general.hpp`, "railways behind
   the front". It works out what a Soviet arrival by rail (12.1) would cut off, and posts as few units as it

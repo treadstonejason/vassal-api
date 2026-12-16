@@ -44,6 +44,7 @@ def library(folder=FOLDER):
     lib.openDesk.restype = ctypes.c_void_p
     lib.openDesk.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_int,
                              ctypes.c_double, ctypes.c_double]
+    lib.openSecond.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
     lib.closeDesk.argtypes = [ctypes.c_void_p]
     lib.fixDesk.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint]
     lib.ask.restype = ctypes.c_char_p
@@ -66,17 +67,24 @@ class GeneralPolicy(SearchPolicy):
         self.last_plan = None
         if self.lib is None:
             return
-        # its own way of playing; the kinds of enemy it expects (foe*.txt and, as "-", the ordinary AI); the judge
+        # its own ways of playing (axis.txt first, then axis2.txt ...); the kinds of enemy it expects (foe*.txt and, as "-", the ordinary AI); the judge
         def path(name):
             f = os.path.join(folder, name)
             return os.path.abspath(f).encode() if os.path.exists(f) else b""
         foes = [path(f) for f in sorted(os.listdir(folder)) if f.startswith("foe") and f.endswith(".txt")]
-        files = [path(side.lower() + ".txt"), b"|".join(foes + [b"-"]), path("judge.bin")]
+        def plans(start):
+            return [path(f) for f in sorted(os.listdir(folder)) if f.startswith(start) and f.endswith(".txt")]
+        own = plans(side.lower())
+        files = [b"|".join(own), b"|".join(foes + [b"-"]), path("judge.bin")]
         threads = threads or max(1, (os.cpu_count() or 4) - 2)
         self.desk = self.lib.openDesk(SIDES[side], *files, ahead, threads, plan_time, fight_time) or None
         if self.desk is None:
             self.say(f"The C++ general could not start: {self.lib.lastTrouble().decode(errors='replace')}")
             return
+        # the same for when the enemy leaves Leningrad empty (it then goes there, and expects him behind its front)
+        if plans("open_" + side.lower()) and path("open_judge.bin") and not self.lib.openSecond(
+                self.desk, b"|".join(plans("open_" + side.lower())), b"|".join(plans("open_foe") + [b"-"]), path("open_judge.bin")):
+            self.say(f"The general has no plan for an open Leningrad: {self.lib.lastTrouble().decode(errors='replace')}")
         import ava_sim as S
         names = sorted(S.SimGame(seed=0).hm.pos)
         self.hexes = [f"{self.lib.hexName(i):04d}" for i in range(self.lib.hexCount())]

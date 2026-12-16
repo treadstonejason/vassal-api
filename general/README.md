@@ -19,7 +19,8 @@ How it decides:
 4. `src/judge.hpp` - says how good the position at the end of such a copy is. A small network taught
    in a few minutes from about 80,000 finished games.
 
-Files in `python/general/`: `axis.txt` how it plays, `foe*.txt` the kinds of enemy it expects besides
+Files in `python/general/`: `axis.txt` how it plays (`axis2.txt` ...: other plans it tries), `open_*` the same files for
+when the Soviets have left Leningrad empty, `foe*.txt` the kinds of enemy it expects besides
 the ordinary AI (optional), `judge.bin` the judge.
 
 After a change in the map data run `python general/update_map.py` first: these programs carry a copy of it.

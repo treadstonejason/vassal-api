@@ -10,7 +10,7 @@
 }
 using namespace ava;
 #define API extern "C" __declspec(dllexport)
-struct Desk { General game{1}; Thinker mind; Judge judge; std::string said; bool leads=false; double planTime=3,fightTime=1; };
+struct Desk { General game{1}; Thinker mind,open; Judge judge,openJudge; std::string said; bool leads=false; double planTime=3,fightTime=1; };
 static std::string trouble;
 
 API int pieceCount(){ return int(N); }
@@ -20,13 +20,17 @@ API int hexName(int h){ return terrain[h].name; }
 API int hexSides(int h,int* to,int* what){ int n=0; around(Word(h),[&](Word t,int f){ to[n]=t; what[n++]=f; }); return n; }
 API int sources(int* out){ int n=0; for(Word h=0;h<M;++h) if(terrain[h].source==Soviet) out[n++]=h; return n; }
 API const char* lastTrouble(){ return trouble.c_str(); }
-// side 1 Axis, 2 Soviet; plan files ("-" or "" = the shipped weights; several foes one after the other, with |
-// between them), the judge's file ("" = play to the end)
+// side 1 Axis, 2 Soviet; plan files ("-" or "" = the shipped weights; several, with | between them: of its own the
+// first is how it plays on in its thoughts, the others are tried too), the judge's file ("" = play to the end)
 API Desk* openDesk(int side,const char* own,const char* foe,const char* judge,int ahead,int threads,double planTime,double fightTime){
     try {
         auto d=std::make_unique<Desk>();
         auto plan=[](const char* f,int s){ std::string n=f?f:""; return n.empty() || n=="-"?Plan_{s==Axis?axisWeights:sovietWeights,freshDials()}:loadPlan(n); };
-        d->mind.side=side; d->mind.own=plan(own,side);
+        d->mind.side=side;
+        std::istringstream mine(own?own:"");
+        bool first=true;
+        for(std::string f;std::getline(mine,f,'|');first=false){ if(first) d->mind.own=plan(f.c_str(),side); else d->mind.more.push_back(plan(f.c_str(),side)); }
+        if(first) d->mind.own=plan("",side);
         d->mind.foes.clear();
         std::istringstream list(foe?foe:"");
         for(std::string f;std::getline(list,f,'|');) d->mind.foes.push_back(plan(f.c_str(),3-side));
@@ -40,8 +44,27 @@ API Desk* openDesk(int side,const char* own,const char* foe,const char* judge,in
         return d.release();
     } catch(const std::exception& e){ trouble=e.what(); return nullptr; }
 }
+// Another way to think, for when the enemy has left Leningrad open (leningradOpen in think.hpp): the same kinds of files.
+API int openSecond(Desk* d,const char* own,const char* foe,const char* judge){
+    try {
+        auto& m=d->open;
+        const int side=d->mind.side;
+        auto plan=[](const std::string& n,int s){ return n.empty() || n=="-"?Plan_{s==Axis?axisWeights:sovietWeights,freshDials()}:loadPlan(n); };
+        m.side=side; m.threads=d->mind.threads; m.ahead=d->mind.ahead; m.onThread=d->mind.onThread; m.dice=d->mind.dice+1;
+        m.more.clear(); m.foes.clear();
+        std::istringstream mine(own),list(foe);
+        bool first=true;
+        for(std::string f;std::getline(mine,f,'|');first=false){ if(first) m.own=plan(f,side); else m.more.push_back(plan(f,side)); }
+        for(std::string f;std::getline(list,f,'|');) m.foes.push_back(plan(f,3-side));
+        require(!first && !m.foes.empty(),"a second way to think needs a plan and an enemy");
+        d->openJudge.load(judge); m.judge=&d->openJudge;
+        m.prepare();
+        d->mind.open=&m;
+        return 1;
+    } catch(const std::exception& e){ trouble=e.what(); return 0; }
+}
 // For tests: always the same number of tries with the same dice, instead of the time.
-API void fixDesk(Desk* d,int budget,unsigned dice){ d->planTime=d->fightTime=0; d->mind.budget=budget; d->mind.dice=dice; }
+API void fixDesk(Desk* d,int budget,unsigned dice){ d->planTime=d->fightTime=0; d->mind.budget=d->open.budget=budget; d->mind.dice=d->open.dice=dice; }
 API void closeDesk(Desk* d){ delete d; }
 // table: the board, then the three queues of N pieces each (eliminated, Axis, Soviet; 65535 = empty).
 // order: turn, phase, total, Axis chit held, Soviet chit held, number of armies, armies...,
@@ -54,7 +77,7 @@ API void closeDesk(Desk* d){ delete d; }
 //       4 play the held chit instead of the first one in the cup?
 //       5 where piece `arg` arrives; after the segment a counted list of hexes to choose from
 API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int what,int arg){
-    auto& m=d->game; auto& mind=d->mind;
+    auto& m=d->game;
     std::ostringstream out;
     try {
         std::copy_n(table,width,m.board.begin());
@@ -74,6 +97,7 @@ API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int
         for(U i=0;i<m.turns.size;++i) m.turns.cup[i]=take();
         m.refresh();
         m.actHQ=offboard;
+        auto& mind=d->mind.fit(m);
         m.use(mind.side,mind.own); m.use(3-mind.side,mind.foes[0]);
         General::Fight f; f.side=mind.side; f.opening=arg==1 && what==2;
         std::vector<int> extra;

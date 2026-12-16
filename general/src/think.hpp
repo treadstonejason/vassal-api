@@ -5,9 +5,23 @@
 #pragma once
 #include "judge.hpp"
 
+// Has the Soviet left Leningrad? Anybody can see it: from turn 5 all three hexes are empty, or earlier no unit is
+// near. Soviets who do this come with everything behind the front instead; all others hold at least one hex.
+inline bool leningradOpen(const General& g){
+    const int turn=g.turns.turn;
+    if(turn<4) return false;
+    bool empty=true; int near=0;
+    for(Word h:LENINGRAD) empty=empty && !g.stack[h];
+    for(U i=0;i<N;++i) if(g.unit(i) && pieces[i].side==Soviet && g.pos(i)!=offboard){ int d=99; for(Word h:LENINGRAD) d=std::min(d,int(ground.far[at(h)][at(g.pos(i))])); near+=d<=2; }
+    return (turn>=5 && empty) || (turn<=6 && !near);
+}
+
 struct Thinker {
+    Thinker* open=nullptr;                               // who thinks instead once Leningrad is open
+    Thinker& fit(const General& g){ return open && leningradOpen(g)?*open:*this; }
     int side=Axis;
-    Plan_ own{axisWeights,freshDials()};
+    Plan_ own{axisWeights,freshDials()};                 // how it expects to play on
+    std::vector<Plan_> more;                             // other plans of its own, tried like the ideas
     std::vector<Plan_> foes{{sovietWeights,freshDials()}};   // the enemies it expects, in turn
     void (*onThread)()=nullptr;
     std::vector<Plan_> ideas;                            // ways to play an activation; the first is the usual one
@@ -42,13 +56,16 @@ struct Thinker {
         add("hold the line",[](Plan_& p){p.w[Wobjective]*=.3f;p.w[Wstay]=3;p.w[Wterrain]*=2;p.d[Tpull]*=.3f;});
         add("guard the railway",[](Plan_& p){p.w[Wrailguard]*=4;p.w[Wloccut]*=2;});
         add("stop the railways behind us",[](Plan_& p){p.d[Gturn]=3;p.d[Gmany]=5;p.d[Gleast]=3;p.d[Gpull]=std::max(p.d[Gpull],8.f);p.d[Gkaunas]=1;p.d[Gkturn]=3;});
-        add("everybody to the front",[](Plan_& p){p.d[Gmany]=p.d[Gkaunas]=0;});
+        add("hold every city",[](Plan_& p){p.d[Gnkaunas]=p.d[Gnriga]=p.d[Gntallinn]=2;p.d[Gnear]=std::max(p.d[Gnear],7.f);p.d[Gpull]=std::max(p.d[Gpull],8.f);});
+        add("everybody to the front",[](Plan_& p){p.d[Gmany]=p.d[Gkaunas]=p.d[Gnkaunas]=p.d[Gnriga]=p.d[Gntallinn]=0;});
         add("stay together",[](Plan_& p){p.w[Wstack]*=3;p.w[Wleash]*=3;p.w[Whqcover]*=2;});
         add("loose reins",[](Plan_& p){p.w[Wleash]=0;p.d[Tleash]=0;p.w[Wattackleash]=10;});
-        std::mt19937 r(5);                               // and small random changes of the usual way
+        for(auto& p:more){ ideas.push_back(p); names.push_back("another plan"); }
+        std::mt19937 r(5);                               // and small random changes of the usual way and of the other plans
         std::normal_distribution<float> gauss;
         while(ideas.size()<48){
-            Plan_ p=own;
+            const size_t base=ideas.size()%(more.size()+1);
+            Plan_ p=base?more[base-1]:own;
             for(int i=0;i<WEIGHTS;++i) if(i!=Wmanstein && i!=Wzhukov && i!=Wtargets && i!=Wleashrange && i!=Wattackleash) p.w[i]+=gauss(r)*std::max(.15f,.35f*std::abs(p.w[i]));
             for(int i=0;i<DIALS;++i) p.d[i]=std::clamp(p.d[i]+gauss(r)*dialInfo[i].scale*1.2f,dialInfo[i].low,dialInfo[i].high);
             p.w[Woos]=std::max(p.w[Woos],4.f);
@@ -243,14 +260,14 @@ struct Thinker {
             int e; auto& t=g.turns;
             U held=side==Axis?t.axis:t.soviet;
             if(t.phase==Draw && t.size && held && t.cup[0]!=supply && ((t.cup[0]&1)?Soviet:Axis)!=side){
-                if(chooseInterrupt(g)){ g.takeOver(side); e=side==Axis?AxisInterrupt:SovietInterrupt; }
+                if(fit(g).chooseInterrupt(g)){ g.takeOver(side); e=side==Axis?AxisInterrupt:SovietInterrupt; }
                 else e=t.next(side==Axis?-1:axisAt,side==Axis?sovietAt:-1,&g.rng);
             } else e=g.next();
             require(e>=0 && e!=NeedRandom,"scheduler error");
             if(e==Over) return g.score();
             g.note(e);
             U code=e==AxisInterrupt || e==AxisEnd?4:e==Draw?t.drawn:0;
-            if(code>=4 && code!=10 && ((code&1)?Soviet:Axis)==side) activate(g,code); else g.eventOf(e);
+            if(code>=4 && code!=10 && ((code&1)?Soviet:Axis)==side) fit(g).activate(g,code); else g.eventOf(e);
             if(t.phase==Over) return g.score();
         }
         throw std::runtime_error("game failed to terminate");

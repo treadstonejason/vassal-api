@@ -7,6 +7,7 @@
 #include <sstream>
 #include <atomic>
 #include <memory>
+#include <immintrin.h>
 #include "core.hpp"
 #include "rules.hpp"
 #include "extra.inc"
@@ -58,6 +59,36 @@ struct Net {
         wo=take(F*H3); hex=take(M*H3); kind=take(K*H3); us=take(H2*H3); w4=take(H3*H4); b4=take(H4); out=take(H4); skip=take(K*F);
     }
 };
+static_assert(F<=128 && H3==64 && H4==32);
+// y[64] += the sum of x[k]*row[k][64], with the sums kept in the processor's registers.
+inline void addRows(float* y,const float* const* row,const float* x,int n){
+    __m256 s[8];
+    for(int b=0;b<8;++b) s[b]=_mm256_loadu_ps(y+8*b);
+    for(int k=0;k<n;++k){
+        __m256 v=_mm256_set1_ps(x[k]);
+        for(int b=0;b<8;++b) s[b]=_mm256_fmadd_ps(v,_mm256_loadu_ps(row[k]+8*b),s[b]);
+    }
+    for(int b=0;b<8;++b) _mm256_storeu_ps(y+8*b,s[b]);
+}
+// The last layers for one option: max(0,a) through w4 and b4, max(0,.) again, times out.
+inline float lastLayers(const float* a,const float* w4,const float* b4,const float* out){
+    __m256 s[8];
+    for(int b=0;b<4;++b){s[b]=_mm256_loadu_ps(b4+8*b);s[b+4]=_mm256_setzero_ps();}
+    const __m256 zero=_mm256_setzero_ps();
+    for(int i=0;i<H3;i+=2){
+        __m256 u=_mm256_max_ps(zero,_mm256_broadcast_ss(a+i)),v=_mm256_max_ps(zero,_mm256_broadcast_ss(a+i+1));
+        const float* p=w4+i*H4;
+        for(int b=0;b<4;++b){
+            s[b]=_mm256_fmadd_ps(u,_mm256_loadu_ps(p+8*b),s[b]);
+            s[b+4]=_mm256_fmadd_ps(v,_mm256_loadu_ps(p+H4+8*b),s[b+4]);
+        }
+    }
+    __m256 z=zero;
+    for(int b=0;b<4;++b) z=_mm256_fmadd_ps(_mm256_max_ps(zero,_mm256_add_ps(s[b],s[b+4])),_mm256_loadu_ps(out+8*b),z);
+    alignas(32) float e[8];
+    _mm256_store_ps(e,z);
+    return e[0]+e[1]+e[2]+e[3]+e[4]+e[5]+e[6]+e[7];
+}
 inline void axpy(float* __restrict y,const float* __restrict x,float a,int n){ for(int i=0;i<n;++i) y[i]+=a*x[i]; }
 
 struct Opt {
@@ -136,10 +167,9 @@ struct LearnGame:PlayerGame {
             if(best==offboard) ++cut[side]; else ++t[best];
         }
         for(U j=end;j-->0;){Word h=queue[j];if(parent[h]!=offboard) t[parent[h]]+=t[h];}
-        Field old=d;
-        for(Word h=0;h<M;++h){
-            if(old[h]!=farAway || !terrain[h].land || !ez(h,side) || owner[h]==3-side) continue;
-            around(h,[&](Word n,int){if(old[n]!=farAway) d[h]=farAway-1;});
+        for(U j=0;j<end;++j) for(auto h:adj[queue[j]].ids){
+            if(h==offboard) break;
+            if(d[h]==farAway && terrain[h].land && ez(h,side) && owner[h]!=3-side) d[h]=farAway-1;
         }
     }
     template<class P> void spread(Field& d,P start){
@@ -153,12 +183,27 @@ struct LearnGame:PlayerGame {
             if(d[n]==60){d[n]=std::min(59,d[queue[j]]+1);queue[end++]=n;}
         }
     }
+    // Only what changed since last time is worked out again: nothing if the board is the same, and
+    // the distances to a side's units only if that side's units have moved.
+    std::array<Word,width> seen{};
+    std::array<Word,N> spots[3]{};
+    bool known=false;
     void prepare(){
+        if(known && seen==board) return;
         for(int s:{1,2}){
             flood(s);
+            std::array<Word,N> now;
+            now.fill(offboard);
+            for(U i=0;i<N;++i) if(pieces[i].counts && pieces[i].side==s) now[i]=pos(i);
+            if(known && now==spots[s]) continue;
+            bool hqs=!known;
+            for(U i=0;i<N && !hqs;++i) hqs=pieces[i].hq && now[i]!=spots[s][i];
+            spots[s]=now;
             spread(near[s],[&](U i){return pieces[i].side==s;});
-            spread(nearHQ[s],[&](U i){return pieces[i].side==s && pieces[i].hq;});
+            if(hqs) spread(nearHQ[s],[&](U i){return pieces[i].side==s && pieces[i].hq;});
         }
+        seen=board;
+        known=true;
         int vp=0,bonus=0;
         auto& d=sup[Axis];
         for(auto h:towns) if(control(h)==Axis){
@@ -335,15 +380,32 @@ struct LearnGame:PlayerGame {
         p.resize(size);
         float top=-1e30f;
         const float* sk=n.skip+kind*F;
+        // Facts that are the same for every option (the unit, mostly) are added once, for all of them.
+        const float* rows[F+1];
+        float xs[F+1];
+        Byte differs[F]{};
+        for(int j=1;j<size;++j) for(int i=0;i<F;++i) differs[i]|=opts[j].f[i]^opts[0].f[i];
+        int same=0,vary[F],count=0;
+        float common=0;
+        for(int i=0;i<F;++i){
+            if(differs[i]) vary[count++]=i;
+            else if(opts[0].f[i]){xs[same]=opts[0].f[i]*(1/32.f);rows[same]=n.wo+i*H3;common+=xs[same++]*sk[i];}
+        }
+        addRows(base,rows,xs,same);
         for(int j=0;j<size;++j){
             auto& o=opts[j];
-            float a[H3],b[H4],z=0;
+            float a[H3],z=common;
             std::memcpy(a,base,sizeof a);
-            if(o.hex!=offboard) axpy(a,n.hex+size_t(o.hex)*H3,1,H3);
-            for(int i=0;i<F;++i) if(o.f[i]){float x=o.f[i]*(1/32.f);axpy(a,n.wo+i*H3,x,H3);z+=x*sk[i];}
-            std::memcpy(b,n.b4,sizeof b);
-            for(int i=0;i<H3;++i) if(a[i]>0) axpy(b,n.w4+i*H4,a[i],H4);
-            for(int i=0;i<H4;++i) if(b[i]>0) z+=b[i]*n.out[i];
+            int k=0;
+            if(o.hex!=offboard){rows[k]=n.hex+size_t(o.hex)*H3;xs[k++]=1;}
+            for(int v=0;v<count;++v){
+                int i=vary[v];
+                float x=o.f[i]*(1/32.f);
+                rows[k]=n.wo+i*H3; xs[k]=x; k+=o.f[i]!=0;        // no guessing: an empty fact is overwritten
+                z+=x*sk[i];
+            }
+            addRows(a,rows,xs,k);
+            z+=lastLayers(a,n.w4,n.b4,n.out);
             p[j]=z;
             top=std::max(top,z);
         }

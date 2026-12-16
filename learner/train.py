@@ -15,6 +15,12 @@ ROOT = Path(__file__).resolve().parent
 KINDS = ["move", "target", "group", "advance", "second", "piece", "place", "chit", "army", "interrupt", "fortress", "marker"]
 
 
+def read(path):
+    """Everything in a saved file, with the file closed again: Windows will not replace an open one."""
+    with np.load(path) as f:
+        return {k: f[k] for k in f.files}
+
+
 class Engine:
     def __init__(self, dll="src/learner.dll"):
         self.lib = lib = ctypes.CDLL(str(ROOT / dll))
@@ -240,8 +246,8 @@ def lesson(learner, d, side, a, rng, g=None):
 def main():
     q = argparse.ArgumentParser()
     q.add_argument("name")
-    for k, v in dict(hours=1.0, games=1024, threads=8, lr=5e-4, clip=0.2, entropy=0.01, eps=0.02, lam=0.98, bonus=1.0, keep=0.3,
-                     epochs=1, batch=4096, cells=262144, old=0.25, save=20, seed=1, lr_end=0.3, rounds=10 ** 9).items():
+    for k, v in dict(hours=1.0, games=1024, threads=8, lr=3e-4, clip=0.2, entropy=0.02, eps=0.02, lam=0.98, bonus=1.0, keep=0.3,
+                     epochs=1, batch=4096, cells=262144, old=0.25, save=20, seed=1, change=0.01, rounds=10 ** 9).items():
         q.add_argument("--" + k, type=type(v), default=v)
     q.add_argument("--device", default="gpu")
     q.add_argument("--start", default="", help="begin from another run's weights")
@@ -259,18 +265,19 @@ def main():
     rng = np.random.default_rng(a.seed)
     state = run / "state.npz"
     if state.exists():
-        z = np.load(state)
+        z = read(state)
         flat, done, games = [z["axis"], z["soviet"]], int(z["round"]), int(z["games"])
     else:
         flat, done, games = [e.fresh(a.seed), e.fresh(a.seed + 1)], 0, 0
         if a.start:
-            z = np.load(ROOT / "runs" / a.start / "state.npz")
+            z = read(ROOT / "runs" / a.start / "state.npz")
             flat = [z["axis"], z["soviet"]]
         (run / "settings.json").write_text(json.dumps(vars(a), indent=1))
     L = [Learner(e, w, dev, a.lr) for w in flat]
     if state.exists() and "am_emb" in z:
         for x, s in zip(L, "as"):
             x.n = int(z[s + "n"])
+            x.lr = float(z[s + "lr"]) if s + "lr" in z else x.lr
             for k in x.p:
                 x.m[k], x.v[k] = torch.tensor(z[f"{s}m_{k}"]).to(dev), torch.tensor(z[f"{s}v_{k}"]).to(dev)
     pool = sorted(run.glob("old-*.npz"))
@@ -284,7 +291,7 @@ def main():
         if old:
             pick = np.unique(rng.integers(0, len(pool), 4))
             for j, i in enumerate(pick):
-                z = np.load(pool[i])
+                z = read(pool[i])
                 nets = nets + [z["axis"], z["soviet"]]
             who = rng.integers(0, len(pick), 2 * old)
             sov[:old], rec[:old] = 3 + 2 * who[:old], 1
@@ -296,7 +303,7 @@ def main():
     def save():
         extra = {}
         for x, s in zip(L, "as"):
-            extra[s + "n"] = x.n
+            extra[s + "n"], extra[s + "lr"] = x.n, x.lr
             for k in x.p:
                 extra[f"{s}m_{k}"], extra[f"{s}v_{k}"] = x.m[k].cpu().numpy(), x.v[k].cpu().numpy()
         tmp = run / "state.tmp.npz"
@@ -310,13 +317,17 @@ def main():
         th = threading.Thread(target=batch, args=([x.flat() for x in L], done + 1))
         th.start()
         t = time.time()
-        for x in L:                                              # smaller steps towards the end of the run
-            x.lr = a.lr * (1 - (1 - a.lr_end) * min(1, (time.time() - began) / (a.hours * 3600)))
         row = dict(round=done, games=games, vp=round(float(vps[fresh].mean()), 2), axis_wins=round(float((vps[fresh] >= e.goal).mean()), 3),
                    play_s=round(seconds, 2), decisions=round(decisions / len(vps)), options=len(d["optHex"]))
         g = L[0].load(d)
         for x, s, n in zip(L, (1, 2), ("axis", "soviet")):
             row[n] = lesson(x, d, s, a, rng, g)
+            # The games are played while the previous lesson is still going on, so each lesson is about
+            # a player two lessons old. With big steps the two overshoot each other in turn; so the step
+            # size follows how much the choices change, around a.change.
+            got = row[n]["change"]
+            x.lr = float(np.clip(x.lr * (0.6 if got > 2 * a.change else 0.85 if got > a.change else 1.15 if got < a.change / 2 else 1), 1e-5, 2e-3))
+            row[n]["lr"] = round(x.lr, 6)
         row["learn_s"] = round(time.time() - t, 2)
         games += len(vps)
         done += 1

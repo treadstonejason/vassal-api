@@ -56,7 +56,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   through many training it will learn"). In `learner/`, with its own README. An experiment: it is
   not connected to the game, and nothing in `python/` uses it.
   - C++ self-play on the engine made by the user's side project (`Desktop/AVA GPU Lab`, read
-    only), two small neural networks trained on the graphics card. About 7,400 games a minute.
+    only), two small neural networks trained on the graphics card. About 9,300 games a minute.
   - `check_rules.py` compares every step with `python/`: 24 random and 40 trained games, all exact.
   - First test run, 8 minutes, against the current AI without look-ahead (24 games a side): mean
     Axis VP 29.8 as the Axis and 41.7 as the Soviet; the current AI itself gets 43.0, random

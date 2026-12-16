@@ -1460,6 +1460,81 @@ def held_manstein():
        axis.seen, (set(), set(), set()))
 
 
+def general():
+    """The C++ general of the Germans (ava_general.py): it plays through the sidecar by the rules, and
+    it knows no more than a player at the table."""
+    import random
+    import threading
+    import ava_general as G
+    from ava_ai import side_weights
+    said = []
+    gen = G.GeneralPolicy("Axis", side_weights("Axis"), side_weights("Soviet"), threads=2, say=said.append)
+    if not gen.ready:
+        print("  (no C++ general on this computer: its tests are skipped)")
+        return
+    fixed = lambda: gen.lib.fixDesk(gen.desk, 400, 5)
+
+    # ---- 6.1: two games that look the same from the German chair get the same answer
+    g = SimGame(seed=52)
+    both = {"Axis": Policy(side_weights("Axis")), "Soviet": Policy(side_weights("Soviet"))}
+    g.run_surprise_attack(both)
+    g.begin_turn(both)
+    g.finish(both, stop_before_turn=6)
+    g.turn = 6
+    secret = ["8A", "11A", "27A", "23A", "34A", "3SA"]
+    answers = []
+    for mine, order in ((secret[:4], 1), (secret[2:], -1)):
+        h = g.clone(seed=1)
+        h.armies, h.seen, h.returned, h.used = ["34A", "3SA", "52A"], {"8A"}, set(), []
+        h.cup = (["16A", "18A", "Supply Check", "Soviet Reinforcement"] + mine)[::order]
+        fixed()
+        answers.append(gen._ask(h, 1, G.CODE["4PzG"])[0])
+        fixed()
+        answers[-1] = answers[-1] + gen._ask(h, 4, cup=["16A"] + h.cup)[0]
+    ok("6.1 general: two different secret selections and cup orders look the same to it",
+       answers[0] == answers[1] and len(answers[0]) > 2, answers)
+
+    # ---- a whole activation through the sidecar
+    hq = g.hq_of("Axis", "4PzG")
+    c, undo = _live_game(g, "Soviet", {"stage": "go", "side": "Axis", "code": "4PzG", "name": "4PzG"}, turn=6)
+    try:
+        c.lock, c._depth, c.policies["Axis"] = threading.RLock(), 1, gen
+        dice = random.Random(4)
+        c.game.roll = lambda: dice.randint(1, 6)
+        c._finish_chit = lambda: {"ok": True}
+        gen.resolver = c._ai_resolver
+        gen.snapshot = lambda: SimGame.from_live(
+            c.view(), dict(c.game.control or {}), 6, list(g.cup), list(g.used), held=dict(g.held), zhukov=g.zhukov,
+            armies=list(g.armies), attacked_hexes=c.attacked_hexes, attacked_unit_ids=c.attacked_unit_ids,
+            just_retreated=c.just_retreated, seed=3, seen=set(g.seen), returned=set(g.returned))
+        before = {u.id: (u.hex, u.movement) for u in c.view().units("Axis")}
+        fixed()
+        c._activation(c.st["act"])
+        after = c.view()
+        moved = [u for u in after.units("Axis") if u.hex and before.get(u.id, (None,))[0] not in (None, u.hex)]
+        ok("9.0 general: a live activation moves units, and nobody refuses an order",
+           bool(moved) and not said and not any("stays where" in m or "does not advance" in m for m in c.log),
+           (len(moved), said, c.log[-4:]))
+        ok("3.1 general: stacks are legal afterwards",
+           all(len({u.side for u in after.at(u.hex)}) == 1 and after.stack_room(u.hex, "Axis") >= 0
+               for u in after.units("Axis") if u.hex))
+        ok("... and the chat does not give its plan away", not any("Plan:" in m for m in c.log), c.log[-2:])
+    finally:
+        undo()
+
+    # ---- 10.5 it chooses its own losses: infantry before panzers
+    v = g.view()
+    stack = [u for u in v.units("Axis") if u.kind == "unit" and u.hex and not u.flipped]
+    tank = next(u for u in stack if u.stats.get("mechanized"))
+    foot = next(u for u in stack if not u.stats.get("mechanized"))
+    plan = E.step_loss_plan(v, [tank, foot], 1, prefer=gen.loss_order)
+    ok("10.5 general: infantry takes the loss before a panzer", plan[0][1].id == foot.id, plan)
+
+    # ---- where the library is missing, the ordinary AI plays
+    lone = G.GeneralPolicy("Axis", side_weights("Axis"), side_weights("Soviet"), folder=HERE)
+    ok("general: without its library it is the ordinary look-ahead AI", not lone.ready)
+
+
 def league_stamp():
     """Weights trained from an older file carry the stamp of the code they were trained on."""
     import json
@@ -1490,6 +1565,7 @@ def main():
     river_and_setup()
     rules_review()
     held_manstein()
+    general()
     league_stamp()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:

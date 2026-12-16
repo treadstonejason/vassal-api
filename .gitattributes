@@ -1,0 +1,3 @@
+general/build.sh text eol=lf
+*.dll binary
+*.bin binary

@@ -1,0 +1,117 @@
+// general.dll: the door for the game (ava_general.py). The board comes in, the orders go out as text.
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#define NOGDI
+#define NOUSER
+#include <windows.h>
+#undef near
+#undef far
+#include "think.hpp"
+}
+using namespace ava;
+#define API extern "C" __declspec(dllexport)
+struct Desk { General game{1}; Thinker mind; Judge judge; std::string said; bool leads=false; double planTime=3,fightTime=1; };
+static std::string trouble;
+
+API int pieceCount(){ return int(N); }
+API int hexCount(){ return int(M); }
+API int hexName(int h){ return terrain[h].name; }
+API int sources(int* out){ int n=0; for(Word h=0;h<M;++h) if(terrain[h].source==Soviet) out[n++]=h; return n; }
+API const char* lastTrouble(){ return trouble.c_str(); }
+// side 1 Axis, 2 Soviet; plan files ("-" or "" = the shipped weights; several foes one after the other, with |
+// between them), the judge's file ("" = play to the end)
+API Desk* openDesk(int side,const char* own,const char* foe,const char* judge,int ahead,int threads,double planTime,double fightTime){
+    try {
+        auto d=std::make_unique<Desk>();
+        auto plan=[](const char* f,int s){ std::string n=f?f:""; return n.empty() || n=="-"?Plan_{s==Axis?axisWeights:sovietWeights,freshDials()}:loadPlan(n); };
+        d->mind.side=side; d->mind.own=plan(own,side);
+        d->mind.foes.clear();
+        std::istringstream list(foe?foe:"");
+        for(std::string f;std::getline(list,f,'|');) d->mind.foes.push_back(plan(f.c_str(),3-side));
+        if(d->mind.foes.empty()) d->mind.foes.push_back(plan("",3-side));
+        d->mind.onThread=[]{ SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL); };   // VASSAL goes first
+        d->mind.threads=std::max(1,threads); d->mind.ahead=ahead;
+        d->planTime=planTime; d->fightTime=fightTime;
+        if(judge && *judge){ d->judge.load(judge); d->mind.judge=&d->judge; }
+        d->mind.dice=std::random_device{}();
+        d->mind.prepare();
+        return d.release();
+    } catch(const std::exception& e){ trouble=e.what(); return nullptr; }
+}
+// For tests: always the same number of tries with the same dice, instead of the time.
+API void fixDesk(Desk* d,int budget,unsigned dice){ d->planTime=d->fightTime=0; d->mind.budget=budget; d->mind.dice=dice; }
+API void closeDesk(Desk* d){ delete d; }
+// table: the board, then the three queues of N pieces each (eliminated, Axis, Soviet; 65535 = empty).
+// order: turn, phase, total, Axis chit held, Soviet chit held, number of armies, armies...,
+// then, each as a number of entries and the entries: chits drawn this turn, chits ever drawn, chits put
+// back this turn, the owner of every Soviet supply source, the cup; then for what 2 and 3 the combat
+// segment, again counted lists: active pieces, pieces that have fought, pieces that have retreated, hexes attacked.
+// what: 0 the surprise attack: which pieces may fight   1 activate HQ `arg`: the moves
+//       2 the next attack (arg 1: surprise attack, rivers do not count)
+//       3 advance: after the segment a counted list of attackers; arg = the hex
+//       4 play the held chit instead of the first one in the cup?
+//       5 where piece `arg` arrives; after the segment a counted list of hexes to choose from
+API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int what,int arg){
+    auto& m=d->game; auto& mind=d->mind;
+    std::ostringstream out;
+    try {
+        std::copy_n(table,width,m.board.begin());
+        table+=width;
+        for(auto& line:m.g.queues){line.clear();for(U i=0;i<N;++i,++table) if(*table!=offboard) line.push_back(*table);}
+        int at_=0;
+        auto take=[&]{require(at_<orderSize,"short order");return order[at_++];};
+        m.g.turn=m.turns.turn=take(); m.turns.last=last; m.turns.phase=take(); m.turns.total=take();
+        m.turns.axis=take(); m.turns.soviet=take(); m.turns.drawn=0;
+        m.armies.resize(take());
+        for(auto& a:m.armies) a=take();
+        for(auto* set:{&m.gone,&m.met,&m.back}){ set->fill(false); for(int n=take();n>0;--n) (*set)[take()]=true; }
+        require(take()==int(m.sources.size()),"the supply sources");
+        for(auto h:m.sources) m.sourceOwner[h]=take();
+        m.turns.size=take();
+        require(m.turns.size<capacity,"too many chits");
+        for(U i=0;i<m.turns.size;++i) m.turns.cup[i]=take();
+        m.refresh();
+        m.actHQ=offboard;
+        m.use(mind.side,mind.own); m.use(3-mind.side,mind.foes[0]);
+        General::Fight f; f.side=mind.side; f.opening=arg==1 && what==2;
+        std::vector<int> extra;
+        if(what>=2){
+            for(int n=take();n>0;--n) f.active.push_back(take());
+            for(int n=take();n>0;--n) f.used[take()]=true;
+            for(int n=take();n>0;--n) f.tired[take()]=true;
+            for(int n=take();n>0;--n) f.tried[take()]=true;
+            if(what==3 || what==5) for(int n=take();n>0;--n) extra.push_back(take());
+        }
+        if(what==0){ m.openingFight(f); out<<"F"; for(auto i:f.active) out<<" "<<i; }
+        else if(what==1){
+            mind.seconds=d->planTime;
+            int k=mind.choosePlan(m,arg);
+            std::vector<std::pair<Word,Word>> trail;
+            m.use(mind.side,mind.ideas[k]);
+            m.trail=&trail;
+            m.movement(arg,f);
+            m.trail=nullptr;
+            for(auto& [i,h]:trail) out<<"M "<<i<<" "<<h<<"\n";
+            out<<"P "<<std::round(1000*mind.expected)/1000<<" "<<mind.lastTried<<" "<<mind.why;
+        } else if(what==2){
+            mind.seconds=d->fightTime;
+            auto a=mind.chooseAttack(m,f);
+            if(a.target==offboard) out<<"S"; else { out<<"A "<<a.target; for(auto i:a.who) out<<" "<<i; }
+        } else if(what==3){
+            List who(extra.begin(),extra.end());
+            std::vector<Word> was;
+            for(auto i:who) was.push_back(m.pos(i));
+            m.advance(who,arg,mind.side);
+            for(size_t k=0;k<who.size();++k) if(m.pos(who[k])!=was[k] && m.pos(who[k])!=offboard){ out<<"V "<<who[k]<<" "<<arg<<"\n"; if(m.pos(who[k])!=arg) out<<"V "<<who[k]<<" "<<m.pos(who[k])<<"\n"; }
+        } else if(what==4){
+            mind.seconds=d->fightTime;
+            out<<(mind.chooseInterrupt(m)?"Y":"N");
+        } else if(what==5){
+            mind.seconds=d->fightTime;
+            auto h=mind.chooseArrival(m,Word(arg),extra);
+            out<<"H "<<h;
+        }
+    } catch(const std::exception& x){ out<<"ERROR "<<x.what(); }
+    d->said=out.str();
+    return d->said.c_str();
+}

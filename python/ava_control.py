@@ -49,6 +49,7 @@ import ava_engine as E            # noqa: E402
 import ava_leningrad as A         # noqa: E402
 from ava_ai import Policy, side_weights, trained_status      # noqa: E402
 from ava_search import SearchPolicy                         # noqa: E402
+from ava_general import GeneralPolicy                       # noqa: E402
 
 DISPLAY = A.DISPLAY
 SIDES = ("Axis", "Soviet")
@@ -62,7 +63,7 @@ def other(side):
     return "Soviet" if side == "Axis" else "Axis"
 
 
-def ai_notes():
+def ai_notes(general=False):
     """(weights, look-ahead) in the words of the ready line - read when the AI's policies are
     built, so the line says what the AI really plays with."""
     weights = {"trained": "trained weights",
@@ -70,7 +71,7 @@ def ai_notes():
                         "run train.py again",
                "none": "hand-set weights (no weights_trained.json)"}[trained_status()]
     look = "with look-ahead" if os.environ.get("AVA_LOOKAHEAD", "1") != "0" else "without look-ahead"
-    return weights, look
+    return weights, look + (", the Germans led by the C++ general" if general else "")
 
 
 def fresh_state():
@@ -108,6 +109,7 @@ class Controller:
         # activations the AI tries several plans on a simulator copy of the board, plays each
         # to the end of the turn, and plays the one that ends best.
         lookahead = os.environ.get("AVA_LOOKAHEAD", "1") != "0"
+        self.log = []
         self.policies = {}
         for s in SIDES:
             if lookahead:
@@ -115,15 +117,21 @@ class Controller:
                 p.snapshot = self._sim_snapshot
             else:
                 p = Policy(side_weights(s))
+            if lookahead and s == "Axis" and os.environ.get("AVA_GENERAL", "1") != "0":
+                # the C++ general (ava_general.py, general/) leads the Germans where it can run;
+                # it is a SearchPolicy itself and falls back to that
+                general = GeneralPolicy(s, side_weights(s), side_weights(E.enemy_of(s)), say=self.say)
+                if general.ready:
+                    general.snapshot = self._sim_snapshot
+                    p = general
             p.resolver = self._ai_resolver
             self.policies[s] = p
-        self.notes = ai_notes()
+        self.notes = ai_notes(getattr(self.policies["Axis"], "general", False))
         self._ready_said = False        # the open game has had its "AI sidecar ready" line
         self.st = fresh_state()
         self._raw_state = None
         self._has_prop = None
         self._explicit = ai_sides is not None or human_side is not None
-        self.log = []
         self.guard = True
         self.last_positions = {}
         self._legal_cache = {}
@@ -314,6 +322,14 @@ class Controller:
         self.game.control = None
 
     # ================================================================ board helpers
+    def _log_only(self, text):
+        """A line for the log file only, not for the chat."""
+        try:
+            with open(LOG_FILE, "a", encoding="utf-8") as f:
+                f.write(text + "\n")
+        except Exception:
+            pass
+
     def say(self, text):
         self.log.append(text)
         try:
@@ -1625,6 +1641,7 @@ class Controller:
             hexes = [h for h in E.reinforcement_hexes(v, side) if v.stack_room(h, side) > 0]
             if not hexes:
                 break
+            self.policies[side]._arriving = unit.id
             dest = self.policies[side].choose_reinforcement_hex(self.game, v, side, hexes) or hexes[0]
             try:
                 self.game.b.move(unit.id, location=dest, map=A.MAP, board=A.BOARD)
@@ -1679,7 +1696,13 @@ class Controller:
             self.pending_advance = []
             self.pending_losses = None
             plan = ""
-            if getattr(pol, "last_choice", None):
+            told = getattr(pol, "last_plan", None)
+            if told:
+                # what it is up to stays in the log file: a player would not say it either
+                plan = f" It played {told['tried']:,} games ahead to choose."
+                self._log_only(f"AI {side}: {code} follows the plan '{told['plan']}' (outlook {told['good']:.2f}).")
+                pol.last_plan = None
+            elif getattr(pol, "last_choice", None):
                 gain = abs(getattr(pol, "last_gain", 0) or 0)
                 plan = (f" Plan: '{pol.last_choice}' - best of {len(pol.last_report)} tried ahead "
                         f"to the end of the turn" + (f", about {gain:.1f} VP better than its usual play."
@@ -1948,7 +1971,8 @@ class Controller:
                                          f"The {attacker_side} attack on {target} ({result}) costs you "
                                          f"{def_steps} step(s).")
             else:
-                for how, u in E.step_loss_plan(self.view(), [self.view().by_id.get(d.id, d) for d in defenders], def_steps):
+                for how, u in E.step_loss_plan(self.view(), [self.view().by_id.get(d.id, d) for d in defenders], def_steps,
+                                               prefer=self._loss_order(defender_side)):
                     self.apply_loss(u, how)
 
         # 10.6: retreats, with the EZOC step loss
@@ -1984,7 +2008,7 @@ class Controller:
                 self._human_takes_losses([a.id for a in alive], atk,
                                          f"Your attack on {target} ({result}) costs you {atk} step(s).")
             else:
-                for how, u in E.step_loss_plan(self.view(), alive, atk):
+                for how, u in E.step_loss_plan(self.view(), alive, atk, prefer=self._loss_order(attacker_side)):
                     self.apply_loss(u, how)
 
         # 10.7: advance after combat if the hex is now empty
@@ -1994,6 +2018,10 @@ class Controller:
             self._human_advance(attackers, target)
         return {"ok": True, "result": result, "die": die,
                 "defSteps": def_steps, "defRetreat": def_retreat}
+
+    def _loss_order(self, side):
+        """10.5: the owner decides who takes a loss. The AI's order, or None for the usual one."""
+        return None if side in self.human_sides() else getattr(self.policies[side], "loss_order", None)
 
     def apply_loss(self, unit, how, supply=False):
         """10.5 step loss. Eliminated: Soviet foot/HQ back to Available, the rest to the

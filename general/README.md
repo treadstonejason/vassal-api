@@ -1,0 +1,35 @@
+# The German general (C++)
+
+This is the AI that leads the Germans in the game. The game itself uses only the finished file
+`python/general/general.dll` and the two files next to it; everything here is its source and the
+tools that made them. `python/ava_general.py` carries its orders out. Where the file cannot run (not
+Windows, no AVX2), the ordinary AI (`ava_search.py`) plays.
+
+How it decides:
+
+1. `src/soldiers.hpp` - the ordinary AI's way of moving and attacking, rewritten in C++ (the same
+   results over 3,000 games, about 250 times as fast).
+2. `src/general.hpp` - plans above that: which units form the group for Tallinn, when it leaves, how
+   close it stays to Riga and the railroad, how careful the panzers are. For the Soviets:
+   counter-attacks on exposed panzers and a garrison. The settings are in plan files.
+3. `src/think.hpp` - before each activation, attack, Manstein and reinforcement it tries up to 48
+   ideas on copies of the board, plays each on for two turns with other dice, and drops the weaker
+   half again and again. It sees only what a player sees: enemy chits and the order of the cup are
+   guessed anew for every copy (tested in `test_rules.py`).
+4. `src/judge.hpp` - says how good the position at the end of such a copy is. A small network taught
+   in a few minutes from about 80,000 finished games.
+
+Files in `python/general/`: `axis.txt` how it plays, `foe*.txt` the kinds of enemy it expects besides
+the ordinary AI (optional), `judge.bin` the judge.
+
+Build (g++ with C++20): `bash build.sh general.dll tune learn deep`, with `CPU=x86-64-v3` for a file
+that runs on every PC since about 2015.
+
+* `tune.exe <1 Axis|2 Soviet> <minutes> <out> <start|-> <foes...>`: finds better settings by playing.
+  `net:brain.bin` as a foe is the learned Soviet player (see `learner/`) on the graphics card.
+* `learn.exe <out> <minutes of games> <minutes of lessons> <axis plan> <foes...>`: teaches a judge.
+* `deep.exe <side> <games> <tries> <own plan> [foe plan]`: games with the thinking on
+  (`JUDGE=judge.bin`, `EXPECT="foe.txt -"`).
+* Programs that use the graphics card (`net:`, `spartest`, `watch ... net`) take `brain.bin` from the folder they are
+  started in.
+* `watch.exe <axis plan> <games> <net|-|soviet plan>`: how such games go, turn by turn.

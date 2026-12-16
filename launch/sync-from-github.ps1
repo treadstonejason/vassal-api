@@ -77,6 +77,7 @@ function Add-File([string]$rel, [string]$dst) {
 
 # desktop version
 Add-Pairs (Join-Path $C 'python')        (Join-Path $B 'python')
+Add-Pairs (Join-Path $C 'python\general') (Join-Path $B 'python\general')   # the German general
 Add-Pairs (Join-Path $C 'bridge')        (Join-Path $B 'bridge')
 Add-Pairs (Join-Path $C 'bridge\src')    (Join-Path $B 'bridge\src')
 Add-Pairs (Join-Path $C 'bridge\assets') (Join-Path $B 'bridge\assets')
@@ -92,6 +93,7 @@ Add-File 'module\AVA-v1_31_3_-AI.vmod' (Join-Path $R 'AVA-v1_31_3_-AI.vmod')
 # web version (only if that folder is in use here)
 if (Test-Path -LiteralPath $W) {
     Add-Pairs (Join-Path $C 'python') (Join-Path $W 'python')
+    Add-Pairs (Join-Path $C 'python\general') (Join-Path $W 'python\general')
     Add-Pairs (Join-Path $C 'data')   (Join-Path $W 'data')
     Add-Pairs (Join-Path $C 'web')    (Join-Path $W 'web')
     Add-File 'module\AVA-v1_31_3_-AI.vmod' (Join-Path $W 'module\AVA-v1_31_3_-AI.vmod')

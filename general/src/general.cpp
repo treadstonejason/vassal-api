@@ -16,6 +16,8 @@ static std::string trouble;
 API int pieceCount(){ return int(N); }
 API int hexCount(){ return int(M); }
 API int hexName(int h){ return terrain[h].name; }
+// For tests: the neighbours of a hex and what is on the side between (road 1, railroad 2, start line 4, minor 8, major river 16).
+API int hexSides(int h,int* to,int* what){ int n=0; around(Word(h),[&](Word t,int f){ to[n]=t; what[n++]=f; }); return n; }
 API int sources(int* out){ int n=0; for(Word h=0;h<M;++h) if(terrain[h].source==Soviet) out[n++]=h; return n; }
 API const char* lastTrouble(){ return trouble.c_str(); }
 // side 1 Axis, 2 Soviet; plan files ("-" or "" = the shipped weights; several foes one after the other, with |

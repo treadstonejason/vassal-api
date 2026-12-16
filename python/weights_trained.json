@@ -87,7 +87,7 @@
   "attack_leash": 6,
   "advance_loose": 8.0
  },
- "fingerprint": "e8667396dc560936",
+ "fingerprint": "4077c33ba5537cce",
  "generations": 15,
  "minutes": 105.9,
  "restamped": [
@@ -165,6 +165,16 @@
    "from": "e0ec49fc8ff57afd",
    "to": "e8667396dc560936",
    "why": "attack limits are per activation also for a Manstein held to the end of the turn (10.1)"
+  },
+  {
+   "from": "e8667396dc560936",
+   "to": "4286641cc9472c4b",
+   "why": "house rule (user, 2026-12-16): the second hex of an advance does not cross an unbridged major river; play changes a little, over 6,000 games the result does not (42.3 VP, 6% Axis wins before and after)"
+  },
+  {
+   "from": "4286641cc9472c4b",
+   "to": "4077c33ba5537cce",
+   "why": "map data: four missing railroad hexsides added (1905-2006, 4212-4312-4413-4513); over 6,000 games the result is unchanged (42.3 VP, 6% Axis wins)"
   }
  ],
  "league": {

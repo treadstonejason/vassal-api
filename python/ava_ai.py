@@ -1014,7 +1014,7 @@ class Policy:
                 u = view.by_id.get(u.id, u)
                 if limit >= 2:
                     # 10.7: mechanized units may advance a second hex (never across a
-                    # prohibited hexside, never into an all-sea hex, never overstacked)
+                    # prohibited hexside or an unbridged major river, never overstacked)
                     best = None
                     for n in E.second_advance_hexes(view, u, target):
                         g2 = self.move_score(game, view, u, n, f) - \

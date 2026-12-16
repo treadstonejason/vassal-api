@@ -589,7 +589,7 @@ struct LearnGame:PlayerGame {
                 auto& here=option(target);
                 hexFacts(here,target,side,i); unitFacts(here,i); here.set(53,1);
                 around(target,[&](Word n,int f){
-                    if(!terrain[n].land || cells[n].water || owner[n]==foe || !room(n,side) || (side==Soviet && (f&Line))) return;
+                    if(!terrain[n].land || cells[n].water || owner[n]==foe || !room(n,side) || (side==Soviet && (f&Line)) || noAdvance(f)) return;
                     auto& o=option(n);
                     hexFacts(o,n,side,i); unitFacts(o,i);
                     next_.push_back(n);

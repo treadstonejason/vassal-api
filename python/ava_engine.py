@@ -876,9 +876,10 @@ def second_advance_hexes(view, unit, first_hex):
     Rule 10.7: where a mechanized unit that advanced into `first_hex` may advance on to. Not
     off the map / out of the scenario's area, not all-sea, not across a hexside prohibited to
     normal movement (the red start line for Soviet units), not into an enemy-occupied hex,
-    not where it would break the stacking limit. Enemy ZOCs are ignored. A major river is not
-    a prohibited hexside (9.2 lets units cross it), so it does not stop the second hex here -
-    unlike the second hex of a retreat (10.6 #3), which the rules name expressly.
+    not where it would break the stacking limit. Enemy ZOCs are ignored.
+    House rule (the user, 2026-12-16, both sides): not across a major river without a bridge
+    either, as for the second hex of a retreat (10.6 #3). The rulebook does not forbid it. The
+    first hex, the one just won, may still be entered across the river: 10.7 allows that.
     """
     hm = view.game.hexmap
     out = []
@@ -886,6 +887,8 @@ def second_advance_hexes(view, unit, first_hex):
         if n not in hm.pos or hm.is_water(n) or not hm.in_play(n):
             continue
         if unit.side == "Soviet" and _start_line(hm, first_hex, n):
+            continue
+        if _river(hm, first_hex, n) == "major" and not (_road(hm, first_hex, n) or _rail(hm, first_hex, n)):
             continue
         if any(p.side != unit.side for p in view.at(n)):
             continue

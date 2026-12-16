@@ -791,7 +791,7 @@ struct Soldiers:PlayerGame {
             float top=-1e9f; Word on=offboard;
             float here=value(i,target,f);
             around(target,[&](Word n,int e){
-                if(!terrain[n].land || cells[n].water || owner[n]==foeOf(side) || !room(n,side) || (side==Soviet && (e&Line))) return;
+                if(!terrain[n].land || cells[n].water || owner[n]==foeOf(side) || !room(n,side) || (side==Soviet && (e&Line)) || noAdvance(e)) return;
                 float s=value(i,n,f)-here-loose(i,n,target,f);
                 if(s>top){top=s;on=n;}
             });

@@ -1585,6 +1585,77 @@ def drags():
         undo()
 
 
+def river_advance():
+    """House rule (the user, 2026-12-16): the second hex of an advance does not cross a major river
+    without a bridge, for both sides. The case is the one from the user's game: 2125 - 2225 - 2224."""
+    import ava_general as G
+    from ava_ai import side_weights
+    for side, tank, hq in (("Axis", "4Pz6Pz", "4PzG HQ"), ("Soviet", "8A23T", "8A HQ")):
+        g = SimGame(seed=48)
+        for p in g.pieces:
+            if p.kind in ("unit", "hq"):
+                p.hex = {tank: "2225", hq: "2126"}.get(p.label)
+                if not p.hex:
+                    p.box = A.ELIMINATED_BOX
+        u = next(p for p in g.pieces if p.label == tank)
+        eq(f"10.7 {side}: two hexes are possible from 2125 into 2225", E.max_advance(g.hm, u, "2125", "2225"), 2)
+        second = E.second_advance_hexes(g.view(), u, "2225")
+        ok(f"10.7 {side}: ... but the second is not 2224 across the river", "2224" not in second and second, second)
+        ok(f"10.7 {side}: ... Daugavpils (2324) is, over the railroad bridge", "2324" in second, second)
+    first = E.max_advance(g.hm, u, "2225", "2224")
+    eq("10.7 the hex just won may still be entered across the river, one hex only", first, 1)
+
+    # 12.1: railroads that the map draws and the data once missed (found in the user's game, 2026-12-16)
+    g = SimGame(seed=48)
+    for p in g.pieces:
+        if p.kind in ("unit", "hq") and p.side == "Axis":
+            p.hex, p.box = None, A.ELIMINATED_BOX
+    open_rail = set(E.reinforcement_hexes(g.view(), "Soviet"))
+    ok("12.1 Tallinn and the line south of Lake Ilmen are on the railroad net",
+       {"1704", "1805", "1905", "2006", "4212", "4312", "4413"} <= open_rail,
+       sorted({"1704", "1805", "1905", "2006", "4212", "4312", "4413"} - open_rail))
+    rail = {h: [n for n in g.hm.neighbours(h) if E._rail(g.hm, h, n)] for h in g.hm.pos}
+    first = next(h for h in rail if rail[h])
+    net, q = {first}, [first]
+    for h in q:
+        q += [n for n in rail[h] if n not in net]
+        net |= set(rail[h])
+    ok("12.1 the railroads are one connected net", net == {h for h in rail if rail[h]}, sorted({h for h in rail if rail[h]} - net))
+
+    # the C++ general keeps to it: wherever its panzers advance, the second hex is one of the legal ones
+    gen = G.GeneralPolicy("Axis", side_weights("Axis"), side_weights("Soviet"), threads=1)
+    if not gen.ready:
+        return
+    import ctypes
+    to, what = (ctypes.c_int * 6)(), (ctypes.c_int * 6)()
+    differ = []
+    for i, h in enumerate(gen.hexes):
+        for k in range(gen.lib.hexSides(i, to, what)):
+            river, road, rail_, line = g.hm.edge(h, gen.hexes[to[k]])
+            if what[k] != bool(road) + 2 * bool(rail_) + 4 * bool(line) + {"minor": 8, "major": 16}.get(river, 0):
+                differ.append((h, gen.hexes[to[k]]))
+    ok("2.1 general: its rivers, roads and railroads are those of the map data (general/update_map.py)", not differ, differ[:8])
+    wrong, second_hexes = [], 0
+    for seed in range(40):
+        g = SimGame(seed=seed)
+        axis = [p for p in g.pieces if p.side == "Axis" and p.kind == "unit" and p.stats.get("mechanized")]
+        for p in g.pieces:
+            if p.kind in ("unit", "hq"):
+                p.hex, p.box = None, A.ELIMINATED_BOX
+        a = axis[seed % len(axis)]
+        a.hex, a.box = "2125", None
+        next(p for p in g.pieces if p.label == "4PzG HQ").hex = "1924"
+        foe = [p for p in g.pieces if p.side == "Soviet" and p.kind == "unit"]
+        foe[seed].hex = ("2324", "2223", "2323", "2424")[seed % 4]
+        g.turn = 4
+        before = set(E.second_advance_hexes(g.view(), a, "2225"))
+        lines, ids = gen._ask(g, 3, "2225", active=[a.id], extra=[a.id])
+        went = [gen.hexes[int(x.split()[2])] for x in lines if x.startswith("V")]
+        second_hexes += len(went) > 1
+        wrong += [h for h in went[1:] if h not in before]
+    ok("10.7 general: its second hexes keep to the house rule", not wrong, (wrong, second_hexes))
+
+
 def league_stamp():
     """Weights trained from an older file carry the stamp of the code they were trained on."""
     import json
@@ -1617,6 +1688,7 @@ def main():
     held_manstein()
     general()
     drags()
+    river_advance()
     league_stamp()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:

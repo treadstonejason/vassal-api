@@ -44,7 +44,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | German AI | `python/ava_general.py`, `python/general/`; C++ sources in `general/` | Leads the Germans; needs Windows and AVX2, otherwise the AI below plays them |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model), `python/ava_setup.py` (the German setup fitted to yours) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (198), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (209), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
@@ -52,6 +52,15 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Four missing railroad hexsides** (2026-12-16, found in the user's game: no reinforcements for
+  Tallinn): 1905-2006, and 4212-4312-4413-4513 south of Lake Ilmen. Tallinn's railroad was not
+  connected to the rest. Every railroad hexside was then compared with the printed map; the other 321
+  are right. Roads and rivers were not compared this way. After a change in `data/leningrad_hexsides.csv`
+  run `python general/update_map.py` and build `general.dll` again: the C++ programs carry a copy, and
+  `test_rules.py` fails if it differs. Balance unchanged over 6,000 games.
+* **House rule for 10.7** (2026-12-16): no second advance hex across an unbridged major river. In
+  `ava_engine.second_advance_hexes`, the C++ general and the learner; `audit_game.py` checks it on its
+  own. Weights re-stamped, not retrained: over 6,000 games the result is the same with and without it.
 * **A C++ general leads the Germans** (2026-12-16, desktop session; `general/README.md`):
   - `python/ava_general.py` + `python/general/` (`general.dll`, `axis.txt`, `judge.bin`): before each
     activation, attack, Manstein and reinforcement it tries up to 48 ideas on copies of the board and
@@ -397,7 +406,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 198 rules tests
+python test_rules.py          # 209 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)
@@ -441,7 +450,7 @@ It is **not** a git checkout. It holds the deployed game (`AVA AI.bat`, the modu
 `github\vassal-api`. `sync-from-github.ps1` copies the repo over the deployed layout.
 
 **Last synced 2026-12-16** by the desktop session: every file in `python/` and the four docs, up to
-the commit "Check every dragged unit; the Germans' general in the docs". The module file is unchanged since 2026-12-14.
+the commit "House rule for advances over rivers; four missing railroad hexsides". The module file is unchanged since 2026-12-14.
 
 **To update it:**
 
@@ -468,11 +477,13 @@ lists every toolbar button without clicking one.
 
 ## 6. Decisions the user made (do not undo)
 
-The four on the rules (10.2, 9.1, full strength, 4PzG twice) are **final** (2026-12-16): see "Final
+The five on the rules (10.2, 9.1, full strength, 4PzG twice, 10.7 rivers) are **final** (2026-12-16): see "Final
 rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 * **10.2**: attacks are made one at a time, seeing each result (house rule; the rulebook has
   all attacks declared first). Recorded in `RULES_AUDIT.md`.
+* **10.7**: the second hex of an advance after combat does not cross a major river without a bridge,
+  for both sides (house rule, 2026-12-16). Entering the hex just won across a river stays allowed.
 * **12.0**: every unit entering from the Available box enters at **full strength**, whatever
   state it left the map in (2026-12-15). The rulebook does not say it in so many words: 12.3
   and 11.2 only call them "normal reinforcements".
@@ -489,6 +500,9 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 0. **The general must hold its rear.** A garrison for Kaunas and units on the railroad behind the front
    from about turn 3, as settings the tuner can set; a Soviet plan that raids, so that its look-ahead
    expects raids; then a new judge. Measure against the learned Soviet with the look-ahead on. The
+   In the user's game of 2026-12-16 six reinforcements came by rail to Siauliai, Panevezys and Kaunas
+   on turn 8 (12.1), cut off the whole German army and won 18 VP to 54: the general must block the
+   railroads behind its front too, e.g. at Daugavpils. The
    tools and logs are in the desktop folder `general-work`, the details in `AVA_AI_HANDOFF.md`.
    It has not been played in real VASSAL by its makers yet, only through the sidecar on a stand-in.
 1. **The top 3 improvements** (asked for by the user, given to them 2026-12-16):

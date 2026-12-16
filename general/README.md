@@ -22,6 +22,8 @@ How it decides:
 Files in `python/general/`: `axis.txt` how it plays, `foe*.txt` the kinds of enemy it expects besides
 the ordinary AI (optional), `judge.bin` the judge.
 
+After a change in the map data run `python general/update_map.py` first: these programs carry a copy of it.
+
 Build (g++ with C++20): `bash build.sh general.dll tune learn deep`, with `CPU=x86-64-v3` for a file
 that runs on every PC since about 2015.
 

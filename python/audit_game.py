@@ -68,6 +68,10 @@ class AuditedGame(SimGame):
             if piece.id not in self._advanced and dest != self._advance_target:
                 self.violation("10.7", f"{piece.label} advanced to {dest}, not the vacated "
                                        f"{self._advance_target}")
+            river, road, rail, _ = self.hm.edge(piece.hex, dest)
+            if piece.id in self._advanced and river == "major" and not (road or rail):
+                self.violation("10.7", f"{piece.label} advanced a second hex across a major river without a "
+                                       f"bridge, {piece.hex} to {dest} (house rule)")
             self._advanced.add(piece.id)
         if why == "retreat" and piece.side == "Soviet" and E._start_line(self.hm, src, dest):
             self.violation("10.6", f"{piece.label} retreated across the Soviet start line")

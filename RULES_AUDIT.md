@@ -10,7 +10,7 @@ rule and finding each rule's code in the three places that apply rules:
 Status: ✅ correct · 🔧 was wrong, fixed in this audit · ➖ does not arise in the Leningrad
 scenario · ⚠️ known limit / your decision.
 
-Tests: `python test_rules.py` (198), `python selftest.py` (46), `python audit_game.py --games 8`
+Tests: `python test_rules.py` (209), `python selftest.py` (46), `python audit_game.py --games 8`
 (plays simulated games and checks every move, attack, retreat, advance, reinforcement and
 score against the rules: 0 violations).
 
@@ -24,6 +24,7 @@ not ask about them again, unless the user brings them up. Each has a test that f
 | 10.2 | Attacks are made one at a time; you see each result before choosing the next. Both sides. | Yes, a house rule (all attacks are declared first) |
 | 9.1 | Any activated unit may be moved again, in any order, until you attack or press Next - never further than one legal move from where it started. | Yes, a house rule (one unit finishes before the next starts) |
 | 11.2, 12.3 | Units return from the Available box at full strength. Both sides. | No, the rulebook does not say |
+| 10.7 | The second hex of an advance after combat does not cross a major river without a bridge. Both sides. The first hex, the one just won, may still be entered across the river (the rulebook says so). | Yes, a house rule (the rulebook bars it only for retreats) |
 | p. 4, 7.3, 8.1 | 4PzG activates twice a turn, by its own chit and by Manstein, with the same units both times. | No, the rulebook contradicts itself here |
 
 ## Fixed in this audit
@@ -37,10 +38,11 @@ not ask about them again, unless the user brings them up. Each has a test that f
 | 3.4 | Cities a unit passed through while retreating did not change hands. | live, sim |
 | 11.1 | "Soviet units check supply first": the Soviet losses were not taken before the Axis check, so a Soviet unit eliminated for supply could not reopen an Axis line. | engine, live, sim |
 | 2.1 + 3.3 | (2026-12-14) An LOC could be traced through hexes outside the scenario's black border, which 2.1 calls "off the map": at the start the Axis trace reached 27 such hexes and the Soviet 508, so a line could go round the outside of a block (and the 10.6 #6 "towards supply" distances used them too). `Supply.passable()` now keeps to the play area. In 49 positions from simulated games no unit was in supply only that way, but a few Axis cut hexes near the western edge were hidden by it. Found by the desktop session checking the user's retreat-across-the-border report. | engine (live, sim, AI all use it) |
+| 12.1, 9.3 | (2026-12-16) Four railroad hexsides of the printed map were missing in the data (1905-2006, 4212-4312, 4312-4413, 4413-4513), so Tallinn could get no reinforcements by rail. All railroads have since been compared with the map. | data (all use it) |
 | 14.3 | The simulator made new fortress markers from nothing; the countermix has three and an eliminated one never returns. | engine, sim |
 | 7.3 | You could play Manstein only after a Soviet chit. He may replace any drawn chit: the Supply Check now asks too, and for your own chit press Manstein at the start of the activation, before moving. | live |
 | 7.3 / 18.1 | The engine forbade Manstein to cancel a drawn Soviet Reinforcements chit under Zhukov's Command; 18.1 says the reverse (Zhukov cannot cancel Manstein), which holds by itself. | engine, tests |
-| 10.7 | The second advance hex: the live game wrongly barred unbridged major rivers (only prohibited hexsides are barred) and neither the live game nor the AI barred the start line for Soviet units. One shared rule now. | engine, live, AI |
+| 10.7 | The second advance hex: the live game wrongly barred unbridged major rivers (only prohibited hexsides are barred) and neither the live game nor the AI barred the start line for Soviet units. One shared rule now. (Since 2026-12-16 unbridged major rivers are barred again, as a house rule: see Final rulings.) | engine, live, AI |
 | 14.2 | A fortress is "treated as a combat unit": its owner chooses which takes each step. You are now asked (fortress suggested first) when the AI attacks your fortified hex. | live |
 | 11.2 | Not implemented. At each Supply Check you (as the Axis) may withdraw units that can trace an LOC to the Available box - one dialog, "No withdrawals" ticked. | live |
 | 9.1 | Units move one at a time: a unit's move is over once the next unit starts. The audit first enforced this (only the last unit moved could be corrected); the user had it removed on 2026-12-15 - see the 9.1 row below. | (not enforced) |

@@ -10,6 +10,8 @@ using List=std::vector<Word>;
 using Field=std::array<short,M>;       // small, so that many games fit in the fast memory
 constexpr int farAway=999;
 enum Flag { Road=1,Rail=2,Line=4,Minor=8,Major=16 };
+// House rule: the second hex of an advance (10.7) does not cross a major river without a bridge.
+constexpr bool noAdvance(int f){ return (f&Major) && !(f&(Road|Rail)); }
 int distance(Word a,Word b){
     int x=terrain[a].q-terrain[b].q,y=terrain[a].r-terrain[b].r;
     return (std::abs(x)+std::abs(y)+std::abs(x+y))/2;

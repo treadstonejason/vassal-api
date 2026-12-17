@@ -47,7 +47,7 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 | Rule | Implementation | Status |
 |---|---|---|
 | 3.1 Stacking: max 2 incl. HQ; never both sides; applies at end of reinforcements/movement/retreat/advance; not during movement | `STACK_LIMIT`; `View.stack_room()`; `View.reachable()` filters only final hexes; `Leningrad.move()` refuses an over-full or enemy-held hex; `SimGame.validate()` re-checks every turn end | ✅ |
-| 3.2 ZOC: six adjacent hexes; not into all-sea; across major rivers yes; no cumulative effect | `View.enemy_zoc()` — set of neighbours of enemy units, water excluded, major rivers included, naturally non-cumulative | ✅ |
+| 3.2 ZOC: six adjacent hexes; not into all-sea; not across a lake shore; across major rivers yes; no cumulative effect | `View.enemy_zoc()` — set of neighbours of enemy units (never across a lake shore: `HexMap.lake_sides`), water excluded, major rivers included, naturally non-cumulative | ✅ |
 | 3.3 Line of Communications: no enemy-occupied hex, no EZOC unless friendly-occupied, no lake/sea, Soviet any length but never across start line, Axis rail then six hexes | `ava_engine.Supply` — `_soviet_reach()` and `_axis_rail_set()` + `_axis_reach()` (`AXIS_LOC_FROM_RAIL = 6`) | ✅ |
 | 3.4 Control of city hexes: east of start line Soviet at start, otherwise last unit in | `initial_control()` (cuts the land map along the start-line hexsides), `control_side()` (module marker, when set), `SimGame.set_control()` on every entry | ✅ |
 
@@ -97,7 +97,7 @@ Still automatic for the human (no dialog yet): chit selection (6.1), supply-chec
 | Rule | Implementation | Status |
 |---|---|---|
 | 8.1 General — all units in range regardless of formation; any number of activations per turn by different HQs; units act once per activation; HQs never activate HQs | `activated_units()` (`kinds=("unit",)`), one activation per chit | ✅ |
-| 8.2 Command Range — 4 hexes (3 intervening); a path, not a radius; judged at activation; activated units may then leave the range; terrain, ZOC, supply do not matter; impassable/all-sea blocks | `HexMap.command_range()` (BFS through non-water hexes) used by `activated_units()` and `View.activated_by()` | ✅ |
+| 8.2 Command Range — 4 hexes (3 intervening); a path, not a radius; judged at activation; activated units may then leave the range; terrain, ZOC, supply do not matter; impassable/all-sea blocks | `HexMap.command_range()` (BFS over land inside the play area, never across a lake shore (2026-12-17); before, through non-water hexes) used by `activated_units()` and `View.activated_by()` | ✅ |
 | 8.3 Nationality restrictions | No mixed nationalities on the Leningrad map (no Rumanians), so no filter is coded; would matter for the campaign | — |
 
 ## 9.0 Movement

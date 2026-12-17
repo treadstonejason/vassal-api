@@ -1803,6 +1803,47 @@ def river_advance():
     ok("10.7 general: its second hexes keep to the house rule", not wrong, (wrong, second_hexes))
 
 
+def lakes():
+    """TEC: a lake can be neither entered nor crossed. From the user's game (2026-12-17): 27A181 moved from
+    2612 to 2712 across the strait between Lake Peipus and Lake Pskov. The map draws lakes along hexsides;
+    the 22 lake shores between land hexes of the play area separate the two hexes for every rule."""
+    import ava_general as G
+    from ava_ai import side_weights
+    g = SimGame(seed=48)
+    hm = g.hm
+    eq("TEC: the map has 22 lake shores between land hexes of the play area", len(hm.lake_sides), 22)
+    ok("TEC: 2612 and 2712 are not neighbours (the strait between Lake Peipus and Lake Pskov)",
+       "2712" not in hm.neighbours("2612") and "2612" not in hm.neighbours("2712"))
+    ok("TEC: ... while 2712 and 2812, on the same shore, still are", "2812" in hm.neighbours("2712"))
+    for p in g.pieces:
+        if p.kind in ("unit", "hq"):
+            p.hex = {"27A181": "2612", "4Pz6Pz": "2712", "4PzG HQ": "2812"}.get(p.label)
+            if not p.hex:
+                p.box = A.ELIMINATED_BOX
+    red = next(p for p in g.pieces if p.label == "27A181")
+    v = g.view()
+    reach = A.View.reachable(v, red)
+    ok("9.2 a unit in 2612 cannot move across the lake to 2711 or 2712", not {"2711", "2712"} & set(reach), sorted(reach))
+    ok("3.2 no ZOC across a lake: the panzers in 2712 do not reach 2612", "2612" not in v.enemy_zoc("Soviet"))
+    ok("3.2 ... and still reach 2812's side of the shore", "2811" in v.enemy_zoc("Soviet"))
+    ok("10.1 no attack across a lake: 2612 may not attack 2712", not E.may_attack(hm, red, "2712"))
+    ok("8.2 command range does not cross a lake: an HQ in 2612 does not reach 2711",
+       "2711" not in set(E.command_range_hexes(v, "2612")))
+    # the C++ generals have the same neighbours (general/update_map.py)
+    gen = G.GeneralPolicy("Axis", side_weights("Axis"), side_weights("Soviet"), threads=1)
+    if not gen.ready:
+        return
+    import ctypes
+    to, what = (ctypes.c_int * 6)(), (ctypes.c_int * 6)()
+    differ = []
+    for i, h in enumerate(gen.hexes):
+        theirs = {gen.hexes[to[k]] for k in range(gen.lib.hexSides(i, to, what))}
+        mine = {n for n in hm.neighbours(h) if not hm.is_water(n)}
+        if theirs != mine:
+            differ.append((h, sorted(theirs ^ mine)))
+    ok("TEC general: its neighbours are the map's, none across a lake", not differ, differ[:6])
+
+
 def league_stamp():
     """Weights trained from an older file carry the stamp of the code they were trained on."""
     import json
@@ -1837,6 +1878,7 @@ def main():
     watching()
     drags()
     river_advance()
+    lakes()
     league_stamp()
     print(f"{len(PASS)} passed, {len(FAIL)} failed")
     for f in FAIL:

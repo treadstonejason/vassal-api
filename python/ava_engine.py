@@ -128,17 +128,20 @@ def command_range_hexes(view, hq_hex, n=COMMAND_RANGE_HEXES):
     """
     Rule 8.2: command range is a *path* of at most n hexes that cannot cross impassable
     terrain or all-sea hexsides. Enemy units, ZOC, supply and rivers do not block it.
-    Returns {hex: distance}.
+    The path stays on land inside the play area: the hexes outside it on this map are the
+    open sea, the Gulf of Riga and the open lakes (it used to cross them), and land the
+    scenario does not use. Returns {hex: distance}.
     """
     hm = view.game.hexmap
     dist = {hq_hex: 0}
     q = deque([hq_hex])
+    land = hm.open_land
     while q:
         h = q.popleft()
         if dist[h] >= n:
             continue
         for nb in hm.neighbours(h):
-            if nb in dist or hm.is_water(nb):
+            if nb in dist or nb not in land:
                 continue
             dist[nb] = dist[h] + 1
             q.append(nb)
@@ -627,6 +630,8 @@ def may_attack(hm, unit, target_hex):
     if not unit.hex or target_hex not in hm.pos:
         return False
     if hm.is_water(target_hex) or not hm.in_play(target_hex):
+        return False
+    if frozenset((unit.hex, target_hex)) in getattr(hm, "lake_sides", ()):      # TEC: no crossing a lake
         return False
     if unit.side == "Soviet" and _start_line(hm, unit.hex, target_hex):
         return False

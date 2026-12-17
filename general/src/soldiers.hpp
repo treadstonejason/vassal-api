@@ -828,7 +828,7 @@ struct Soldiers:PlayerGame {
             if(any || owner[n]!=foeOf(side) || !terrain[n].land || seen[n] || x.tried[n]) return;
             seen[n]=true;
             int strength=0,guard=fort[n];
-            for(auto j:x.active) if(!x.used[j] && pos(j)!=offboard && distance(pos(j),n)==1) strength+=2*attack(j);
+            for(auto j:x.active) if(!x.used[j] && pos(j)!=offboard && touching(pos(j),n)) strength+=2*attack(j);
             for(U j=0;j<N;++j) if(pos(j)==n && pieces[j].counts && !x.tired[j]) guard+=defense(j);
             any|=columnOf(strength,guard,terrain[n].shift)>=0;
         });

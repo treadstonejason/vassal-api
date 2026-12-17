@@ -6,6 +6,7 @@ struct Flags { int edge[6]; };
 struct Outcome { int own,loss,back,fort; };
 #include "../engine/standalone/rules.inc"
 static_assert(std::size(stats)==N && std::size(terrain)==M && std::size(crt)==66);
+bool inPlay(Word h){ return terrain[h].land!=0; }
 using List=std::vector<Word>;
 using Field=std::array<short,M>;       // small, so that many games fit in the fast memory
 constexpr int farAway=999;
@@ -19,6 +20,11 @@ int distance(Word a,Word b){
 template<class F> void around(Word h,F fn){
     for(int i=0;i<6 && adj[h].ids[i]!=offboard;++i)
         fn(adj[h].ids[i],flags[h].edge[i]);
+}
+// neighbours by the map, not by distance: never across a lake shore
+inline bool touching(Word a,Word b){
+    for(int i=0;i<6 && adj[a].ids[i]!=offboard;++i) if(adj[a].ids[i]==b) return true;
+    return false;
 }
 RandomState fresh(U seed){
     RandomState r{};

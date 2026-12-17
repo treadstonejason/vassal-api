@@ -162,10 +162,20 @@ class HexMap:
         self._supply = {h: (r.get("supply") or "").strip().lower() for h, r in self.terrain.items()}
         self._city = {h: _yes(r.get("city")) for h, r in self.terrain.items()}
         self.hexsides = load_hexsides()
+        # TEC: a lake can be neither entered nor crossed. The printed map draws the lakes along
+        # hexsides, and where a shore runs between two land hexes of the play area (Lake Peipus
+        # and Pskov, Vortsjarv, Ilmen, Seliger, the Memel strait, Neva Bay) the two hexes are not
+        # neighbours: no move, attack, ZOC, retreat, advance, LOC or command range across it
+        # (3.2, 3.3, 8.2, 9.2, 10.1, 10.6, 10.7). The map editor marks these shores as "border"
+        # hexsides; the play-area border always has water or a hex out of play on one side.
+        self.lake_sides = frozenset(k for k, row in self.hexsides.items()
+                                    if len(k) == 2 and _yes(row.get("border"))
+                                    and all(x in self.pos and not self.is_water(x) and self.in_play(x) for x in k))
         self._nb = {}
         for h, (q, r) in self.axial.items():
-            self._nb[h] = tuple(self.by_axial[(q + a, r + b)] for a, b in self._DIRS
-                                if (q + a, r + b) in self.by_axial)
+            self._nb[h] = tuple(n for n in (self.by_axial[(q + a, r + b)] for a, b in self._DIRS
+                                            if (q + a, r + b) in self.by_axial)
+                                if frozenset((h, n)) not in self.lake_sides)
         # the movement and supply searches ask these millions of times a game: land inside the
         # play area as one set, and each hex's TEC movement cost (mechanized, foot; None where
         # impassable) - the same answers as is_water(), in_play() and TEC, looked up once

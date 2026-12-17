@@ -52,6 +52,12 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **Lakes** (2026-12-17, from the user's game): a lake can be neither entered nor crossed (TEC). 22 lake shores
+  between land hexes were marked in the map data but ignored, so units crossed them (27A181, 2612 -> 2712); and command
+  ranges ran across open water outside the play area. Both fixed in Python and in the C++ generals (`HexMap.lake_sides`,
+  `command_range_hexes`, `general/update_map.py` now also writes the neighbour table, `inPlay` in `rules.hpp`).
+  See RULES_AUDIT. Trained weights restamped (60 games, 42.0 -> 41.1 Axis VP, within the noise); the generals' quick
+  games are unchanged (a11 v s5 45.7 -> 45.8 VP, a11 v s6 40.4 -> 40.8). test_rules 236, selftest 46.
 * **The Soviet orders trained against the new Germans** (2026-12-17, afternoon): `s6` (35 min of `tune.exe 2`
   against `a11` twice, `a10`, `a8w`, `a5`; in `general/lab/plans`) replaces `s5` as `soviet/soviet.txt`. With look-ahead
   on both sides against `a11` (`general/lab/scripts/sexam.sh`, 24 games each, 80 tries, same seeds): the Germans got

@@ -28,6 +28,7 @@ void require(bool ok,const char* why){ if(!ok) throw std::runtime_error(why); }
 
 // Immutable command-range table shared by every worker. Follow accessible
 // edges, since a geometric radius alone would include unreachable cells.
+bool inPlay(Word h);   // rules.hpp: land inside the play area
 struct Reach {
     static constexpr U blocks=(M+63)/64;
     std::array<std::array<Hash,blocks>,M> bits{};
@@ -43,6 +44,7 @@ struct Reach {
                 while(head<end){
                     for(auto id:adj[todo[head++]].ids){
                         if(id==offboard) break;
+                        if(!inPlay(id)) continue;      // 8.2: never across water or outside the play area
                         auto mask=1ULL<<(id%64);
                         if(row[id/64]&mask) continue;
                         row[id/64]|=mask;

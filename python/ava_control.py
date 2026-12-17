@@ -2432,9 +2432,13 @@ class Controller:
             # (user's ruling; 9.1 has units move one at a time) - always checked from where it
             # started this activation, so it can never go further than one legal move
             if dest not in self._legal_moves(piece.id):
+                start = act['start'].get(piece.id)
+                if frozenset((start, dest)) in getattr(v.game.hexmap, "lake_sides", ()):
+                    return False, (f"a lake lies between {start} and {dest}: a lake can be neither "
+                                   f"entered nor crossed (Terrain Effects Chart)")
                 return False, (f"{dest} is beyond {piece.label}'s movement allowance from "
                                f"{act['start'].get(piece.id)} (9.2 TEC costs, +2 MP to enter/"
-                               f"leave enemy ZOC, rivers, 9.3 strategic movement)")
+                               f"leave enemy ZOC, rivers, lakes, 9.3 strategic movement)")
             occ = v.at(dest)
             if any(p.side != side for p in occ):
                 return False, f"{dest} holds enemy units (3.1)"
@@ -2811,6 +2815,8 @@ class Controller:
                     bad.append(f"{u.label} is not activated right now")
                 elif u.id in self.attacked_unit_ids:
                     bad.append(f"{u.label} has already attacked (10.1)")
+                elif frozenset((u.hex, hexname)) in getattr(v.game.hexmap, "lake_sides", ()):
+                    bad.append(f"{u.label} may not attack across the lake between {u.hex} and {hexname} (10.1, TEC)")
                 elif u.hex not in v.game.hexmap.neighbours(hexname):
                     bad.append(f"{u.label} is not adjacent to {hexname}")
                 elif not E.may_attack(v.game.hexmap, u, hexname):

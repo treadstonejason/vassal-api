@@ -52,6 +52,12 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **The Soviet orders trained against the new Germans** (2026-12-17, afternoon): `s6` (35 min of `tune.exe 2`
+  against `a11` twice, `a10`, `a8w`, `a5`; in `general/lab/plans`) replaces `s5` as `soviet/soviet.txt`. With look-ahead
+  on both sides against `a11` (`general/lab/scripts/sexam.sh`, 24 games each, 80 tries, same seeds): the Germans got
+  50.7 VP and 37.5% wins against `s5`, 43.8 VP and 20.8% against `s6` (difference 6.9 +-2.9 VP, game by game).
+  Before that, the user's 8th game: `a11` beat them as the Axis, 59 VP, by driving the 16A HQ and a panzer division
+  by road (9.3) into an empty Leningrad on turn 8 (`general/lab/games`).
 * **The Germans play the opening and the last turns differently** (2026-12-17, night). `general/src/why.cpp` follows
   thousands of games turn by turn: against the new Soviets the Germans took Riga on turn 5 or 6, stood 12 hexes from
   Tallinn on turn 6, while one Soviet unit held it until then, and took it in 2% of games. New dials `X..` (up to turn

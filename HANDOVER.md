@@ -84,6 +84,23 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     Quick games, 3000 each, same seeds, a11 v s6 (VP / wins / steps lost to supply):
     base 41.00 / 2.5% / 10.4; rear in depth 41.22 / 3.3% / 10.3; + cut (Gcut 1) 41.27 / 3.4% / 10.2;
     + cut (Gcut 1.5) 41.37 / 3.7% / 10.1. Small, all the same way.
+  - **Game 9 replayed with the generals** (`general/lab/replay/rear9.py <general folder> <tries> <18A|16A|AxisR>`, runs
+    from any folder; it reuses `cut9.py` / `turn4.py` and maps their `C:/Users/YOU` paths to the repo). Turn 5, the
+    position as the log has it, the 2226 stack (16A12 + 4Pz269) still standing:
+    - Old (installed) and new general alike: at the 18A, 16A and Axis Reinforcement chits **nobody goes south and both
+      reinforcements go to the front** (1618, 1620, 1518, 1320, 1221 ...), 4 tries each.
+    - The new general *sees* it: `what=9` says the rear is shut now (0) but worth 27 if 2226 falls (U 2226:27), and it
+      wants reinforcements at 1025, 1026, 1124, 1125, 1126, 1225, 1226 (Siauliai - Radviliskis, the user's route).
+    - Why it does not act: (1) 2226 is not "frail": the Soviet strike in reach was about 15 against 6, and `Gfrail` 3
+      needs 3 to 1 (the user won it at 2 to 1 with a 6). With `Gfrail` 2 the same. (2) For a reinforcement the general
+      tries only the best 8 places by the plain score (`chooseArrival` in `think.hpp`): the junction scores -16 to -21
+      (far from the goals) + 5 for the rear, the front +1; it was 21st-35th and never tried.
+      Fix: `general/lab/rear_depth/shortlist.patch` (after the other two) always puts the best rear-guard place among
+      the 8. Then it is tried, but the look-ahead still rates it lowest or near (e.g. 0.53 v 0.80, 0.59 v 0.79; few
+      games each on 4 busy cores). (3) So the real reason: **the Soviets it imagines in its look-ahead (the AI Soviets)
+      do not punish an open rear within two turns**, so a guard there looks like a wasted unit. The way on is the
+      handover's step 2: Soviets that knock off a weak rail guard and send trains through (`Cunlock` ...), then use
+      them as expected foes (`foe*.txt`) and retune the Germans against them.
   - Running / results: see the next lines (kept up to date as the work goes on).
 
 * **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the

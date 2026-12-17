@@ -20,6 +20,14 @@ import VASSAL.build.GameModule;
  */
 public final class AiButtons {
   private boolean installed;
+  private static JButton watch;
+
+  /** What the Watch AI button does next; called on Swing's own thread. */
+  static void watching(String state) {
+    if (watch == null) return;
+    final String text = "on".equals(state) ? "Pause AI" : "paused".equals(state) ? "Go on (AI)" : "Watch AI";
+    if (!text.equals(watch.getText())) watch.setText(text);
+  }
   private final java.util.Deque<String> queue = new java.util.ArrayDeque<>();
 
   public synchronized String poll() {
@@ -62,6 +70,8 @@ public final class AiButtons {
     bar.add(button("Options", "OPTIONS", "Show the legal actions for your side in the chat"));
     bar.add(button("I=Axis", "I_AXIS", "You play the Axis; the AI takes the Soviet"));
     bar.add(button("I=Soviet", "I_SOVIET", "You play the Soviet; the AI takes the Axis"));
+    watch = button("Watch AI", "WATCH", "The AI plays both sides while you watch; press again to pause. I=Axis or I=Soviet gives you a side");
+    bar.add(watch);
     bar.add(button("Update", "UPDATE", "Web version: save this game, get the latest version and restart"));
     bar.add(button("Quit AI", "QUIT", "Stop the AI sidecar"));
     bar.revalidate();
@@ -81,7 +91,7 @@ public final class AiButtons {
       // Say nothing when the sidecar picks the press up (it answers in the chat itself);
       // only if it is still waiting after a few seconds is the AI not running.
       final javax.swing.Timer check = new javax.swing.Timer(4000, ev -> {
-        if (pending(command)) {
+        if (pending(command) && !AiPoints.alive) {        // busy playing a chit is not absent
           final GameModule gm = GameModule.getGameModule();
           if (gm != null) {
             gm.warn("AI: '" + label + "' is waiting - the AI sidecar does not seem to be running. "

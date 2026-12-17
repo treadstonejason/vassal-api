@@ -1,0 +1,48 @@
+A Victory Awaits - Leningrad - you against the AI in VASSAL
+=============================================================
+
+1. Double-click "AVA AI.bat". VASSAL opens with the AI module; the AI starts in the background.
+2. In VASSAL's wizard: Start new game offline -> pick YOUR side (Axis or Soviet) -> Leningrad board.
+3. Press Next on the toolbar. The game now runs by itself and stops only when YOU have to decide.
+   The chat always says what it is waiting for:
+     - Setup: your units are already placed legally. Drag any you want to change. Press Next.
+     - Surprise attack (Axis): right-click each Panzer unit you want in the attack and choose
+       "Mark attacked", then right-click the Soviet unit and choose "Attack with marked units"
+       (that menu also lists every other legal attack on it) - or press Fight and pick from a
+       list. Press Next when done.
+     - Your activation: drag the activated units (illegal moves are undone, the chat says why),
+       then attack the same way. Once you attack, movement is over. Press Next when done.
+       The map scrolls to the activated HQ for you.
+     - The red ATK badge marks units that have attacked - yours and the AI's. A side's badges
+       come off when its next activation starts, so after the AI's turn you can see which of
+       its units attacked. "Mark attacked" / "Clear attacked" set and clear it by hand.
+     - Dialogs: whenever a decision is yours a small window asks, with the AI's suggestion
+       already ticked (just press OK to take it): your chits each turn, which unit takes a step
+       loss, who advances into an emptied hex (and whether a panzer goes a second hex), and as
+       the Soviet: the new army chit, the fortress and the Stand Fast markers.
+     - Your reinforcements: drag them from the Available box to a listed railroad hex,
+       or just press Next and they are placed for you.
+     - Manstein / Zhukov: when you hold the chit, the chat asks after each enemy draw -
+       press the Manstein (or Zhukov) button to play it, or Next to let the draw stand.
+   The AI thinks ahead: before each of its activations it tries about 50 plans on copies of the
+   board, plays them on for two turns, and takes the best - about 3 seconds each time.
+     - Watch AI: both sides play by themselves while you watch. Press it again to pause or
+       go on; I=Axis or I=Soviet gives you that side at any time.
+4. Everything else is automatic: chit selection, random draws, the AI's turns, supply checks,
+   fortresses, Stand Fast, End Phase, city control and victory points.
+   End turn = play out the rest of this turn. Game over after the turn 9 Supply Check
+   (the Axis needs 54 VP).
+
+Save with File > Save; when you load the save later the AI continues exactly where you were.
+"Stop AI (no window).bat" or the Quit AI button stops the AI.
+
+Old files you can delete: unpacked\bridge\AVA-AI-Bridge\python\training  (old trained weights,
+made with wrong rules - the new version never reads them).
+
+PLAY IN A WEB BROWSER
+---------------------
+The folder "web version" runs this same VASSAL + AI inside Docker and shows it in your
+browser: install Docker Desktop, start it, then double-click
+"web version\web\Start web version.bat". Your browser opens http://localhost:6080 with
+VASSAL in it (first start builds it - a few minutes). "Stop web version.bat" stops it.
+To play from other devices, or from anywhere on a server, see web version\web\README.md.

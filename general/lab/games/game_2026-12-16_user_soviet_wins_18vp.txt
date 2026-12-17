@@ -1,0 +1,1580 @@
+- A Victory Awaits version 1.3
+- AI Bridge 1.0.0 listening on http://127.0.0.1:8765/api
+- AI: attack commands added to the right-click menu on 6 map(s)
+(the app now sits in VASSAL's Solo seat so the AI can move its own pieces - you still play Soviet)
+AI sidecar ready (trained weights, with look-ahead). You play Soviet; the AI plays Axis. Press Next to continue.
+* Sov 8A23T moves 0724 → 0922 *
+* Sov 8A28T moves 0724 → 0426 *
+* Sov 8A202 moves 0724 → 0527 *
+* Sov 8A125 moves 0724 → 0425 *
+* Sov 8A90 moves 0724 → 1025 *
+* Sov 8A67 moves 0724 → 0427 *
+* Sov 8A48 moves 0724 → 0628 *
+* Sov 8A10 moves 0724 → 0324 *
+* Sov 27A11 moves 1419 → 1221 *
+* Sov 27A16 moves 1419 → 1426 *
+* Sov 27A180 moves 1419 → 1704 *
+* Sov 27A181 moves 1419 → 1921 *
+* Sov 27A182 moves 1419 → 2324 *
+* Sov 27A183 moves 1419 → 2411 *
+* Sov 11A2T moves 1231 → 1529 *
+* Sov 11A5T moves 1231 → 0830 *
+* Sov 11A5 moves 1231 → 0829 *
+* Sov 11A23 moves 1231 → 0833 *
+* Sov 11A33 moves 1231 → 0728 *
+* Sov 11A84 moves 1231 → 0831 *
+* Sov 11A126 moves 1231 → 0728 *
+* Sov 11A128 moves 1231 → 0829 *
+* Sov 11A179 moves 1231 → 0830 *
+* Sov 11A184 moves 1231 → 0832 *
+* Sov 11A188 moves 1231 → 0831 *
+* 111 moves 2917 → 2914 *
+* 235 moves 2917 → 3021 *
+* Sov 23A1T moves 3702 → 3503 *
+* Sov 23A3T moves 3702 → 3503 *
+* Sov 23A163M moves 3702 → 3501 *
+* Sov 23A70 moves 3702 → 3601 *
+* Sov 23A191 moves 3702 → 3501 *
+4.0: Soviet deployed (32 units placed in their deployment zones, the optimised setup).
+4.0 SETUP: your Soviet units have been placed on legal start hexes. You may drag any of them to another hex of the same formation's deployment zone (max 2 per hex, HQs stay on their HQ hex). Press Next when you are happy.
+* Sov 8A125 moves 0425 → 1025 *
+* Sov 8A90 moves 1025 → 0425 *
+* Sov 8A125 moves 1025 → 0425 *
+* Sov 8A28T moves 0426 → 1025 *
+* Sov 8A125 moves 0425 → 0426 *
+* Sov 8A202 moves 0527 → 0628 *
+* Sov 8A48 moves 0628 → 0527 *
+* Sov 11A5T moves 0830 → 0829 *
+* Sov 11A128 moves 0829 → 0830 *
+* Sov 11A84 moves 0831 → 0829 *
+* Sov 11A5 moves 0829 → 0831 *
+* Sov 23A163M, Sov 23A191 moves 3501 → 3604 *
+* Sov 23A70 moves 3601 → 3604 *
+* Sov 23A163M moves 3604 → 3703 *
+* Sov 23A11M moves 3702 → 3703 *
+* Sov 23A HQ moves 3702 → 3803 *
+* Sov 23A HQ moves 3803 → 3702 *
+* Sov Stand Fast L, Leningrad Control 3702 moves 3702 → 3803 *
+* Sov 23A HQ moves 3702 → 3803 *
+* Sov 23A HQ moves 3803 → 3702 *
+Move undone: 23A HQ back to 3702 - an HQ sets up on its own HQ hex, 3702, and stays there (4.0 #4)
+* Sov 23A HQ moves 3702 → 3803 *
+* Sov 23A HQ moves 3803 → 3702 *
+Move undone: 23A HQ back to 3702 - an HQ sets up on its own HQ hex, 3702, and stays there (4.0 #4)
+* Sov Stand Fast L, Leningrad Control 3702 moves 3803 → 3702 *
+4.0: Soviet setup accepted.
+4.0: the Axis AI is studying the Soviet setup before it places its units (about a minute)...
+* 4Pz1Pz moves 0429 → 0428 *
+* 4Pz6Pz moves 0429 → 0528 *
+* 4Pz8Pz moves 0429 → 0428 *
+* 4PzTot moves 0429 → 0729 *
+* 4Pz3M moves 0429 → 0629 *
+* 4Pz36M moves 0429 → 0729 *
+* 4Pz269 moves 0429 → 0528 *
+* 4Pz290 moves 0429 → 0629 *
+* 18A1 moves 0226 → 0225 *
+* 18A11 moves 0226 → 0325 *
+* 18A21 moves 0226 → 0326 *
+* 18A58 moves 0226 → 0325 *
+* 18A61 moves 0226 → 0326 *
+* 18A217 moves 0226 → 0327 *
+* 18A291 moves 0226 → 0225 *
+* 16A12 moves 0332 → 0730 *
+* 16A30 moves 0332 → 0732 *
+* 16A32 moves 0332 → 0733 *
+* 16A121 moves 0332 → 0731 *
+* 16A122 moves 0332 → 0732 *
+* 16A123 moves 0332 → 0733 *
+* 16A126 moves 0332 → 0730 *
+* 16A235 moves 0332 → 0731 *
+4.0: Axis deployed (23 units placed in their deployment zones, the optimised setup; 145 others tried against yours, none was better).
+15.1 SURPRISE ATTACK: the Axis Panzergruppe attacks before turn 1.
+*** 1d6 = 4 *** <1>
+COMBAT 0527: 4Pz6Pz+4Pz269+4Pz1Pz+4Pz8Pz 27 vs 2 -> 10+, die 4 -> 3RR
+10.5: The Axis attack on 0527 (3RR) costs you 3 step(s). All units there are lost.
+* 4Pz6Pz moves 0528 → 0527 *
+* 4Pz6Pz moves 0527 → 0528 *
+* 4Pz269 moves 0528 → 0527 *
+*** 1d6 = 5 *** <1>
+COMBAT 0628: 4Pz290+4Pz3M 8 vs 3 -> 2-1, die 5 -> R
+* Sov 8A202 moves 0628 → 0727 *
+8A202 retreats to 0727
+* 4Pz290 moves 0629 → 0628 *
+*** 1d6 = 4 *** <1>
+COMBAT 0728: 4PzTot+4Pz36M 11 vs 4 -> 1.5-1, die 4 -> -
+15.1: 3 surprise attack(s) made. Turn 1 begins.
+* 4PzG chit moves offboard → Draw Pile *
+* 18A chit moves offboard → Draw Pile *
+* 16A chit moves offboard → Draw Pile *
+* Manstein chit moves offboard → Axis Available *
+* 8A chit moves offboard → Draw Pile *
+* 11A chit moves offboard → Draw Pile *
+* Supply Check Chit moves offboard → Draw Pile *
+=== TURN 1 (22 Jun 41) - Selection Phase ===
+6.2: the Axis selects 4 chit(s)
+6.2: your Soviet chits: 8A, 11A
+6.2: 6 chits are in the cup (with the Supply Check).
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 0429 activates 18 unit(s).
+* 4Pz6Pz moves 0528 → 0527 *
+* 4PzTot moves 0729 → 0327 *
+* 16A121 moves 0731 → 0630 *
+* 16A235 moves 0731 → 0630 *
+* 4Pz36M moves 0729 → 0731 *
+* 4Pz3M moves 0629 → 0731 *
+* 4PzG HQ moves 0429 → 0529 *
+*** 1d6 = 3 *** <1>
+COMBAT 0427: 4Pz1Pz+4Pz8Pz+18A21+18A61+18A217+4PzTot+4Pz269+4Pz6Pz 42 vs 2 -> 10+, die 3 -> 2RR
+10.5: The Axis attack on 0427 (2RR) costs you 2 step(s). All units there are lost.
+* 4Pz1Pz moves 0428 → 0427 *
+* 4Pz1Pz moves 0427 → 0526 *
+* 4Pz8Pz moves 0428 → 0427 *
+* 4Pz8Pz moves 0427 → 0526 *
+* 18A21 moves 0326 → 0427 *
+*** 1d6 = 3 *** <1>
+COMBAT 0832: 4Pz36M+4Pz3M 10 vs 2 -> 5-1, die 3 -> RR
+* Sov 11A184 moves 0832 → 1031 *
+11A184 retreats to 1031 (by 0931)
+* 4Pz36M moves 0731 → 0832 *
+*** 1d6 = 1 *** <1>
+COMBAT 0831: 16A12+16A126 6 vs 4 -> 1.5-1, die 1 -> A1
+*** 1d6 = 3 *** <1>
+COMBAT 0426: 18A11+18A58 6 vs 2 -> 2-1, die 3 -> -
+AI Axis: 4PzG activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 0226 activates 14 unit(s).
+* 4Pz6Pz moves 0527 → 0729 *
+* 4Pz1Pz moves 0526 → 0628 *
+* 4Pz8Pz moves 0526 → 0726 *
+* 4PzTot moves 0327 → 0729 *
+* 18A1 moves 0225 → 0226 *
+* 18A291 moves 0225 → 0227 *
+* 18A11 moves 0325 → 0326 *
+* 18A61 moves 0326 → 0527 *
+* 18A217 moves 0327 → 0629 *
+* 4Pz269 moves 0527 → 0629 *
+* 18A21 moves 0427 → 0527 *
+* 18A HQ moves 0226 → 0428 *
+AI Axis: 18A activation done. Plan: 'maneuver only' - best of 10 tried ahead to the end of the turn, about 2.8 VP better than its usual play.
+* 18A chit moves Current Chit → Used Axis Chits *
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 1): Soviet first.
+11.1: Soviet units out of supply take a step loss: 11A23 (0833)
+15.1: Axis units do not check supply on turns 1-3.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+* 8A chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - 8A chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 0529 activates 20 unit(s).
+* 18A61 moves 0527 → 0627 *
+* 18A21 moves 0527 → 0627 *
+* 4Pz3M moves 0731 → 0931 *
+* 4Pz36M moves 0832 → 0931 *
+* 18A11 moves 0326 → 0528 *
+* 16A30 moves 0732 → 0832 *
+* 16A122 moves 0732 → 0832 *
+* 18A291 moves 0227 → 0528 *
+*** 1d6 = 3 *** <1>
+COMBAT 0831: 16A12+16A126+4Pz3M+4Pz36M+16A30+16A122 21 vs 4 -> 5-1, die 3 -> RR
+10.6(4): 11A188 takes a step loss retreating through an enemy ZOC
+* Sov 11A188 moves 0831 → 1030 *
+11A188 retreats to 1030 (by 0930)
+10.6(4): 11A5 takes a step loss retreating through an enemy ZOC
+* Sov 11A5 moves 0831 → 1030 *
+11A5 retreats to 1030 (by 0930)
+* 16A12 moves 0730 → 0831 *
+*** 1d6 = 6 *** <1>
+COMBAT 0727: 4Pz290+4Pz1Pz+4Pz8Pz+18A61+18A21 25 vs 3 -> 8-1, die 6 -> 3RR
+10.5: The Axis attack on 0727 (3RR) costs you 3 step(s). All units there are lost.
+* 4Pz290 moves 0628 → 0727 *
+*** 1d6 = 1 *** <1>
+COMBAT 0728: 4Pz6Pz+4PzTot+18A217+4Pz269 13 vs 4 -> 2-1, die 1 -> A1
+AI Axis: Manstein activation done. Plan: 'one big attack' - best of 10 tried ahead to the end of the turn, about 0.8 VP better than its usual play.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 0724 activates 8 unit(s): 8A HQ (0724), 8A23T (0922), 8A10 (0324), 8A28T (1025), 8A90 (0425), 8A125 (0426), 11A33 (0728), 11A126 (0728). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A10 moves 0324 → 0523 *
+* Sov 8A90 moves 0425 → 0523 *
+* Sov 8A125 moves 0426 → 0625 *
+* Sov 8A28T moves 1025 → 1518 *
+* Sov 8A23T moves 0922 → 1518 *
+* Sov 8A HQ moves 0724 → 0922 *
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 1231 activates 10 unit(s): 11A HQ (1231), 11A2T (1529), 11A23 (0833), 11A179 (0830), 11A128 (0830), 11A184 (1031), 11A188 (1030), 11A5 (1030), 11A5T (0829), 11A84 (0829). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 11A184 moves 1031 → 1231 *
+* Sov 11A5T, Sov 11A84 moves 0829 → 1230 *
+* Sov 11A179, Sov 11A128 moves 0830 → 0929 *
+* Sov 11A HQ moves 1231 → 1629 *
+* Sov 11A5 moves 1030 → 1231 *
+* Sov 11A188 moves 1030 → 1430 *
+- Fight: there are no legal attacks for you right now.
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 0332 activates 6 unit(s).
+* 16A126 moves 0730 → 0732 *
+* 16A121 moves 0630 → 0732 *
+* 16A235 moves 0630 → 1031 *
+* 16A HQ moves 0332 → 0730 *
+*** 1d6 = 4 *** <1>
+COMBAT 0833: 16A32+16A123+16A126+16A121 9 vs 1 -> 9-1, die 4 -> 2RR
+10.5: The Axis attack on 0833 (2RR) costs you 2 step(s). All units there are lost.
+* 16A32 moves 0733 → 0833 *
+AI Axis: 16A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 16A chit moves Current Chit → Used Axis Chits *
+=== End Phase: the turn marker moves to turn 2 ===
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 16A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves offboard → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 2 (30 Jun 41) - Selection Phase ===
+6.2: the Axis selects 4 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A
+6.2: 7 chits are in the cup (with the Supply Check).
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 2): Soviet first.
+11.1: Soviet units out of supply take a step loss: 11A33 (0728), 11A126 (0728)
+15.1: Axis units do not check supply on turns 1-3.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+* 8A chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - 8A chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 0529 activates 19 unit(s).
+* 4Pz1Pz moves 0628 → 1228 *
+* 4Pz8Pz moves 0726 → 1421 *
+* 4Pz6Pz moves 0729 → 1131 *
+* 4PzTot moves 0729 → 1131 *
+* 4Pz3M moves 0931 → 1130 *
+* 4Pz36M moves 0931 → 1130 *
+* 18A217 moves 0629 → 0730 *
+* 18A61 moves 0627 → 1028 *
+* 18A21 moves 0627 → 1028 *
+* 18A11 moves 0528 → 0927 *
+* 18A291 moves 0528 → 0927 *
+* 16A30 moves 0832 → 1031 *
+* 16A122 moves 0832 → 1030 *
+* 4Pz290 moves 0727 → 0828 *
+* 16A126 moves 0732 → 1032 *
+* 16A121 moves 0732 → 1032 *
+* 16A12 moves 0831 → 1030 *
+* 4PzG HQ moves 0529 → 0630 *
+AI Axis: Manstein activation done. Plan: 'maneuver only' - best of 10 tried ahead to the end of the turn, about 1.4 VP better than its usual play.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 0630 activates 16 unit(s).
+* 18A217 moves 0730 → 0629 *
+* 18A61 moves 1028 → 0828 *
+* 18A11 moves 0927 → 0727 *
+* 18A291 moves 0927 → 0727 *
+* 16A235 moves 1031 → 0930 *
+* 16A30 moves 1031 → 0930 *
+* 16A32 moves 0833 → 0830 *
+* 18A21 moves 1028 → 1029 *
+* 16A126 moves 1032 → 0830 *
+* 16A123 moves 0733 → 1031 *
+* 16A121 moves 1032 → 1031 *
+* 4PzG HQ moves 0630 → 1028 *
+*** 1d6 = 5 *** <1>
+COMBAT 0728: 4Pz269+18A217+4Pz290+18A61+18A11+18A291 18 vs 2 -> 8-1, die 5 -> 2RR
+10.5: The Axis attack on 0728 (2RR) costs you 2 step(s). All units there are lost.
+* 4Pz269 moves 0629 → 0728 *
+*** 1d6 = 5 *** <1>
+COMBAT 0929: 16A122+16A12+16A235+16A30+16A32+16A126+18A21 18.5 vs 4 -> 4-1, die 5 -> RR
+10.6(4): 11A179 takes a step loss retreating through an enemy ZOC
+11A179 is destroyed in the retreat (10.6)
+10.6(4): 11A128 takes a step loss retreating through an enemy ZOC
+11A128 is destroyed in the retreat (10.6)
+* 16A235 moves 0930 → 0929 *
+AI Axis: 4PzG activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 0922 activates 5 unit(s): 8A HQ (0922), 8A125 (0625), 8A10 (0523), 8A90 (0523), 27A11 (1221). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A125 moves 0625 → 1025 *
+* Sov 27A11 moves 1221 → 1419 *
+* Sov 8A10, Sov 8A90 moves 0523 → 1223 *
+* Sov 8A HQ moves 0922 → 1418 *
+* Sov 8A HQ moves 1418 → 1719 *
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 1629 activates 8 unit(s): 11A HQ (1629), 11A184 (1231), 11A5 (1231), 11A5T (1230), 11A84 (1230), 11A2T (1529), 11A188 (1430), 27A16 (1426). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 27A16 moves 1426 → 1927 *
+* Sov 11A84 moves 1230 → 1429 *
+* Sov 11A5T moves 1230 → 1429 *
+* Sov 11A HQ moves 1629 → 2324 *
+* Sov 11A HQ moves 2324 → 1629 *
+* Sov 11A2T moves 1529 → 2324 *
+* Sov 11A188 moves 1430 → 2226 *
+* Sov 11A5 moves 1231 → 1430 *
+* Sov 11A184 moves 1231 → 1430 *
+* Sov 11A HQ moves 1629 → 2027 *
+* Sov 11A HQ moves 2027 → 1927 *
+* Sov 11A HQ moves 1927 → 1828 *
+* Sov 11A HQ moves 1828 → 1725 *
+* Sov 11A HQ moves 1725 → 1828 *
+* Sov 11A HQ moves 1828 → 1826 *
+* Sov 11A HQ moves 1826 → 1827 *
+* Sov 11A HQ moves 1827 → 1828 *
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 0428 activates 11 unit(s).
+* 4Pz290 moves 0828 → 1026 *
+* 18A61 moves 0828 → 1026 *
+* 18A11 moves 0727 → 0925 *
+* 18A291 moves 0727 → 0925 *
+* 18A58 moves 0325 → 1029 *
+* 18A1 moves 0226 → 0628 *
+* 18A217 moves 0629 → 1129 *
+* 16A32 moves 0830 → 1231 *
+* 16A126 moves 0830 → 1231 *
+* 4Pz269 moves 0728 → 1129 *
+* 18A HQ moves 0428 → 0628 *
+*** 1d6 = 6 *** <1>
+COMBAT 1025: 4Pz290+18A61+18A11+18A291 9 vs 2 -> 3-1, die 6 -> RR
+* Sov 8A125 moves 1025 → 1224 *
+8A125 retreats to 1224 (by 1124)
+* 18A11 moves 0925 → 1025 *
+AI Axis: 18A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 18A chit moves Current Chit → Used Axis Chits *
+3.4: the Axis now controls Kaunas (1231).
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 1419 activates 4 unit(s): 27A HQ (1419), 27A11 (1419), 8A28T (1518), 8A23T (1518). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 27A HQ moves 1419 → 1818 *
+* Sov 27A HQ moves 1818 → 1820 *
+* Sov 8A23T moves 1518 → 1419 *
+* Sov 8A28T moves 1518 → 1921 *
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 0730 activates 16 unit(s).
+* 4Pz6Pz moves 1131 → 1330 *
+* 4PzTot moves 1131 → 1330 *
+* 4Pz3M moves 1130 → 1431 *
+* 4Pz36M moves 1130 → 1431 *
+* 18A21 moves 1029 → 1329 *
+* 18A58 moves 1029 → 1329 *
+* 16A122 moves 1030 → 1126 *
+* 16A30 moves 0930 → 1228 *
+* 16A123 moves 1031 → 1127 *
+* 16A121 moves 1031 → 1127 *
+* 16A235 moves 0929 → 1027 *
+* 18A1 moves 0628 → 0921 *
+* 18A217 moves 1129 → 1426 *
+* 4Pz269 moves 1129 → 1426 *
+* 16A12 moves 1030 → 1126 *
+* 16A HQ moves 0730 → 1128 *
+*** 1d6 = 5 *** <1>
+COMBAT 1430: 4Pz6Pz+4PzTot+4Pz3M+4Pz36M+18A21+18A58 26 vs 3 -> 7-1, die 5 -> 2RR
+10.5: 11A184 takes a step loss
+10.5: 11A5 takes a step loss
+* Sov 11A184 moves 1430 → 1528 *
+11A184 retreats to 1528 (by 1529)
+* 4Pz6Pz moves 1330 → 1430 *
+AI Axis: 16A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 16A chit moves Current Chit → Used Axis Chits *
+=== End Phase: the turn marker moves to turn 3 ===
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* 16A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves offboard → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 3 (10 Jul 41) - Selection Phase ===
+6.2: the Axis selects 4 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A
+6.2: 8 chits are in the cup (with the Supply Check).
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+* 23A chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - 23A chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 1028 activates 20 unit(s).
+* 4Pz1Pz moves 1228 → 1323 *
+* 4PzTot moves 1330 → 1225 *
+* 16A30 moves 1228 → 1225 *
+* 4Pz290 moves 1026 → 1123 *
+* 18A61 moves 1026 → 1123 *
+* 18A291 moves 0925 → 1124 *
+* 18A11 moves 1025 → 1124 *
+* 16A122 moves 1126 → 1324 *
+* 18A217 moves 1426 → 1323 *
+* 4Pz269 moves 1426 → 1324 *
+* 4Pz6Pz moves 1430 → 1426 *
+* 16A32 moves 1231 → 1025 *
+* 16A126 moves 1231 → 1025 *
+* 18A21 moves 1329 → 1227 *
+* 18A58 moves 1329 → 1227 *
+* 16A123 moves 1127 → 1424 *
+* 16A121 moves 1127 → 1424 *
+* 16A235 moves 1027 → 1425 *
+* 16A12 moves 1126 → 1423 *
+* 4PzG HQ moves 1028 → 1321 *
+*** 1d6 = 4 *** <1>
+COMBAT 1224: 4Pz1Pz+18A217+4PzTot+16A30+4Pz290+18A61+18A291+18A11+16A122+4Pz269 27.5 vs 2 -> 9-1, die 4 -> 2RR
+10.5: The Axis attack on 1224 (2RR) costs you 2 step(s). All units there are lost.
+* 4PzTot moves 1225 → 1224 *
+AI Axis: Manstein activation done. Plan: 'one big attack' - best of 10 tried ahead to the end of the turn, about 1.4 VP better than its usual play.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 1719 activates 5 unit(s): 8A HQ (1719), 27A181 (1921), 8A28T (1921), 27A11 (1419), 8A23T (1419). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A HQ moves 1719 → 1619 *
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 0628 activates 1 unit(s).
+* 18A HQ moves 0628 → 1423 *
+AI Axis: 18A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 18A chit moves Current Chit → Used Axis Chits *
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 1820 activates 5 unit(s): 27A HQ (1820), 27A181 (1921), 8A28T (1921), 27A11 (1419), 8A23T (1419). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 3): Soviet first.
+11.1: Soviet units out of supply take a step loss: 8A10 (1223), 8A90 (1223)
+15.1: Axis units do not check supply on turns 1-3.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 1828 activates 6 unit(s): 11A HQ (1828), 11A188 (2226), 11A84 (1429), 11A5T (1429), 27A16 (1927), 11A184 (1528). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 11A5T moves 1429 → 1926 *
+* Sov 11A84 moves 1429 → 1927 *
+* Sov 11A184 moves 1528 → 2226 *
+* Sov 11A188 moves 2226 → 2323 *
+* Sov 27A16 moves 1927 → 2424 *
+* Sov 11A HQ moves 1828 → 2225 *
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 1128 activates 11 unit(s).
+* 4Pz6Pz moves 1426 → 1322 *
+* 16A30 moves 1225 → 1224 *
+* 4Pz3M moves 1431 → 1827 *
+* 4Pz36M moves 1431 → 1827 *
+* 18A291 moves 1124 → 1022 *
+* 18A11 moves 1124 → 1022 *
+* 16A32 moves 1025 → 1421 *
+* 16A126 moves 1025 → 1220 *
+* 18A21 moves 1227 → 1524 *
+* 18A58 moves 1227 → 1524 *
+* 16A HQ moves 1128 → 1425 *
+*** 1d6 = 3 *** <1>
+COMBAT 1223: 16A30+4Pz6Pz 10 vs 2 -> 5-1, die 3 -> RR
+10.6(4): 8A10 takes a step loss retreating through an enemy ZOC
+8A10 is destroyed in the retreat (10.6)
+10.6(4): 8A90 takes a step loss retreating through an enemy ZOC
+8A90 is destroyed in the retreat (10.6)
+* 16A30 moves 1224 → 1223 *
+*** 1d6 = 2 *** <1>
+COMBAT 1926: 4Pz3M+4Pz36M 10 vs 2 -> 5-1, die 2 -> R
+* Sov 11A5T moves 1926 → 2026 *
+11A5T retreats to 2026
+AI Axis: 16A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 16A chit moves Current Chit → Used Axis Chits *
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+YOUR ACTIVATION - 23A chit: the 23A HQ at 3702 activates 7 unit(s): 23A HQ (3702), 23A191 (3604), 23A70 (3604), 23A1T (3503), 23A3T (3503), 23A163M (3703), 23A11M (3703). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 23A70 moves 3604 → 3411 *
+* Sov 23A191 moves 3604 → 3411 *
+* Sov 23A3T moves 3503 → 3213 *
+* Sov 23A1T moves 3503 → 3213 *
+* Sov 23A163M, Sov 23A11M moves 3703 → 3312 *
+* Sov 23A HQ moves 3702 → 3113 *
+23A chit: your activation is over.
+* 23A chit moves Current Chit → Used Soviet Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 1321 activates 22 unit(s).
+* 4Pz8Pz moves 1421 → 2025 *
+* 4Pz1Pz moves 1323 → 2025 *
+* 4Pz6Pz moves 1322 → 1925 *
+* 4PzTot moves 1224 → 1420 *
+* 16A32 moves 1421 → 1420 *
+* 18A1 moves 0921 → 1220 *
+* 18A217 moves 1323 → 1421 *
+* 4Pz290 moves 1123 → 1421 *
+* 18A61 moves 1123 → 1219 *
+* 16A122 moves 1324 → 1521 *
+* 4Pz269 moves 1324 → 1521 *
+* 16A123 moves 1424 → 1219 *
+* 16A121 moves 1424 → 1320 *
+* 16A235 moves 1425 → 1320 *
+* 18A291 moves 1022 → 1520 *
+* 18A11 moves 1022 → 1520 *
+* 16A126 moves 1220 → 1319 *
+* 18A21 moves 1524 → 1621 *
+* 18A58 moves 1524 → 1621 *
+* 16A30 moves 1223 → 1220 *
+* 16A12 moves 1423 → 1120 *
+* 4PzG HQ moves 1321 → 1624 *
+*** 1d6 = 3 *** <1>
+COMBAT 2026: 4Pz8Pz+4Pz1Pz+4Pz6Pz 23 vs 2 -> 10+, die 3 -> 2RR
+10.5: The Axis attack on 2026 (2RR) costs you 2 step(s). All units there are lost.
+AI Axis: 4PzG activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+=== End Phase: the turn marker moves to turn 4 ===
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 23A chit moves Used Soviet Chits → Soviet Available *
+* Axis Reinforcement chit moves offboard → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* 16A chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves Soviet Available → Draw Pile *
+* Sov Reinforcement chit moves offboard → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 4 (20 Jul 41) - Selection Phase ===
+6.2: the Axis selects 5 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A, Sov Reinforcement
+6.2: 10 chits are in the cup (with the Supply Check).
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+* Sov Reinforcement chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - Sov Reinforcement chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 1624 activates 14 unit(s).
+* 4Pz8Pz moves 2025 → 2124 *
+* 4Pz1Pz moves 2025 → 2124 *
+* 4Pz6Pz moves 1925 → 2125 *
+* 4Pz3M moves 1827 → 2125 *
+* 4Pz36M moves 1827 → 1622 *
+* 18A217 moves 1421 → 1319 *
+* 16A122 moves 1521 → 1421 *
+* 4PzG HQ moves 1624 → 1823 *
+*** 1d6 = 6 *** <1>
+COMBAT 2225: 4Pz8Pz+4Pz1Pz+4Pz6Pz+4Pz3M 28 vs 2 -> 10+, die 6 -> 4RR
+10.5: The Axis attack on 2225 (4RR) costs you 4 step(s). All units there are lost.
+* 4Pz6Pz moves 2125 → 2225 *
+* 4Pz6Pz moves 2225 → 2224 *
+* 4Pz3M moves 2125 → 2225 *
+* 4Pz3M moves 2225 → 2224 *
+AI Axis: Manstein activation done. Plan: 'one big attack' - best of 10 tried ahead to the end of the turn, about 2.0 VP better than its usual play.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 1820 activates 5 unit(s): 27A HQ (1820), 27A181 (1921), 8A28T (1921), 27A11 (1419), 8A23T (1419). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 27A HQ moves 1820 → 2521 *
+* Sov 27A HQ moves 2521 → 2621 *
+* Sov 27A HQ moves 2621 → 2720 *
+* Sov 8A28T moves 1921 → 1820 *
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+* Axis Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Axis Reinforcement chit (Axis) ---
+* 96 moves LeninGerU → 1426 *
+12.1: 96 enters at 1426
+* 206 moves LeninGerU → 1725 *
+12.1: 206 enters at 1725
+12.0: the Axis brings in 2 reinforcement(s).
+* Axis Reinforcement chit moves Current Chit → Used Axis Chits *
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+YOUR ACTIVATION - 23A chit: the 23A HQ at 3113 activates 8 unit(s): 23A HQ (3113), 111 (2914), 23A70 (3411), 23A191 (3411), 23A3T (3213), 23A1T (3213), 23A163M (3312), 23A11M (3312). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* 111 moves 2914 → 2621 *
+* Sov 23A3T, Sov 23A1T moves 3213 → 2521 *
+* Sov 23A163M, Sov 23A11M moves 3312 → 2621 *
+* Sov 23A163M moves 2621 → 3312 *
+Move undone: 23A163M back to 3312 - 2621 would hold 3 units - the limit is 2 (3.1)
+* Sov 23A163M moves 3312 → 2720 *
+* Sov 23A70, Sov 23A191 moves 3411 → 2916 *
+* Sov 23A HQ moves 3113 → 2719 *
+23A chit: your activation is over.
+* 23A chit moves Current Chit → Used Soviet Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 1425 activates 7 unit(s).
+* 4Pz36M moves 1622 → 1721 *
+* 96 moves 1426 → 1521 *
+* 206 moves 1725 → 1721 *
+* 16A HQ moves 1425 → 1422 *
+AI Axis: 16A activation done. Plan: 'maneuver only' - best of 10 tried ahead to the end of the turn, about 2.7 VP better than its usual play.
+* 16A chit moves Current Chit → Used Axis Chits *
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 1423 activates 20 unit(s).
+* 4Pz36M moves 1721 → 2225 *
+* 4PzTot moves 1420 → 1822 *
+* 4Pz269 moves 1521 → 1822 *
+* 206 moves 1721 → 1922 *
+* 18A1 moves 1220 → 1125 *
+* 16A30 moves 1220 → 1425 *
+* 4Pz290 moves 1421 → 1426 *
+* 16A122 moves 1421 → 1420 *
+* 96 moves 1521 → 1725 *
+* 16A121 moves 1320 → 1421 *
+* 16A235 moves 1320 → 1421 *
+* 16A12 moves 1120 → 1220 *
+* 18A HQ moves 1423 → 1521 *
+*** 1d6 = 1 *** <1>
+COMBAT 2226: 4Pz36M 5 vs 1 -> 5-1, die 1 -> R
+* Sov 11A184 moves 2226 → 2326 *
+11A184 retreats to 2326
+*** 1d6 = 3 *** <1>
+COMBAT 1921: 4PzTot+4Pz269+206 6 vs 2 -> 2-1, die 3 -> -
+AI Axis: 18A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 18A chit moves Current Chit → Used Axis Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+13.0: the 11A HQ is not on the map - no activation.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+12.0 YOUR REINFORCEMENTS: bring in 6 unit(s) from your Available box. Drag each onto a railroad hex that traces along the railroad to your supply source and is not in an enemy ZOC: 1518, 1618, 1718, 1818, 1916, 1917, 2006, 2016, 2021, 2105, 2106, 2115, 2121, 2205, 2207, 2208, 2213, 2214 .... Press Next when done - any still due are placed for you.
+* Sov 11A HQ moves LeninSovU → 2222 *
+* Sov 8A90 moves LeninSovU → 1720 *
+Move undone: 8A90 back to LeninSovU - 1720 is not a railroad hex your reinforcements can reach (12.1)
+* Sov 8A10 moves LeninSovU → 2021 *
+* Sov 8A125 moves LeninSovU → 2122 *
+* Sov 8A125 moves 2122 → 2222 *
+* Sov 11A5 moves LeninSovU → 2626 *
+Move undone: 11A5 back to LeninSovU - 2626 is not a railroad hex your reinforcements can reach (12.1)
+* Sov 11A128 moves LeninSovU → 2525 *
+* Sov 11A179 moves LeninSovU → 2021 *
+* Sov 11A126 moves LeninSovU → 1518 *
+* Sov 11A33 moves LeninSovU → 1518 *
+Move undone: 11A33 back to LeninSovU - only 6 reinforcement(s) this turn (12.2)
+* Sov Reinforcement chit moves Current Chit → Used Soviet Chits *
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 4): Soviet first.
+11.1: all Soviet units are in supply.
+11.1: all Axis units are in supply.
+* Leningrad Fort moves LeninSovU → 1704 *
+14.1: the Soviet builds a fortress (+1) in 1704.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 1619 activates 8 unit(s): 8A HQ (1619), 27A11 (1419), 8A23T (1419), 27A181 (1921), 8A28T (1820), 8A10 (2021), 11A179 (2021), 11A126 (1518). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A23T moves 1419 → 1818 *
+* Sov 11A126 moves 1518 → 1419 *
+* Sov 8A28T moves 1820 → 2424 *
+* Sov 11A179 moves 2021 → 1921 *
+* Sov 8A10 moves 2021 → 1820 *
+* Sov 8A10 moves 1820 → 1719 *
+* Sov 8A HQ moves 1619 → 2020 *
+* Sov 8A HQ moves 2020 → 2120 *
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 1823 activates 17 unit(s).
+* 4Pz8Pz moves 2124 → 2027 *
+* 4Pz1Pz moves 2124 → 2027 *
+* 4PzTot moves 1822 → 1926 *
+* 4Pz36M moves 2225 → 1926 *
+* 96 moves 1725 → 1827 *
+* 18A291 moves 1520 → 1220 *
+* 4Pz269 moves 1822 → 1520 *
+* 206 moves 1922 → 1721 *
+* 16A30 moves 1425 → 1320 *
+* 18A21 moves 1621 → 1320 *
+* 4PzG HQ moves 1823 → 1824 *
+*** 1d6 = 1 *** <1>
+COMBAT 1927: 4Pz8Pz+4Pz1Pz+4PzTot+4Pz36M+96 30 vs 3 -> 10+, die 1 -> 1RR
+10.5: The Axis attack on 1927 (1RR) costs you 1 step(s). 11A84 takes the loss.
+* Sov 11A84 moves 1927 → 2029 *
+11A84 retreats to 2029 (by 1928)
+*** 1d6 = 6 *** <1>
+COMBAT 2323: 4Pz6Pz+4Pz3M 12 vs 1 -> 9-1, die 6 -> 3RR
+10.5: The Axis attack on 2323 (3RR) costs you 3 step(s). All units there are lost.
+AI Axis: 4PzG activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+=== End Phase: the turn marker moves to turn 5 ===
+* Manstein chit moves Used Axis Chits → Axis Available *
+* Axis Reinforcement chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* 23A chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* Sov Reinforcement chit moves Used Soviet Chits → Soviet Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* Axis Reinforcement chit moves Axis Available → Draw Pile *
+* 16A chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves Soviet Available → Draw Pile *
+* Sov Reinforcement chit moves Soviet Available → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 5 (30 Jul 41) - Selection Phase ===
+6.2: the Axis selects 5 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A, Sov Reinforcement
+6.2: 10 chits are in the cup (with the Supply Check).
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 1521 activates 17 unit(s).
+* 18A61 moves 1219 → 1318 *
+* 16A123 moves 1219 → 1318 *
+* 18A58 moves 1621 → 1219 *
+* 206 moves 1721 → 1219 *
+* 18A HQ moves 1521 → 1322 *
+*** 1d6 = 5 *** <1>
+COMBAT 1419: 16A32+16A122+16A126+18A217+18A61+16A123 9 vs 4 -> 1-1, die 5 -> -
+AI Axis: 18A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 18A chit moves Current Chit → Used Axis Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+* 8A chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - 8A chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 1824 activates 9 unit(s).
+* 4Pz8Pz moves 2027 → 1621 *
+* 4Pz1Pz moves 2027 → 1621 *
+* 4Pz6Pz moves 2224 → 2122 *
+* 4PzTot moves 1926 → 1721 *
+* 4Pz3M moves 2224 → 2122 *
+* 4Pz36M moves 1926 → 1721 *
+* 4Pz290 moves 1426 → 1521 *
+* 96 moves 1827 → 1722 *
+AI Axis: Manstein activation done. Plan: 'maneuver only' - best of 10 tried ahead to the end of the turn, about 2.5 VP better than its usual play.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 1824 activates 9 unit(s).
+* 4Pz8Pz moves 1621 → 2225 *
+* 4Pz1Pz moves 1621 → 2225 *
+* 4Pz6Pz moves 2122 → 2224 *
+* 4Pz3M moves 2122 → 2224 *
+* 4Pz290 moves 1521 → 1621 *
+* 96 moves 1722 → 1621 *
+* 4PzG HQ moves 1824 → 1823 *
+*** 1d6 = 6 *** <1>
+COMBAT 2324: 4Pz8Pz+4Pz1Pz+4Pz6Pz+4Pz3M 20 vs 4 -> 4-1, die 6 -> 1RR
+10.5: 27A182 takes a step loss
+* Sov 27A182 moves 2324 → 2523 *
+27A182 retreats to 2523 (by 2424)
+* Sov 11A2T moves 2324 → 2523 *
+11A2T retreats to 2523 (by 2424)
+AI Axis: 4PzG activation done. Plan: 'one big attack' - best of 10 tried ahead to the end of the turn, about 0.8 VP better than its usual play.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 5): Soviet first.
+11.1: all Soviet units are in supply.
+11.1: all Axis units are in supply.
+14.1: the Soviet strengthens the fortress in 1704 to +2.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+12.0 YOUR REINFORCEMENTS: bring in 6 unit(s) from your Available box. Drag each onto a railroad hex that traces along the railroad to your supply source and is not in an enemy ZOC: 1518, 1618, 1718, 1818, 1916, 1917, 1921, 2006, 2016, 2021, 2022, 2105, 2106, 2115, 2121, 2122, 2205, 2207 .... Press Next when done - any still due are placed for you.
+* Sov 11A188 moves LeninSovU → 2525 *
+Move undone: 11A188 back to LeninSovU - 2525 is not a railroad hex your reinforcements can reach (12.1)
+* Sov 11A188 moves LeninSovU → 1618 *
+* Sov 11A23 moves LeninSovU → 1718 *
+* Sov 8A90 moves LeninSovU → 2021 *
+* 25C moves LeninSovU → 2522 *
+* 21NKVD moves LeninSovU → 2321 *
+* 20NKVD moves LeninSovU → 2422 *
+* 1Mal moves LeninSovU → 2622 *
+Move undone: 1Mal back to LeninSovU - only 6 reinforcement(s) this turn (12.2)
+* Sov Reinforcement chit moves Current Chit → Used Soviet Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 1422 activates 21 unit(s).
+* 4PzTot moves 1721 → 2325 *
+* 4Pz36M moves 1721 → 2325 *
+* 16A121 moves 1421 → 1526 *
+* 4Pz290 moves 1621 → 1725 *
+* 96 moves 1621 → 1421 *
+* 16A HQ moves 1422 → 1521 *
+*** 1d6 = 2 *** <1>
+COMBAT 2326: 4PzTot+4Pz36M 11 vs 1 -> 8-1, die 2 -> 1RR
+10.5: The Axis attack on 2326 (1RR) costs you 1 step(s). All units there are lost.
+*** 1d6 = 5 *** <1>
+COMBAT 1419: 16A32+16A122+16A126+18A217+18A61+16A123 9 vs 4 -> 1-1, die 5 -> -
+AI Axis: 16A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 16A chit moves Current Chit → Used Axis Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 2222 activates 16 unit(s): 11A HQ (2222), 27A16 (2424), 8A28T (2424), 111 (2621), 23A11M (2621), 23A3T (2521), 23A1T (2521), 8A125 (2222), 27A181 (1921), 11A179 (1921), 27A182 (2523), 11A2T (2523), 8A90 (2021), 25C (2522), 21NKVD (2321), 20NKVD (2422). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A28T moves 2424 → 2324 *
+* Sov 27A182, Sov 11A2T moves 2523 → 2324 *
+* Sov 27A182 moves 2324 → 2523 *
+Move undone: 27A182 back to 2523 - 2324 would hold 3 units - the limit is 2 (3.1)
+* Sov 23A1T moves 2521 → 2322 *
+* Sov 23A3T moves 2521 → 2322 *
+* 20NKVD moves 2422 → 2525 *
+* Sov 8A125 moves 2222 → 2223 *
+* 21NKVD moves 2321 → 2321 *
+* Sov 11A HQ moves 2222 → 2223 *
+* Sov 23A11M moves 2621 → 2424 *
+* 111 moves 2621 → 2423 *
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* Axis Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Axis Reinforcement chit (Axis) ---
+* 251 moves LeninGerU → 1221 *
+12.1: 251 enters at 1221
+* 254 moves LeninGerU → 1221 *
+12.1: 254 enters at 1221
+12.0: the Axis brings in 2 reinforcement(s).
+* Axis Reinforcement chit moves Current Chit → Used Axis Chits *
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 2720 activates 10 unit(s): 27A HQ (2720), 118 (2917), 235 (3021), 27A182 (2523), 23A1T (2322), 23A3T (2322), 21NKVD (2321), 25C (2522), 23A163M (2720), 111 (2423). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 23A163M moves 2720 → 2423 *
+* 235 moves 3021 → 2923 *
+* 118 moves 2917 → 2521 *
+* Sov 27A HQ moves 2720 → 2523 *
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+YOUR ACTIVATION - 23A chit: the 23A HQ at 2719 activates 6 unit(s): 23A HQ (2719), 23A70 (2916), 23A191 (2916), 21NKVD (2321), 25C (2522), 118 (2521). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 23A191 moves 2916 → 2522 *
+* Sov 23A70 moves 2916 → 2521 *
+* 118 moves 2521 → 2422 *
+* 21NKVD moves 2321 → 2121 *
+23A chit: your activation is over.
+* 23A chit moves Current Chit → Used Soviet Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 2120 activates 17 unit(s): 8A HQ (2120), 8A23T (1818), 8A10 (1719), 11A23 (1718), 23A1T (2322), 23A3T (2322), 8A125 (2223), 111 (2423), 23A163M (2423), 27A181 (1921), 11A179 (1921), 8A90 (2021), 21NKVD (2121), 118 (2422), 23A70 (2521), 25C (2522), 23A191 (2522). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 23A3T moves 2322 → 2323 *
+* Sov 23A1T moves 2322 → 2323 *
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+=== End Phase: the turn marker moves to turn 6 ===
+* 18A chit moves Used Axis Chits → Axis Available *
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* Axis Reinforcement chit moves Used Axis Chits → Axis Available *
+* Sov Reinforcement chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* 23A chit moves Used Soviet Chits → Soviet Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* Axis Reinforcement chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* 16A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves Soviet Available → Draw Pile *
+* Sov Reinforcement chit moves Soviet Available → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 6 (10 Aug 41) - Selection Phase ===
+6.2: the Axis selects 5 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A, Sov Reinforcement
+6.2: 10 chits are in the cup (with the Supply Check).
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+* 11A chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - 11A chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 1823 activates 10 unit(s).
+* 4Pz290 moves 1725 → 1621 *
+* 4PzG HQ moves 1823 → 1924 *
+*** 1d6 = 1 *** <1>
+COMBAT 2324: 4Pz8Pz+4Pz1Pz+4Pz6Pz+4Pz3M 20 vs 4 -> 4-1, die 1 -> -
+AI Axis: Manstein activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 6): Soviet first.
+11.1: all Soviet units are in supply.
+11.1: all Axis units are in supply.
+* Leningrad Fort moves LeninSovU → 3603 *
+14.1: the Soviet builds a fortress (+1) in 3603.
+16.2: the Soviet removes the Stand Fast marker from 3602.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 2523 activates 19 unit(s): 27A HQ (2523), 27A16 (2424), 23A11M (2424), 8A28T (2324), 11A2T (2324), 11A128 (2525), 20NKVD (2525), 27A182 (2523), 111 (2423), 23A163M (2423), 21NKVD (2121), 235 (2923), 23A3T (2323), 23A1T (2323), 8A125 (2223), 118 (2422), 23A70 (2521), 25C (2522), 23A191 (2522). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* 235 moves 2923 → 2826 *
+*** 1d6 = 6 *** <1>
+COMBAT 2224: 8A28T+11A2T+23A3T+23A1T+8A125 18 vs 8 -> 2-1, die 6 -> RR
+* 4Pz6Pz moves 2224 → 2024 *
+4Pz6Pz retreats to 2024 (by 2124)
+* 4Pz3M moves 2224 → 2024 *
+4Pz3M retreats to 2024 (by 2124)
+- Attack: {ok=true, result=RR, die=6, defSteps=0, defRetreat=2}
+- Cleared 1 ATK badge(s).
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 2223 activates 21 unit(s): 11A HQ (2223), 27A16 (2424), 23A11M (2424), 11A128 (2525), 20NKVD (2525), 27A182 (2523), 111 (2423), 23A163M (2423), 27A181 (1921), 11A179 (1921), 8A90 (2021), 118 (2422), 23A70 (2521), 25C (2522), 23A191 (2522), 21NKVD (2121), 8A28T (2324), 11A2T (2324), 23A3T (2323), 23A1T (2323), 8A125 (2223). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A125 moves 2223 → 2322 *
+* Sov 11A HQ moves 2223 → 2322 *
+* Sov 11A2T moves 2324 → 2422 *
+* Sov 23A163M moves 2423 → 2324 *
+* Sov 8A28T moves 2324 → 2423 *
+* Sov 23A11M moves 2424 → 2324 *
+* 20NKVD moves 2525 → 2625 *
+* Sov 11A128 moves 2525 → 2725 *
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+YOUR ACTIVATION - 23A chit: the 23A HQ at 2719 activates 6 unit(s): 23A HQ (2719), 118 (2422), 11A2T (2422), 23A70 (2521), 25C (2522), 23A191 (2522). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+23A chit: your activation is over.
+* 23A chit moves Current Chit → Used Soviet Chits *
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 1322 activates 21 unit(s).
+* 18A1 moves 1125 → 1621 *
+* 251 moves 1221 → 1521 *
+*** 1d6 = 1 *** <1>
+COMBAT 1419: 16A32+16A122+16A126+18A217+18A61+16A123 9 vs 4 -> 1-1, die 1 -> A2
+AI Axis: 18A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 18A chit moves Current Chit → Used Axis Chits *
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+12.0 YOUR REINFORCEMENTS: bring in 6 unit(s) from your Available box. Drag each onto a railroad hex that traces along the railroad to your supply source and is not in an enemy ZOC: 1518, 1618, 1718, 1818, 1821, 1916, 1917, 1921, 2006, 2016, 2021, 2022, 2105, 2106, 2115, 2121, 2122, 2205 .... Press Next when done - any still due are placed for you.
+* Sov 11A184 moves LeninSovU → 2222 *
+* Sov 11A5 moves LeninSovU → 2321 *
+* Sov 11A33 moves LeninSovU → 2622 *
+* 1Mal moves LeninSovU → 2722 *
+* Sov 8A67 moves LeninSovU → 2823 *
+* Sov 8A48 moves LeninSovU → 2923 *
+* 254 moves LeninSovU → 2923 *
+Move undone: 254 back to LeninSovU - only 6 reinforcement(s) this turn (12.2)
+* Sov Reinforcement chit moves Current Chit → Used Soviet Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 2120 activates 20 unit(s): 8A HQ (2120), 8A23T (1818), 8A10 (1719), 11A23 (1718), 27A181 (1921), 11A179 (1921), 8A90 (2021), 118 (2422), 11A2T (2422), 23A70 (2521), 25C (2522), 23A191 (2522), 21NKVD (2121), 23A3T (2323), 23A1T (2323), 8A125 (2322), 111 (2423), 8A28T (2423), 11A184 (2222), 11A5 (2321). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* Axis Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Axis Reinforcement chit (Axis) ---
+* 207 moves LeninGerU → 1221 *
+12.1: 207 enters at 1221
+* 281 moves LeninGerU → 1222 *
+12.1: 281 enters at 1222
+12.0: the Axis brings in 2 reinforcement(s).
+* Axis Reinforcement chit moves Current Chit → Used Axis Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 1521 activates 23 unit(s).
+* 281 moves 1222 → 1120 *
+*** 1d6 = 4 *** <1>
+COMBAT 1419: 16A32+16A122+16A126+18A217+18A61+16A123 8 vs 4 -> 1-1, die 4 -> -
+AI Axis: 16A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 16A chit moves Current Chit → Used Axis Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 1924 activates 8 unit(s).
+* 4Pz8Pz moves 2225 → 2028 *
+* 4Pz1Pz moves 2225 → 2028 *
+* 4Pz6Pz moves 2024 → 1928 *
+* 4PzTot moves 2325 → 1928 *
+* 4Pz3M moves 2024 → 1929 *
+* 4Pz36M moves 2325 → 1722 *
+* 16A121 moves 1526 → 1721 *
+* 4PzG HQ moves 1924 → 1927 *
+*** 1d6 = 2 *** <1>
+COMBAT 2029: 4Pz8Pz+4Pz1Pz+4Pz6Pz+4PzTot+4Pz3M 34 vs 2 -> 8-1, die 2 -> 1RR
+10.5: The Axis attack on 2029 (1RR) costs you 1 step(s). All units there are lost.
+* 4Pz3M moves 1929 → 2029 *
+AI Axis: 4PzG activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+=== End Phase: the turn marker moves to turn 7 ===
+5.0(5): 3PzG12Pz, 3PzG18M, 3PzG20M move from the turn track to the Axis Available box.
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* Axis Reinforcement chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 23A chit moves Used Soviet Chits → Soviet Available *
+* Sov Reinforcement chit moves Used Soviet Chits → Soviet Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* Axis Reinforcement chit moves Axis Available → Draw Pile *
+* 16A chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves Soviet Available → Draw Pile *
+* Sov Reinforcement chit moves Soviet Available → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 7 (20 Aug 41) - Selection Phase ===
+6.2: the Axis selects 5 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A, Sov Reinforcement
+6.2: 10 chits are in the cup (with the Supply Check).
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 7): Soviet first.
+11.1: all Soviet units are in supply.
+11.1: all Axis units are in supply.
+14.1: the Soviet strengthens the fortress in 3603 to +2.
+16.2: the Soviet removes the Stand Fast marker from 3603.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+* Sov Reinforcement chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - Sov Reinforcement chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 1927 activates 6 unit(s).
+* 4Pz8Pz moves 2028 → 1922 *
+* 4Pz1Pz moves 2028 → 1922 *
+* 4Pz6Pz moves 1928 → 1822 *
+* 4PzTot moves 1928 → 1822 *
+* 4Pz3M moves 2029 → 1722 *
+* 4PzG HQ moves 1927 → 1422 *
+*** 1d6 = 4 *** <1>
+COMBAT 1921: 4Pz8Pz+4Pz1Pz+4Pz6Pz+4PzTot 14.5 vs 4 -> 2-1, die 4 -> R
+* Sov 27A181 moves 1921 → 2021 *
+27A181 retreats to 2021
+* Sov 11A179 moves 1921 → 1920 *
+11A179 retreats to 1920
+* 4Pz8Pz moves 1922 → 1921 *
+AI Axis: Manstein activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 1422 activates 28 unit(s).
+* 16A32 moves 1420 → 1721 *
+* 16A122 moves 1420 → 1622 *
+* 18A61 moves 1318 → 1118 *
+* 16A123 moves 1318 → 1118 *
+* 4Pz6Pz moves 1822 → 1420 *
+* 4PzTot moves 1822 → 1420 *
+* 16A126 moves 1319 → 1318 *
+* 4Pz36M moves 1722 → 1319 *
+* 18A217 moves 1319 → 1318 *
+* 4Pz3M moves 1722 → 1319 *
+* 16A235 moves 1421 → 1822 *
+* 96 moves 1421 → 1822 *
+* 18A291 moves 1220 → 1622 *
+* 16A30 moves 1320 → 1722 *
+* 18A21 moves 1320 → 1722 *
+* 18A58 moves 1219 → 1421 *
+* 206 moves 1219 → 1421 *
+* 254 moves 1221 → 1422 *
+* 4Pz290 moves 1621 → 1921 *
+* 16A12 moves 1220 → 1621 *
+* 207 moves 1221 → 1320 *
+* 281 moves 1120 → 1320 *
+* 4PzG HQ moves 1422 → 1321 *
+*** 1d6 = 2 *** <1>
+COMBAT 1419: 4Pz36M+4Pz3M+4Pz6Pz+4PzTot+16A126+18A217 14.5 vs 4 -> 1.5-1, die 2 -> A1
+AI Axis: 4PzG activation done. Plan: 'race for a bridge' - best of 10 tried ahead to the end of the turn, about 3.0 VP better than its usual play.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 1521 activates 28 unit(s).
+* 16A126 moves 1318 → 1220 *
+* 18A217 moves 1318 → 1220 *
+* 4Pz3M moves 1319 → 1318 *
+* 4Pz6Pz moves 1420 → 1319 *
+* 4Pz1Pz moves 1922 → 1420 *
+* 4Pz36M moves 1319 → 1318 *
+* 4PzTot moves 1420 → 1319 *
+* 4Pz8Pz moves 1921 → 1420 *
+* 251 moves 1521 → 1125 *
+* 16A121 moves 1721 → 1521 *
+* 254 moves 1422 → 1223 *
+* 4Pz290 moves 1921 → 1721 *
+* 16A235 moves 1822 → 1422 *
+* 96 moves 1822 → 1422 *
+* 16A30 moves 1722 → 1321 *
+* 18A21 moves 1722 → 1921 *
+*** 1d6 = 4 *** <1>
+COMBAT 1419: 4Pz6Pz+4PzTot+4Pz1Pz+4Pz8Pz+4Pz3M+4Pz36M 19 vs 4 -> 2-1, die 4 -> R
+* Sov 27A11 moves 1419 → 1518 *
+27A11 retreats to 1518
+* Sov 11A126 moves 1419 → 1518 *
+11A126 retreats to 1518
+* 4Pz6Pz moves 1319 → 1419 *
+AI Axis: 16A activation done. Plan: 'guard the railroad' - best of 10 tried ahead to the end of the turn, about 1.5 VP better than its usual play.
+* 16A chit moves Current Chit → Used Axis Chits *
+3.4: the Axis now controls Riga (1419).
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 1322 activates 27 unit(s).
+* 4Pz1Pz moves 1420 → 1419 *
+* 4Pz8Pz moves 1420 → 1418 *
+* 4PzTot moves 1319 → 1418 *
+* 4Pz3M moves 1318 → 1519 *
+* 4Pz36M moves 1318 → 1519 *
+* 18A11 moves 1520 → 1420 *
+* 4Pz269 moves 1520 → 1420 *
+* 16A121 moves 1521 → 1319 *
+* 18A1 moves 1621 → 1319 *
+* 4Pz290 moves 1721 → 1318 *
+* 18A291 moves 1622 → 1318 *
+* 16A30 moves 1321 → 1219 *
+* 251 moves 1125 → 1219 *
+* 254 moves 1223 → 1520 *
+* 16A235 moves 1422 → 1520 *
+* 96 moves 1422 → 1621 *
+* 16A122 moves 1622 → 1721 *
+*** 1d6 = 2 *** <1>
+COMBAT 1518: 4Pz6Pz+4Pz1Pz+4Pz8Pz+4PzTot+4Pz3M+4Pz36M 33.5 vs 4 -> 8-1, die 2 -> 1RR
+10.5: 27A11 takes a step loss
+* Sov 27A11 moves 1518 → 1717 *
+27A11 retreats to 1717 (by 1618)
+* Sov 11A126 moves 1518 → 1717 *
+11A126 retreats to 1717 (by 1618)
+* 4Pz6Pz moves 1419 → 1518 *
+* 4Pz6Pz moves 1518 → 1517 *
+* 4Pz1Pz moves 1419 → 1518 *
+* 4Pz1Pz moves 1518 → 1517 *
+* 4Pz3M moves 1519 → 1518 *
+AI Axis: 18A activation done. Plan: 'cautious' - best of 10 tried ahead to the end of the turn, about 0.9 VP better than its usual play.
+* 18A chit moves Current Chit → Used Axis Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 2322 activates 24 unit(s): 11A HQ (2322), 27A182 (2523), 8A90 (2021), 27A181 (2021), 118 (2422), 11A2T (2422), 23A70 (2521), 25C (2522), 23A191 (2522), 21NKVD (2121), 23A3T (2323), 23A1T (2323), 8A125 (2322), 111 (2423), 8A28T (2423), 23A163M (2324), 23A11M (2324), 27A16 (2424), 20NKVD (2625), 11A184 (2222), 11A5 (2321), 11A33 (2622), 1Mal (2722), 11A179 (1920). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* 21NKVD moves 2121 → 2022 *
+* Sov 11A184 moves 2222 → 2022 *
+* Sov 11A HQ moves 2322 → 1920 *
+* Sov 11A HQ moves 1920 → 2322 *
+Move undone: 11A HQ back to 2322 - 1920 is beyond 11A HQ's movement allowance from 2322 (9.2 TEC costs, +2 MP to enter/leave enemy ZOC, rivers, 9.3 strategic movement)
+* Sov 11A5 moves 2321 → 1917 *
+* Sov 23A70 moves 2521 → 1918 *
+* Sov 11A33 moves 2622 → 1918 *
+* 1Mal moves 2722 → 2019 *
+* Sov 27A16 moves 2424 → 2019 *
+* Sov 11A2T moves 2422 → 1718 *
+* 118 moves 2422 → 1719 *
+* Sov 8A28T moves 2423 → 2119 *
+* 111 moves 2423 → 2220 *
+* Sov 23A1T moves 2323 → 2119 *
+* Sov 23A3T moves 2323 → 2219 *
+* Sov 23A191 moves 2522 → 1820 *
+* 25C moves 2522 → 1917 *
+* Sov 8A125 moves 2322 → 2121 *
+* Sov 11A HQ moves 2322 → 1820 *
+*** 1d6 = 1 *** <1>
+COMBAT 1921: 21NKVD+11A184+8A90+27A181+11A179 8 vs 3 -> 1.5-1, die 1 -> A1
+10.5: 21NKVD takes a step loss
+- Attack: {ok=true, result=A1, die=1, defSteps=0, defRetreat=0}
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+YOUR ACTIVATION - 23A chit: the 23A HQ at 2719 activates 2 unit(s): 23A HQ (2719), 8A67 (2823). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A67 moves 2823 → 2120 *
+* Sov 23A HQ moves 2719 → 1919 *
+23A chit: your activation is over.
+* 23A chit moves Current Chit → Used Soviet Chits *
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 2523 activates 9 unit(s): 27A HQ (2523), 27A182 (2523), 235 (2826), 11A128 (2725), 8A48 (2923), 23A163M (2324), 23A11M (2324), 20NKVD (2625), 8A125 (2121). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A125 moves 2121 → 2118 *
+* Sov 27A182 moves 2523 → 1828 *
+* 20NKVD moves 2625 → 2325 *
+* Sov 11A128 moves 2725 → 2425 *
+* Sov 8A48 moves 2923 → 2325 *
+* 235 moves 2826 → 2425 *
+* Sov 27A HQ moves 2523 → 2126 *
+* Sov 27A HQ moves 2126 → 2027 *
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+* Axis Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Axis Reinforcement chit (Axis) ---
+* 3PzG12Pz moves LeninGerU → 1419 *
+12.1: 3PzG12Pz enters at 1419
+* 3PzG18M moves LeninGerU → 1419 *
+12.1: 3PzG18M enters at 1419
+* 3PzG20M moves LeninGerU → 1519 *
+12.1: 3PzG20M enters at 1519
+* 285 moves LeninGerU → 1222 *
+12.1: 285 enters at 1222
+12.0: the Axis brings in 4 reinforcement(s).
+* Axis Reinforcement chit moves Current Chit → Used Axis Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 2120 activates 24 unit(s): 8A HQ (2120), 8A67 (2120), 8A10 (1719), 118 (1719), 11A23 (1718), 11A2T (1718), 8A23T (1818), 11A5 (1917), 25C (1917), 23A70 (1918), 11A33 (1918), 1Mal (2019), 27A16 (2019), 8A28T (2119), 23A1T (2119), 111 (2220), 23A3T (2219), 23A191 (1820), 21NKVD (2022), 11A184 (2022), 8A90 (2021), 27A181 (2021), 11A179 (1920), 8A125 (2118). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 23A1T moves 2119 → 1920 *
+* Sov 23A191 moves 1820 → 1821 *
+* 118 moves 1719 → 1821 *
+* 25C moves 1917 → 2215 *
+* Sov 11A5 moves 1917 → 2115 *
+* Sov 8A125 moves 2118 → 2216 *
+*** 1d6 = 4 *** <1>
+COMBAT 1921: 11A179+23A1T+8A90+27A181+21NKVD+11A184+23A191+118 15.5 vs 3 -> 4-1, die 4 -> RR
+10.6(4): 18A21 takes a step loss retreating through an enemy ZOC
+* 18A21 moves 1921 → 1722 *
+18A21 retreats to 1722 (by 1822)
+* Sov 8A90 moves 2021 → 1921 *
+10.7: 8A90 advances into 1921
+* 118 moves 1821 → 1921 *
+10.7: 118 advances into 1921
+- Attack: {ok=true, result=RR, die=4, defSteps=0, defRetreat=2}
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+12.0 YOUR REINFORCEMENTS: bring in 6 unit(s) from your Available box. Drag each onto a railroad hex that traces along the railroad to your supply source and is not in an enemy ZOC: 0628, 0727, 0827, 0832, 0926, 0931, 1025, 1026, 1032, 1123, 1124, 1125, 1131, 1226, 1227, 1228, 1231, 1325 .... Press Next when done - any still due are placed for you.
+* 250 moves LeninSovU → 2215 *
+* 26 moves LeninSovU → 2411 *
+* 292 moves LeninSovU → 1704 *
+Move undone: 292 back to LeninSovU - 1704 is not a railroad hex your reinforcements can reach (12.1)
+* 292 moves LeninSovU → 1805 *
+Move undone: 292 back to LeninSovU - 1805 is not a railroad hex your reinforcements can reach (12.1)
+* 292 moves LeninSovU → 2105 *
+* 281 moves LeninSovU → 2115 *
+* 272 moves LeninSovU → 2016 *
+* 245 moves LeninSovU → 2016 *
+* 168 moves LeninSovU → 1916 *
+Move undone: 168 back to LeninSovU - only 6 reinforcement(s) this turn (12.2)
+* Sov Reinforcement chit moves Current Chit → Used Soviet Chits *
+=== End Phase: the turn marker moves to turn 8 ===
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* Axis Reinforcement chit moves Used Axis Chits → Axis Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 23A chit moves Used Soviet Chits → Soviet Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* Sov Reinforcement chit moves Used Soviet Chits → Soviet Available *
+* Axis Reinforcement chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* 16A chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves Soviet Available → Draw Pile *
+* Sov Reinforcement chit moves Soviet Available → Draw Pile *
+* 34A Chit moves LeninSovU → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 8 (30 Aug 41) - Selection Phase ===
+6.2: the Axis selects 5 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A, Sov Reinforcement, 34A
+6.2: 11 chits are in the cup (with the Supply Check).
+* 23A chit moves Draw Pile → Current Chit *
+--- chit drawn: 23A chit (Soviet) ---
+YOUR ACTIVATION - 23A chit: the 23A HQ at 1919 activates 26 unit(s): 23A HQ (1919), 11A188 (1618), 27A11 (1717), 11A126 (1717), 11A23 (1718), 11A2T (1718), 8A23T (1818), 23A70 (1918), 11A33 (1918), 1Mal (2019), 27A16 (2019), 111 (2220), 8A28T (2119), 8A10 (1719), 23A3T (2219), 11A179 (1920), 23A1T (1920), 27A181 (2021), 21NKVD (2022), 11A184 (2022), 8A90 (1921), 118 (1921), 23A191 (1821), 8A67 (2120), 272 (2016), 245 (2016). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 23A191 moves 1821 → 1719 *
+* Sov 11A184 moves 2022 → 1819 *
+* 21NKVD moves 2022 → 2222 *
+* Sov 11A188 moves 1618 → 1817 *
+* Sov 11A126 moves 1717 → 1817 *
+* Sov 27A11 moves 1717 → 1917 *
+* Sov 23A70, Sov 11A33 moves 1918 → 1818 *
+* Sov 23A70 moves 1818 → 1918 *
+Move undone: 23A70 back to 1918 - 1818 would hold 3 units - the limit is 2 (3.1)
+* Sov 11A184 moves 1819 → 1820 *
+* 1Mal, Sov 27A16 moves 2019 → 1916 *
+* Sov 8A28T moves 2119 → 2021 *
+* Sov 23A3T moves 2219 → 2424 *
+* Sov 27A181, Sov 8A28T moves 2021 → 2126 *
+* Sov 27A181 moves 2126 → 2021 *
+Move undone: 27A181 back to 2021 - 2126 is beyond 27A181's movement allowance from 2021 (9.2 TEC costs, +2 MP to enter/leave enemy ZOC, rivers, 9.3 strategic movement)
+* Sov 27A181 moves 2021 → 2226 *
+* Sov 8A HQ, Sov 8A67 moves 2120 → 2224 *
+* Sov 8A HQ moves 2224 → 2120 *
+Move undone: 8A HQ back to 2120 - 8A HQ is not activated by this HQ (8.1/8.2)
+23A chit: your activation is over.
+* 23A chit moves Current Chit → Used Soviet Chits *
+* 4PzG chit moves Draw Pile → Current Chit *
+--- chit drawn: 4PzG chit (Axis) ---
+AI Axis: the 4PzG HQ at 1321 activates 32 unit(s).
+* 4Pz8Pz moves 1418 → 1620 *
+* 3PzG12Pz moves 1419 → 1620 *
+* 4PzTot moves 1418 → 1619 *
+* 3PzG20M moves 1519 → 1619 *
+* 3PzG18M moves 1419 → 1720 *
+* 4Pz36M moves 1519 → 1720 *
+* 4Pz3M moves 1518 → 1125 *
+* 96 moves 1621 → 1516 *
+* 18A61 moves 1118 → 1516 *
+* 16A123 moves 1118 → 1515 *
+* 18A58 moves 1421 → 1515 *
+* 206 moves 1421 → 1514 *
+* 16A126 moves 1220 → 1514 *
+* 18A217 moves 1220 → 1614 *
+* 18A11 moves 1420 → 1617 *
+* 4Pz269 moves 1420 → 1617 *
+* 16A121 moves 1319 → 1618 *
+* 18A1 moves 1319 → 1618 *
+* 4Pz290 moves 1318 → 1616 *
+* 18A291 moves 1318 → 1616 *
+* 16A30 moves 1219 → 1614 *
+* 251 moves 1219 → 1419 *
+* 254 moves 1520 → 1419 *
+* 16A235 moves 1520 → 1519 *
+* 16A12 moves 1621 → 1519 *
+* 16A32 moves 1721 → 1518 *
+* 16A122 moves 1721 → 1518 *
+* 18A21 moves 1722 → 1420 *
+* 207 moves 1320 → 1420 *
+* 281 moves 1320 → 1418 *
+* 285 moves 1222 → 1123 *
+* 4PzG HQ moves 1321 → 1520 *
+*** 1d6 = 1 *** <1>
+COMBAT 1719: 4Pz8Pz+3PzG12Pz+4PzTot+3PzG20M+3PzG18M+4Pz36M 36 vs 4 -> 8-1, die 1 -> RR
+* Sov 8A10 moves 1719 → 1918 *
+8A10 retreats to 1918 (by 1819)
+* Sov 23A191 moves 1719 → 1919 *
+23A191 retreats to 1919 (by 1819)
+* 4Pz8Pz moves 1620 → 1719 *
+AI Axis: 4PzG activation done. Plan: 'hold the line' - best of 10 tried ahead to the end of the turn, about 1.0 VP better than its usual play.
+* 4PzG chit moves Current Chit → Used Axis Chits *
+* 34A Chit moves Draw Pile → Current Chit *
+--- chit drawn: 34A Chit (Soviet) ---
+* 34A Chit moves Current Chit → Draw Pile *
+* Manstein chit moves Axis Available → Current Chit *
+7.3: the Axis plays Manstein - 34A Chit goes back into the cup. The 4PzG HQ activates.
+AI Axis: the 4PzG HQ at 1520 activates 24 unit(s).
+* 4Pz1Pz moves 1517 → 1822 *
+* 3PzG12Pz moves 1620 → 1821 *
+* 4Pz6Pz moves 1517 → 1822 *
+* 3PzG18M moves 1720 → 1821 *
+* 4Pz36M moves 1720 → 1719 *
+* 18A11 moves 1617 → 1717 *
+* 4Pz269 moves 1617 → 1717 *
+* 96 moves 1516 → 1712 *
+* 18A61 moves 1516 → 1712 *
+* 251 moves 1419 → 1612 *
+* 254 moves 1419 → 1612 *
+* 16A235 moves 1519 → 1613 *
+* 16A12 moves 1519 → 1613 *
+* 16A32 moves 1518 → 1714 *
+* 16A122 moves 1518 → 1714 *
+* 18A21 moves 1420 → 1221 *
+* 207 moves 1420 → 1516 *
+* 281 moves 1418 → 1516 *
+* 4PzG HQ moves 1520 → 1617 *
+*** 1d6 = 6 *** <1>
+COMBAT 1921: 4Pz1Pz+4Pz6Pz+3PzG12Pz+3PzG18M 20.5 vs 4 -> 4-1, die 6 -> 1RR
+10.5: 8A90 takes a step loss
+* Sov 8A90 moves 1921 → 2120 *
+8A90 retreats to 2120 (by 2021)
+* 118 moves 1921 → 2020 *
+118 retreats to 2020 (by 2021)
+* 4Pz1Pz moves 1822 → 1921 *
+*** 1d6 = 4 *** <1>
+COMBAT 1718: 4PzTot+3PzG20M+16A121+18A1+4Pz8Pz+4Pz36M+18A11+4Pz269 29 vs 4 -> 5-1, die 4 -> RR
+10.6(4): 11A23 takes a step loss retreating through an enemy ZOC
+* Sov 11A23 moves 1718 → 1917 *
+11A23 retreats to 1917 (by 1818)
+10.6(4): 11A2T takes a step loss retreating through an enemy ZOC
+* Sov 11A2T moves 1718 → 2214 *
+11A2T retreats to 2214 (by 1819, 1919, 1918, 1917, 1916, 2016, 2115, 2215)
+* 4PzTot moves 1619 → 1718 *
+AI Axis: Manstein activation done. Plan: 'race for a bridge' - best of 10 tried ahead to the end of the turn, about 1.0 VP better than its usual play.
+* Manstein chit moves Current Chit → Used Axis Chits *
+* 8A chit moves Draw Pile → Current Chit *
+--- chit drawn: 8A chit (Soviet) ---
+YOUR ACTIVATION - 8A chit: the 8A HQ at 2120 activates 16 unit(s): 8A HQ (2120), 8A23T (1818), 11A33 (1818), 111 (2220), 23A191 (1919), 21NKVD (2222), 27A11 (1917), 11A23 (1917), 23A70 (1918), 8A10 (1918), 11A179 (1920), 23A1T (1920), 11A184 (1820), 8A67 (2224), 8A90 (2120), 118 (2020). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* 111 moves 2220 → 2021 *
+* 21NKVD moves 2222 → 2021 *
+* 111, 21NKVD moves 2021 → 2022 *
+* 111 moves 2022 → 2021 *
+Move undone: 111 back to 2021 - 2022 is beyond 111's movement allowance from 2220 (9.2 TEC costs, +2 MP to enter/leave enemy ZOC, rivers, 9.3 strategic movement)
+* 118 moves 2020 → 2021 *
+* Sov 23A HQ, Sov 23A191 moves 1919 → 1919 *
+* Sov 8A HQ moves 2120 → 2022 *
+* Sov 11A HQ moves 1820 → 2019 *
+* Sov 11A HQ moves 2019 → 1820 *
+Move undone: 11A HQ back to 1820 - 11A HQ is not activated by this HQ (8.1/8.2)
+* Sov 11A184 moves 1820 → 2019 *
+* Sov 23A191 moves 1919 → 2217 *
+* Sov 8A10 moves 1918 → 2616 *
+* Sov 23A70 moves 1918 → 2516 *
+* Sov 11A184 moves 2019 → 1820 *
+* Sov 8A90 moves 2120 → 2217 *
+* Sov 8A67 moves 2224 → 1728 *
+*** 1d6 = 6 *** <1>
+COMBAT 1921: 11A179+23A1T+111+118+21NKVD+8A HQ 11.5 vs 4 -> 1.5-1, die 6 -> R
+* 4Pz1Pz moves 1921 → 1822 *
+4Pz1Pz retreats to 1822
+* Sov 11A179 moves 1920 → 1921 *
+10.7: 11A179 advances into 1921
+* 118 moves 2021 → 1921 *
+10.7: 118 advances into 1921
+- Attack: {ok=true, result=R, die=6, defSteps=0, defRetreat=1}
+8A chit: your activation is over.
+* 8A chit moves Current Chit → Used Soviet Chits *
+* 18A chit moves Draw Pile → Current Chit *
+--- chit drawn: 18A chit (Axis) ---
+AI Axis: the 18A HQ at 1322 activates 4 unit(s).
+* 4Pz3M moves 1125 → 1419 *
+* 18A21 moves 1221 → 1320 *
+* 285 moves 1123 → 1420 *
+* 18A HQ moves 1322 → 1715 *
+AI Axis: 18A activation done. Plan: 'normal' - best of 10 tried ahead to the end of the turn.
+* 18A chit moves Current Chit → Used Axis Chits *
+* 34A Chit moves Draw Pile → Current Chit *
+--- chit drawn: 34A Chit (Soviet) ---
+13.0: the 34A HQ is not on the map - no activation.
+* 34A Chit moves Current Chit → Used Soviet Chits *
+* Sov Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Sov Reinforcement chit (Soviet) ---
+12.0 YOUR REINFORCEMENTS: bring in 6 unit(s) from your Available box. Drag each onto a railroad hex that traces along the railroad to your supply source and is not in an enemy ZOC: 0628, 0727, 0827, 0832, 0926, 0931, 1025, 1026, 1032, 1123, 1124, 1125, 1131, 1222, 1223, 1226, 1227, 1228 .... Press Next when done - any still due are placed for you.
+* 3GV moves LeninSovU → 1025 *
+* 2GV moves LeninSovU → 1025 *
+* 1GV moves LeninSovU → 1426 *
+* 313 moves LeninSovU → 1426 *
+* 249 moves LeninSovU → 1231 *
+3.4: the Soviet now controls Kaunas (1231).
+* 358 moves LeninSovU → 1231 *
+* 265 moves LeninSovU → 0628 *
+Move undone: 265 back to LeninSovU - only 6 reinforcement(s) this turn (12.2)
+* Sov Reinforcement chit moves Current Chit → Used Soviet Chits *
+* 11A chit moves Draw Pile → Current Chit *
+--- chit drawn: 11A chit (Soviet) ---
+YOUR ACTIVATION - 11A chit: the 11A HQ at 1820 activates 15 unit(s): 11A HQ (1820), 8A23T (1818), 11A33 (1818), 11A188 (1817), 11A126 (1817), 27A11 (1917), 11A23 (1917), 1Mal (1916), 27A16 (1916), 11A184 (1820), 23A1T (1920), 111 (2021), 21NKVD (2022), 11A179 (1921), 118 (1921). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 11A HQ moves 1820 → 2421 *
+* Sov 11A184 moves 1820 → 1919 *
+* Sov 23A1T moves 1920 → 2122 *
+* 111 moves 2021 → 2224 *
+* Sov 8A23T, Sov 11A33 moves 1818 → 2018 *
+* Sov 27A11, Sov 11A23 moves 1917 → 2216 *
+* Sov 27A11 moves 2216 → 1917 *
+Move undone: 27A11 back to 1917 - 2216 would hold 3 units - the limit is 2 (3.1)
+* Sov 27A11 moves 1917 → 2514 *
+11A chit: your activation is over.
+* 11A chit moves Current Chit → Used Soviet Chits *
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 8): Soviet first.
+11.1: all Soviet units are in supply.
+11.1: Axis units out of supply take a step loss: 16A HQ (1521), 3PzG20M (1619), 16A123 (1515), 18A58 (1515), 206 (1514), 16A126 (1514), 18A217 (1614), 16A30 (1614), 16A121 (1618), 18A1 (1618), 4Pz290 (1616), 18A291 (1616), 4Pz6Pz (1822), 4Pz1Pz (1822), 18A11 (1717), 4Pz269 (1717), 96 (1712), 18A61 (1712), 251 (1612), 254 (1612), 16A235 (1613), 16A12 (1613), 16A32 (1714), 16A122 (1714), 4PzG HQ (1617), 4PzTot (1718), 3PzG12Pz (1821), 3PzG18M (1821), 4Pz3M (1419), 18A21 (1320), 285 (1420), 18A HQ (1715), 207 (1516), 281 (1516), 4Pz8Pz (1719), 4Pz36M (1719)
+* Leningrad Fort moves LeninSovU → 1231 *
+14.1: the Soviet builds a fortress (+1) in 1231.
+16.2: the Soviet removes the Stand Fast marker from 3702.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+* 16A chit moves Draw Pile → Current Chit *
+--- chit drawn: 16A chit (Axis) ---
+AI Axis: the 16A HQ at 1521 activates 11 unit(s).
+* 4Pz8Pz moves 1719 → 1224 *
+* 4PzTot moves 1718 → 1224 *
+* 3PzG20M moves 1619 → 1123 *
+* 4Pz3M moves 1419 → 1226 *
+* 16A121 moves 1618 → 0923 *
+* 18A1 moves 1618 → 0923 *
+* 285 moves 1420 → 1123 *
+* 16A HQ moves 1521 → 1424 *
+*** 1d6 = 2 *** <1>
+COMBAT 1921: 4Pz1Pz+3PzG12Pz+3PzG18M 14.5 vs 4 -> 2-1, die 2 -> -
+AI Axis: 16A activation done. Plan: 'hold the line' - best of 10 tried ahead to the end of the turn, about 5.0 VP better than its usual play.
+* 16A chit moves Current Chit → Used Axis Chits *
+* Axis Reinforcement chit moves Draw Pile → Current Chit *
+--- chit drawn: Axis Reinforcement chit (Axis) ---
+12.0: no Axis reinforcements this turn.
+* Axis Reinforcement chit moves Current Chit → Used Axis Chits *
+* 27A chit moves Draw Pile → Current Chit *
+--- chit drawn: 27A chit (Soviet) ---
+YOUR ACTIVATION - 27A chit: the 27A HQ at 2027 activates 12 unit(s): 27A HQ (2027), 27A182 (1828), 20NKVD (2325), 8A48 (2325), 11A128 (2425), 235 (2425), 8A28T (2126), 27A181 (2226), 8A67 (1728), 23A163M (2324), 23A11M (2324), 111 (2224). 1) MOVE: drag them (the app checks each move and undoes illegal ones). 2) ATTACK: right-click your units > Mark attacked, then right-click the enemy > Attack with marked units, or press Fight. A red ATK badge shows which units have attacked. Once you attack, movement is over. Press Next when you are done.
+* Sov 8A28T moves 2126 → 1229 *
+* Sov 8A67 moves 1728 → 1328 *
+* Sov 27A182 moves 1828 → 1427 *
+* Sov 23A11M moves 2324 → 1526 *
+* Sov 23A163M moves 2324 → 1526 *
+* Sov 11A128, 235 moves 2425 → 2324 *
+* 111 moves 2224 → 1728 *
+* Sov 27A181 moves 2226 → 1529 *
+* 20NKVD, Sov 8A48 moves 2325 → 1529 *
+* 20NKVD moves 1529 → 2325 *
+Move undone: 20NKVD back to 2325 - 1529 would hold 3 units - the limit is 2 (3.1)
+* 20NKVD moves 2325 → 1629 *
+* Sov 8A48 moves 1529 → 0833 *
+* Sov 8A48 moves 0833 → 1529 *
+Move undone: 8A48 back to 1529 - 0833 is beyond 8A48's movement allowance from 2325 (9.2 TEC costs, +2 MP to enter/leave enemy ZOC, rivers, 9.3 strategic movement)
+* Sov 27A HQ moves 2027 → 1428 *
+* Sov 27A HQ moves 1428 → 1429 *
+27A chit: your activation is over.
+* 27A chit moves Current Chit → Used Soviet Chits *
+=== End Phase: the turn marker moves to turn 9 ===
+* 4PzG chit moves Used Axis Chits → Axis Available *
+* Manstein chit moves Used Axis Chits → Axis Available *
+* 18A chit moves Used Axis Chits → Axis Available *
+* 16A chit moves Used Axis Chits → Axis Available *
+* Axis Reinforcement chit moves Used Axis Chits → Axis Available *
+* 23A chit moves Used Soviet Chits → Soviet Available *
+* 8A chit moves Used Soviet Chits → Soviet Available *
+* 34A Chit moves Used Soviet Chits → Soviet Available *
+* Sov Reinforcement chit moves Used Soviet Chits → Soviet Available *
+* 11A chit moves Used Soviet Chits → Soviet Available *
+* 27A chit moves Used Soviet Chits → Soviet Available *
+* Axis Reinforcement chit moves Axis Available → Draw Pile *
+* 18A chit moves Axis Available → Draw Pile *
+* 4PzG chit moves Axis Available → Draw Pile *
+* 16A chit moves Axis Available → Draw Pile *
+* Manstein chit moves Axis Available → Axis Available *
+* 8A chit moves Soviet Available → Draw Pile *
+* 11A chit moves Soviet Available → Draw Pile *
+* 27A chit moves Soviet Available → Draw Pile *
+* 23A chit moves Soviet Available → Draw Pile *
+* Sov Reinforcement chit moves Soviet Available → Draw Pile *
+* 34A Chit moves Soviet Available → Draw Pile *
+* Supply Check Chit moves Used Soviet Chits → Draw Pile *
+=== TURN 9 (10 Sep 41) - Selection Phase ===
+6.2: the Axis selects 5 chit(s)
+6.2: your Soviet chits: 8A, 11A, 27A, 23A, Sov Reinforcement, 34A
+6.2: 11 chits are in the cup (with the Supply Check).
+* Supply Check Chit moves Draw Pile → Current Chit *
+--- chit drawn: Supply Check Chit (both sides) ---
+11.0 SUPPLY CHECK (turn 9): Soviet first.
+11.1: all Soviet units are in supply.
+11.1: Axis units out of supply take a step loss: 16A123 (1515), 18A58 (1515), 206 (1514), 16A126 (1514), 18A217 (1614), 16A30 (1614), 4Pz290 (1616), 18A291 (1616), 4Pz1Pz (1822), 18A11 (1717), 4Pz269 (1717), 96 (1712), 18A61 (1712), 251 (1612), 254 (1612), 16A235 (1613), 4PzG HQ (1617), 3PzG12Pz (1821), 3PzG18M (1821), 18A HQ (1715), 207 (1516), 281 (1516)
+14.1: the Soviet strengthens the fortress in 1231 to +2.
+* Supply Check Chit moves Current Chit → Used Soviet Chits *
+==================== GAME OVER (18.1: after the turn 9 Supply Check) ====================
+Axis 18 VP (needs 54) - SOVIET WINS. (cities 15; Stand Fast 0; German mech on map 0; Soviet mech eliminated 3; breakthrough 0)

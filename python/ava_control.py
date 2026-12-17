@@ -181,6 +181,7 @@ class Controller:
     def configure(self, human_side=None, ai_sides=None):
         """Pick the human's side; the AI takes the other (Solo: you play both, AI: none)."""
         with self._op():
+            self.watching = False
             if ai_sides is not None and human_side is None:
                 ai = set(ai_sides)
                 human_side = "AI" if ai == set(SIDES) else ("Solo" if not ai else other(next(iter(ai))))
@@ -196,6 +197,53 @@ class Controller:
             self.say(f"You play: {who}. AI plays: {', '.join(sorted(self.ai)) or 'nothing'}. "
                      f"Press Next to continue.")
             return {"ok": True, "human": self.human, "ai": sorted(self.ai)}
+
+    # ---- "Watch AI": both sides play by themselves, slowly enough to follow
+    WATCH_MOVE, WATCH_FIGHT, WATCH_CHIT = 0.4, 1.2, 2.5          # seconds before a move, after an attack, after a chit
+    watching = False
+    watch_at = 0.0
+
+    def toggle_watch(self):
+        """The Watch AI button: start, pause, go on. I=Axis or I=Soviet hands you a side again."""
+        with self._op():
+            if self.watching:
+                self.watching = False
+                self.say("Paused. Next plays one chit, Watch AI goes on, I=Axis or I=Soviet gives you that side.")
+                return {"ok": True, "watching": False}
+            if not self._ensure_seat():
+                self.say("Watch AI: no game is open - start the Leningrad scenario first.")
+                return {"ok": False, "error": "no game is open"}
+            if self.st.get("over"):
+                self.say(f"The game is over: {self.st['over'].get('text')} Start a new one to watch.")
+                return {"ok": False, "error": "the game is over"}
+            if self.human != "AI":
+                # what you have begun ends first, as if you had pressed Next: units may not act twice
+                if (self.st.get("act") or {}).get("stage") in ("human", "place") \
+                        or self.st.get("surprise") == "human" or self.st.get("review"):
+                    r = self._step()
+                    if r.get("wait") or not r.get("ok", True):
+                        return {"ok": False, "error": r.get("message") or r.get("error")}
+                self._apply_sides("AI")          # this game only: control_config.json keeps your side
+            self.watching, self.watch_at = True, 0.0
+            self.say("The AI plays both sides now. The button pauses it after the chit in play; "
+                     "I=Axis or I=Soviet gives you that side.")
+            return {"ok": True, "watching": True}
+
+    def watch_step(self):
+        """One chit of a watched game; called by the button loop, so a button is heard after every chit."""
+        r = self.next_step()
+        if r.get("over") or r.get("wait") or not r.get("ok", True) or self.st.get("over"):
+            self.watching = False
+        self.watch_at = time.time() + self.WATCH_CHIT
+        return r
+
+    def _usual_side(self):
+        """The side you chose last (a watched game does not count)."""
+        try:
+            with open(self.config_path, encoding="utf-8-sig") as f:
+                return json.load(f).get("human")
+        except Exception:
+            return None
 
     # ================================================================ locking + state
     @contextlib.contextmanager
@@ -276,6 +324,9 @@ class Controller:
             except Exception:
                 self._infer_state()
         else:
+            self.watching = False
+            if self.human == "AI" and not self._explicit:
+                self._apply_sides(self._usual_side())     # the last game was watched: this one is yours again
             self._infer_state()                           # a new game: nothing stored yet
             self._ready_said = False                      # (even if no closed moment was seen)
         if not self._explicit and self.st.get("human"):
@@ -1160,6 +1211,8 @@ class Controller:
             for side in SIDES:
                 if side in self.human_sides():
                     self.say(f"6.2: your {side} chits: {', '.join(summary[side])}")
+                elif not self.human_sides():             # nobody plays: nothing is secret
+                    self.say(f"6.2: the {side} selects {', '.join(summary[side])}")
                 else:
                     self.say(f"6.2: the {side} selects {len(summary[side])} chit(s)")
             self.say(f"6.2: {cup} chits are in the cup (with the Supply Check).")
@@ -1201,6 +1254,8 @@ class Controller:
     def _on_move(self, unit, dest, why):
         """Called by ava_leningrad.Leningrad.move just before a unit moves (the AI's moves, every
         retreat and advance): 3.4 cities it enters on the way, 18.1 reaching Leningrad."""
+        if self.watching:
+            time.sleep(self.WATCH_MOVE)
         if self._still_moving(self.st.get("act") or {}) or self.st.get("review"):
             return                                  # your own moves: see _update_control
         v = self.view()
@@ -1745,6 +1800,8 @@ class Controller:
                 return self._finish_chit()    # it already ran (an error came after it)
             act["aiRan"] = True
             self.say(f"AI {side}: the {hq.label} at {hq.hex} activates {len(active)} unit(s).")
+            if self.watching:
+                self._center_on([u.hex for u in active])
             self._show_range(act, hq)
             pol = self.policies[side]
             pol.last_choice = None
@@ -1942,7 +1999,10 @@ class Controller:
 
     def execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
         with self._op():
-            return self._execute_attack(view, attacker_ids, target, ignore_rivers)
+            out = self._execute_attack(view, attacker_ids, target, ignore_rivers)
+            if self.watching:
+                time.sleep(self.WATCH_FIGHT)
+            return out
 
     def _execute_attack(self, view, attacker_ids, target, ignore_rivers=False):
         """Resolve one attack on the live game with the full combat rules (10.1-10.8)."""
@@ -2420,6 +2480,8 @@ class Controller:
                 cmd = (r or {}).get("command")
                 if cmd:
                     self.dispatch_button(cmd)
+                elif self.watching and time.time() >= self.watch_at:
+                    self.watch_step()
             except Exception:
                 pass
             if time.time() - last_check > 30:
@@ -2503,6 +2565,8 @@ class Controller:
                 self.show_options()
             elif cmd in ("SETUP",):
                 self.next_step()
+            elif cmd == "WATCH":
+                self.toggle_watch()
             elif cmd == "I_AXIS":
                 self.configure("Axis")
             elif cmd == "I_SOVIET":
@@ -2829,6 +2893,7 @@ def serve(ctl, port):
                     return self._send(ctl.state())
                 if self.path.startswith("/vp"):             # the counter: never waits for a busy AI
                     p = dict(getattr(ctl, "points", None) or {})
+                    p["watch"] = "on" if ctl.watching else "paused" if ctl.human == "AI" else ""
                     news = p.pop("news", None)
                     if news and time.time() - news["at"] < 90:
                         p["news"] = news["text"]

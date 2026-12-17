@@ -52,7 +52,10 @@ browser tab - from GitHub with nothing installed (Codespaces:
 https://codespaces.new/treadstonejason/vassal-api?quickstart=1), on your PC (Docker Desktop, then `web/Start web version.bat`, then
 http://localhost:6080) or on a server to play from any device. See `web/README.md`.
 
-To watch the AI play itself: start a Leningrad game, stop the sidecar, run `python autoplay.py`.
+**To watch the AI play itself:** start a Leningrad game and press **Watch AI** on the toolbar. Both sides play with short
+pauses, and the map follows the active HQ. The same button pauses (after the chit in play) and goes on; while paused, Next
+plays one chit. **I=Axis** or **I=Soviet** gives you that side at any point of the game. It counts for this game only: your
+next game has your usual side again.
 
 ---
 
@@ -79,7 +82,7 @@ python/train.py               the older self-play trainer -> weights_trained.jso
 python/opponents.py           scripted test opponents (the river line)
 python/playoff.py             the AI plays itself in the simulator and prints the results
 python/autoplay.py            the AI plays both sides in VASSAL (to watch)
-python/test_rules.py          rulebook conformance tests (222)
+python/test_rules.py          rulebook conformance tests (227)
 python/selftest.py            engine checks against the rulebook's worked examples (46)
 python/audit_game.py          plays whole games and flags any rule broken along the way
 learner/                      an experiment: an AI that teaches itself the game (own README)

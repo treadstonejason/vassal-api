@@ -18,6 +18,9 @@ import javax.swing.SwingUtilities;
 final class AiPoints {
   private static final int EVERY_MS = 1000;
 
+  /** Did the sidecar answer the last time it was asked? */
+  static volatile boolean alive;
+
   private AiPoints() {}
 
   static JLabel label() {
@@ -32,8 +35,12 @@ final class AiPoints {
         String tip = "Axis victory points, as soon as the AI is running and a game is open";
         boolean won = false;
         String news = "";
+        String watch = "";
+        boolean answered = false;
         try {
           final Object o = AiClient.getJson("/vp", 900);
+          answered = true;
+          if (o instanceof Map && ((Map<?, ?>) o).get("watch") != null) watch = String.valueOf(((Map<?, ?>) o).get("watch"));
           if (o instanceof Map && ((Map<?, ?>) o).get("total") instanceof Number) {
             final Map<?, ?> m = (Map<?, ?>) o;
             final int total = ((Number) m.get("total")).intValue();
@@ -54,12 +61,15 @@ final class AiPoints {
         catch (final Exception ex) {
           // the sidecar is not running (yet): keep the dash
         }
+        alive = answered;
+        final String watched = watch;
         final String shown = text + news;
         final boolean fresh = !news.isEmpty();
         final String hint = tip;
         final boolean enough = won;
         SwingUtilities.invokeLater(() -> {
           if (!shown.equals(l.getText())) l.setText(shown);
+          AiButtons.watching(watched);
           if (!hint.equals(l.getToolTipText())) l.setToolTipText(hint);
           l.setForeground(fresh ? new Color(190, 0, 0) : enough ? new Color(0, 120, 0) : usual);
         });

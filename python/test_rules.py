@@ -6,8 +6,10 @@ Integrated: two full simulated games, inspecting what actually happened.
 
     python test_rules.py
 """
+import json
 import os
 import sys
+import threading
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
@@ -1640,6 +1642,46 @@ def general():
     ok("general: without its library it is the ordinary look-ahead AI", not lone.ready)
 
 
+def watching():
+    """The Watch AI button: both sides by the AI, pause, and taking a side again."""
+    import tempfile
+    g = SimGame(seed=52)
+    pols = {"Axis": Policy(DEFAULT_WEIGHTS), "Soviet": Policy(DEFAULT_WEIGHTS)}
+    g.run_surprise_attack(pols)
+    g.begin_turn(pols)
+    hq = g.hq_of("Axis", "4PzG")
+    unit = next(p for p in g.units_of("Axis") if p.kind == "unit")
+    act = {"id": "x", "stage": "human", "side": "Axis", "code": "4PzG", "name": "4PzG", "units": [hq.id, unit.id],
+           "start": {hq.id: hq.hex, unit.id: unit.hex}, "combat": False, "control0": {}}
+    c, undo = _live_game(g, "Axis", act)
+    try:
+        with tempfile.TemporaryDirectory() as folder:
+            c.config_path = os.path.join(folder, "control_config.json")
+            with open(c.config_path, "w", encoding="utf-8") as f:
+                json.dump({"human": "Axis", "ai": ["Soviet"]}, f)
+            c.lock, c._depth, c._explicit = threading.RLock(), 1, False
+            ended = []
+            c._ensure_seat = lambda: True
+            c._step = lambda: ended.append(sorted(c.human_sides())) or setattr(c, "st", dict(c.st, act=None)) or {"ok": True}
+            c.toggle_watch()
+            ok("Watch AI: the activation you had begun ends first, then both sides are the AI's",
+               ended == [["Axis"]] and c.watching and c.human_sides() == set() and c.ai == {"Axis", "Soviet"}, (ended, c.human, c.ai))
+            ok("Watch AI: the side you chose is kept for your next game", c._usual_side() == "Axis")
+            c.toggle_watch()
+            ok("Watch AI: pressed again it pauses, and starts nothing by itself", not c.watching and c.human == "AI")
+            c.toggle_watch()
+            c.next_step = lambda: {"ok": True, "over": True}
+            c.watch_step()
+            ok("Watch AI: it stops when the game is over", not c.watching)
+            c.info = lambda: {"gameStarted": True}
+            c.toggle_watch()
+            c.configure("Soviet")
+            ok("Watch AI: I=Soviet gives you that side and stops the watching",
+               not c.watching and c.human_sides() == {"Soviet"} and c.ai == {"Axis"}, (c.human, c.ai))
+    finally:
+        undo()
+
+
 def drags():
     """Every unit you drag is checked, whatever the program is doing at that moment (found in the user's
     game of 2026-12-16: a reinforcement stood in 2525 although the railroad was cut at Daugavpils)."""
@@ -1792,6 +1834,7 @@ def main():
     rules_review()
     held_manstein()
     general()
+    watching()
     drags()
     river_advance()
     league_stamp()

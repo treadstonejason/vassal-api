@@ -1,4 +1,5 @@
 // general.dll: the door for the game (ava_general.py). The board comes in, the orders go out as text.
+#ifdef _WIN32
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #define NOGDI
@@ -6,10 +7,15 @@
 #include <windows.h>
 #undef near
 #undef far
+#define API extern "C" __declspec(dllexport)
+static void behindVassal(){ SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL); }
+#else                                                    // general.so for Linux (cloud sessions, tests): `bash build.sh general.so`
+#define API extern "C" __attribute__((visibility("default")))
+static void behindVassal(){}
+#endif
 #include "think.hpp"
 }
 using namespace ava;
-#define API extern "C" __declspec(dllexport)
 struct Desk { General game{1}; Thinker mind,open; Judge judge,openJudge; std::string said; bool leads=false; double planTime=3,fightTime=1; };
 static std::string trouble;
 
@@ -35,7 +41,7 @@ API Desk* openDesk(int side,const char* own,const char* foe,const char* judge,in
         std::istringstream list(foe?foe:"");
         for(std::string f;std::getline(list,f,'|');) d->mind.foes.push_back(plan(f.c_str(),3-side));
         if(d->mind.foes.empty()) d->mind.foes.push_back(plan("",3-side));
-        d->mind.onThread=[]{ SetThreadPriority(GetCurrentThread(),THREAD_PRIORITY_BELOW_NORMAL); };   // VASSAL goes first
+        d->mind.onThread=behindVassal;                   // VASSAL goes first
         d->mind.threads=std::max(1,threads); d->mind.ahead=ahead;
         d->planTime=planTime; d->fightTime=fightTime;
         if(judge && *judge){ d->judge.load(judge); d->mind.judge=&d->judge; }

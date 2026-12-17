@@ -36,11 +36,13 @@ class Trouble(RuntimeError):
 
 def library(folder=FOLDER):
     """The library, or None where it cannot run (not Windows, not built, processor too old)."""
-    path = os.path.join(folder, "general.dll")
-    if os.name != "nt" or not os.path.exists(path):
+    # On Linux (cloud sessions, tests) a general.so built on that machine: `bash general/build.sh general.so`, then copy it
+    # next to general.dll. It is not in the repo; the game on Windows only ever loads general.dll.
+    path = os.path.join(folder, "general.dll" if os.name == "nt" else "general.so")
+    if not os.path.exists(path):
         return None
     try:
-        if not ctypes.windll.kernel32.IsProcessorFeaturePresent(40):      # AVX2, every PC since about 2015
+        if os.name == "nt" and not ctypes.windll.kernel32.IsProcessorFeaturePresent(40):   # AVX2, every PC since about 2015
             return None
         lib = ctypes.CDLL(path)
     except OSError:

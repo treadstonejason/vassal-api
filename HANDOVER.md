@@ -66,6 +66,24 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     games repeat the desktop numbers (Linux build, 3000 games, same seeds): a11 v s6 41.00 -> 41.22 VP (wins 2.5% ->
     3.3%), a11 v s5 45.80 -> 46.03 (14.9% -> 16.6%, steps lost to supply 5.0 -> 4.5). The patch costs ~20% more time a
     game (41 -> 47 ms).
+  - **`general.so`: the C++ general on Linux.** `general.cpp` has `#ifdef _WIN32` round its Windows parts
+    (thread priority, dllexport); `bash general/build.sh general.so`, copy it to `python/general/`, and
+    `ava_general.library()` loads it on Linux (on Windows it still loads only `general.dll`, nothing changed there).
+    Not in the repo (`.gitignore`): build it on the machine that uses it. With it the general's tests in
+    `test_rules.py` run in the cloud too: `general()` + `river_advance()` 25 passed, 0 failed (they used to be skipped).
+  - **Item 3 done as a first version: a minimum cut** (`general/lab/rear_depth/min_cut.patch`, apply after
+    `rear_depth.patch`). Counted in 300 quick games (a11 v s6): the guard loop of `rear()` ran 2084 times and gave up
+    504 times (24%) because *no single guard* cut the danger by 20% - two or more routes, or a second harmful place
+    on another branch. New: `railCut()` (max flow on the Soviet rail graph, every railway hex split in two with
+    capacity 1; the cut nearest the harmful hexes, i.e. deep in the rear) and a `group` step in `rear()`: when no
+    single guard helps, it covers every cut hex at once (greedy: the hex that covers most cut hexes, the nearest
+    free unit), if there are guards enough (`Gmany`). New dial `Gcut` (Axis, 1 = on; 1.5 and up = also accept a
+    group when one of its guards is "frail", judged by the plain danger instead of `robust()`).
+    Why 1.5: the cut is right (after placing it the plain danger is always below the threshold, 588 of 588 checked),
+    but in 588 of 644 cases one of the new guards was frail and the N-1 check of `Gdepth` threw the group out.
+    Quick games, 3000 each, same seeds, a11 v s6 (VP / wins / steps lost to supply):
+    base 41.00 / 2.5% / 10.4; rear in depth 41.22 / 3.3% / 10.3; + cut (Gcut 1) 41.27 / 3.4% / 10.2;
+    + cut (Gcut 1.5) 41.37 / 3.7% / 10.1. Small, all the same way.
   - Running / results: see the next lines (kept up to date as the work goes on).
 
 * **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the

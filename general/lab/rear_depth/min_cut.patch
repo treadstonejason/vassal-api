@@ -1,0 +1,133 @@
+--- a/general/src/general.hpp
++++ b/general/src/general.hpp
+@@ -67,6 +67,9 @@
+     Zfrom,Zobj,Zthreat,Zsupply,Zoos,Zzoc,Zterrain,Zstay,Zthreshold,Zloss,Zretreat,Zdefstep,Zadvance,Zcapture,Zclear,Ztrap,Zrear,Zhunt,Zcut,Zguard,Zrace,Zleash,Zcare,
+     // the rear in depth (Axis): does a guard the Soviets can knock off count; how weak is weak. Soviet: worth of knocking one off
+     Gdepth,Gfrail,Cunlock,
++    // ... and where one guard alone changes nothing (two or more routes): shut them all at once (a minimum cut; 1 on,
++    // 1.5 and up: even with guards the Soviets could knock off)
++    Gcut,
+     DIALS };
+ using Dials=std::array<float,DIALS>;
+ struct DialInfo { const char* name; float start,scale,low,high; };
+@@ -96,8 +99,8 @@
+     {"Xloss",1,.3f,0,5},{"Xretreat",1,.4f,0,8},{"Xdefstep",1,.3f,0,5},{"Xadvance",1,.4f,-3,6},{"Xcapture",1,.4f,0,8},{"Xclear",1,.4f,0,6},{"Xtrap",1,.4f,0,6},{"Xrear",1,.4f,0,6},
+     {"Xhunt",1,.4f,0,6},{"Xcut",1,.4f,0,6},{"Xguard",1,.4f,0,6},{"Xrace",1,.4f,0,8},{"Xleash",1,.4f,0,6},{"Xcare",1,.4f,0,6},
+     {"Zfrom",10,.7f,6,10},{"Zobj",1,.4f,0,8},{"Zthreat",1,.4f,-3,6},{"Zsupply",1,.4f,-3,6},{"Zoos",1,.4f,0,4},{"Zzoc",1,.4f,-2,6},{"Zterrain",1,.4f,-2,6},{"Zstay",1,.4f,-3,6},{"Zthreshold",1,.6f,-9,9}, {"Zloss",1,.3f,0,5},{"Zretreat",1,.4f,0,8},{"Zdefstep",1,.3f,0,5},{"Zadvance",1,.4f,-3,6},{"Zcapture",1,.4f,0,8},{"Zclear",1,.4f,0,6},{"Ztrap",1,.4f,0,6},{"Zrear",1,.4f,0,6}, {"Zhunt",1,.4f,0,6},{"Zcut",1,.4f,0,6},{"Zguard",1,.4f,0,6},{"Zrace",1,.4f,0,8},{"Zleash",1,.4f,0,6},{"Zcare",1,.4f,0,6},
+-    {"Gdepth",1,.4f,0,2},{"Gfrail",3,.6f,1.5f,8},{"Cunlock",.5f,.3f,0,4}};
+-constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || (i>=Xend && i<Cunlock):(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend) || i==Cunlock; }
++    {"Gdepth",1,.4f,0,2},{"Gfrail",3,.6f,1.5f,8},{"Cunlock",.5f,.3f,0,4},{"Gcut",1,.4f,0,2}};
++constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || (i>=Xend && i<Cunlock) || i==Gcut:(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend) || i==Cunlock; }
+ inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
+ 
+ const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
+@@ -261,6 +264,38 @@
+         for(U i=0;i<N;++i) if(pieces[i].counts && !pieces[i].hq && pieces[i].side==Axis && pos(i)!=offboard && !seen[pos(i)]){seen[pos(i)]=true;coverBy(pos(i),1);}
+         now_=worst();
+     }
++    // The fewest railway hexes that shut every Soviet route (12.1) to the hexes where an arrival harms at least `thr`:
++    // a minimum cut, every hex counting one; of several such cuts the one nearest those hexes, so deep in the rear.
++    // Gives its size, -1 if no route is open, -2 if more than `most` hexes would be needed.
++    int railCut(float thr,int most,std::vector<short>& out) const {
++        const int R=int(ground.rail.size()),S=2*R,T=2*R+1,V=2*R+2,big=1<<20;
++        struct Edge { int to,cap; };
++        static thread_local std::vector<Edge> e; static thread_local std::vector<std::vector<int>> adj; static thread_local std::vector<int> prev,q;
++        e.clear(); adj.assign(V,{}); prev.assign(V,-1);
++        auto link=[&](int a,int b,int c){ adj[a].push_back(int(e.size())); e.push_back({b,c}); adj[b].push_back(int(e.size())); e.push_back({a,0}); };
++        bool any=false;
++        for(int r=0;r<R;++r) if(!cover[r]){             // every railway hex an in- and an out-half, one train wide
++            link(2*r,2*r+1,1);
++            for(short n:redRail.nb[r]){ if(n<0) break; if(!cover[n]) link(2*r+1,2*n,big); }
++            if(harm[r]>=thr){ link(2*r+1,T,big); any=true; }
++        }
++        if(!any) return -1;
++        for(short r:redRail.from) if(!cover[r]) link(S,2*r,big);
++        int flow=0;
++        for(;;){
++            std::fill(prev.begin(),prev.end(),-1); prev[S]=-2; q.assign(1,S);
++            for(size_t j=0;j<q.size() && prev[T]==-1;++j) for(int id:adj[q[j]]) if(e[id].cap>0 && prev[e[id].to]==-1){ prev[e[id].to]=id; q.push_back(e[id].to); }
++            if(prev[T]==-1) break;
++            if(++flow>most) return -2;
++            for(int x=T;x!=S;x=e[prev[x]^1].to){ e[prev[x]].cap-=1; e[prev[x]^1].cap+=1; }
++        }
++        if(!flow) return -1;
++        std::vector<char> reach(V,0); reach[T]=1; q.assign(1,T);    // what still gets to the harm: the cut lies just before it
++        for(size_t j=0;j<q.size();++j) for(int id:adj[q[j]]){ int y=e[id].to; if(!reach[y] && e[id^1].cap>0){ reach[y]=1; q.push_back(y); } }
++        out.clear();
++        for(int r=0;r<R;++r) if(!cover[r] && reach[2*r+1] && !reach[2*r]) out.push_back(short(r));
++        return flow;
++    }
+     // The fewest guards that keep arrivals harmless: first those who stand right already, then new ones.
+     // With Gdepth a guard the Soviets can knock off before their trains come does not count for sure: the rear
+     // has to stay shut even if any one weak guard falls (out of supply, or open to an attack at Gfrail to one
+@@ -337,6 +372,62 @@
+             posts.push_back({a[k].h,D[Gdepth]>=1?defense(a[k].who):was.def});   // only the guard is sure to stay
+             a[k].who=offboard;
+         }
++        // Two or more routes: one guard alone changes nothing. Then the fewest railway hexes that shut them all
++        // (railCut), each held from itself or a neighbour by the nearest free unit - if there are units enough.
++        // With Gdepth a second try counts no weak guard as shut.
++        auto group=[&](float before,int slots)->bool{
++            for(int pass=0;pass<(D[Gdepth]>=1?4:2);++pass){
++                std::vector<Post> weak;
++                if(pass>=2) for(auto& p:posts) if(frail(p)){ weak.push_back(p); coverBy(p.h,-1); }
++                std::vector<short> cut;
++                int size=railCut(pass%2?before*.8f:D[Gleast],slots,cut);
++                for(auto& p:weak) coverBy(p.h,1);
++                if(size<1) continue;
++                std::bitset<Ground::most> open; for(short r:cut) open[r]=true;
++                std::vector<std::pair<Word,Word>> plan;     // hex, unit
++                std::array<bool,N> taken{};
++                bool ok=true;
++                while(open.any() && ok){
++                    int top=0; float low=1e9f; Word bh=offboard,bw=offboard;
++                    std::bitset<cap> tried;
++                    auto consider=[&](int y){
++                        if(tried[y]) return;
++                        tried[y]=true;
++                        Word h=ground.land[y];
++                        if(owner[h]==Soviet || (owner[h]==Axis && !room(h,Axis))) return;
++                        int k=0;
++                        if(int r=ground.railAt[y];r>=0) k+=open[r];
++                        around(h,[&](Word x,int){ if(terrain[x].land) if(int r=ground.railAt[at(x)];r>=0) k+=open[r]; });
++                        if(!k) return;
++                        float cost=1e9f; Word who=offboard;      // the nearest free unit (for a reinforcement: who comes)
++                        for(int j=0;j<n;++j) if(Word i=a[j].who;i!=offboard && !taken[i] && !(given && (*given)[i])){
++                            float v=ground.far[at(a[j].h)][y]+(pieces[i].mech?D[Gmech]:0);
++                            if(v<cost){cost=v;who=i;}
++                        }
++                        if(given && who==offboard) return;
++                        if(k>top || (k==top && cost<low)){ top=k; low=cost; bh=h; bw=who; }
++                    };
++                    for(short r:cut) if(open[r]){ int x=ground.rail[r]; consider(x); for(int k=0;k<ground.nbs[x];++k) consider(ground.nb[x][k].n); }
++                    if(bh==offboard){ ok=false; break; }
++                    plan.push_back({bh,bw}); if(bw!=offboard) taken[bw]=true;
++                    if(int r=ground.railAt[at(bh)];r>=0) open[r]=false;
++                    around(bh,[&](Word x,int){ if(terrain[x].land) if(int r=ground.railAt[at(x)];r>=0) open[r]=false; });
++                }
++                if(!ok || int(plan.size())>slots) continue;
++                for(auto [h,who]:plan){ coverBy(h,1); posts.push_back({h,who!=offboard?float(defense(who)):2.f}); }
++                float s=D[Gcut]>=1.5f?worst():robust();          // 1.5 and up: guards the Soviets could knock off count too
++                for(auto it=plan.rbegin();it!=plan.rend();++it){ posts.pop_back(); coverBy(it->first,-1); }
++                if(s>=before*.8f) continue;
++                if(!given){
++                    for(auto [h,who]:plan) arrival[at(h)]=std::max(arrival[at(h)],D[Garrive]*(before-s)/before/float(plan.size()));
++                    return false;
++                }
++                for(auto [h,who]:plan){ post(who,h); posts.push_back({h,float(defense(who))}); coverBy(h,1); }
++                left-=int(plan.size())-1;
++                return true;
++            }
++            return false;
++        };
+         arrival.fill(0);
+         while(left-->0){
+             int at_=-1; Row came;
+@@ -373,6 +464,7 @@
+                 if(s<D[Gleast]){ if(given) break; arrival[at(c[k].h)]=D[Garrive]; }
+                 else if(!given && D[Gdepth]>=1 && s<before*.8f) arrival[at(c[k].h)]=std::max(arrival[at(c[k].h)],D[Garrive]*(before-s)/before);
+             }
++            if(best<0 && D[Gcut]>=1 && group(before,left+1)) continue;
+             if(!given || best<0 || c[best].who==offboard) return;
+             post(c[best].who,c[best].h);
+             float plus=defense(c[best].who);

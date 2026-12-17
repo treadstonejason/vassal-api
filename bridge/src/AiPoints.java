@@ -12,7 +12,8 @@ import javax.swing.SwingUtilities;
 /**
  * The victory point counter on the toolbar: the Axis points as they stand and how many the Axis
  * needs (only the Axis earns points, 16.1). The sidecar counts them after every change of the
- * board; point at the counter to see what they are made of.
+ * board; point at the counter to see what they are made of. When a city changes hands it says so
+ * in red for a minute and a half.
  */
 final class AiPoints {
   private static final int EVERY_MS = 1000;
@@ -30,6 +31,7 @@ final class AiPoints {
         String text = "Axis VP -";
         String tip = "Axis victory points, as soon as the AI is running and a game is open";
         boolean won = false;
+        String news = "";
         try {
           final Object o = AiClient.getJson("/vp", 900);
           if (o instanceof Map && ((Map<?, ?>) o).get("total") instanceof Number) {
@@ -38,6 +40,7 @@ final class AiPoints {
             final int target = ((Number) m.get("target")).intValue();
             won = total >= target;
             text = "Axis VP " + total + " / " + target;
+            if (m.get("news") != null) news = "   " + m.get("news") + "!";
             final StringBuilder sb = new StringBuilder("<html><b>Axis points if the game ended now</b>");
             if (m.get("lines") instanceof List) {
               for (final Object line : (List<?>) m.get("lines")) {
@@ -51,13 +54,14 @@ final class AiPoints {
         catch (final Exception ex) {
           // the sidecar is not running (yet): keep the dash
         }
-        final String shown = text;
+        final String shown = text + news;
+        final boolean fresh = !news.isEmpty();
         final String hint = tip;
         final boolean enough = won;
         SwingUtilities.invokeLater(() -> {
           if (!shown.equals(l.getText())) l.setText(shown);
           if (!hint.equals(l.getToolTipText())) l.setToolTipText(hint);
-          l.setForeground(enough ? new Color(0, 120, 0) : usual);
+          l.setForeground(fresh ? new Color(190, 0, 0) : enough ? new Color(0, 120, 0) : usual);
         });
         try {
           Thread.sleep(EVERY_MS);

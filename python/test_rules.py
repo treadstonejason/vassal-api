@@ -1043,6 +1043,7 @@ def full_strength_entry():
     c, undo = _live_game(sim, "Axis", turn=5)
     try:
         c.info = lambda: {"gameStarted": True}
+        c.st["setup"] = {"Axis": True, "Soviet": True}
         c._update_control()
         start = c.points["total"]
         panzers = [p for p in c.view().units("Axis", "map", kinds=("unit",)) if (p.stats or {}).get("mechanized")]
@@ -1056,6 +1057,8 @@ def full_strength_entry():
         ok("16.1 live: the point counter follows losses and cities",
            c.points["target"] == 54 and c.points["total"] in (start + 4, start + 9) and c.points["total"] == c.score()["total"]
            and any("1231" in x for x in c.points["lines"]), (start, c.points))
+        ok("3.4 live: a city that changes hands is announced with the new score",
+           "is GERMAN" in c.points["news"]["text"] and any("is GERMAN *** Axis points:" in m for m in c.log), c.points["news"])
     finally:
         undo()
     warned = {t: ("last Supply Check" in m, sum("COSTS YOU 1 POINT" in o for o in opts)) for t, (m, opts) in asked.items()}

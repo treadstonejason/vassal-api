@@ -1429,7 +1429,19 @@ class Controller:
         lines.append(f"full-strength German mechanized units on the map: {s['german_mech']}")
         lines.append(f"Soviet mechanized units eliminated: {s['soviet_mech_dead']}")
         lines += [f"breakthrough ({h}): {vp}" for h, vp, _ in s["breakthrough"]]
-        self.points = {"total": s["total"], "target": E.vp_target("Leningrad"), "lines": lines}
+        # a city that changed hands: easily overlooked on the map, so the counter says it for a while
+        held = {h for h in v.major_city_hexes() if E.control_of(v, h) == "Axis"}
+        before, old = getattr(self, "_points_held", None), getattr(self, "points", None) or {}
+        news = old.get("news")
+        if before is not None and before != held and self.st.get("setup", {}).get("Axis"):
+            names = lambda hexes: " and ".join(sorted({self._city_name(v, h) or h for h in hexes}))
+            said = [f"{names(held - before)} is GERMAN"] if held - before else []
+            said += [f"{names(before - held)} is SOVIET"] if before - held else []
+            news = {"text": ", ".join(said), "at": time.time()}
+            self.say(f"*** {news['text']} *** Axis points: {old.get('total', '?')} -> {s['total']} "
+                     f"(needs {E.vp_target('Leningrad')})")
+        self._points_held = held
+        self.points = {"total": s["total"], "target": E.vp_target("Leningrad"), "lines": lines, "news": news}
         self._points_key = key
 
     def _sync_markers(self, v=None):
@@ -2810,7 +2822,11 @@ def serve(ctl, port):
                 if self.path.startswith("/state"):
                     return self._send(ctl.state())
                 if self.path.startswith("/vp"):             # the counter: never waits for a busy AI
-                    return self._send(getattr(ctl, "points", None) or {})
+                    p = dict(getattr(ctl, "points", None) or {})
+                    news = p.pop("news", None)
+                    if news and time.time() - news["at"] < 90:
+                        p["news"] = news["text"]
+                    return self._send(p)
                 if self.path.startswith("/options"):
                     side = (q.get("side") or ["Axis"])[0]
                     return self._send({"side": side, "options": ctl.legal_options(side)})

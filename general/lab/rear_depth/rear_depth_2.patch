@@ -10,6 +10,15 @@
      DIALS };
  using Dials=std::array<float,DIALS>;
  struct DialInfo { const char* name; float start,scale,low,high; };
+@@ -79,7 +82,7 @@
+     {"Dmech",.3f,.4f,0,8},{"Dfoot",.1f,.2f,0,5},{"Dstack",0,.4f,-2,5},
+     {"Cmech",1,.8f,-1,8},{"Clone",.5f,.8f,-2,8},{"Cgarr",1,1.2f,0,6},{"Cgturn",4,1,1,9},{"Cgpull",3,1,0,12},{"Chunt",4,2,0,14},{"Chpull",1.5f,.8f,0,10},{"Chrange",8,2,2,20},{"Clate",0,.4f,-3,3},{"Cdanger",0,.2f,0,4},
+     {"Crail",0,.4f,0,4},{"Ctown",0,3,0,30},{"Crturn",5,1.2f,4,9},{"Cdeep",0,1.2f,0,8},{"Cdpull",2,.8f,0,10},{"Cdturn",4,1.2f,1,9},
+-    {"Gturn",3,1,1,9},{"Gmany",2,1,0,6},{"Gpull",5,1.5f,0,20},{"Gleast",4,1.5f,1,20},{"Gtown",5,2,0,25},{"Gmech",6,2,-5,20},{"Garrive",5,3,0,40},{"Gkaunas",0,.8f,0,3},{"Gkturn",4,1.2f,1,9},
++    {"Gturn",3,1,1,9},{"Gmany",2,1,0,10},{"Gpull",5,1.5f,0,20},{"Gleast",4,1.5f,1,20},{"Gtown",5,2,0,25},{"Gmech",6,2,-5,20},{"Garrive",5,3,0,40},{"Gkaunas",0,.8f,0,3},{"Gkturn",4,1.2f,1,9},
+     {"Gnkaunas",0,.8f,0,3},{"Gnriga",0,.8f,0,3},{"Gntallinn",0,.8f,0,3},{"Gnear",5,1.5f,1,14},
+     {"Hescort",40,8,20,120},{"Hrisk",10,3,3,60},{"Chq",0,1.5f,0,15},{"Cback",0,1.5f,0,15},
+     {"Omech",0,2,0,12},{"Ofoot",0,1.5f,0,8},{"Opull",3,1,0,12},{"Ohq",2,.8f,0,12},{"Oturn",4,1,4,9},
 @@ -96,8 +99,8 @@
      {"Xloss",1,.3f,0,5},{"Xretreat",1,.4f,0,8},{"Xdefstep",1,.3f,0,5},{"Xadvance",1,.4f,-3,6},{"Xcapture",1,.4f,0,8},{"Xclear",1,.4f,0,6},{"Xtrap",1,.4f,0,6},{"Xrear",1,.4f,0,6},
      {"Xhunt",1,.4f,0,6},{"Xcut",1,.4f,0,6},{"Xguard",1,.4f,0,6},{"Xrace",1,.4f,0,8},{"Xleash",1,.4f,0,6},{"Xcare",1,.4f,0,6},
@@ -21,7 +30,61 @@
  inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
  
  const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
-@@ -261,6 +264,38 @@
+@@ -105,12 +108,13 @@
+ struct RedRail {
+     std::vector<std::array<short,7>> nb;                 // by railway hex (ground.rail), -1 ends the list
+     std::vector<short> from;                             // the supply sources on it
++    std::bitset<Ground::most> source;                    // the same as a set
+     RedRail(){
+         for(size_t r=0;r<ground.rail.size();++r){
+             int i=ground.rail[r],m=0; std::array<short,7> a; a.fill(-1);
+             for(int k=0;k<ground.nbs[i];++k) if(auto [n,f]=ground.nb[i][k];(f&Rail) && !(f&Line)) a[m++]=ground.railAt[n];
+             nb.push_back(a);
+-            if(terrain[ground.land[i]].source==Soviet) from.push_back(r);
++            if(terrain[ground.land[i]].source==Soviet){ from.push_back(r); source[r]=true; }
+         }
+     }
+ };
+@@ -234,7 +238,7 @@
+         if(int r=ground.railAt[at(h)];r>=0) cover[r]+=change;
+         around(h,[&](Word n,int){ if(terrain[n].land) if(int r=ground.railAt[at(n)];r>=0) cover[r]+=change; });
+     }
+-    float worst(int* where=nullptr,Row* came=nullptr) const {
++    float worst(int* where=nullptr,Row* came=nullptr,std::bitset<Ground::most>* reach=nullptr) const {
+         std::bitset<Ground::most> seen; Row q; int end=0; float top=0;
+         for(short r:redRail.from) if(!cover[r]){seen[r]=true;q[end++]=r;if(came) (*came)[r]=-1;}
+         for(int j=0;j<end;++j){
+@@ -242,13 +246,28 @@
+             if(harm[r]>top){top=harm[r];if(where) *where=r;}
+             for(short n:redRail.nb[r]){ if(n<0) break; if(seen[n] || cover[n]) continue; seen[n]=true; q[end++]=n; if(came) (*came)[n]=r; }
+         }
++        if(reach) *reach=seen;
+         return top;
+     }
++    // Would taking the stack at h away open anything? Only if a railway hex that it alone shuts is a source or lies next
++    // to what the trains reach now (`reach` from worst()). If not, worst() stays the same: no need to work it out again.
++    bool opens(Word h,const std::bitset<Ground::most>& reach) const {
++        bool yes=false;
++        auto check=[&](int r){
++            if(yes || r<0 || cover[r]!=1) return;
++            if(redRail.source[r]){ yes=true; return; }
++            for(short n:redRail.nb[r]){ if(n<0) break; if(reach[n]){ yes=true; return; } }
++        };
++        check(ground.railAt[at(h)]);
++        around(h,[&](Word x,int){ if(terrain[x].land) check(ground.railAt[at(x)]); });
++        return yes;
++    }
++    mutable Lines supNow;                                // the Axis lines as harmOf found them (rear() uses them too)
+     void harmOf(float perUnit,float town,bool everywhere) const {
+         harm.fill(0);
+         Near near; near.fill(none);
+         for(size_t r=0;r<ground.rail.size();++r) near[ground.rail[r]]=0;
+-        Lines s; supplyOf(Axis,owner,zones,s);
++        Lines& s=supNow; supplyOf(Axis,owner,zones,s);
+         for(auto& [h,n]:cuts(s,near,0)) harm[ground.railAt[at(h)]]+=perUnit*n;
+         for(Word c:ground.town) if(control(c)==Axis && (everywhere || !stack[c]) && ground.railAt[at(c)]>=0) harm[ground.railAt[at(c)]]+=town;
+     }
+@@ -261,6 +280,38 @@
          for(U i=0;i<N;++i) if(pieces[i].counts && !pieces[i].hq && pieces[i].side==Axis && pos(i)!=offboard && !seen[pos(i)]){seen[pos(i)]=true;coverBy(pos(i),1);}
          now_=worst();
      }
@@ -60,7 +123,45 @@
      // The fewest guards that keep arrivals harmless: first those who stand right already, then new ones.
      // With Gdepth a guard the Soviets can knock off before their trains come does not count for sure: the rear
      // has to stay shut even if any one weak guard falls (out of supply, or open to an attack at Gfrail to one
-@@ -337,6 +372,62 @@
+@@ -272,7 +323,7 @@
+         cover.fill(0);
+         harmOf(1,D[Gtown],false);
+         if(worst()<D[Gleast]) return;                    // nothing to lose even if nobody stops them
+-        Lines sup; supplyOf(Axis,owner,zones,sup);
++        const Lines& sup=supNow;                         // worked out by harmOf just now, on the same board
+         struct Post { Word h; float def; };
+         std::vector<Post> posts;                         // the hexes that hold the railway shut, and their defence
+         std::array<float,cap> strike; strike.fill(-1);
+@@ -289,9 +340,10 @@
+             return s>=D[Gfrail]*std::max(p.def,.5f)*(1+.5f*terrain[p.h].shift);
+         };
+         auto robust=[&](int* where=nullptr,Row* came=nullptr){
+-            float top=worst(where,came);
++            std::bitset<Ground::most> reach;
++            float top=worst(where,came,&reach);
+             if(D[Gdepth]<1) return top;
+-            for(auto& p:posts) if(frail(p)){
++            for(auto& p:posts) if(frail(p) && opens(p.h,reach)){
+                 coverBy(p.h,-1);
+                 int w2=-1; Row c2; float v=worst(&w2,came?&c2:nullptr);
+                 coverBy(p.h,1);
+@@ -325,18 +377,75 @@
+             if(!given) return;
+             (*given)[i]=true; anchor[i]=h; task[i]={&idle,0,0,0,0,0};
+         };
++        float with=0; bool known=false;                  // the rear as it stands, worked out again only when it changed
+         for(int k=0;k<n;++k) if(a[k].rail){              // can it leave? Yes if the rear is no worse without it
+-            float with=D[Gdepth]>=1?robust():0;
++            if(D[Gdepth]>=1 && !known){ with=robust(); known=true; }
+             coverBy(a[k].h,-1);
+             auto it=find(a[k].h); Post was=*it; posts.erase(it);
+             float without=robust();
+-            if(without<D[Gleast] || (D[Gdepth]>=1 && without<=with+.01f)) continue;
++            if(without<D[Gleast] || (D[Gdepth]>=1 && without<=with+.01f)){ known=false; continue; }
+             coverBy(a[k].h,1);
+             if(left<=0){ posts.push_back(was); continue; }   // too few guards: it goes, and nobody takes its place
+-            --left; post(a[k].who,a[k].h); a[k].rail=false;
++            --left; post(a[k].who,a[k].h); a[k].rail=false; known=false;
              posts.push_back({a[k].h,D[Gdepth]>=1?defense(a[k].who):was.def});   // only the guard is sure to stay
              a[k].who=offboard;
          }
@@ -123,7 +224,15 @@
          arrival.fill(0);
          while(left-->0){
              int at_=-1; Row came;
-@@ -373,6 +464,7 @@
+@@ -367,12 +476,14 @@
+                 float plus=c[k].who!=offboard?defense(c[k].who):2;
+                 auto it=find(c[k].h); bool fresh=it==posts.end();
+                 if(fresh){ coverBy(c[k].h,1); posts.push_back({c[k].h,plus}); } else it->def+=plus;
+-                float s=robust();
++                float s=worst();                          // robust() is never less: if this is too much already, so is that
++                if(s<std::max({low,D[Gleast],before*.8f})) s=robust();
+                 if(fresh){ posts.pop_back(); coverBy(c[k].h,-1); } else find(c[k].h)->def-=plus;
+                 if(s<low){low=s;best=k;}
                  if(s<D[Gleast]){ if(given) break; arrival[at(c[k].h)]=D[Garrive]; }
                  else if(!given && D[Gdepth]>=1 && s<before*.8f) arrival[at(c[k].h)]=std::max(arrival[at(c[k].h)],D[Garrive]*(before-s)/before);
              }
@@ -131,3 +240,33 @@
              if(!given || best<0 || c[best].who==offboard) return;
              post(c[best].who,c[best].h);
              float plus=defense(c[best].who);
+@@ -401,8 +512,9 @@
+         harmOf(1,5,false);
+         std::bitset<M> seen;
+         for(U i=0;i<N;++i) if(pieces[i].counts && !pieces[i].hq && pieces[i].side==Axis && pos(i)!=offboard && !seen[pos(i)]){seen[pos(i)]=true;coverBy(pos(i),1);}
+-        float base=worst();
+-        for(Word h=0;h<M;++h) if(seen[h]){ coverBy(h,-1); unlock[h]=std::max(0.f,worst()-base); coverBy(h,1); }
++        std::bitset<Ground::most> reach;
++        float base=worst(nullptr,nullptr,&reach);
++        for(Word h=0;h<M;++h) if(seen[h] && opens(h,reach)){ coverBy(h,-1); unlock[h]=std::max(0.f,worst()-base); coverBy(h,1); }
+     }
+     void arriving(int side) override {
+         arrival.fill(0);
+--- a/general/src/think.hpp
++++ b/general/src/think.hpp
+@@ -421,6 +421,15 @@
+             a.push_back({-s,h});
+         }
+         std::sort(a.begin(),a.end());
++        // Rear in depth: the best place for a guard of the railways behind the front is always among those tried, even
++        // when being far from the goals keeps it out of the first eight; the look-ahead then decides.
++        if(a.size()>8 && side==Axis && now.dial[Axis][Gdepth]>=1){
++            auto rear=[&](size_t k){ return now.arriveWorth(side,Word(a[k].second)); };
++            float inside=0; for(size_t k=0;k<8;++k) inside=std::max(inside,rear(k));
++            size_t g=0; float top=inside;
++            for(size_t k=8;k<a.size();++k) if(rear(k)>top){top=rear(k);g=k;}
++            if(g) std::swap(a[7],a[g]);
++        }
+         if(a.size()>8) a.resize(8);
+         auto& q=now.g.queues[side];
+         auto it=std::find(q.begin(),q.end(),piece);

@@ -101,6 +101,20 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
       do not punish an open rear within two turns**, so a guard there looks like a wasted unit. The way on is the
       handover's step 2: Soviets that knock off a weak rail guard and send trains through (`Cunlock` ...), then use
       them as expected foes (`foe*.txt`) and retune the Germans against them.
+  - **One follow-up patch now:** `general/lab/rear_depth/rear_depth_2.patch` (apply after `rear_depth.patch`; it replaces
+    the `min_cut.patch` and `shortlist.patch` of earlier commits). It holds: the minimum cut (`railCut`, `group`, dial
+    `Gcut`), the shortlist for reinforcements (`think.hpp`), `Gmany` may be tuned up to 10 (was 6), and three speed-ups
+    that change no decision (same games to the last VP): `opens()` skips the "what if this guard fell" search when the
+    guard touches no open Soviet route (rail search calls 515k -> 292k in 60 games), `rear()` reuses the supply lines
+    `harmOf` just worked out, and a candidate guard whose plain danger is already too high skips `robust()`.
+  - **Speed:** the new general plays ~30% slower than the installed one (37 ms -> 48-50 ms a quick game, one thread). In
+    the game the general thinks for a fixed time, so it would try fewer ideas; keep that in mind before installing.
+  - **Tuning the G dials with Gdepth/Gcut on** (`ONLY=Gturn,Gmany,Gpull,Gleast,Gtown,Gmech,Garrive,Gkaunas,Gkturn,Gfrail,
+    Gdepth,Gcut`, 50 min on 4 cores, foes s6 s6 s5 s3b foe2): no gain at all (start 45.42 VP, round 10 45.36,
+    round 20 45.38). The a11 values are already where tuning against the AI Soviets can take them.
+  - **The AI Soviets do not punish an open rear:** `S:Cunlock` 0 / 1.5 / 4 against a11 changes nothing (2000 games:
+    41.04 / 41.00 / 40.82 VP with the old rear, units cut off late 2.3-2.4 in all). So neither tuning nor quick games
+    can show what rear in depth is for, and the look-ahead does not see it either (see the game-9 replay above).
   - Running / results: see the next lines (kept up to date as the work goes on).
 
 * **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the

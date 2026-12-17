@@ -316,6 +316,7 @@ class Controller:
             return
         self._raw_state = raw
         self.last_positions = {}                          # another position on the board: nobody dragged it there
+        self._points_held = self._points_key = self.points = None      # nor did a city change hands
         if raw:
             try:
                 st = fresh_state()

@@ -1,5 +1,7 @@
 # A Victory Awaits (Leningrad) - play against the AI in VASSAL
 
+> **New here? [SETUP.md](SETUP.md) sets it up on your own Windows PC in about 10 minutes.**
+>
 > Continuing this project in another chat or on another PC? Read `HANDOVER.md` first.
 
 ## How to play (start here)

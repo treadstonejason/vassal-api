@@ -52,6 +52,34 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the
+  Germans held the Soviet rail route into Lithuania with one stack (2226, later 2026). Soviet 11A beat it
+  back, a supply check weakened it, and 27A destroyed it. Soviet reinforcements then came by rail to 0628/0832
+  and cut both German railroads (23 units lost on turn 8). The user wants the German AI to *understand*
+  rail security (hold the junctions so a breach cannot happen), not to have posts written in.
+  Done so far, as `general/lab/rear_depth/rear_depth.patch` (apply to general/src; on the user's PC
+  it is already in `general-work/src`):
+  - New dials at the end: `Gdepth` (1 = on), `Gfrail` (3), Axis; `Cunlock` (.5), Soviet. Old plans load with these defaults.
+  - `rear()` is now N-1 robust. A guard is *frail* if it is out of supply, or if the Soviet attack
+    strength that can reach it is at least Gfrail x its defence x (1+.5 x terrain shift). The danger
+    counted is the worst over losing any one frail guard. Fixes: add a unit to the frail stack, or put a
+    guard further back along the route. A guard may leave only if the rear is no worse without it.
+    In arrival mode (reinforcements), places that cut the danger get partial credit.
+  - Soviet `findUnlock()`: for each Axis stack, how much its loss opens the rail rear. It is used in
+    `extraWorth` (attack choice) and in the new `moreRaid()` hook (gathering next to such guards).
+  - `general.cpp` what==9 diagnostic prints the danger, the route, where the Axis wants guards (G) and the
+    Soviet unlock values (U). Replay scripts: general/lab/replay.
+  - Results so far:
+    - On game 9 the new AI does send units south of the Daugava on turns 4-6 (2225, 1323, 1123, 1924,
+      2023) and wants reinforcements around 1025-1226. U shows 2226 worth 27-29 to the Soviets, as it should.
+    - Quick games: a11 with Gdepth 1 vs s6: 41.1 VP (was 40.8); vs s5: 46.1 (45.8); vs s3b: 50.4 (50.0).
+      Small but steady gains. Cunlock 0/.5/1.5 makes no difference to the Soviets yet.
+  - **Next:**
+    1. Retune the G dials with Gdepth on (tune side 1).
+    2. Tune Cunlock with the Soviets.
+    3. Consider a min-cut instead of the greedy one-guard-at-a-time search: parallel routes defeat the greedy.
+    4. Exam with look-ahead (exam.sh/sexam.sh). Install only if better.
+
 * **The user's 9th game** (2026-12-17, as the Soviets against `a11`): the Germans got 17 VP. Their whole army went north
   (HQs at 2014, 2113, 2409 on turn 6) and left Lithuania and Daugavpils empty, so a Soviet railroad ran 55 hexes from
   Leningrad by Pskov, Daugavpils, Panevezys and Siauliai to the border: two reinforcements put at 0628 and 0832 (legal, 12.1)
@@ -599,6 +627,8 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 * No standalone web remake of the game - the web version is VASSAL itself in a browser.
 
 ## 7. Open items, most useful first
+
+* **Finish the rear in depth** (section 3, 2026-12-17 evening): tune, exam, install if better.
 
 0. **The general goes on learning.** The training of both sides in turns was cut short (one round of
    30 steps for the Germans); in the user's position of turn 4 (2026-12-16, second game) Panevezys still

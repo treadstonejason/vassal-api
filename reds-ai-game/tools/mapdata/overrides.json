@@ -1,4 +1,5 @@
 {
+ "_user_check": "2215-2315 and 3414-3514 rivers, 2417-2517 no front border: fixed by the user in the map checker",
  "hexes": {
   "1013": {
    "terrain": "sea"
@@ -360,11 +361,17 @@
   "1805-1806": {
    "water": "sea"
   },
+  "2215-2315": {
+   "river": true
+  },
   "2324-2424": {
    "river": null
   },
   "2324-2425": {
    "water": "sea"
+  },
+  "2417-2517": {
+   "front": null
   },
   "2612-2711": {
    "river": "volga"
@@ -440,6 +447,9 @@
   },
   "3318-3419": {
    "river": "volga"
+  },
+  "3414-3514": {
+   "river": true
   },
   "3419-3519": {
    "river": "volga"

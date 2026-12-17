@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """
-Build reds_map_checker.html: template.html with the current map data put inside it, so
-the page needs nothing but the Reds! module to open.
+Build the two checker pages with the current data put inside them, so each page needs
+nothing but the Reds! module to open:
+  reds_map_checker.html   (template.html + data/reds_hexes.csv, reds_hexsides.csv)
+  reds_unit_checker.html  (units_template.html + data/reds_units.csv)
 
     python build_checker.py
 
@@ -31,6 +33,13 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
     print(f"{len(hexes)} hexes, {len(data['sides'])} hexsides -> {out}")
+    units = rows("reds_units.csv")
+    html = open(os.path.join(HERE, "units_template.html"), encoding="utf-8").read()
+    html = html.replace("/*DATA*/", json.dumps(units, separators=(",", ":")))
+    out = os.path.join(HERE, "reds_unit_checker.html")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(html)
+    print(f"{len(units)} units -> {out}")
 
 
 if __name__ == "__main__":

@@ -562,7 +562,7 @@ hex,x,y,terrain,front,region,west_of_line,city,name,port,krug,supply,makhno,coas
 3304,2725,696,mountain,East,Russia,,,,,,,,,,
 3305,2725,823,clear,East,Russia,,,,,,,,,,
 3306,2725,951,clear,East,Russia,,,,,,,,,,
-3307,2725,1079,clear,East,Russia,,,,,,,,,,
+3307,2725,1079,clear,East,Russia,,,,,,,,,Y,
 3308,2725,1206,clear,East,Russia,,,,,,,,,,
 3309,2725,1334,clear,East,Russia,,,,,,,,,,
 3310,2725,1462,clear,East,Russia,,,,,,,,,,

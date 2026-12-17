@@ -13,19 +13,23 @@ rules/              the rulebook (PDF) and its text, page by page
 data/               the map: every hex and hexside (data/README.md explains the columns)
 python/reds_map.py  loads the map and answers the rules' questions about it
 python/test_map.py  checks the map against the rulebook (python test_map.py)
-map-checker/        reds_map_checker.html: the map data drawn on the real map, to check
-                    and correct by hand (open it, choose the Reds .vmod)
+python/reds_units.py  loads the counters (data/reds_units.csv)
+python/test_units.py  checks the counters against the rulebook and the map
+map-checker/        reds_map_checker.html: the map data drawn on the real map;
+                    reds_unit_checker.html: every counter beside its picture; both to
+                    check and correct by hand (open, choose the Reds .vmod, export)
 tools/read_vmod.py  lists where every piece starts in the module's setup; hex <-> pixel
 tools/mapdata/      how the map data was read off the map picture (a record)
+tools/unitdata/     the counter values as read, and the script that writes reds_units.csv
 ```
 
 ## Plan
 
-1. **Map data** (done, waiting for your check): terrain of every hex; rivers (which river runs through each hex), the
+1. **Map data** (done, checked by you): terrain of every hex; rivers (which river runs through each hex), the
    Volga, lake and all-sea hexsides; rail lines; cities, resource cities, Red cities,
    ports, krugs, supply sources; front borders, the Occupation Line, Poland, the Baltic
    Republics, the Transcaucasus and the Makhno District.
-2. **Unit data** from the counters: manpower, attack/defence modifiers, movement,
+2. **Unit data** (done, waiting for your check) from the counters: manpower, attack/defence modifiers, movement,
    set-up hex or arrival turn, non-replaceable dot, Z symbol, faction.
 3. **Rules engine** with tests (the rulebook's examples first).
 4. **Fast simulator** and the **AI** for both sides.

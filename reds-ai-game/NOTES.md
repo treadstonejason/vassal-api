@@ -49,10 +49,9 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
 
 ## Still needed
 
-* Map data: done (`data/`, see `data/README.md`); waiting for the user's own check with
-  the map checker.
-* Unit data read off the counters: manpower, modifiers, movement, setup hex. The Kuban
-  Cossack counter shows no set-up hex; the module's set-up puts it in 2825.
+* Map data: done and checked by the user (three hexsides fixed in the checker).
+* Unit data: done (`data/reds_units.csv`), waiting for the user's check. Open questions are
+  listed in `data/README.md` (backs of the counters are not in the module).
 
 ## What can come from the AVA project (read only, nothing changed there)
 

@@ -155,6 +155,14 @@ class Consistency(unittest.TestCase):
                 self.assertTrue(v["front"], h)
                 self.assertTrue(v["region"], h)
 
+    def test_fronts_change_only_across_front_borders(self):
+        for h in M.hexes:
+            if not M.is_land(h):
+                continue
+            for n in M.neighbours(h):
+                if M.is_land(n) and M.front(h) != M.front(n):
+                    self.assertTrue(M.front_border(h, n), (h, n))
+
     def test_rail_net_is_one_piece(self):
         rail = [h for h in M.hexes if M.is_rail_hex(h)]
         self.assertEqual(connected(M, "2313", lambda a, b: M.rail_link(a, b)), set(rail))

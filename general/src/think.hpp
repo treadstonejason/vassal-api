@@ -255,7 +255,7 @@ struct Thinker {
         }
         return out;
     }
-    float share=.5f;                                     // of the time (or tries) that goes to the second look; 0: none
+    float share=0;                                     // of the time (or tries) that goes to the second look; 0: none
     int others=4;                                        // other places looked at for every unit
     float perGame=2.5f;                                  // units that go somewhere else in every game tried
     int lookAhead=1;                                     // turns the second look plays on: nearer means far less noise

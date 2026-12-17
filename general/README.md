@@ -16,7 +16,7 @@ How it decides:
    ideas on copies of the board, plays each on for two turns with other dice, and drops the weaker
    half again and again. It sees only what a player sees: enemy chits and the order of the cup are
    guessed anew for every copy (tested in `test_rules.py`).
-   The Soviet general also tries out which HQ chits to pick (6.2) and where to build (14.1). A second look at single
+   The Germans have their own weights for the opening and the last turns (`X..`, `Z..` dials, `phase`). The Soviet general also tries out which HQ chits to pick (6.2) and where to build (14.1). A second look at single
    units (`refine`: in every copy a few units go somewhere else than the plan says) is built but off
    (`SECOND_LOOK` in `ava_general.py`): it wins nothing.
 4. `src/judge.hpp` - says how good the position at the end of such a copy is. A small network taught
@@ -39,6 +39,8 @@ that runs on every PC since about 2015.
 * `gain.exe <side> <look|chits|army|fort|near|think> <positions> <tries> <games> <own plan> <judge> <foes...>`: what a way of
   deciding is worth. It takes positions from games, decides the old and the new way, and plays both to the end with
   the same dice: an answer in minutes, where whole games need hours.
+* `why.exe <side> <games> <tries> <own plan> <foe plan>`: the games turn by turn (cities, distance to Tallinn, Soviet units
+  waiting and lost for good); with 0 tries it plays thousands in seconds. `general/lab/scripts/ev.sh` uses it.
 * Programs that use the graphics card (`net:`, `spartest`, `watch ... net`) take `brain.bin` from the folder they are
   started in.
 * `watch.exe <axis plan> <games> <net|-|soviet plan>`: how such games go, turn by turn.

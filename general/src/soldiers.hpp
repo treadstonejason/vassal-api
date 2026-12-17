@@ -246,7 +246,9 @@ struct Soldiers:PlayerGame {
         for(int i=0;i<cap;++i) out[i]=out[i]>1e5f?40:out[i];
     }
     // ---------------------------------------------------------------- the situation
+    virtual void phase(int){}                            // a way of playing may differ from turn to turn
     void maps(int side,Maps& f,bool sameEnemy=false){
+        phase(side);
         auto& W=w[side];
         int foe=foeOf(side);
         f.side=side; f.supply=&ground.toSource[side];

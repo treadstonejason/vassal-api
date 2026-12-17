@@ -59,6 +59,12 @@ enum Dial {
     Bwait,Bmech,Bfoot,Bfar,Bfront,Bleast,
     // how much being cut off matters while this turn's supply check is still to come, and once it is over: the Axis, the Soviet
     Ucome,Uover,Qcome,Qover,
+    // the Axis's opening: up to this turn (0: none) these weights count so many times as much as later. Nobody checks its
+    // supply before turn 4 (15.1) and the Soviets are few: a time to run
+    Xend,Xobj,Xthreat,Xsupply,Xoos,Xzoc,Xterrain,Xstay,Xthreshold,Xloss,Xretreat,Xdefstep,Xadvance,Xcapture,Xclear,Xtrap,Xrear,
+    Xhunt,Xcut,Xguard,Xrace,Xleash,Xcare,
+    // ... and the same for the last turns, from this one on (10: never)
+    Zfrom,Zobj,Zthreat,Zsupply,Zoos,Zzoc,Zterrain,Zstay,Zthreshold,Zloss,Zretreat,Zdefstep,Zadvance,Zcapture,Zclear,Ztrap,Zrear,Zhunt,Zcut,Zguard,Zrace,Zleash,Zcare,
     DIALS };
 using Dials=std::array<float,DIALS>;
 struct DialInfo { const char* name; float start,scale,low,high; };
@@ -83,8 +89,12 @@ constexpr DialInfo dialInfo[DIALS]={
     {"Klen",0,1,0,8},{"Kriga",0,.8f,0,4},{"Ktall",0,.8f,0,4},{"Kkaun",0,.8f,0,4},{"Knear",9,2,1,30},{"Kpull",5,1.5f,0,20},
     {"Kenough",40,4,0,40},{"Kfront",2,.8f,0,10},{"Kfoe",3,1.5f,0,15},
     {"Bwait",0,1,0,8},{"Bmech",8,2,0,20},{"Bfoot",3,1.5f,0,20},{"Bfar",.5f,.3f,0,4},{"Bfront",4,1.5f,0,20},{"Bleast",5,1.5f,1,20},
-    {"Ucome",1,.4f,0,6},{"Uover",1,.3f,0,3},{"Qcome",1,.4f,0,6},{"Qover",1,.3f,0,3}};
-constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome):(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || i>=Qcome; }
+    {"Ucome",1,.4f,0,6},{"Uover",1,.3f,0,3},{"Qcome",1,.4f,0,6},{"Qover",1,.3f,0,3},
+    {"Xend",0,.7f,0,6},{"Xobj",1,.4f,0,8},{"Xthreat",1,.4f,-3,6},{"Xsupply",1,.4f,-3,6},{"Xoos",1,.4f,0,4},{"Xzoc",1,.4f,-2,6},{"Xterrain",1,.4f,-2,6},{"Xstay",1,.4f,-3,6},{"Xthreshold",1,.6f,-9,9},
+    {"Xloss",1,.3f,0,5},{"Xretreat",1,.4f,0,8},{"Xdefstep",1,.3f,0,5},{"Xadvance",1,.4f,-3,6},{"Xcapture",1,.4f,0,8},{"Xclear",1,.4f,0,6},{"Xtrap",1,.4f,0,6},{"Xrear",1,.4f,0,6},
+    {"Xhunt",1,.4f,0,6},{"Xcut",1,.4f,0,6},{"Xguard",1,.4f,0,6},{"Xrace",1,.4f,0,8},{"Xleash",1,.4f,0,6},{"Xcare",1,.4f,0,6},
+    {"Zfrom",10,.7f,6,10},{"Zobj",1,.4f,0,8},{"Zthreat",1,.4f,-3,6},{"Zsupply",1,.4f,-3,6},{"Zoos",1,.4f,0,4},{"Zzoc",1,.4f,-2,6},{"Zterrain",1,.4f,-2,6},{"Zstay",1,.4f,-3,6},{"Zthreshold",1,.6f,-9,9}, {"Zloss",1,.3f,0,5},{"Zretreat",1,.4f,0,8},{"Zdefstep",1,.3f,0,5},{"Zadvance",1,.4f,-3,6},{"Zcapture",1,.4f,0,8},{"Zclear",1,.4f,0,6},{"Ztrap",1,.4f,0,6},{"Zrear",1,.4f,0,6}, {"Zhunt",1,.4f,0,6},{"Zcut",1,.4f,0,6},{"Zguard",1,.4f,0,6},{"Zrace",1,.4f,0,8},{"Zleash",1,.4f,0,6},{"Zcare",1,.4f,0,6}};
+constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || i>=Xend:(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend); }
 inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
 
 const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
@@ -115,7 +125,25 @@ struct General:Soldiers {
     void newTurn() override { if(onTurn) onTurn(*this); }
     std::function<Word(General&,Word)> onFort;           // the thinking Soviet chooses the site
     Word fortSite(Word usual) override { return onFort?onFort(*this,usual):usual; }
-    void use(int side,const Plan_& p){ w[side]=p.w; dial[side]=p.d; leads[side]=true; }
+    void use(int side,const Plan_& p){ w[side]=p.w; dial[side]=p.d; leads[side]=true; if(side==Axis) early=0; }
+    int early=0; Weights usual; float care=1;       // in the opening w[Axis] holds the opening's weights, `usual` the others
+    void phase(int side) override {
+        if(side!=Axis || !leads[Axis]) return;
+        auto& D=dial[Axis];
+        const int now=g.turn<=int(D[Xend]+.5f)?1:g.turn>=int(D[Zfrom]+.5f)?2:0;
+        if(now==early) return;
+        auto& W=w[Axis];
+        if(early) W=usual; else usual=W;
+        care=1;
+        if(now){
+            static constexpr std::pair<Weight,Dial> of[]={{Wobjective,Xobj},{Wthreat,Xthreat},{Wsupply,Xsupply},{Woos,Xoos},{Wzoc,Xzoc},{Wterrain,Xterrain},{Wstay,Xstay},{Wthreshold,Xthreshold},{Wloss,Xloss},{Wretreat,Xretreat},
+                {Wdefstep,Xdefstep},{Wadvance,Xadvance},{Wcapture,Xcapture},{Wlocclear,Xclear},{Wtrap,Xtrap},{Wrear,Xrear},{Whunt,Xhunt},{Wloccut,Xcut},{Wrailguard,Xguard},{Wrace,Xrace},{Wracefoot,Xrace},{Wleash,Xleash}};
+            const int by=now==2?Zobj-Xobj:0;
+            for(auto& [a,b]:of) W[a]*=D[b+by];
+            care=D[Xcare+by];
+        }
+        early=now;
+    }
 
     void orders(int side) override {
         task.fill({});
@@ -188,7 +216,7 @@ struct General:Soldiers {
         int mates=stack[h]-(pos(i)==h);                  // alone or with somebody, and who stands next to it
         around(h,[&](Word n,int){mates+=owner[n]==side && n!=pos(i);});
         float risk=peril[x]/((1+.5f*terrain[h].shift)*(1+.35f*std::min(mates,4)));
-        return -caught+(side==Axis?-(pieces[i].mech?D[Dmech]:D[Dfoot])*risk+D[Dstack]*std::min(mates,3)*.3f:-D[Cdanger]*risk);
+        return -caught+(side==Axis?-care*(pieces[i].mech?D[Dmech]:D[Dfoot])*risk+D[Dstack]*std::min(mates,3)*.3f:-D[Cdanger]*risk);
     }
     // ---------------------------------------------------------------- railways behind the front
     // Reinforcements arrive by rail wherever nobody stands in the way. What would an arrival do, and who stops it?
@@ -706,6 +734,7 @@ struct General:Soldiers {
         owner=o.owner; stack=o.stack; fort=o.fort; zones=o.zones; moves=o.moves; fights=o.fights; placed=o.placed; checks=o.checks;
         gone=o.gone; back=o.back; met=o.met; actHQ=o.actHQ;
         for(int s:{1,2}){w[s]=o.w[s];dial[s]=o.dial[s];leads[s]=o.leads[s];}
+        early=o.early; usual=o.usual; care=o.care;
         calm=false; pockets=0; withdrawn=0; starved=0;
     }
 };

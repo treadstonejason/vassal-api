@@ -52,6 +52,22 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **The Germans play the opening and the last turns differently** (2026-12-17, night). `general/src/why.cpp` follows
+  thousands of games turn by turn: against the new Soviets the Germans took Riga on turn 5 or 6, stood 12 hexes from
+  Tallinn on turn 6, while one Soviet unit held it until then, and took it in 2% of games. New dials `X..` (up to turn
+  `Xend`) and `Z..` (from turn `Zfrom`) multiply 22 weights of the units in those turns (`phase` in `general.hpp`).
+  Trained 25 + 55 min (`a10`, `a11`, judge `j11`; plans in `general/lab/plans`). Without look-ahead, 2000-3000 games:
+
+  | Soviets | before (`a8w`) | now (`a11`) |
+  |---|---|---|
+  | `s5` (in the game) | 1.9% wins, 42.6 VP | 17.9%, 45.7 VP |
+  | `s3b` (most like the user) | 16.3%, 46.0 | 30.2%, 50.2 |
+  | `s2` (never trained against) | 5.8%, 43.6 | 37.5%, 48.5 |
+  | `s3` (never trained against) | 41.5%, 51.7 | 48.1%, 55.2 |
+
+  With look-ahead on both sides (`general/lab/scripts/night.sh`, 24 games each, 80 tries): v `s5` 29% wins, 48.2 VP before, **50%, 53.1 VP** now (Tallinn 25% -> 62%); v `s3b` 21%, 46.3 VP before, **29%, 47.5 VP** now (Tallinn 4% -> 21%). In the game since then.
+* **What is worth trying, measured** (`gain.cpp`, 600 games a decision): knowing exactly how the enemy plays +0.33% a
+  decision (+-0.14), twice the thinking time +0.20% (+-0.17). Neither is where the points are.
 * **Watch AI** (2026-12-17): a toolbar button, both sides by the AI (`toggle_watch`, `watch_step` in `ava_control.py`; the
   button loop plays a chit at a time, so buttons are heard in between). Tried in VASSAL: start, pause, taking a side and giving
   it back in the middle of an activation, a whole game. The side in `control_config.json` stays what the player chose.

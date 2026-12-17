@@ -1,0 +1,61 @@
+# Reds! module - what is in it
+
+Read from `Reds_v4.31.vmod` (module name "Reds!", version 2.1, made for VASSAL 3.7.12,
+GMT Games 2nd edition). The module file itself is not in the repo yet.
+
+## What the module has
+
+* **Main Map**: 5888 x 3810 px, one hex grid. Hexes are flat-topped in vertical columns,
+  odd columns half a hex lower. Printed hex number = CCRR (Moscow 2313, Petrograd 1610).
+  `tools/read_vmod.py` has `hex_at(x, y)` and `hex_center("2313")`; checked against the
+  printed numbers and the setup hexes printed on the counters (1 Army starts in 2913).
+* **Boxes on the Main Map** (zones): Red / White Special Units Holding Box, Tsar Status,
+  AFSR Command, the Red Army High Command boxes (Field Staff, North, West, Southwest,
+  South, East, Central Asia), the four sea control boxes, Turn Track, Resource Track.
+* **Other windows**: Activation Chits (draw piles Available, Pool, Played), Red
+  Reinf/Rebuild, WSU (White reinforcements/rebuild), Countersheet (optional units,
+  event markers, leaders).
+* **Scenario Setup** (`Setup.vsav`): 133 pieces on the Main Map, 36 in the White box,
+  7 in the Red box, 17 activation chits. Also in the module: `Setup 2.vsav`,
+  `Setup 3.vsav`, `Countersheet 2.vsav`, `campaign`.
+* **Charts** (images only): Combat Results, Terrain Effects, Rally, Replacements, Red
+  City summary, Red and White Random Events, Strategic Movement, Supply sources.
+* Sides in the roster: Whites, Reds, Solo. Global properties RedRC / WhiteRC (0-15).
+  Dice buttons 1d6 and 2d6. One toolbar button: "Remove all DONE markers".
+* **No automation**: the module does nothing by itself (no supply, no control, no
+  combat). Unit strengths are only printed on the counter pictures, not stored as
+  properties, so they have to be read off the counters.
+
+## The game, as far as the charts show
+
+* 24 turns (Aug 1918 - Mar-Apr 1921) plus lettered special turns A-G; winter turns
+  marked on the track.
+* Chit-pull activation: Red fronts (Field Staff, North, West, Southwest, South, East,
+  Central Asia, each with a leader slot), White armies (AFSR, Siberian, AIF, North &
+  Islamic, Northwest, Polish), Logistics.
+* Counters: manpower (steps), two combat modifiers, movement; garrisons with a
+  defence modifier.
+* Combat: the table crosses **odds** (1-3 .. 4-1) with a **combat differential**
+  (-7 .. +13). Results a/d/A/D step losses, R retreat 2 hexes.
+* Terrain: clear, swamp/forest (2 MP), mountain (2 MP, 1L), desert (prohibited),
+  rivers and the Volga, lake hexsides, cities and resource cities (1L), Red cities,
+  supply sources, Makhno district, rail lines, krugs. Winter changes lakes.
+* Also: rally, replacements from resources, random events (2d6, one table per side),
+  leaders, armoured trains, river flotillas, aircraft, tanks, partisans, sea control,
+  Red Terror, Poles neutral/at war, Allied withdrawal, Tsar status.
+
+## Still needed
+
+* **The rulebook** (Reds! 2nd edition rules PDF). The module has only the charts; the
+  sequence of play, supply, ZOC, retreats, events and victory are in the rules.
+* Map data read off the map: terrain of every hex, rivers, rail, lake hexsides, front
+  boundaries, cities, resources, supply sources.
+* Unit data read off the counters: manpower, modifiers, movement, setup hex.
+
+## What can come from the AVA project (read only, nothing changed there)
+
+* The bridge plugin (`bridge/`): the core (HTTP API, read pieces, move, menu commands)
+  works for any module; the AVA buttons, movement circles and dialogs need redoing.
+* `python/vassal_bridge.py`: the Python client, works for any module.
+* The layout: rules engine + fast simulator + AI policy + sidecar that runs the game in
+  VASSAL, plus rules tests. The AVA rules code itself does not carry over.

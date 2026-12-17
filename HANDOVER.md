@@ -52,6 +52,12 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **The user's 9th game** (2026-12-17, as the Soviets against `a11`): the Germans got 17 VP. Their whole army went north
+  (HQs at 2014, 2113, 2409 on turn 6) and left Lithuania and Daugavpils empty, so a Soviet railroad ran 55 hexes from
+  Leningrad by Pskov, Daugavpils, Panevezys and Siauliai to the border: two reinforcements put at 0628 and 0832 (legal, 12.1)
+  cut both German railroads out of East Prussia (0528, 0731). No German HQ was within reach, so nobody attacked them;
+  turn 7 Supply Check: step losses, turn 8: 23 units out of the game for good, all three HQs with them.
+  The German general's weak point against this player: its rear. (`general/lab/replay/cut9.py`, `place9.py`)
 * **Lakes** (2026-12-17, from the user's game): a lake can be neither entered nor crossed (TEC). 22 lake shores
   between land hexes were marked in the map data but ignored, so units crossed them (27A181, 2612 -> 2712); and command
   ranges ran across open water outside the play area. Both fixed in Python and in the C++ generals (`HexMap.lake_sides`,

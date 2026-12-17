@@ -49,9 +49,10 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
 
 ## Still needed
 
-* Map data read off the map: terrain of every hex, rivers, rail, lake hexsides, front
-  boundaries, cities, resources, supply sources.
-* Unit data read off the counters: manpower, modifiers, movement, setup hex.
+* Map data: done (`data/`, see `data/README.md`); waiting for the user's own check with
+  the map checker.
+* Unit data read off the counters: manpower, modifiers, movement, setup hex. The Kuban
+  Cossack counter shows no set-up hex; the module's set-up puts it in 2825.
 
 ## What can come from the AVA project (read only, nothing changed there)
 

@@ -1,0 +1,469 @@
+{
+ "hexes": {
+  "1013": {
+   "terrain": "sea"
+  },
+  "1116": {
+   "name": "Libau",
+   "port": "Baltic"
+  },
+  "1123": {
+   "name": "Krakow"
+  },
+  "1201": {
+   "name": "Murmansk",
+   "port": "White"
+  },
+  "1218": {
+   "name": "Kovno"
+  },
+  "1221": {
+   "name": "Warsaw"
+  },
+  "1312": {
+   "name": "Reval",
+   "port": "Baltic"
+  },
+  "1315": {
+   "name": "Riga",
+   "port": "Baltic"
+  },
+  "1318": {
+   "name": "Vilna"
+  },
+  "1403": {
+   "name": "Kandalaksha",
+   "port": "White"
+  },
+  "1420": {
+   "name": "Brest-Litovsk"
+  },
+  "1513": {
+   "name": "Pskov"
+  },
+  "1518": {
+   "name": "Minsk"
+  },
+  "1523": {
+   "name": "Lvov"
+  },
+  "1605": {
+   "name": "Kem",
+   "port": "White"
+  },
+  "1611": {
+   "name": "Petrograd",
+   "port": "Baltic"
+  },
+  "1708": {
+   "name": "Petrozavodsk"
+  },
+  "1715": {
+   "name": "Vitebsk"
+  },
+  "1822": {
+   "name": "Zhitomir"
+  },
+  "1901": {
+   "terrain": "sea"
+  },
+  "1904": {
+   "name": "Archangel",
+   "port": "White"
+  },
+  "1905": {
+   "name": "Onega",
+   "port": "White"
+  },
+  "1916": {
+   "name": "Smolensk"
+  },
+  "1918": {
+   "name": "Gomel"
+  },
+  "1920": {
+   "name": "Kiev"
+  },
+  "2014": {
+   "name": "Rzhev"
+  },
+  "2112": {
+   "name": "Tver"
+  },
+  "2117": {
+   "name": "Bryansk"
+  },
+  "2124": {
+   "name": "Odessa",
+   "port": "Black"
+  },
+  "2205": {
+   "name": "Shenkursk"
+  },
+  "2210": {
+   "name": "Vologda"
+  },
+  "2217": {
+   "name": "Orel"
+  },
+  "2311": {
+   "name": "Yaroslavl"
+  },
+  "2313": {
+   "name": "Moscow"
+  },
+  "2315": {
+   "name": "Tula"
+  },
+  "2318": {
+   "name": "Kursk"
+  },
+  "2405": {
+   "name": "Kotlas"
+  },
+  "2420": {
+   "name": "Kharkov"
+  },
+  "2423": {
+   "name": "Ekaterinoslav"
+  },
+  "2514": {
+   "name": "Ryazan"
+  },
+  "2517": {
+   "name": "Voronezh"
+  },
+  "2522": {
+   "name": "Gulai Pole"
+  },
+  "2525": {
+   "name": "Sevastopol",
+   "port": "Black"
+  },
+  "2612": {
+   "name": "Nizhnii Novgorod"
+  },
+  "2707": {
+   "name": "Viatka"
+  },
+  "2716": {
+   "name": "Tambov"
+  },
+  "2720": {
+   "name": "Lugansk"
+  },
+  "2722": {
+   "name": "Taganrog",
+   "port": "Black"
+  },
+  "2726": {
+   "terrain": "sea"
+  },
+  "2814": {
+   "name": "Penza"
+  },
+  "2822": {
+   "name": "Rostov"
+  },
+  "2825": {
+   "name": "Novorossiisk",
+   "port": "Black"
+  },
+  "2910": {
+   "name": "Kazan"
+  },
+  "2921": {
+   "name": "Novocherkassk"
+  },
+  "2924": {
+   "name": "Ekaterinodar"
+  },
+  "3012": {
+   "name": "Simbirsk"
+  },
+  "3105": {
+   "name": "Perm"
+  },
+  "3108": {
+   "name": "Izhevsk"
+  },
+  "3113": {
+   "name": "Volsk"
+  },
+  "3115": {
+   "name": "Saratov"
+  },
+  "3119": {
+   "name": "Tsaritsyn"
+  },
+  "3212": {
+   "name": "Samara"
+  },
+  "3224": {
+   "name": "Piatigorsk"
+  },
+  "3326": {
+   "name": "Batum",
+   "port": "Black"
+  },
+  "3408": {
+   "name": "Ufa"
+  },
+  "3414": {
+   "name": "Uralsk"
+  },
+  "3504": {
+   "name": "Ekaterinburg"
+  },
+  "3523": {
+   "name": "Groznii"
+  },
+  "3606": {
+   "name": "Chelyabinsk"
+  },
+  "3612": {
+   "name": "Orenburg"
+  },
+  "3620": {
+   "name": "Astrakhan",
+   "port": "Caspian"
+  },
+  "3623": {
+   "name": "Petrovsk",
+   "port": "Caspian"
+  },
+  "3625": {
+   "name": "Tiflis"
+  },
+  "3627": {
+   "name": "Erevan"
+  },
+  "3910": {
+   "name": "Orsk"
+  },
+  "3912": {
+   "name": "Aktyubinsk"
+  },
+  "4124": {
+   "name": "Baku",
+   "port": "Caspian"
+  },
+  "4301": {
+   "name": "Omsk"
+  },
+  "4423": {
+   "name": "Krasnovodsk",
+   "port": "Caspian"
+  },
+  "4425": {
+   "terrain": "sea"
+  },
+  "4525": {
+   "terrain": "sea"
+  },
+  "4922": {
+   "name": "Ashkabad"
+  },
+  "5217": {
+   "name": "Bukhara"
+  },
+  "5315": {
+   "name": "Samarkand"
+  },
+  "5320": {
+   "name": "Merv"
+  },
+  "5412": {
+   "name": "Tashkent"
+  }
+ },
+ "remove_hexes": [
+  "1107",
+  "1307",
+  "4925"
+ ],
+ "sides": {
+  "1020-1120": {
+   "river": "vistula"
+  },
+  "1120-1221": {
+   "river": "vistula"
+  },
+  "1123-1223": {
+   "river": "vistula"
+  },
+  "1215-1314": {
+   "river": null
+  },
+  "1221-1321": {
+   "river": "vistula"
+  },
+  "1223-1322": {
+   "river": "vistula"
+  },
+  "1301-1402": {
+   "rail": true
+  },
+  "1314-1315": {
+   "river": null
+  },
+  "1321-1322": {
+   "river": "vistula"
+  },
+  "1412-1413": {
+   "river": null
+  },
+  "1412-1511": {
+   "river": null
+  },
+  "1412-1512": {
+   "river": null,
+   "water": "lake"
+  },
+  "1413-1512": {
+   "river": null,
+   "water": "lake"
+  },
+  "1413-1513": {
+   "river": null
+  },
+  "1503-1504": {
+   "water": "sea"
+  },
+  "1510-1511": {
+   "water": "sea"
+  },
+  "1510-1611": {
+   "river": null
+  },
+  "1511-1512": {
+   "river": null
+  },
+  "1512-1513": {
+   "river": null
+  },
+  "1606-1607": {
+   "rail": true
+  },
+  "1607-1707": {
+   "rail": true
+  },
+  "1611-1710": {
+   "river": null
+  },
+  "1705-1805": {
+   "water": "sea"
+  },
+  "1802-1902": {
+   "water": "sea"
+  },
+  "1805-1806": {
+   "water": "sea"
+  },
+  "2324-2424": {
+   "river": null
+  },
+  "2324-2425": {
+   "water": "sea"
+  },
+  "2612-2711": {
+   "river": "volga"
+  },
+  "2623-2723": {
+   "river": null
+  },
+  "2625-2724": {
+   "river": null
+  },
+  "2711-2811": {
+   "river": "volga"
+  },
+  "2722-2723": {
+   "river": null
+  },
+  "2722-2823": {
+   "river": null
+  },
+  "2811-2910": {
+   "river": "volga"
+  },
+  "2822-2823": {
+   "river": null
+  },
+  "2822-2921": {
+   "river": true
+  },
+  "2910-3011": {
+   "river": "volga"
+  },
+  "3011-3012": {
+   "river": "volga"
+  },
+  "3012-3112": {
+   "river": "volga"
+  },
+  "3112-3212": {
+   "river": "volga"
+  },
+  "3113-3114": {
+   "river": "volga"
+  },
+  "3113-3213": {
+   "river": "volga"
+  },
+  "3114-3115": {
+   "river": "volga"
+  },
+  "3115-3116": {
+   "river": "volga"
+  },
+  "3116-3117": {
+   "river": "volga"
+  },
+  "3117-3118": {
+   "river": "volga"
+  },
+  "3118-3119": {
+   "river": "volga"
+  },
+  "3119-3219": {
+   "river": "volga"
+  },
+  "3212-3213": {
+   "river": "volga"
+  },
+  "3219-3318": {
+   "river": "volga"
+  },
+  "3226-3326": {
+   "river": null
+  },
+  "3318-3419": {
+   "river": "volga"
+  },
+  "3419-3519": {
+   "river": "volga"
+  },
+  "3519-3620": {
+   "river": "volga"
+  },
+  "3620-3621": {
+   "river": "volga"
+  },
+  "4320-4321": {
+   "water": "sea"
+  },
+  "4321-4322": {
+   "water": "sea"
+  },
+  "4321-4421": {
+   "water": "sea"
+  },
+  "4413-4513": {
+   "water": "sea"
+  },
+  "4414-4513": {
+   "water": "sea"
+  }
+ }
+}

@@ -10,12 +10,18 @@ NOTES.md            what the Reds! VASSAL module contains (maps, grid, boxes, se
 RULES_SPEC.md       the rules as the engine will implement them, with the rulebook's
                     worked examples as test cases
 rules/              the rulebook (PDF) and its text, page by page
+data/               the map: every hex and hexside (data/README.md explains the columns)
+python/reds_map.py  loads the map and answers the rules' questions about it
+python/test_map.py  checks the map against the rulebook (python test_map.py)
+map-checker/        reds_map_checker.html: the map data drawn on the real map, to check
+                    and correct by hand (open it, choose the Reds .vmod)
 tools/read_vmod.py  lists where every piece starts in the module's setup; hex <-> pixel
+tools/mapdata/      how the map data was read off the map picture (a record)
 ```
 
 ## Plan
 
-1. **Map data**: terrain of every hex; rivers (which river runs through each hex), the
+1. **Map data** (done, waiting for your check): terrain of every hex; rivers (which river runs through each hex), the
    Volga, lake and all-sea hexsides; rail lines; cities, resource cities, Red cities,
    ports, krugs, supply sources; front borders, the Occupation Line, Poland, the Baltic
    Republics, the Transcaucasus and the Makhno District.

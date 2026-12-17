@@ -75,6 +75,7 @@ API void closeDesk(Desk* d){ delete d; }
 //       2 the next attack (arg 1: surprise attack, rivers do not count)
 //       3 advance: after the segment a counted list of attackers; arg = the hex
 //       4 play the held chit instead of the first one in the cup?
+//       6 which units to take off the map after a supply check (11.2)
 //       5 where piece `arg` arrives; after the segment a counted list of hexes to choose from
 API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int what,int arg){
     auto& m=d->game;
@@ -136,6 +137,9 @@ API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int
             mind.seconds=d->fightTime;
             auto h=mind.chooseArrival(m,Word(arg),extra);
             out<<"H "<<h;
+        } else if(what==6){
+            mind.seconds=d->fightTime;
+            out<<"W"; for(auto i:mind.chooseWithdrawals(m)) out<<" "<<i;
         }
     } catch(const std::exception& x){ out<<"ERROR "<<x.what(); }
     d->said=out.str();

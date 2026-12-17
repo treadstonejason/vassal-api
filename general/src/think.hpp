@@ -26,7 +26,15 @@ struct Thinker {
     double seconds=0;                                    // thinking time per decision; 0: `budget` games
 
     void prepare(){
-        auto add=[&](const char* n,auto change){ Plan_ p=own; change(p); ideas.push_back(p); names.push_back(n); };
+        auto add=[&](const char* n,auto change){
+            Plan_ p=own; change(p);
+            for(auto& q:ideas){                          // what only concerns the other side is no new idea
+                bool same=p.w==q.w;
+                for(int i=0;i<DIALS && same;++i) same=p.d[i]==q.d[i] || !dialOf(side,i);
+                if(same) return;
+            }
+            ideas.push_back(p); names.push_back(n);
+        };
         ideas.clear(); names.clear();
         add("as usual",[](Plan_&){});
         add("careful",[](Plan_& p){p.w[Wthreshold]+=1.2f;p.w[Wzoc]+=.8f;});
@@ -55,6 +63,7 @@ struct Thinker {
         add("no line",[](Plan_& p){p.d[Lmany]=0;});
         add("a strong reserve",[](Plan_& p){p.d[Vmech]=3;p.d[Vfoot]=4;p.d[Vturn]=2;p.d[Vpull]=std::max(p.d[Vpull],4.f);p.d[Vrest]=0;});
         add("no reserve",[](Plan_& p){p.d[Vmech]=p.d[Vfoot]=0;});
+        add("send worn units home",[](Plan_& p){p.d[Bwait]=std::max(p.d[Bwait],4.f);p.d[Bleast]=4;});
         add("stay together",[](Plan_& p){p.w[Wstack]*=3;p.w[Wleash]*=3;p.w[Whqcover]*=2;});
         add("loose reins",[](Plan_& p){p.w[Wleash]=0;p.d[Tleash]=0;p.w[Wattackleash]=10;});
         if(side==Soviet){
@@ -62,6 +71,12 @@ struct Thinker {
             add("take the cities back",[](Plan_& p){p.d[Cback]=10;p.d[Chunt]=8;p.d[Chpull]=4;p.d[Chrange]=14;});
             add("cut them off",[](Plan_& p){p.d[Cdeep]=8;p.d[Cdpull]=5;p.d[Cdturn]=2;});
             add("everybody home",[](Plan_& p){p.w[Wobjective]=2.5f;p.d[Chunt]=p.d[Cdeep]=0;});
+            add("a closed line",[](Plan_& p){p.d[Kmany]=14;p.d[Kturn]=1;p.d[Kleast]=3;p.d[Kpull]=std::max(p.d[Kpull],6.f);});
+            add("no line and no garrisons",[](Plan_& p){p.d[Kmany]=p.d[Klen]=p.d[Kriga]=p.d[Ktall]=p.d[Kkaun]=0;});
+            add("garrisons everywhere",[](Plan_& p){p.d[Klen]=5;p.d[Kriga]=p.d[Ktall]=p.d[Kkaun]=2;p.d[Knear]=std::max(p.d[Knear],12.f);p.d[Kpull]=std::max(p.d[Kpull],7.f);});
+            add("Leningrad first",[](Plan_& p){p.d[Klen]=6;p.d[Knear]=30;p.d[Kenough]=12;});
+            add("everybody to the front",[](Plan_& p){p.d[Kenough]=0;p.d[Kfront]=std::max(p.d[Kfront],3.f);p.d[Klen]=2;});
+            add("nobody to the front",[](Plan_& p){p.d[Kenough]=40;});
             add("Tallinn",[](Plan_& p){p.d[Cgarr]=4;p.d[Cgturn]=1;p.d[Cgpull]=5;});
         }
         for(auto& p:more){ ideas.push_back(p); names.push_back("another plan"); }
@@ -163,7 +178,7 @@ struct Thinker {
             else { std::vector<std::jthread> h; for(int i=0;i<threads;++i) h.emplace_back(work,i); }
             tried+=last; lastTried+=last;
             done+=last/int(alive.size())+1;
-            auto mean=[&](int c){return t[c].n?t[c].sum/t[c].n:-1e9;};
+            auto mean=[&](int c){return t[c].n?std::round(t[c].sum/t[c].n*1e7)/1e7:-1e9;};      // rounded: equal choices stay equal, whichever thread was first
             std::stable_sort(alive.begin(),alive.end(),[&](int a,int b){return mean(a)>mean(b);});
             expected=mean(alive[0]);
             if(round+1<rounds) alive.resize(std::max<size_t>(2,(alive.size()+1)/2));
@@ -234,6 +249,16 @@ struct Thinker {
         std::rotate(q.begin(),it,it+1);
         return a[best(now,a.size(),[&](General& g,int c){ g.act(Deploy,piece,a[c].second); })].second;
     }
+    // 11.2: nobody, the first so many of those worth a thought, or one of them alone.
+    std::vector<Word> chooseWithdrawals(General& now){
+        now.use(side,own);
+        auto a=now.toWithdraw(true);
+        if(a.empty()) return {};
+        std::vector<std::vector<Word>> options{{}};
+        for(size_t k=1;k<=a.size();++k) options.emplace_back(a.begin(),a.begin()+k);
+        for(size_t k=1;k<a.size();++k) options.push_back({a[k]});
+        return options[best(now,options.size(),[&](General& g,int c){ for(Word i:options[c]) g.act(Withdraw,i); })];
+    }
     bool onTable=false;
     bool chooseInterrupt(const General& now){
         struct Seen { bool& x; explicit Seen(bool& y):x(y){x=true;} ~Seen(){x=false;} } seen(onTable);
@@ -263,10 +288,10 @@ struct Thinker {
         for(int step=0;step<400;++step){
             int e; auto& t=g.turns;
             U held=side==Axis?t.axis:t.soviet;
-            if(t.phase==Draw && t.size && held && t.cup[0]!=supply && ((t.cup[0]&1)?Soviet:Axis)!=side){
+            if(t.phase==Draw && t.size && held && (t.cup[0]==supply || ((t.cup[0]&1)?Soviet:Axis)!=side)){
                 if(fit(g).chooseInterrupt(g)){ g.takeOver(side); e=side==Axis?AxisInterrupt:SovietInterrupt; }
                 else e=t.next(side==Axis?-1:axisAt,side==Axis?sovietAt:-1,&g.rng);
-            } else e=g.next();
+            } else if(e=g.lastChance();e<0) e=g.next();
             require(e>=0 && e!=NeedRandom,"scheduler error");
             if(e==Over) return g.score();
             g.note(e);

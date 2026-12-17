@@ -22,6 +22,7 @@ right-click menus talk to the same endpoints).
 
 Endpoints (JSON):
     GET  /state                 turn, chit, whose decision it is, what the app is waiting for
+    GET  /vp                    the Axis points as they stand (the counter on the toolbar)
     GET  /options?side=Axis     the legal actions for that side right now
     GET  /attacks?side=&map=&x=&y=      right-click support
     GET  /reach?map=&x=&y=&name=        left-click: where an activated unit may move
@@ -63,7 +64,7 @@ def other(side):
     return "Soviet" if side == "Axis" else "Axis"
 
 
-def ai_notes(general=False):
+def ai_notes(general=()):
     """(weights, look-ahead) in the words of the ready line - read when the AI's policies are
     built, so the line says what the AI really plays with."""
     weights = {"trained": "trained weights",
@@ -71,7 +72,8 @@ def ai_notes(general=False):
                         "run train.py again",
                "none": "hand-set weights (no weights_trained.json)"}[trained_status()]
     look = "with look-ahead" if os.environ.get("AVA_LOOKAHEAD", "1") != "0" else "without look-ahead"
-    return weights, look + (", the Germans led by the C++ general" if general else "")
+    led = " and ".join({"Axis": "the Germans", "Soviet": "the Soviets"}[s] for s in general)
+    return weights, look + (f", {led} led by the C++ general" if led else "")
 
 
 def fresh_state():
@@ -118,8 +120,8 @@ class Controller:
                 p.snapshot = self._sim_snapshot
             else:
                 p = Policy(side_weights(s))
-            if lookahead and s == "Axis" and os.environ.get("AVA_GENERAL", "1") != "0":
-                # the C++ general (ava_general.py, general/) leads the Germans where it can run;
+            if lookahead and os.environ.get("AVA_GENERAL", "1") != "0":
+                # a C++ general (ava_general.py, general/) leads each side where it can run;
                 # it is a SearchPolicy itself and falls back to that
                 general = GeneralPolicy(s, side_weights(s), side_weights(E.enemy_of(s)), say=self.say)
                 if general.ready:
@@ -127,7 +129,7 @@ class Controller:
                     p = general
             p.resolver = self._ai_resolver
             self.policies[s] = p
-        self.notes = ai_notes(getattr(self.policies["Axis"], "general", False))
+        self.notes = ai_notes([s for s in SIDES if getattr(self.policies[s], "general", False)])
         self._ready_said = False        # the open game has had its "AI sidecar ready" line
         self.st = fresh_state()
         self._raw_state = None
@@ -1410,6 +1412,25 @@ class Controller:
             back = " again" if ctrl.get(h) == (act.get("control0") or {}).get(h) else ""
             self.say(f"3.4: the {side} now controls {names.get(h, '') + ' ' if names.get(h) else ''}({h}){back}.")
         self._sync_markers(v if not changed else None)
+        self._count_points(v)
+
+    def _count_points(self, v):
+        """The Axis points as they stand (16.1-16.3), for the counter on the toolbar (GET /vp). Worked out
+        afresh only when the board or the control of a city has changed."""
+        key = (v.turn(), tuple((p.id, p.hex, p.box, bool(p.flipped)) for p in v.pieces if p.kind != "chit"),
+               tuple(sorted((self.game.control or {}).items())))
+        if key == getattr(self, "_points_key", None):
+            return
+        s = E.vp_score(v, breakthrough_hexes=self._breakthrough_hexes(v))
+        name = lambda h: f"{self._city_name(v, h) or 'city'} ({h})"
+        lines = [f"{name(h)}: {vp}" + ("" if loc else " (no line of communications, else 10)")
+                 for h, vp, loc in s["major_cities"]]
+        lines += [f"Stand Fast {name(h)}: {vp}" for h, vp, _ in s["stand_fast"]]
+        lines.append(f"full-strength German mechanized units on the map: {s['german_mech']}")
+        lines.append(f"Soviet mechanized units eliminated: {s['soviet_mech_dead']}")
+        lines += [f"breakthrough ({h}): {vp}" for h, vp, _ in s["breakthrough"]]
+        self.points = {"total": s["total"], "target": E.vp_target("Leningrad"), "lines": lines}
+        self._points_key = key
 
     def _sync_markers(self, v=None):
         """Show 3.4 control on the board: flip each city's control marker to the side that
@@ -1452,10 +1473,19 @@ class Controller:
     def _axis_withdrawals(self):
         """11.2: the Axis may take units off the map into the Axis Available box if they can
         trace an LOC; they can come back later as reinforcements. Offered to a human Axis at
-        each Supply Check (one dialog, "No withdrawals" ticked); the AI does not withdraw."""
-        if "Axis" not in self.human_sides():
-            return
+        each Supply Check (one dialog, "No withdrawals" ticked). As the Axis, the C++ general
+        withdraws worn units and units far behind the front."""
         v = self.view()
+        if "Axis" not in self.human_sides():
+            wants = getattr(self.policies["Axis"], "withdrawals", None)
+            chosen = wants(self.game, v) if wants else []
+            where = ", ".join(f"{u.label} ({u.hex})" for u in chosen)
+            for u in chosen:
+                self.game.to_available(u)
+            if chosen:
+                self._restore_available("Axis")
+                self.say(f"11.2: the AI takes units off the map; they can return as reinforcements: {where}")
+            return
         last = (v.turn() or 1) >= A.LAST_TURN       # still allowed, but the game ends now: say what it costs
         sup = E.Supply(v, "Axis")
         cands = [u for u in v.units("Axis", "map") if u.hex and sup.in_supply(u)]
@@ -1495,6 +1525,10 @@ class Controller:
             if lost:
                 self.say(f"11.1: {side} units out of supply take a step loss: "
                          + ", ".join(f"{u.label} ({u.hex})" for u in lost))
+                dead = [u for u in lost if u.flipped]        # they had one step left
+                if dead:
+                    self.say("11.1: eliminated for lack of supply, so out of the game for good: "
+                             + ", ".join(u.label for u in dead))
             else:
                 self.say(f"11.1: all {side} units are in supply.")
 
@@ -2250,6 +2284,16 @@ class Controller:
         except Exception as exc:
             self._log_only(f"(the check of dragged units failed: {exc!r})")
 
+    @staticmethod
+    def _why_gone(piece):
+        """Why a unit in the Eliminated box never returns (10.8, 12.3, 13.0)."""
+        if piece.side == "Axis":
+            return "eliminated German units never return (10.8)"
+        if piece.kind != "hq" and (piece.stats or {}).get("mechanized"):
+            return "eliminated Soviet mechanized units never return (12.3)"
+        return ("it was lost in a supply check. Only Soviet foot units and HQs lost in combat come back "
+                + ("(12.3, 13.0); other HQs in range can still activate its units" if piece.kind == "hq" else "(12.3)"))
+
     def _why_not_by_rail(self, v, side, h):
         """12.1 in words: why a reinforcement cannot enter at `h`."""
         hm = v.game.hexmap
@@ -2320,6 +2364,8 @@ class Controller:
             return True, ""
         if act.get("stage") == "place" and act.get("side") == side:
             if piece.id not in (act.get("avail") or []) or not dest:
+                if src[2] == A.ELIMINATED_BOX:
+                    return False, f"{piece.label} is out of the game for good: " + self._why_gone(piece)
                 return False, "only units from your Available box enter now (12.1)"
             if dest not in E.reinforcement_hexes(v, side):
                 return False, self._why_not_by_rail(v, side, dest) + " (12.1)"
@@ -2763,6 +2809,8 @@ def serve(ctl, port):
                         float((q.get("x") or [0])[0]), float((q.get("y") or [0])[0])))
                 if self.path.startswith("/state"):
                     return self._send(ctl.state())
+                if self.path.startswith("/vp"):             # the counter: never waits for a busy AI
+                    return self._send(getattr(ctl, "points", None) or {})
                 if self.path.startswith("/options"):
                     side = (q.get("side") or ["Axis"])[0]
                     return self._send({"side": side, "options": ctl.legal_options(side)})

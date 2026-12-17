@@ -1026,6 +1026,38 @@ def full_strength_entry():
             c._axis_withdrawals()
         finally:
             undo()
+    # 12.1 / 13.0: an HQ lost in a supply check stays out, and the player is told why
+    c, undo = _live_game(SimGame(seed=3), "Soviet", turn=5)
+    try:
+        hq = next(p for p in c.view().units("Soviet", "map", kinds=("hq",)))
+        c.game.eliminate(hq)
+        hq = c.view().by_id[hq.id]
+        c.st["act"] = {"stage": "place", "side": "Soviet", "avail": [p.id for p in c.view().units("Soviet", "available")]}
+        may, why = c._drag_allowed(c.view(), hq, (A.DISPLAY, None, hq.box), (A.MAP, "3602", None))
+        ok("13.0 live: an HQ lost in a supply check does not return, and the message says why",
+           not may and "supply check" in why and "13.0" in why, why)
+    finally:
+        undo()
+    # 16.1: the counter on the toolbar follows the board
+    sim = SimGame(seed=3)
+    c, undo = _live_game(sim, "Axis", turn=5)
+    try:
+        c.info = lambda: {"gameStarted": True}
+        c._update_control()
+        start = c.points["total"]
+        panzers = [p for p in c.view().units("Axis", "map", kinds=("unit",)) if (p.stats or {}).get("mechanized")]
+        town = next(p for p in c.view().units("Soviet", "map") if p.hex == "1231") if c.view().at("1231") else None
+        for p in list(c.view().at("1231")):
+            if p.side == "Soviet":
+                c.game.to_available(p)
+        c.game.flip(panzers[0])                      # a point less
+        c.game.move(panzers[1], "1231", "advance")   # Kaunas
+        c._update_control()
+        ok("16.1 live: the point counter follows losses and cities",
+           c.points["target"] == 54 and c.points["total"] in (start + 4, start + 9) and c.points["total"] == c.score()["total"]
+           and any("1231" in x for x in c.points["lines"]), (start, c.points))
+    finally:
+        undo()
     warned = {t: ("last Supply Check" in m, sum("COSTS YOU 1 POINT" in o for o in opts)) for t, (m, opts) in asked.items()}
     ok("11.2 live: withdrawing is offered on every turn, with a warning in the last Supply Check",
        warned[A.LAST_TURN - 1] == (False, 0) and warned[A.LAST_TURN][0] and warned[A.LAST_TURN][1] >= 5, warned)
@@ -1477,6 +1509,7 @@ def general():
     it knows no more than a player at the table."""
     import random
     import threading
+    import ava_ai
     import ava_general as G
     from ava_ai import side_weights
     said = []
@@ -1485,6 +1518,30 @@ def general():
         print("  (no C++ general on this computer: its tests are skipped)")
         return
     fixed = lambda: gen.lib.fixDesk(gen.desk, 400, 5)
+
+    ok("the trained weights fit this code (after a change that leaves the play alone: stamp them again)",
+       ava_ai.trained_status() == "trained", ava_ai.trained_status())
+    # ---- 11.2 and 7.3: what the general may be asked
+    h = SimGame(seed=52)
+    ok("11.2 general: nobody is withdrawn before reinforcements exist or after the last Supply Check",
+       not gen.withdrawals(h, h.view()), h.turn)
+    # ---- the Soviet general knows no more about the German chits than a player does
+    red = G.GeneralPolicy("Soviet", side_weights("Soviet"), side_weights("Axis"), threads=2, say=said.append)
+    ok("the Soviets have a general too", red.ready, said)
+    k = SimGame(seed=52)
+    plain = {"Axis": Policy(side_weights("Axis")), "Soviet": Policy(side_weights("Soviet"))}
+    k.run_surprise_attack(plain)
+    k.begin_turn(plain)
+    k.finish(plain, stop_before_turn=6)
+    k.turn, replies = 6, []
+    for mine, order in ((["4PzG", "16A"], 1), (["18A", "16A"], -1)):
+        h = k.clone(seed=1)
+        h.armies, h.seen, h.returned, h.used = ["34A", "3SA", "52A"], {"8A"}, set(), []
+        h.cup = (["8A", "27A", "Supply Check", "Axis Reinforcement"] + mine)[::order]
+        red.lib.fixDesk(red.desk, 400, 5)
+        replies.append(red._ask(h, 1, G.CODE["11A"])[0])
+    ok("6.1 Soviet general: two different German selections look the same to it",
+       replies[0] == replies[1] and len(replies[0]) > 1, replies)
 
     # ---- 6.1: two games that look the same from the German chair get the same answer
     g = SimGame(seed=52)

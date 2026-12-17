@@ -408,7 +408,7 @@ class SimGame:
         self.used.append(chit)
         self.seen.add(chit)
         if chit == "Supply Check":
-            self.do_supply()
+            self.do_supply(policies)
             return
         if chit.endswith("Reinforcement"):
             self.do_reinforcements("Axis" if chit.startswith("Axis") else "Soviet", policies)
@@ -431,7 +431,7 @@ class SimGame:
         # become permanently unactivatable.
         policies[side].activate(self, view, hq, [hq] + list(active))
 
-    def do_supply(self):
+    def do_supply(self, policies=None):
         # 11.1 #2: the Soviet checks first and its losses are taken before the Axis checks
         for side in ("Soviet", "Axis"):
             view = self.view()
@@ -439,6 +439,13 @@ class SimGame:
                 if u.hex:
                     self.apply_losses(view, [u], 1, supply=True)
                     self.log.append(f"  supply loss {u.label} ({side})")
+        # 11.2: the Axis may take units off the map; they wait in the Available box at full strength
+        wants = getattr((policies or {}).get("Axis"), "withdrawals", None)
+        for u in wants(self, self.view()) if wants else []:
+            p = self.by_id[u.id]
+            p.hex, p.box, p.flipped = None, A.AVAILABLE_BOX["Axis"], False
+            self.available["Axis"].append(p)
+            self.log.append(f"  withdrawn {p.label} (11.2)")
         # 11.3 / 14.1 / 18.1: during each Supply Check from turn 4 the Soviet builds
         # FORTRESS_STEPS_PER_CHECK["Leningrad"] = 1 step, in a friendly major city with an LOC
         if self.turn >= 4:

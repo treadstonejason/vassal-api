@@ -946,7 +946,7 @@ struct Soldiers:PlayerGame {
         else if(e==SovietInterrupt || e==SovietEnd) arrive(Soviet);
         else if(e==Draw){
             auto c=turns.drawn;
-            if(c==supply) supplyCheck();
+            if(c==supply){ supplyCheck(); withdrawals(); }
             else if(c==reinforcement || c==10) arrive(c==10?Axis:Soviet);
             else command(c);
         }
@@ -973,10 +973,22 @@ struct Soldiers:PlayerGame {
         turns.cup[to]=c;
         ++turns.size;
     }
+    // The Supply Check of the last turn ends the game. Whoever is behind, still holds an interrupt chit (7.3, 18.1) and
+    // has something left in the cup puts it back and plays on.
+    int lastChance(){
+        if(turns.turn!=last || turns.phase!=Draw || !turns.size || turns.cup[0]!=supply) return -1;
+        const int side=turns.axis && score()<goal?Axis:turns.soviet && score()>=goal?Soviet:0;
+        if(!side) return -1;
+        bool more=side==Soviet;                          // Zhukov brings reinforcements in any case
+        for(U i=1;i<turns.size;++i) more=more || ((turns.cup[i]&1)?Soviet:Axis)==side;
+        if(!more) return -1;
+        takeOver(side);
+        return side==Axis?AxisInterrupt:SovietInterrupt;
+    }
     // Plays on to the end, or until turn `stop` has just begun (then -1).
     int finish(U stop=99){
         for(int step=0;step<400;++step){
-            int e=next();
+            int e=lastChance(); if(e<0) e=next();
             require(e>=0 && e!=NeedRandom,"scheduler error");
             if(e==Over) return score();
             if(e==Ready && turns.turn>=stop) return -1;
@@ -987,6 +999,7 @@ struct Soldiers:PlayerGame {
         throw std::runtime_error("game failed to terminate");
     }
     virtual void newTurn(){}
+    virtual void withdrawals(){}                         // 11.2, after the losses of a supply check
     int playAll(){ opening(); return finish(); }
     virtual ~Soldiers()=default;
 };

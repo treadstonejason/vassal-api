@@ -1,5 +1,6 @@
 """
-The German general (general/general.dll, C++; sources in general/src).
+The generals (general/general.dll, C++; sources in general/src): the Germans' with the plans in general/,
+the Soviets' with those in general/soviet/.
 
 GeneralPolicy has the same doors as ava_ai.Policy, so the sidecar and the simulator use it like any
 other policy. It does not think itself: it hands the board to the library and carries out the answer
@@ -67,6 +68,10 @@ class GeneralPolicy(SearchPolicy):
         self.last_plan = None
         if self.lib is None:
             return
+        if side == "Soviet":
+            folder = os.path.join(folder, "soviet")
+            if not os.path.exists(os.path.join(folder, "soviet.txt")):
+                return
         # its own ways of playing (axis.txt first, then axis2.txt ...); the kinds of enemy it expects (foe*.txt and, as "-", the ordinary AI); the judge
         def path(name):
             f = os.path.join(folder, name)
@@ -75,7 +80,7 @@ class GeneralPolicy(SearchPolicy):
         def plans(start):
             return [path(f) for f in sorted(os.listdir(folder)) if f.startswith(start) and f.endswith(".txt")]
         own = plans(side.lower())
-        files = [b"|".join(own), b"|".join(foes + [b"-"]), path("judge.bin")]
+        files = [b"|".join(own), b"|".join(foes + ([b"-"] if side == "Axis" else [])), path("judge.bin")]
         threads = threads or max(1, (os.cpu_count() or 4) - 2)
         self.desk = self.lib.openDesk(SIDES[side], *files, ahead, threads, plan_time, fight_time) or None
         if self.desk is None:
@@ -263,13 +268,27 @@ class GeneralPolicy(SearchPolicy):
         return self._fight(game, [ids[int(i)] for i in lines[0].split()[1:]], resolve, opening=True)
 
     def wants_interrupt(self, side, drawn_owner, cup_left, cup_total, game=None, chit=None):
-        sim = self._sim_of(game) if self.ready and chit in CODE and drawn_owner == E.enemy_of(side) else None
+        # the Supply Check too: put back, it leaves time for the chits still in the cup (on turn 9 it ends the game)
+        sim = self._sim_of(game) if self.ready and chit in CODE and drawn_owner in (E.enemy_of(side), "both") else None
         if sim is not None:
             try:
                 return self._ask(sim, 4, cup=[chit] + [c for c in sim.cup])[0][0] == "Y"
             except Exception as problem:
                 self._failed("Manstein", problem)
         return super().wants_interrupt(side, drawn_owner, cup_left, cup_total, game, chit)
+
+    def withdrawals(self, game, view):
+        """11.2: the units to take off the map after this Supply Check, so that they come back by rail later."""
+        sim = self._sim_of(game) if self.ready else None
+        if sim is None or sim.turn < 3 or sim.turn >= E.last_turn("Leningrad"):
+            return []
+        try:
+            lines, ids = self._ask(sim, 6)
+            chosen = [view.by_id.get(ids[int(i)]) for i in lines[0].split()[1:]]
+        except Exception as problem:
+            self._failed("withdrawals", problem)
+            return []
+        return [u for u in chosen if u is not None and E.can_voluntarily_remove(view, u)]
 
     def choose_reinforcement_hex(self, game, view, side, hexes, f=None):
         sim = self._sim_of(game) if self.ready and len(hexes) > 1 else None

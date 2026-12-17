@@ -77,7 +77,8 @@ function Add-File([string]$rel, [string]$dst) {
 
 # desktop version
 Add-Pairs (Join-Path $C 'python')        (Join-Path $B 'python')
-Add-Pairs (Join-Path $C 'python\general') (Join-Path $B 'python\general')   # the German general
+Add-Pairs (Join-Path $C 'python\general') (Join-Path $B 'python\general')   # the C++ generals
+Add-Pairs (Join-Path $C 'python\general\soviet') (Join-Path $B 'python\general\soviet')
 Add-Pairs (Join-Path $C 'bridge')        (Join-Path $B 'bridge')
 Add-Pairs (Join-Path $C 'bridge\src')    (Join-Path $B 'bridge\src')
 Add-Pairs (Join-Path $C 'bridge\assets') (Join-Path $B 'bridge\assets')
@@ -94,6 +95,7 @@ Add-File 'module\AVA-v1_31_3_-AI.vmod' (Join-Path $R 'AVA-v1_31_3_-AI.vmod')
 if (Test-Path -LiteralPath $W) {
     Add-Pairs (Join-Path $C 'python') (Join-Path $W 'python')
     Add-Pairs (Join-Path $C 'python\general') (Join-Path $W 'python\general')
+    Add-Pairs (Join-Path $C 'python\general\soviet') (Join-Path $W 'python\general\soviet')
     Add-Pairs (Join-Path $C 'data')   (Join-Path $W 'data')
     Add-Pairs (Join-Path $C 'web')    (Join-Path $W 'web')
     Add-File 'module\AVA-v1_31_3_-AI.vmod' (Join-Path $W 'module\AVA-v1_31_3_-AI.vmod')
@@ -101,6 +103,7 @@ if (Test-Path -LiteralPath $W) {
 }
 
 $copied = 0
+$waiting = $false
 $bad = New-Object System.Collections.ArrayList
 foreach ($p in $pairs) {
     if (-not (Test-Path -LiteralPath $p.Src)) { [void]$bad.Add("missing in repo: $($p.Src)"); continue }
@@ -114,7 +117,17 @@ foreach ($p in $pairs) {
             Remove-Item -LiteralPath "$($p.Dst).old" -Force -ErrorAction SilentlyContinue
             Move-Item -LiteralPath $p.Dst -Destination "$($p.Dst).old" -Force -ErrorAction SilentlyContinue
         }
-        Copy-Item -LiteralPath $p.Src -Destination $p.Dst -Force
+        try { Copy-Item -LiteralPath $p.Src -Destination $p.Dst -Force }
+        catch {
+            if ($p.Dst -notlike '*.vmod') { throw }
+            # VASSAL is open and holds the module: leave the new one beside it, AVA AI.bat swaps it in at the next start
+            $p.Dst = "$($p.Dst).new"
+            Copy-Item -LiteralPath $p.Src -Destination $p.Dst -Force
+            $waiting = $true
+        }
+    }
+    elseif ($p.Dst -like '*.vmod' -and (Test-Path -LiteralPath "$($p.Dst).new")) {
+        Remove-Item -LiteralPath "$($p.Dst).new" -Force       # an older one that is no longer needed
     }
     $b = (Get-FileHash -LiteralPath $p.Dst -Algorithm SHA256).Hash
     if ($a -eq $b) { $copied++ } else { [void]$bad.Add("hash mismatch: $($p.Dst)") }
@@ -132,5 +145,5 @@ if ($bad.Count) {
     exit 1
 }
 Write-Host "logs, control_config.json and saved games were left untouched."
-Write-Host "A new module file can only be copied while VASSAL is closed."
+if ($waiting) { Write-Host "VASSAL is open: the new module is used once you close VASSAL and start AVA AI.bat." }
 exit 0

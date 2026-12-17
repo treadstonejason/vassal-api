@@ -4,7 +4,7 @@
 
 // A game owns its mutable board and queues. The scenario and arrival schedule
 // are shared between runs. Each event consists of a command and optional IDs.
-enum Event : Word { Begin=4, Order, Flip, Build, Absorb, ClearMarker, Claim, Declare };
+enum Event : Word { Begin=4, Order, Flip, Build, Absorb, ClearMarker, Claim, Declare, Withdraw };
 struct Game {
     const Scenario& map;
     std::span<const Word> kinds; // 1 fort, 2 standfast
@@ -71,6 +71,12 @@ struct Game {
         if(op==Flip){
             if(p[0]==offboard || p[2]) return false;
             p[2]=1;
+            return true;
+        }
+        if(op==Withdraw){                // 11.2: into the Available Box; it comes back at full strength
+            if(p[0]==offboard || map.pieces[id].side!=Axis) return false;
+            p[0]=offboard; p[1]=AxisPool; p[2]=0;
+            queues[Axis].push_back(id);
             return true;
         }
         auto& q=queues[map.pieces[id].side];

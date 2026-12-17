@@ -43,6 +43,7 @@ public final class AiButtons {
     if (gm == null) return;
     final JToolBar bar = gm.getToolBar();
     if (bar == null) return;
+    bar.add(AiPoints.label());
     bar.add(button("AI", "AI_ACT", "Let the AI take its action"));
 
     final JButton fight = new JButton("Fight");

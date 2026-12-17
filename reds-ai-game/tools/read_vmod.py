@@ -20,7 +20,8 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 # Main Map hex grid, from buildFile.xml (HexGrid + HexGridNumbering): flat-topped hexes in
-# vertical columns, odd columns half a hex lower; printed number = column+9, row-1.
+# vertical columns, odd columns (counted from 0) half a hex higher; printed number =
+# column+9, row-1. Checked against the setup hexes printed on the counters.
 X0, Y0, DX, DY = 61, 57, 111.01727708819261, 127.70000000000007
 COL_OFF, ROW_OFF = 9, -1
 
@@ -28,14 +29,14 @@ COL_OFF, ROW_OFF = 9, -1
 def hex_at(x, y):
     """Printed hex number (CCRR) of a Main Map pixel."""
     col = round((x - X0) / DX)
-    row = round((y - Y0 - (DY / 2 if col % 2 else 0)) / DY)
+    row = round((y - Y0 + (DY / 2 if col % 2 else 0)) / DY)
     return f"{col + COL_OFF:02d}{row + ROW_OFF:02d}"
 
 
 def hex_center(label):
     """Main Map pixel of a printed hex number (inverse of hex_at)."""
     col, row = int(label[:2]) - COL_OFF, int(label[2:]) - ROW_OFF
-    return X0 + col * DX, Y0 + row * DY + (DY / 2 if col % 2 else 0)
+    return X0 + col * DX, Y0 + row * DY - (DY / 2 if col % 2 else 0)
 
 
 def deobfuscate(data):

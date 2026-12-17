@@ -1,14 +1,17 @@
 # Reds! module - what is in it
 
 Read from `Reds_v4.31.vmod` (module name "Reds!", version 2.1, made for VASSAL 3.7.12,
-GMT Games 2nd edition). The module file itself is not in the repo yet.
+GMT Games 2nd edition). The module file itself is not in the repo yet. The rules are in
+`rules/` and, as the engine will implement them, in `RULES_SPEC.md`.
 
 ## What the module has
 
-* **Main Map**: 5888 x 3810 px, one hex grid. Hexes are flat-topped in vertical columns,
-  odd columns half a hex lower. Printed hex number = CCRR (Moscow 2313, Petrograd 1610).
+* **Main Map**: 5888 x 3810 px, one hex grid. Hexes are flat-topped in vertical columns;
+  printed hex number = CCRR (Moscow 2313, Petrograd 1611). Columns 10, 12, 14 ... (odd
+  when counted from 0) sit half a hex higher.
   `tools/read_vmod.py` has `hex_at(x, y)` and `hex_center("2313")`; checked against the
-  printed numbers and the setup hexes printed on the counters (1 Army starts in 2913).
+  setup hexes printed on the counters and in the rulebook (1 Army 2913, 8 Army 2617,
+  11 Army 3224, Red Train 2813, Red Verdun 3119).
 * **Boxes on the Main Map** (zones): Red / White Special Units Holding Box, Tsar Status,
   AFSR Command, the Red Army High Command boxes (Field Staff, North, West, Southwest,
   South, East, Central Asia), the four sea control boxes, Turn Track, Resource Track.
@@ -46,8 +49,6 @@ GMT Games 2nd edition). The module file itself is not in the repo yet.
 
 ## Still needed
 
-* **The rulebook** (Reds! 2nd edition rules PDF). The module has only the charts; the
-  sequence of play, supply, ZOC, retreats, events and victory are in the rules.
 * Map data read off the map: terrain of every hex, rivers, rail, lake hexsides, front
   boundaries, cities, resources, supply sources.
 * Unit data read off the counters: manpower, modifiers, movement, setup hex.

@@ -52,6 +52,22 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-17 night, cloud session (branch `claude/optimistic-bell-bod6cr`) - rear in depth, carried on.**
+  The user asked this session to continue the open work and to write down everything for the desktop AI.
+  - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep
+    tune` works in a cloud container (g++ 13). `tune.cpp` has `#ifdef _WIN32` round the graphics-card foe (`net:`),
+    so on Linux that one foe is refused and everything else works. `general/*.exe` is in `.gitignore`.
+    `general.cpp` (the DLL) still needs Windows headers; the MinGW cross-compiler (`apt-get install
+    g++-mingw-w64-x86-64-posix`) can build it in a cloud container; the shipped DLL was built with the same family
+    (MSYS2 mingw-w64, winpthreads).
+  - **New: `ONLY=` for the tuner.** `ONLY=Gmany,Gfrail,... tune.exe 1 ...` tunes just those dials and keeps the rest
+    of the plan as it is (a few dials settle in far fewer rounds than all 160).
+  - **The patch still applies** (`cd general/src && patch -p3 < ../lab/rear_depth/rear_depth.patch`) and the quick
+    games repeat the desktop numbers (Linux build, 3000 games, same seeds): a11 v s6 41.00 -> 41.22 VP (wins 2.5% ->
+    3.3%), a11 v s5 45.80 -> 46.03 (14.9% -> 16.6%, steps lost to supply 5.0 -> 4.5). The patch costs ~20% more time a
+    game (41 -> 47 ms).
+  - Running / results: see the next lines (kept up to date as the work goes on).
+
 * **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the
   Germans held the Soviet rail route into Lithuania with one stack (2226, later 2026). Soviet 11A beat it
   back, a supply check weakened it, and 27A destroyed it. Soviet reinforcements then came by rail to 0628/0832

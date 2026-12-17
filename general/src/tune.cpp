@@ -1,12 +1,23 @@
 // Makes the Axis (or the Soviet) better by itself: tries small changes to all the dials at once over many games and
 // moves towards what wins (an evolution strategy with a step size per dial).
-//   tune <side 1|2> <minutes> <out file> [start file|-] [foe file|- ...]
+//   tune <side 1|2> <minutes> <out file> [start file|-] [foe file|- ...]    (ONLY=dial,dial,...: tune just those)
+#ifdef _WIN32
 #include "arena.hpp"
+#else                                                    // Linux (a cloud session): no graphics card, so no "net:" foe
+#include "general.hpp"
+}
+#include <atomic>
+#include <fstream>
+#include <mutex>
+#include <random>
+#include <thread>
+#endif
 using namespace ava;
 struct Score { double good=0,vp=0,won=0; int n=0; };
 // What is tuned for: winning, and, as long as that is far away, points.
 inline double fine(int vp){ return .5*good(vp)+.5/(1+std::exp(-(vp-40)/8.)); }
 // The learned player of the graphics card as the foe. Every round ends when enough games are in.
+#ifdef _WIN32
 inline int sparGames(){ auto* e=std::getenv("SPAR"); return e?std::atoi(e):96; }
 inline int sparSize(){ return std::min(4096,32*sparGames()); }
 struct Spar {
@@ -38,6 +49,10 @@ struct Spar {
     }
     std::vector<Plan_> keep;
 };
+#else
+struct Spar { Spar(const std::string&,int,int){ throw std::runtime_error("net: needs the graphics card (Windows)"); } std::vector<Score> play(const std::vector<Plan_>&,int){ return {}; } };
+inline int sparGames(){ return 0; }
+#endif
 struct Pool {                                            // plays a list of (plan, foe, seed)
     int threads;
     std::vector<std::unique_ptr<std::atomic<int>>> bad;
@@ -84,6 +99,11 @@ int main(int argc,char** argv) try {
         if(i<WEIGHTS){ float v=std::abs((side==Axis?axisWeights:sovietWeights)[i]); scale[i]=std::max(.15f,.3f*v); if(i==Wtargets || i==Wleashrange || i==Wattackleash) scale[i]=1; if(i==Wmanstein || i==Wzhukov) scale[i]=0; }
         else scale[i]=dialOf(side,i-WEIGHTS)?dialInfo[i-WEIGHTS].scale:0;
         mean[i]=get(base,i)/(scale[i]>0?scale[i]:1);
+    }
+    if(const char* only=std::getenv("ONLY")){          // ONLY=Gmany,Gfrail,...: tune just these dials, keep the rest
+        std::string list=std::string(",")+only+",";
+        for(int i=0;i<D;++i) if(i<WEIGHTS || list.find(std::string(",")+dialInfo[i-WEIGHTS].name+",")==std::string::npos){ if(scale[i]>0) mean[i]=get(base,i)/scale[i]; scale[i]=0; }
+        int n=0; for(int i=0;i<D;++i) n+=scale[i]>0; std::printf("tuning %d dials\n",n);
     }
     auto build=[&](const std::vector<double>& x){
         Plan_ p=base;

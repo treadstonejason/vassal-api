@@ -1468,6 +1468,22 @@ def rules_review():
     finally:
         undo()
 
+    # ---- 10.3 a unit that has just retreated into the hex (the user's game of 17 Dec 2026, 0427)
+    g, at = board({"4Pz290": "0428", "4Pz269": "0428", "4PzG HQ": "0429", "8A67": "0427", "8A202": "0427", "8A HQ": "0725"})
+    ids = {k: p.id for k, p in at.items()}
+    c, undo = _live_game(g, "Axis", {"stage": "human", "side": "Axis", "combat": True, "control0": {},
+                                     "units": [ids["4Pz290"], ids["4Pz269"]],
+                                     "start": {ids["4Pz290"]: "0428", ids["4Pz269"]: "0428"}})
+    try:
+        c._unbadge = lambda *a, **k: None
+        c.game.roll = lambda: 2
+        c.just_retreated = {ids["8A202"]}
+        c._execute_attack(c.view(), [ids["4Pz290"], ids["4Pz269"]], "0427")
+        ok("10.3: it adds nothing to the defence, and the chat says so",
+           any("COMBAT 0427" in l and " vs 2 " in l for l in c.log) and any("8A202 retreated into 0427" in l for l in c.log), c.log[-4:])
+    finally:
+        undo()
+
     # ---- 6.2 the same chits to choose from, live and in the simulator
     for turn in (1, 3, 5, 8):
         g = SimGame(seed=48)
@@ -1545,6 +1561,23 @@ def general():
         replies.append(red._ask(h, 1, G.CODE["11A"])[0])
     ok("6.1 Soviet general: two different German selections look the same to it",
        replies[0] == replies[1] and len(replies[0]) > 1, replies)
+
+    # ---- 6.2 and 14.1: the Soviet general tries out its chits and its fortress sites
+    picks = []
+    for mine in (["4PzG", "16A"], ["18A", "16A", "Manstein"]):
+        h = k.clone(seed=1)
+        h.armies, h.seen, h.returned, h.used, h.cup = ["34A", "3SA", "52A"], {"8A"}, set(), [], list(mine)
+        pool = E.chit_pool("Soviet", 6, h.armies)
+        red.lib.fixDesk(red.desk, 400, 5)
+        picks.append(red.choose_chits(h, "Soviet", pool, 5))
+    ok("6.2 Soviet general: as many different chits as the turn track allows, Reinforcements always among them",
+       len(set(picks[0])) == len(picks[0]) == 5 and "Soviet Reinforcement" in picks[0] and set(picks[0]) <= set(pool), picks[0])
+    ok("6.1 Soviet general: the German selection, made first, changes nothing about its own", picks[0] == picks[1], picks)
+    sites = E.fortress_build_options(k.view())
+    red.lib.fixDesk(red.desk, 400, 5)
+    site = red.fortress_site(k, E.fortress_choice(k.view(), sites), sites) if sites else None
+    ok("14.1 Soviet general: the fortress step goes where the rules allow one", site in sites and not said, (site, sites, said))
+    ok("14.1: the Germans are never asked for a fortress site", gen.fortress_site(k, sites[0], sites) == sites[0])
 
     # ---- 6.1: two games that look the same from the German chair get the same answer
     g = SimGame(seed=52)

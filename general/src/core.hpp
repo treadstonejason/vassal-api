@@ -91,9 +91,9 @@ struct Match {
         }
         return sum;
     }
-    std::vector<U> choose(){
+    // The chits one side would take by the usual rule: the HQs that lead most units.
+    std::vector<U> picksOf(int side) const {
         auto turn=turns.turn;
-        require(g.step({Begin,Word(turn),offboard},{}),"invalid turn start");
         std::vector<U> picks;
         auto select=[&](std::vector<U> pool,U limit,U required,bool axis){
             auto stop=picks.size()+limit;
@@ -104,10 +104,21 @@ struct Match {
             for(auto c:pool) if(picks.size()<stop) picks.push_back(c);
             if(axis && picks.size()<stop) picks.push_back(manstein);
         };
-        select({4,6,8},limits[turn].axis,turn>=4?10:0,true);
+        if(side==Axis) select({4,6,8},limits[turn].axis,turn>=4?10:0,true);
+        else select(sovietPool(),limits[turn].soviet,turn>=4?reinforcement:0,false);
+        return picks;
+    }
+    std::vector<U> sovietPool() const {
         std::vector<U> pool{5,7};
-        if(turn>=2) pool.push_back(9);
-        if(turn>=3) pool.push_back(11);
+        if(turns.turn>=2) pool.push_back(9);
+        if(turns.turn>=3) pool.push_back(11);
+        pool.insert(pool.end(),armies.begin(),armies.end());
+        return pool;
+    }
+    void openTurn(bool army=true){                       // arrivals on the turn track, and the new Soviet army chit (18.1)
+        auto turn=turns.turn;
+        require(g.step({Begin,Word(turn),offboard},{}),"invalid turn start");
+        if(!army) return;
         if(turn>=4 && turn<=7){
             U next=0;
             for(U code:{13,15,17,19}){
@@ -117,8 +128,11 @@ struct Match {
             }
             armies.push_back(next);
         }
-        pool.insert(pool.end(),armies.begin(),armies.end());
-        select(pool,limits[turn].soviet,turn>=4?reinforcement:0,false);
+    }
+    std::vector<U> choose(){
+        openTurn();
+        auto picks=picksOf(Axis);
+        for(U c:picksOf(Soviet)) picks.push_back(c);
         return picks;
     }
     void apply(std::span<const Word> data){

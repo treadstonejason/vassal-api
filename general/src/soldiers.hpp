@@ -146,7 +146,7 @@ struct Maps {
     const Near* supply=nullptr;
     Lines sup;
     bool hasHunt=false,hasLost=false,hasRace=false,hasTargets=false;
-    float oos=1;
+    float oos=1,due=1;                                   // how much being cut off matters now
     struct Post { Word h; int n; float val; bool engaged; };
     std::vector<Post> friends;                           // hexes with our units
     std::vector<std::pair<Word,Word>> hqs;               // piece, hex
@@ -310,6 +310,7 @@ struct Soldiers:PlayerGame {
             for(auto& p:f.friends) for(auto& s:ground.spots[at(p.h)]) f.spotHeld[s.what]+=p.n;
         }
         f.oos=side==Axis && g.turn<=2?W[Woosearly]:1;
+        f.due=cutOffNow(side);
         if(side==Axis && (W[Wrace]!=0 || W[Wracefoot]!=0)){
             int over=0;
             for(auto& p:f.friends) if(ground.soviet(p.h)) over+=p.n;
@@ -525,7 +526,7 @@ struct Soldiers:PlayerGame {
         bool exposed=false;
         around(h,[&](Word n,int){exposed|=owner[n]==foeOf(f.side);});
         if(exposed) s-=W[Whqexposed];
-        if(!f.sup.traced[at(h)]) s-=W[Woos];
+        if(!f.sup.traced[at(h)]) s-=W[Woos]*f.due;
         auto& t=task[i];
         s-=t.way?t.pull*(*t.way)[at(h)]:.15f*W[Wobjective]*f.objective[at(h)];
         if(h==from) s+=W[Wstay];
@@ -566,7 +567,7 @@ struct Soldiers:PlayerGame {
         if(t.way) s-=t.pull*(*t.way)[x]+t.threat*f.enemy[x]+t.supply*(*f.supply)[x];
         else s-=W[Wobjective]*f.objective[x]+W[Wthreat]*f.enemy[x]+W[Wsupply]*(*f.supply)[x];
         if(stack[h]>0 && owner[h]==f.side) s+=W[Wstack];
-        if(!f.sup.traced[x]) s-=W[Woos]*f.oos;
+        if(!f.sup.traced[x]) s-=W[Woos]*f.oos*f.due;
         if(f.hasRace && !t.way) s-=(pieces[i].mech?W[Wrace]:W[Wracefoot])*f.race[x];
         if(actHQ!=offboard){ int over=distance(h,actHQ)-int(W[Wleashrange]); if(over>0) s-=(t.way?t.leash:W[Wleash])*over; }
         if(f.hasHunt && from!=offboard && (*f.supply)[at(from)]<=f.median) s-=(t.way?t.hunt:W[Whunt]*(f.side==Axis?huntShare():1))*f.hunt[x];
@@ -893,6 +894,23 @@ struct Soldiers:PlayerGame {
         x=Fight{side,false,active,{},{},{}};
         return true;
     }
+    // The same activation along a given list of moves; what is no longer possible is left out.
+    using Steps=std::vector<std::pair<Word,Word>>;
+    bool follow(U code,const Steps& steps,Fight& x){
+        Word hq=offboard;
+        for(Word i=0;i<N;++i) if(hqCodes[i]==code && pos(i)!=offboard){hq=i;break;}
+        if(hq==offboard) return false;
+        int side=pieces[hq].side;
+        List active{hq};
+        for(Word i=0;i<N;++i) if(unit(i) && pieces[i].side==side && pos(i)!=offboard && reach.contains(pos(hq),pos(i))) active.push_back(i);
+        actHQ=pos(hq);
+        for(auto [i,h]:steps) if(pos(i)!=offboard && pos(i)!=h && room(h,side)){
+            ways(i,pos(i),speed(i));
+            if(cost[at(h)]!=none) go(i,h);
+        }
+        x=Fight{side,false,active,{},{},{}};
+        return true;
+    }
     // ---------------------------------------------------------------- reinforcements
     virtual void arriving(int){}                         // before each reinforcement is placed
     virtual float arriveWorth(int,Word) const { return 0; }
@@ -985,9 +1003,14 @@ struct Soldiers:PlayerGame {
         takeOver(side);
         return side==Axis?AxisInterrupt:SovietInterrupt;
     }
+    // The look-ahead compares choices by the same luck: every chit of every turn has its own dice, whatever was rolled
+    // before it. 0: one stream of dice for the whole game.
+    U luck=0;
+    void sameLuck(){ if(luck) rng=fresh(luck+turns.turn*1009u+turns.size*31u+(turns.phase==Ready?7u:0u)); }
     // Plays on to the end, or until turn `stop` has just begun (then -1).
     int finish(U stop=99){
         for(int step=0;step<400;++step){
+            sameLuck();
             int e=lastChance(); if(e<0) e=next();
             require(e>=0 && e!=NeedRandom,"scheduler error");
             if(e==Over) return score();
@@ -999,6 +1022,7 @@ struct Soldiers:PlayerGame {
         throw std::runtime_error("game failed to terminate");
     }
     virtual void newTurn(){}
+    virtual float cutOffNow(int) const { return 1; }     // dearer while this turn's supply check is still to come
     virtual void withdrawals(){}                         // 11.2, after the losses of a supply check
     int playAll(){ opening(); return finish(); }
     virtual ~Soldiers()=default;

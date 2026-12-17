@@ -16,6 +16,9 @@ How it decides:
    ideas on copies of the board, plays each on for two turns with other dice, and drops the weaker
    half again and again. It sees only what a player sees: enemy chits and the order of the cup are
    guessed anew for every copy (tested in `test_rules.py`).
+   The Soviet general also tries out which HQ chits to pick (6.2) and where to build (14.1). A second look at single
+   units (`refine`: in every copy a few units go somewhere else than the plan says) is built but off
+   (`SECOND_LOOK` in `ava_general.py`): it wins nothing.
 4. `src/judge.hpp` - says how good the position at the end of such a copy is. A small network taught
    in a few minutes from about 80,000 finished games.
 
@@ -33,6 +36,9 @@ that runs on every PC since about 2015.
 * `learn.exe <out> <minutes of games> <minutes of lessons> <axis plan> <foes...>`: teaches a judge.
 * `deep.exe <side> <games> <tries> <own plan> [foe plan]`: games with the thinking on
   (`JUDGE=judge.bin`, `EXPECT="foe.txt -"`).
+* `gain.exe <side> <look|chits|army|fort|near|think> <positions> <tries> <games> <own plan> <judge> <foes...>`: what a way of
+  deciding is worth. It takes positions from games, decides the old and the new way, and plays both to the end with
+  the same dice: an answer in minutes, where whole games need hours.
 * Programs that use the graphics card (`net:`, `spartest`, `watch ... net`) take `brain.bin` from the folder they are
   started in.
 * `watch.exe <axis plan> <games> <net|-|soviet plan>`: how such games go, turn by turn.

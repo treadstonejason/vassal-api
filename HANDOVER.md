@@ -44,7 +44,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 | Simulator | `python/ava_sim.py` | Fast copy of the game for training and look-ahead (`clone`, `from_live`) |
 | German AI | `python/ava_general.py`, `python/general/`; C++ sources in `general/` | Leads the Germans; needs Windows and AVX2, otherwise the AI below plays them |
 | AI | `python/ava_ai.py` (policy), `python/ava_search.py` (look-ahead), `python/ava_value.py` (end-of-game VP model), `python/ava_setup.py` (the German setup fitted to yours) | Trained weights in `python/weights_trained.json`, VP model in `python/value_model.json`; `bench_raid.py` measures supply-line defence, `optimize_deployment.py` makes the AI's setup |
-| Tests | `python/test_rules.py` (217), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
+| Tests | `python/test_rules.py` (222), `python/selftest.py` (46), `python/audit_game.py` | Run all three after any rules change |
 | Data | `data/*.csv` | Terrain, hexsides (rivers/roads/rail/start line), units, deployment - read off the map by hand |
 | Rules | `rules/` (PDF + text) | The rulebook |
 | Web version | `web/`, `.devcontainer/` | VASSAL + AI in a browser tab via Docker/noVNC; GitHub Codespaces link in `web/README.md` |
@@ -52,6 +52,24 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **What a way of deciding is worth, in minutes** (2026-12-17, `general/src/gain.cpp`): positions from games, the old
+  and the new way decide, both are played to the end many times with the same dice. Take 600 games or more per
+  decision; with 120 the noise (0.3%) hides everything. Change of the chance to win, per decision:
+
+  | Idea | Result |
+  |---|---|
+  | Second look at single units, Germans in the game | -0.06% +-0.19: off |
+  | The same for the Soviets | -0.24% +-0.23: off |
+  | Games that stop at the next turn instead of the one after | -0.59% +-0.29: no |
+  | Soviet HQ chits tried out (6.2) | **+0.22% +-0.06, 0.14 VP: in the game** |
+  | Soviet fortress sites tried out (14.1) | **+0.08% +-0.04: in the game** |
+  | Which new Soviet army (18.1) tried out | -0.01% +-0.06: no |
+
+* **Another round of training for the Germans** (`a9`, `j9` in general-work) did not help: v the new Soviets 4 wins of 12
+  instead of 7, v Soviets like the user 1 instead of 3. Not used.
+* **The new Soviets hold**: 11 whole games each on the Python rules, 150 tries a decision: the Germans win 7 against the
+  old look-ahead Soviets (53.8 VP), 1 against the general (42.0 VP). The user lost two games to it, 28 and 33 VP.
+* **10.3 in the chat**: when a unit that has just retreated into the hex adds nothing to its defence, the chat says so.
 * **The Soviets have a C++ general too** (2026-12-17, files in `python/general/soviet/`). The old Soviet AI sent
   22 of 37 units to Leningrad once Riga fell. New Soviet orders in `general.hpp` (`K..`): garrisons with a limit,
   a closed line, "Leningrad has enough, the rest go to the front", reinforcements by the same rule.
@@ -453,7 +471,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ```
 cd python
-python test_rules.py          # 217 rules tests
+python test_rules.py          # 222 rules tests
 python selftest.py            # 46 engine tests
 python audit_game.py --games 8   # plays games, checks every action against the rules
 python bench_search.py --games 20   # how much the look-ahead adds (slow: ~1 h on 4 cores)

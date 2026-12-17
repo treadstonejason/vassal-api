@@ -25,6 +25,9 @@ CHITS = ["-", "Supply Check", "Manstein", "Soviet Reinforcement", "4PzG", "8A", 
 CODE = {n: i for i, n in enumerate(CHITS) if n != "-"}
 SIDES = {"Axis": 1, "Soviet": 2}
 NOWHERE = 65535
+# The share of the time for an activation that goes to the second look (think.hpp, refine): single units sent
+# somewhere else than the plan says. 0 = off: it wins nothing with these plans (general/src/gain.cpp, 2026-12-17).
+SECOND_LOOK = {"Axis": 0.0, "Soviet": 0.0}
 
 
 class Trouble(RuntimeError):
@@ -47,6 +50,7 @@ def library(folder=FOLDER):
                              ctypes.c_double, ctypes.c_double]
     lib.openSecond.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
     lib.closeDesk.argtypes = [ctypes.c_void_p]
+    lib.lookTwice.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_int]
     lib.fixDesk.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint]
     lib.ask.restype = ctypes.c_char_p
     lib.ask.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
@@ -86,6 +90,7 @@ class GeneralPolicy(SearchPolicy):
         if self.desk is None:
             self.say(f"The C++ general could not start: {self.lib.lastTrouble().decode(errors='replace')}")
             return
+        self.lib.lookTwice(self.desk, SECOND_LOOK[side], 1)
         # the same for when the enemy leaves Leningrad empty (it then goes there, and expects him behind its front)
         if plans("open_" + side.lower()) and path("open_judge.bin") and not self.lib.openSecond(
                 self.desk, b"|".join(plans("open_" + side.lower())), b"|".join(plans("open_foe")), path("open_judge.bin")):
@@ -289,6 +294,33 @@ class GeneralPolicy(SearchPolicy):
             self._failed("withdrawals", problem)
             return []
         return [u for u in chosen if u is not None and E.can_voluntarily_remove(view, u)]
+
+    def choose_chits(self, game, side, pool, limit):
+        """6.2: the Soviet tries every set of HQs on copies of the game; the Germans have nothing to choose from."""
+        usual = super().choose_chits(game, side, pool, limit)
+        sim = self._sim_of(game) if self.ready and side == "Soviet" == self.side and len(pool) > limit else None
+        if sim is None:
+            return usual
+        try:
+            chosen = [CHITS[int(c)] for c in self._ask(sim, 7, cup=[])[0][0].split()[1:]]
+        except Exception as problem:
+            self._failed("chits", problem)
+            return usual
+        must = [c for c in pool if c.endswith("Reinforcement")]
+        good = len(set(chosen)) == len(chosen) == len(usual) and set(must) <= set(chosen) <= set(pool)
+        return chosen if good else usual
+
+    def fortress_site(self, game, usual, options):
+        """14.1: the hex for this Supply Check's fortress step, tried out on copies of the game."""
+        sim = self._sim_of(game) if self.ready and len(options) > 1 and self.side == "Soviet" else None
+        if sim is None:
+            return usual
+        try:
+            site = self.hexes[int(self._ask(sim, 8, self.hex_no[usual])[0][0].split()[1])]
+        except Exception as problem:
+            self._failed("fortress", problem)
+            return usual
+        return site if site in options else usual
 
     def choose_reinforcement_hex(self, game, view, side, hexes, f=None):
         sim = self._sim_of(game) if self.ready and len(hexes) > 1 else None

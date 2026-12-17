@@ -10,7 +10,7 @@ rule and finding each rule's code in the three places that apply rules:
 Status: ✅ correct · 🔧 was wrong, fixed in this audit · ➖ does not arise in the Leningrad
 scenario · ⚠️ known limit / your decision.
 
-Tests: `python test_rules.py` (217), `python selftest.py` (46), `python audit_game.py --games 8`
+Tests: `python test_rules.py` (222), `python selftest.py` (46), `python audit_game.py --games 8`
 (plays simulated games and checks every move, attack, retreat, advance, reinforcement and
 score against the rules: 0 violations).
 

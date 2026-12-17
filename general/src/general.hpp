@@ -57,6 +57,8 @@ enum Dial {
     // a reduced panzer and reduced infantry are worth, and every hex the railroad brings it nearer to the goal; what it
     // costs if the enemy is next to it; the least that is worth it
     Bwait,Bmech,Bfoot,Bfar,Bfront,Bleast,
+    // how much being cut off matters while this turn's supply check is still to come, and once it is over: the Axis, the Soviet
+    Ucome,Uover,Qcome,Qover,
     DIALS };
 using Dials=std::array<float,DIALS>;
 struct DialInfo { const char* name; float start,scale,low,high; };
@@ -80,8 +82,9 @@ constexpr DialInfo dialInfo[DIALS]={
     {"Kturn",2,1,1,9},{"Kmany",0,2,0,20},{"Kleast",5,1.5f,1,20},{"Kdeep",7,1.5f,2,14},{"Ktown",8,2,0,25},{"Kinf",4,2,0,25},
     {"Klen",0,1,0,8},{"Kriga",0,.8f,0,4},{"Ktall",0,.8f,0,4},{"Kkaun",0,.8f,0,4},{"Knear",9,2,1,30},{"Kpull",5,1.5f,0,20},
     {"Kenough",40,4,0,40},{"Kfront",2,.8f,0,10},{"Kfoe",3,1.5f,0,15},
-    {"Bwait",0,1,0,8},{"Bmech",8,2,0,20},{"Bfoot",3,1.5f,0,20},{"Bfar",.5f,.3f,0,4},{"Bfront",4,1.5f,0,20},{"Bleast",5,1.5f,1,20}};
-constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || i>=Bwait:(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait); }
+    {"Bwait",0,1,0,8},{"Bmech",8,2,0,20},{"Bfoot",3,1.5f,0,20},{"Bfar",.5f,.3f,0,4},{"Bfront",4,1.5f,0,20},{"Bleast",5,1.5f,1,20},
+    {"Ucome",1,.4f,0,6},{"Uover",1,.3f,0,3},{"Qcome",1,.4f,0,6},{"Qover",1,.3f,0,3}};
+constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome):(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || i>=Qcome; }
 inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
 
 const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
@@ -110,6 +113,8 @@ struct General:Soldiers {
     explicit General(U seed):Soldiers(seed){}
     std::function<void(General&)> onTurn;                // called when a turn begins
     void newTurn() override { if(onTurn) onTurn(*this); }
+    std::function<Word(General&,Word)> onFort;           // the thinking Soviet chooses the site
+    Word fortSite(Word usual) override { return onFort?onFort(*this,usual):usual; }
     void use(int side,const Plan_& p){ w[side]=p.w; dial[side]=p.d; leads[side]=true; }
 
     void orders(int side) override {
@@ -356,6 +361,10 @@ struct General:Soldiers {
         std::sort(a.begin(),a.begin()+m);
         for(int k=0;k<std::min(m,room_);++k) out.push_back(a[k].second);
         return out;
+    }
+    float cutOffNow(int side) const override {           // the Axis is checked from turn 4 (15.1)
+        if(!leads[side] || (side==Axis && g.turn<4)) return 1;
+        return dial[side][(side==Axis?Ucome:Qcome)+(gone[supply] && !back[supply])];
     }
     int withdrawn=0;
     void withdrawals() override { for(Word i:toWithdraw()){ act(Withdraw,i); ++withdrawn; } }
@@ -697,7 +706,7 @@ struct General:Soldiers {
         owner=o.owner; stack=o.stack; fort=o.fort; zones=o.zones; moves=o.moves; fights=o.fights; placed=o.placed; checks=o.checks;
         gone=o.gone; back=o.back; met=o.met; actHQ=o.actHQ;
         for(int s:{1,2}){w[s]=o.w[s];dial[s]=o.dial[s];leads[s]=o.leads[s];}
-        calm=false; pockets=0; withdrawn=0;
+        calm=false; pockets=0; withdrawn=0; starved=0;
     }
 };
 

@@ -1580,6 +1580,8 @@ class Controller:
         if not options:
             return
         target = E.fortress_choice(v, options)
+        if "Soviet" not in self.human_sides() and hasattr(self.policies["Soviet"], "fortress_site"):
+            target = self.policies["Soviet"].fortress_site(self.game, target, options)
         if "Soviet" in self.human_sides():
             labels = [f"{h} {self._city_name(v, h)}" + (" (strengthen to +2)" if E.fortress_steps_at(v, h) else " (new +1)")
                       for h in options] + ["Build nothing this time"]
@@ -1972,7 +1974,11 @@ class Controller:
         result, def_steps, def_retreat = E.resolve_combat(combat, die)
         self.say(f"COMBAT {target}: {'+'.join(a.label for a in attackers)} "
                  f"{combat.attack_total:g} vs {combat.defense_total} -> {combat.column_name}, "
-                 f"die {die} -> {result}")
+                 f"die {die} -> {'no effect' if result == '-' else result}")
+        tired = [d.label for d in view.at(target) if d.id in self.just_retreated]
+        if tired:
+            self.say(f"10.3: {', '.join(tired)} retreated into {target} in this combat segment and added nothing to "
+                     f"its defence (the {combat.defense_total} is without it); the result still applies to it.")
         self.attacked_hexes.add(target)
         self.attacked_unit_ids.update(a.id for a in attackers)
         self.attacked_defender[target] = E.enemy_of(attacker_side)

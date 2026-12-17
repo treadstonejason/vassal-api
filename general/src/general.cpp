@@ -65,6 +65,8 @@ API int openSecond(Desk* d,const char* own,const char* foe,const char* judge){
 }
 // For tests: always the same number of tries with the same dice, instead of the time.
 API void fixDesk(Desk* d,int budget,unsigned dice){ d->planTime=d->fightTime=0; d->mind.budget=d->open.budget=budget; d->mind.dice=d->open.dice=dice; }
+// How much of the time for an activation goes to the second look (0: none), and the turns it plays ahead.
+API void lookTwice(Desk* d,double share,int ahead){ d->mind.share=d->open.share=float(share); d->mind.lookAhead=d->open.lookAhead=ahead; }
 API void closeDesk(Desk* d){ delete d; }
 // table: the board, then the three queues of N pieces each (eliminated, Axis, Soviet; 65535 = empty).
 // order: turn, phase, total, Axis chit held, Soviet chit held, number of armies, armies...,
@@ -76,6 +78,8 @@ API void closeDesk(Desk* d){ delete d; }
 //       3 advance: after the segment a counted list of attackers; arg = the hex
 //       4 play the held chit instead of the first one in the cup?
 //       6 which units to take off the map after a supply check (11.2)
+//       7 the Soviet's chits for this turn (the board as the turn begins, its new army already chosen)
+//       8 where the Soviet builds its fortress step, in the middle of a supply check; arg = the usual site
 //       5 where piece `arg` arrives; after the segment a counted list of hexes to choose from
 API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int what,int arg){
     auto& m=d->game;
@@ -112,12 +116,8 @@ API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int
         if(what==0){ m.openingFight(f); out<<"F"; for(auto i:f.active) out<<" "<<i; }
         else if(what==1){
             mind.seconds=d->planTime;
-            int k=mind.choosePlan(m,arg);
-            std::vector<std::pair<Word,Word>> trail;
-            m.use(mind.side,mind.ideas[k]);
-            m.trail=&trail;
-            m.movement(arg,f);
-            m.trail=nullptr;
+            General::Steps trail;
+            mind.chooseMoves(m,arg,trail);
             for(auto& [i,h]:trail) out<<"M "<<i<<" "<<h<<"\n";
             out<<"P "<<std::round(1000*mind.expected)/1000<<" "<<mind.lastTried<<" "<<mind.why;
         } else if(what==2){
@@ -140,6 +140,13 @@ API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int
         } else if(what==6){
             mind.seconds=d->fightTime;
             out<<"W"; for(auto i:mind.chooseWithdrawals(m)) out<<" "<<i;
+        } else if(what==7){
+            mind.seconds=d->planTime;
+            m.turns.phase=Ready; m.turns.axis=m.turns.soviet=0;
+            out<<"C"; for(auto c:mind.chooseChits(m)) out<<" "<<c;
+        } else if(what==8){
+            mind.seconds=d->fightTime;
+            out<<"B "<<mind.chooseFort(m,Word(arg));
         }
     } catch(const std::exception& x){ out<<"ERROR "<<x.what(); }
     d->said=out.str();

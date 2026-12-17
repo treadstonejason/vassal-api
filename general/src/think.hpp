@@ -23,6 +23,7 @@ struct Thinker {
     std::vector<std::unique_ptr<General>> desks;
     double expected=0;                                   // the chance to win with the last choice
     long tried=0,lastTried=0;
+    bool matched=true;                                   // the same luck for all choices, see Soldiers::luck
     double seconds=0;                                    // thinking time per decision; 0: `budget` games
 
     void prepare(){
@@ -65,6 +66,7 @@ struct Thinker {
         add("no reserve",[](Plan_& p){p.d[Vmech]=p.d[Vfoot]=0;});
         add("send worn units home",[](Plan_& p){p.d[Bwait]=std::max(p.d[Bwait],4.f);p.d[Bleast]=4;});
         add("stay together",[](Plan_& p){p.w[Wstack]*=3;p.w[Wleash]*=3;p.w[Whqcover]*=2;});
+        add("stay in supply",[](Plan_& p){p.d[Ucome]=p.d[Qcome]=5;});
         add("loose reins",[](Plan_& p){p.w[Wleash]=0;p.d[Tleash]=0;p.w[Wattackleash]=10;});
         if(side==Soviet){
             add("hunt the HQs",[](Plan_& p){p.d[Chq]=10;p.d[Chunt]=8;p.d[Chpull]=4;p.d[Chrange]=14;});
@@ -162,7 +164,7 @@ struct Thinker {
                     std::mt19937 r(std::uint32_t(base+m*7919));
                     try {
                         g.copy(now);
-                        g.rng=fresh(r());
+                        g.rng=fresh(r()); g.luck=matched?r()|1u:0;
                         hide(g,r);
                         g.use(side,own); g.use(3-side,foes[m%foes.size()]);
                         act(g,c);
@@ -216,6 +218,183 @@ struct Thinker {
         if(out.size()>40) out.resize(40);
         return out;
     }
+    using Steps=General::Steps;
+    // Plays copies of the game on many threads until the time is up (or `total` games): act(copy, dice, thread, number)
+    // makes the choice, got(thread, number, value for our side) takes the result.
+    void many(const General& now,long total,double time,const std::function<void(General&,std::mt19937&,int,long)>& act,const std::function<void(int,long,double)>& got){
+        while(int(desks.size())<threads) desks.push_back(std::make_unique<General>(1));
+        const std::uint64_t base=dice++*1000003;
+        std::atomic<long> next{0};
+        const auto until=std::chrono::steady_clock::now()+std::chrono::duration<double>(time);
+        auto work=[&](int who){
+            if(onThread && threads>1) onThread();
+            auto& g=*desks[who];
+            for(long k;(k=next++)<total || (time>0 && std::chrono::steady_clock::now()<until);){
+                std::mt19937 r(std::uint32_t(base+k*7919));
+                try {
+                    g.copy(now); g.rng=fresh(r()); g.luck=matched?r()|1u:0; hide(g,r);
+                    g.use(side,own); g.use(3-side,foes[k%foes.size()]);
+                    act(g,r,who,k);
+                    int vp=g.turns.phase==Over?g.score():g.finish(judge?now.turns.turn+ahead:99);
+                    double x=vp<0?judge->worth(g):good(vp)+.004*vp;
+                    got(who,k,side==Axis?x:-x);
+                } catch(const std::exception&){}
+            }
+        };
+        if(threads<=1) work(0);
+        else { std::vector<std::jthread> h; for(int i=0;i<threads;++i) h.emplace_back(work,i); }
+        tried+=next; lastTried+=next;
+    }
+    struct Other { Word who; std::vector<Word> to; };    // to[0]: where the plan sends it (or where it stands)
+    static Steps stepsOf(const Steps& base,const std::vector<Other>& units,const std::vector<char>& pick){
+        Steps out=base;
+        for(size_t u=0;u<units.size();++u) if(pick[u]){
+            Word h=units[u].to[pick[u]]; bool found=false;
+            for(auto& s:out) if(s.first==units[u].who){s.second=h;found=true;}
+            if(!found) out.push_back({units[u].who,h});
+        }
+        return out;
+    }
+    float share=.5f;                                     // of the time (or tries) that goes to the second look; 0: none
+    int others=4;                                        // other places looked at for every unit
+    float perGame=2.5f;                                  // units that go somewhere else in every game tried
+    int lookAhead=1;                                     // turns the second look plays on: nearer means far less noise
+    long changed=0,looked=0;
+    // The second look. Every game sends a few units somewhere else; since all units are drawn independently, one game
+    // says something about each of them. The changes that did well are then compared as a whole with the plan.
+    Steps refine(const General& now,U code,const Plan_& plan,const Steps& base){
+        std::vector<Other> units;
+        auto board=std::make_unique<General>(1);
+        auto& g=*board;
+        General::Fight f;
+        g.copy(now); g.use(3-side,foes[0]); g.use(side,plan);
+        if(!g.follow(code,{},f)) return base;
+        const List active=f.active;
+        for(Word i:active){
+            Steps rest; Word dest=now.pos(i);
+            for(auto& s:base) if(s.first==i) dest=s.second; else rest.push_back(s);
+            g.copy(now); g.use(3-side,foes[0]); g.use(side,plan);
+            g.follow(code,rest,f);
+            if(g.pos(i)==offboard) continue;
+            g.maps(side,g.now); g.orders(side); g.railway(g.now);
+            const Word start=g.pos(i);
+            g.ways(i,start,g.speed(i));
+            std::vector<std::pair<float,Word>> a,b;      // the best by the usual judgement; next to an enemy
+            for(short x:g.reached){
+                Word h=ground.land[x];
+                if(h==dest || (h!=start && !g.room(h,side))) continue;
+                float v=-g.value(i,h,g.now);
+                a.push_back({v,h});
+                if(!pieces[i].hq){ bool by=false; around(h,[&](Word n,int){by|=g.owner[n]==3-side;}); if(by) b.push_back({v,h}); }
+            }
+            std::sort(a.begin(),a.end()); std::sort(b.begin(),b.end());
+            Other o{i,{dest}};
+            auto add=[&](Word h){ if(std::find(o.to.begin(),o.to.end(),h)==o.to.end()) o.to.push_back(h); };
+            for(size_t k=0;k<a.size() && int(o.to.size())<others;++k) add(a[k].second);
+            if(dest!=start) add(start);
+            for(size_t k=0;k<std::min<size_t>(1,b.size());++k) add(b[k].second);
+            if(o.to.size()>1) units.push_back(o);
+        }
+        if(units.empty()) return base;
+        ++looked;
+        const size_t n=units.size(),most=size_t(others)+3;
+        struct Sum { double x=0,xx=0; int n=0; };
+        std::vector<std::vector<Sum>> sums(std::max(1,threads),std::vector<Sum>(n*most));
+        std::vector<std::vector<char>> pick(std::max(1,threads),std::vector<char>(n));
+        const double p=std::min(.5,double(perGame)/n);
+        const double oldTime=seconds; const int oldBudget=budget,oldAhead=ahead;
+        ahead=judge?std::min(ahead,lookAhead):ahead;
+        auto run=[&](General& g_,const Steps& s){ General::Fight x; g_.use(side,plan); if(g_.follow(code,s,x)) g_.attacksOn(x); g_.actHQ=offboard; g_.use(side,own); };
+        many(now,oldTime>0?long(8*n):long(oldBudget*.65),oldTime*.65,[&](General& g_,std::mt19937& r,int who,long){
+            auto& c=pick[who];
+            for(size_t u=0;u<n;++u){ c[u]=0; if(r()/4294967296.0<p) c[u]=1+r()%(units[u].to.size()-1); }
+            run(g_,stepsOf(base,units,c));
+        },[&](int who,long,double x){ for(size_t u=0;u<n;++u){ auto& s=sums[who][u*most+pick[who][u]]; s.x+=x; s.xx+=x*x; ++s.n; } });
+        for(size_t t=1;t<sums.size();++t) for(size_t k=0;k<sums[0].size();++k){ sums[0][k].x+=sums[t][k].x; sums[0][k].xx+=sums[t][k].xx; sums[0][k].n+=sums[t][k].n; }
+        struct Gain { double t; size_t u; char o; };
+        std::vector<Gain> gains;
+        for(size_t u=0;u<n;++u){
+            auto& z=sums[0][u*most]; if(z.n<8) continue;
+            Gain top{0,u,0};
+            for(size_t o=1;o<units[u].to.size();++o){
+                auto& s=sums[0][u*most+o]; if(s.n<4) continue;
+                double m=s.x/s.n,m0=z.x/z.n,var=std::max(1e-6,z.xx/z.n-m0*m0),t=std::round(1e5*(m-m0)/std::sqrt(var*(1./s.n+1./z.n)))/1e5;   // rounded, as in best()
+                if(t>top.t){top.t=t;top.o=char(o);}
+            }
+            if(top.o) gains.push_back(top);
+        }
+        std::sort(gains.begin(),gains.end(),[](auto& x,auto& y){return x.t!=y.t?x.t>y.t:x.u<y.u;});
+        std::vector<Steps> options{base};
+        std::vector<char> c(n);
+        for(size_t k=0;k<gains.size() && k<6;++k){       // the best changes together, as many as deserve it
+            if(gains[k].t<.5 && k) break;
+            c[gains[k].u]=gains[k].o;
+            options.push_back(stepsOf(base,units,c));
+        }
+        for(size_t k=1;k<gains.size() && k<3;++k){ std::vector<char> one(n); one[gains[k].u]=gains[k].o; options.push_back(stepsOf(base,units,one)); }
+        if(options.size()<2){ ahead=oldAhead; return base; }
+        seconds=oldTime*.35; budget=std::max(16,int(oldBudget*.35));
+        int k=best(now,options.size(),[&](General& g_,int o){ run(g_,options[o]); });
+        seconds=oldTime; budget=oldBudget; ahead=oldAhead;
+        changed+=k>0;
+        return options[k];
+    }
+    // A whole plan for an activation: the best idea, then the second look. `steps` are the moves in order.
+    int chooseMoves(const General& now,U code,Steps& steps){
+        const double oldTime=seconds; const int oldBudget=budget;
+        seconds*=1-share; budget=std::max(48,int(budget*(1-share)));
+        const long start=tried;
+        int k=choosePlan(now,code);
+        seconds=oldTime*share; budget=int(oldBudget*share);
+        auto g=std::make_unique<General>(1); General::Fight f;
+        g->copy(now); g->use(3-side,foes[0]); g->use(side,ideas[k]);
+        steps.clear(); g->trail=&steps; g->movement(code,f); g->trail=nullptr;
+        if(share>0){ auto better=refine(now,code,ideas[k],steps); if(better!=steps){steps=better; why+=" + second look";} lastTried=tried-start; }
+        seconds=oldTime; budget=oldBudget;
+        return k;
+    }
+    // ---- the Soviet's chits (6.2): which HQs, and which new army (18.1). `now` stands before the cup is filled.
+    std::vector<std::vector<U>> chitSets(const General& g) const {
+        const U turn=g.turns.turn; const size_t limit=limits[turn].soviet;
+        std::vector<U> must; if(turn>=4) must.push_back(reinforcement);
+        std::vector<U> can,dead;
+        for(U c:g.sovietPool()) (g.count(c)>=0?can:dead).push_back(c);
+        const size_t want=limit-std::min(limit,must.size());
+        std::vector<std::vector<U>> out{g.picksOf(Soviet)};
+        if(can.size()<=want) return out;                 // nothing to choose
+        for(U m=0;m<(1u<<can.size());++m) if(size_t(std::popcount(m))==want){
+            auto s=must; for(size_t k=0;k<can.size();++k) if(m>>k&1) s.push_back(can[k]);
+            auto a=s,b=out[0]; std::sort(a.begin(),a.end()); std::sort(b.begin(),b.end());
+            if(a!=b) out.push_back(s);
+        }
+        auto led=[&](const std::vector<U>& s){int n=0;for(U c:s) if(c!=reinforcement) n+=g.count(c);return n;};
+        std::stable_sort(out.begin()+1,out.end(),[&](auto& a,auto& b){return led(a)>led(b);});
+        if(out.size()>20) out.resize(20);
+        return out;
+    }
+    static void fill(General& g,const std::vector<U>& soviet){          // the cup for this turn
+        auto picks=g.picksOf(Axis);
+        picks.insert(picks.end(),soviet.begin(),soviet.end());
+        g.turns.begin(picks.data(),picks.size(),g.board[0],g.rng);
+        g.note(Ready);
+    }
+    std::vector<U> chooseChits(const General& now){
+        auto sets=chitSets(now);
+        return sets[best(now,sets.size(),[&](General& g,int c){ fill(g,sets[c]); })];
+    }
+    U chooseArmy(const General& now){
+        std::vector<U> left; for(U c:{13,15,17,19}) if(std::find(now.armies.begin(),now.armies.end(),c)==now.armies.end()) left.push_back(c);
+        std::stable_sort(left.begin(),left.end(),[&](U a,U b){return (now.location(a)!=offboard)>(now.location(b)!=offboard);});
+        return left.empty()?0:left[best(now,left.size(),[&](General& g,int c){ g.armies.push_back(left[c]); fill(g,g.picksOf(Soviet)); })];
+    }
+    Word chooseFort(const General& now,Word usual){      // in the middle of a supply check
+        List sites=now.fortSites();
+        if(sites.size()<2 || now.turns.turn>=last) return usual;
+        auto it=std::find(sites.begin(),sites.end(),usual);
+        if(it!=sites.end()) std::rotate(sites.begin(),it,it+1);
+        return sites[best(now,sites.size(),[&](General& g,int c){ g.act(Build,0,sites[c]); })];
+    }
+    bool pickChits=false,pickForts=false;
     std::string why;
     int choosePlan(const General& now,U code){
         int k=best(now,ideas.size(),[&](General& g,int c){ g.use(side,ideas[c]); g.command(code); g.use(side,own); });
@@ -266,10 +445,10 @@ struct Thinker {
     }
     // ---------------------------------------------------------------- a whole activation on the real board
     void activate(General& g,U code){
-        int k=choosePlan(g,code);
+        General::Fight f; Steps steps;
+        int k=chooseMoves(g,code,steps);
         g.use(side,ideas[k]);
-        General::Fight f;
-        if(!g.movement(code,f)){g.use(side,own);return;}
+        if(!(share>0?g.follow(code,steps,f):g.movement(code,f))){g.use(side,own);return;}
         g.use(side,own);
         fight(g,f);
         g.actHQ=offboard;
@@ -285,9 +464,18 @@ struct Thinker {
         g.use(side,own);
         General::Fight f;
         if(side==Axis){ g.openingFight(f); fight(g,f); } else g.opening();
+        if(side==Soviet && pickForts) g.onFort=[this](General& x,Word usual){ return fit(x).chooseFort(x,usual); };
         for(int step=0;step<400;++step){
             int e; auto& t=g.turns;
             U held=side==Axis?t.axis:t.soviet;
+            if(t.phase==Ready && side==Soviet && pickChits){
+                auto& m=fit(g);
+                const bool army=t.turn>=4 && t.turn<=7;
+                g.openTurn(false);
+                if(army) if(U c=m.chooseArmy(g)) g.armies.push_back(c);
+                fill(g,m.chooseChits(g));
+                continue;
+            }
             if(t.phase==Draw && t.size && held && (t.cup[0]==supply || ((t.cup[0]&1)?Soviet:Axis)!=side)){
                 if(fit(g).chooseInterrupt(g)){ g.takeOver(side); e=side==Axis?AxisInterrupt:SovietInterrupt; }
                 else e=t.next(side==Axis?-1:axisAt,side==Axis?sovietAt:-1,&g.rng);

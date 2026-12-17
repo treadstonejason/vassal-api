@@ -140,6 +140,18 @@ struct PlayerGame:Match {
         for(auto x:board) (*out)<<x<<" ";
         (*out)<<"\n";
     }
+    virtual Word fortSite(Word usual){ return usual; }
+    List fortSites() const {                             // everywhere a fortress step may be built now (14.1, 18.1)
+        List out; auto d=trace(Soviet); bool spare=false;
+        for(U i=0;i<N;++i) spare|=kinds[i]==1 && pos(i)==offboard && board[2+3*i]==SovietPool;
+        for(auto h:towns){
+            if(control(h)!=Soviet || d[h]==farAway || fort[h]>=2 || (!fort[h] && !spare)) continue;
+            bool close=false; around(h,[&](Word n,int){close|=owner[n]==Axis;});
+            if(!close) out.push_back(h);
+        }
+        return out;
+    }
+    int starved=0;                                       // steps the Axis lost to supply
     void supplyCheck(){
         if(audit) (*out)<<"$\n";
         ++checks;
@@ -147,8 +159,10 @@ struct PlayerGame:Match {
             if(side==Axis && g.turn<supplyFrom) continue;
             auto d=trace(side);
             for(Word i=0;i<N;++i)
-                if(pieces[i].counts && pieces[i].side==side && pos(i)!=offboard && d[pos(i)]==farAway)
+                if(pieces[i].counts && pieces[i].side==side && pos(i)!=offboard && d[pos(i)]==farAway){
+                    starved+=side==Axis;
                     lose({i},1,true);
+                }
         }
         if(g.turn<4) return;
         auto d=trace(Soviet);
@@ -163,7 +177,7 @@ struct PlayerGame:Match {
             int val=fort[h]?-1:nearest;
             if(val<best){best=val;choice=h;}
         }
-        if(choice!=offboard) act(Build,0,choice);
+        if(choice!=offboard) act(Build,0,fortSite(choice));
         if(g.turn>=6) for(U i=0;i<N;++i) if(kinds[i]==2 && pos(i)!=offboard &&
             control(pos(i))==Soviet && d[pos(i)]<farAway){act(ClearMarker,0,pos(i));break;}
     }

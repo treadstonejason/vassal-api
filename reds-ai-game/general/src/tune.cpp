@@ -57,6 +57,11 @@ int main(int argc,char** argv) try {
     std::vector<double> scale(D),mean(D);
     for(int i=0;i<D;++i){
         scale[std::size_t(i)]=onlyFor(i,side)?std::max(0.15,0.3*std::abs(DEFAULT_WEIGHTS[std::size_t(i)])):0.0;
+        if(onlyFor(i,side)) switch(i){                   // the general's own weights start at 0: steps of their own size
+            case Wpeace_ratio: case Wmakhno_hold: case Wpoland_hold: case Wmoscow_min: scale[std::size_t(i)]=1.0; break;
+            case Wresource_drive: case Wresource_deny: scale[std::size_t(i)]=2.0; break;
+            case Wwarsaw: scale[std::size_t(i)]=3.0; break;
+        }
         mean[std::size_t(i)]=0.0;                         // tries are offsets from the start, in steps of scale
     }
     auto build=[&](const std::vector<double>& x){

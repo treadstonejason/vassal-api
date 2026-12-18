@@ -102,8 +102,17 @@ struct Reach {                                           // op_reach(): {hex: pa
     }
 };
 
+struct ActionPhase {                                     // where an action phase stands (7), so a copy can go on from there
+    bool on=false;
+    std::vector<int> order;                              // the chits in the order they come
+    std::size_t next=0;
+    std::vector<int> activated,setAside;
+    std::vector<int> redPicked,freeFronts;               // the fronts Red chose (hidden from White) among those
+};
+
 struct Game {
     PyRandom rng;
+    ActionPhase ap;
     int scenario=S_1918_21;
     int turn_i=0;
     Side initiative=WHITE;                               // 6.1: White on turn 1

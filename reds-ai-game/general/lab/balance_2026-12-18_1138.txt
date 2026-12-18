@@ -1,0 +1,2 @@
+== balance.sh 3 rounds, 20 min a stint, from lab/plans/r1g.txt and lab/plans/w1.txt, Fri Dec 18 11:38:51 UTC 2026
+== round 1: White against red 0 and red 0

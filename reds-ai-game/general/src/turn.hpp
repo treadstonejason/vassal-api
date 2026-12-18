@@ -112,6 +112,9 @@ struct Activation {
     bool combatStarted=false;
     const std::vector<int>& activatedFronts;
 
+    // the same activation, as it stands, in a copy of the game
+    Activation(Game& g2,Players& p2,const Activation& o):g(g2),chit(o.chit),players(p2),units(o.units),side(o.side),moved(o.moved),
+        attacked(o.attacked),inUnits(o.inUnits),supplied(o.supplied),hit(o.hit),combatStarted(o.combatStarted),activatedFronts(g2.ap.activated){}
     Activation(Game& g_,int chit_,Players& p,const std::vector<int>& activated):g(g_),chit(chit_),players(p),activatedFronts(activated){
         units=groupOf(g,chit);
         side=isFront(chit)?RED:WHITE;
@@ -614,11 +617,11 @@ inline void polandConquest(Game& g){                     // 15.4
 }
 
 // ======================================================================= action phase (7)
-inline void actionPhase(Game& g,Players& players){
+inline void startActionPhase(Game& g,Players& players){
     std::vector<int> redAuto{C_FIELD_STAFF},freeFronts;
     for(int b=1;b<=6;++b){ if(g.leaders[b]>=0) redAuto.push_back(b); else freeFronts.push_back(b); }
-    std::vector<int> pick=players[RED].redChits(g,freeFronts),reds=redAuto;
-    int added=0; for(int f:pick) if(contains(freeFronts,f) && added<2){ reds.push_back(f); ++added; }
+    std::vector<int> pick=players[RED].redChits(g,freeFronts),reds=redAuto,picked;
+    for(int f:pick) if(contains(freeFronts,f) && int(picked.size())<2){ reds.push_back(f); picked.push_back(f); }
     std::vector<int> whites=activeWhiteChits(g);
     Side ini=g.initiative;
     const std::vector<int>& mine=ini==RED?reds:whites;
@@ -630,30 +633,44 @@ inline void actionPhase(Game& g,Players& players){
     for(int c:theirs) pool.push_back(c);
     pool.push_back(C_LOGISTICS);
     g.rng.shuffle(pool);
-    std::vector<int> activated,setAside;
-    std::vector<int> order{first}; order.insert(order.end(),pool.begin(),pool.end());
-    for(int chit:order){
+    auto& ap=g.ap;
+    ap.on=true; ap.next=0;
+    ap.order.assign(1,first); ap.order.insert(ap.order.end(),pool.begin(),pool.end());
+    ap.activated.clear(); ap.setAside.clear();
+    ap.redPicked=picked; ap.freeFronts=freeFronts;
+}
+inline void afterActivation(Game& g,int chit){
+    if(chit==C_POLISH) polandConquest(g);
+    g.refreshControl();
+}
+// The chits from where the phase stands to its end. A player's activate() may copy the game and play
+// on in the copy (the look-ahead): the copy then goes on from here too.
+inline void runActionPhase(Game& g,Players& players){
+    auto& ap=g.ap;
+    while(ap.next<ap.order.size()){
         if(g.winner) return;
-        if(contains(setAside,chit)) continue;
+        int chit=ap.order[ap.next++];
+        if(contains(ap.setAside,chit)) continue;
         if(chit==C_LOGISTICS){ logistics(g,players); continue; }
         if(chit==C_FIELD_STAFF){
-            std::vector<int> options; for(int f=1;f<=6;++f) if(!contains(activated,f)) options.push_back(f);
+            std::vector<int> options; for(int f=1;f<=6;++f) if(!contains(ap.activated,f)) options.push_back(f);
             int f=players[RED].fieldStaff(g,options);
             if(!contains(options,f)) continue;
-            setAside.push_back(f);
+            ap.setAside.push_back(f);
             chit=f;
         }
-        if(isFront(chit)){ if(contains(activated,chit)) continue; activated.push_back(chit); }
+        if(isFront(chit)){ if(contains(ap.activated,chit)) continue; ap.activated.push_back(chit); }
         if(chit==C_POLISH) polandCheck(g);
-        Activation act(g,chit,players,activated);
+        Activation act(g,chit,players,ap.activated);
         players[act.side].activate(g,act);
         act.end();
-        if(chit==C_POLISH) polandConquest(g);
-        g.refreshControl();
+        afterActivation(g,chit);
     }
     g.done.fill(false);                                  // 5.1 V.D
     g.used.fill(false);
+    ap.on=false;
 }
+inline void actionPhase(Game& g,Players& players){ startActionPhase(g,players); runActionPhase(g,players); }
 
 // ======================================================================= strategic turn (5.2)
 inline void victoryCheck(Game& g,bool final=false){      // 4.2-4.5, 15.4
@@ -813,8 +830,7 @@ inline void operationalTurn(Game& g,Players& players){   // 5.1
     actionPhase(g,players);
     if(scenarioEnd(g.scenario)==g.turn_i) victoryCheck(g,true);
 }
-inline void playTurn(Game& g,Players& players){
-    if(!isStrategicTurn(g.turn_i)) operationalTurn(g,players); else strategicTurn(g,players);
+inline void advanceTurn(Game& g){                       // the end of playTurn: on to the next turn
     if(!g.winner){
         if(g.turn_i+1>=NTURNS) victoryCheck(g,true);
         else {
@@ -823,6 +839,21 @@ inline void playTurn(Game& g,Players& players){
             if(g.redTrain<0 && !isStrategicTurn(g.turn_i)) g.redTrain=g.controller(MOSCOW)==RED?MOSCOW:Hex(-1);   // 20.10
         }
     }
+}
+inline void playTurn(Game& g,Players& players){
+    if(!isStrategicTurn(g.turn_i)) operationalTurn(g,players); else strategicTurn(g,players);
+    advanceTurn(g);
+}
+// A game that stopped in the middle of an action phase (a copy made during an activation, after the
+// activation itself was played and ended): finish the phase and the turn, then play on until the turn
+// `last` (or the end).
+inline void continueGame(Game& g,Players& players,int last=NTURNS){
+    if(g.ap.on){
+        runActionPhase(g,players);
+        if(scenarioEnd(g.scenario)==g.turn_i) victoryCheck(g,true);
+        advanceTurn(g);
+    }
+    while(!g.winner && g.turn_i<=last) playTurn(g,players);
 }
 inline Side playGame(Game& g,Players& players,int maxTurns=-1){
     for(int n=0;!g.winner && (maxTurns<0 || n<maxTurns);++n) playTurn(g,players);

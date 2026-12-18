@@ -11,12 +11,16 @@ namespace reds {
 
 enum Weight { Wunit_mp,Wno_replace,Welim_extra,Wcity,Wresource,Wred_city_red,Wmoscow,Wsupply_source,Wwithdrawal_urgency,
     Wattack_threshold,Wattacker_risk,Wpull,Wdanger,Whold_city,Wrally_train,Wmove_margin,Wred_risk,Wred_late_risk,Wred_late_city,
-    Wfront_idle,WEIGHTS };
+    Wfront_idle,
+    // the general's own (not in the Python AI; 0 = play exactly as it does): Red's road to the resource victory (4.2)
+    Wpeace_ratio,Wmakhno_hold,Wresource_drive,Wwarsaw,Wpoland_hold,Wresource_deny,Wmoscow_min,WEIGHTS };
 inline const char* const WEIGHT_NAME[WEIGHTS]={"unit_mp","no_replace","elim_extra","city","resource","red_city_red","moscow",
     "supply_source","withdrawal_urgency","attack_threshold","attacker_risk","pull","danger","hold_city","rally_train","move_margin",
-    "red_risk","red_late_risk","red_late_city","front_idle"};
+    "red_risk","red_late_risk","red_late_city","front_idle",
+    "peace_ratio","makhno_hold","resource_drive","warsaw","poland_hold","resource_deny","moscow_min"};
 using Weights=std::array<double,WEIGHTS>;
-constexpr Weights DEFAULT_WEIGHTS={1.0,1.5,0.5,1.5,6.0,1.0,25.0,2.0,1.5,0.4,1.0,0.35,1.0,1.0,1.5,0.05,0.7,0.5,1.5,3.0};
+constexpr Weights DEFAULT_WEIGHTS={1.0,1.5,0.5,1.5,6.0,1.0,25.0,2.0,1.5,0.4,1.0,0.35,1.0,1.0,1.5,0.05,0.7,0.5,1.5,3.0,
+    0,0,0,0,0,0,0};
 
 // Hexes from a start over land, not across all-water hexsides, up to 40 (AI._land_dist), in the order
 // the Python BFS finds them.
@@ -74,8 +78,17 @@ struct AI : Player {
         if(side==RED && g.isRedCity(h)) val+=w[Wred_city_red];
         if(h==MOSCOW) val+=w[Wmoscow];
         if(h==g.goldHex) val+=w[Wresource];
+        if(isResource(h)){                               // the resource victory (4.2): every one counts more as Red holds more
+            if(side==RED && w[Wresource_drive]) val+=w[Wresource_drive]*redResourceShare(g);
+            if(side==WHITE && w[Wresource_deny]) val+=w[Wresource_deny]*redResourceShare(g);
+        }
+        if(side==RED && h==H1221 && g.poland==PL_WAR && w[Wwarsaw]) val+=w[Wwarsaw];      // 15.4
         if(side==RED && g.turn_i>=18) val*=w[Wred_late_city];
         return val;
+    }
+    static double redResourceShare(const Game& g){
+        int n=0,red=0; for(Hex h=0;h<NH;++h) if(isResource(h)){ ++n; red+=g.controller(h)==RED; }
+        return double(red)/n;
     }
 
     // ------------------------------------------------------------------ the value map
@@ -330,7 +343,24 @@ struct AI : Player {
         out.group=group; out.appr=appr; out.ev=bestEv;
         return true;
     }
+    // Units that must not leave where they stand: Red's last 4 manpower in a conquered Poland (15.4: the game
+    // is lost without them, so this is a rule for the general, not a weight), and Moscow's last defenders
+    // while the enemy is near (moscow_min manpower).
+    bool pinned(const Game& g,Uid u) const {
+        if(me!=RED || g.side(u)!=RED || !g.onMap(u)) return false;
+        Hex h=g.loc[u];
+        if(w[Wpoland_hold]>0 && g.poland==PL_CONQUERED && region(h)==POLAND){
+            int mp=0; for(Uid x=0;x<NU;++x) if(x!=u && g.onMap(x) && g.side(x)==RED && region(g.loc[x])==POLAND) mp+=g.manpower(x);
+            if(mp<4) return true;
+        }
+        if(w[Wmoscow_min]>0 && h==MOSCOW && isType(u,INF_CAV)){
+            int mp=0; for(Uid x:g.at[h]) if(x!=u && g.side(x)==RED && UNIT[x].type!=GARRISON) mp+=g.manpower(x);
+            if(mp<w[Wmoscow_min] && dangerAt(g,MOSCOW,RED,6)>0) return true;
+        }
+        return false;
+    }
     void position(Game& g,Activation& act,Uid u,const std::array<double,NH>& f){
+        if(pinned(g,u)) return;
         Reach d=act.destinations(u);
         if(d.order.empty()) return;
         Hex cur=g.loc[u];
@@ -353,7 +383,17 @@ struct AI : Player {
         s-=w[Wdanger]*exposure(g,u,h,side);
         if(side==RED && g.dis[u] && g.redTrain>=0 && (h==g.redTrain || contains(neighbours(g.redTrain),h))) s+=w[Wrally_train];
         if(!g.inSupply(u,h,&nets(g,side))) s-=2.0;
+        if(side==RED && w[Wmakhno_hold] && HEX[h].makhno && HEX[h].city && UNIT[u].faction!=F_MAKHNO && !heldBesides(g,h,u,side))
+            s+=w[Wmakhno_hold]*(isResource(h)?1.0:0.5);  // 13.1: neutral again when nobody stays
+        if(side==RED && w[Wpoland_hold] && g.poland==PL_CONQUERED && HEX[h].region==POLAND){
+            int mp=0; for(Uid x=0;x<NU;++x) if(x!=u && g.onMap(x) && g.side(x)==RED && region(g.loc[x])==POLAND) mp+=g.manpower(x);
+            if(mp<4) s+=w[Wpoland_hold];                 // 15.4: 4 manpower in Poland or the game is lost
+        }
         return s;
+    }
+    static bool heldBesides(const Game& g,Hex h,Uid u,Side side){
+        for(Uid o:g.at[h]) if(o!=u && g.side(o)==side && UNIT[o].faction!=F_MAKHNO) return true;
+        return false;
     }
     // supply networks, made again whenever anything they depend on has changed (AI._nets)
     struct NetsCache {
@@ -420,6 +460,7 @@ struct AI : Player {
     bool shouldGarrison(const Game& g,Uid u,Hex h) const {
         if(!isCity(h) || !isType(u,INF_CAV)) return false;
         for(Uid o:g.at[h]) if(o!=u && g.side(o)==g.side(u)) return false;
+        if(g.side(u)==RED && w[Wmakhno_hold] && HEX[h].makhno) return true;   // or it goes neutral (13.1)
         return cityValue(g,h,g.side(u))>=w[Wcity]+1 && enemyNear(g,h,g.side(u),4);
     }
     void follow(Game& g,Activation& act,Uid u){
@@ -443,6 +484,7 @@ struct AI : Player {
         std::vector<Mv> moves;
         for(Uid u=0;u<NU;++u){
             if(!(g.onMap(u) && g.side(u)==side && isType(u,INF_CAV))) continue;
+            if(pinned(g,u)) continue;
             Hex here=g.loc[u];
             if(dangerAt(g,here,side)>0 && threat(g,here,side)) continue;
             if(defNeed(g,here,side)>1.0) continue;
@@ -562,7 +604,7 @@ struct AI : Player {
         std::vector<Uid> s=surv;
         std::stable_sort(s.begin(),s.end(),[&](Uid a,Uid b){ return -g.manpower(a)<-g.manpower(b); });
         std::vector<Uid> out; int mp=0;
-        for(Uid u:s) if(mp+g.manpower(u)<=6 && isType(u,INF_CAV)){ out.push_back(u); mp+=g.manpower(u); if(mp>=4) break; }
+        for(Uid u:s) if(mp+g.manpower(u)<=6 && isType(u,INF_CAV) && !pinned(g,u)){ out.push_back(u); mp+=g.manpower(u); if(mp>=4) break; }
         return out;
     }
 
@@ -577,6 +619,15 @@ struct AI : Player {
             if(first || v>bs){ best=h; bs=v; first=false; }
         }
         return best;
+    }
+    bool tryPeace(Game& g) override {                    // 15.5: peace closes the resource road; only when the Poles are winning
+        if(me!=RED || w[Wpeace_ratio]<=0) return true;
+        int pol=0,red=0;
+        for(Uid u=0;u<NU;++u) if(g.onMap(u) && isType(u,INF_CAV)){
+            if(UNIT[u].faction==F_POLISH) pol+=g.manpower(u);
+            else if(g.side(u)==RED && distanceToPoland(g.loc[u])<=5) red+=g.manpower(u);
+        }
+        return pol>=w[Wpeace_ratio]*std::max(1,red);
     }
     std::vector<Uid> replacements(Game& g,Side,const std::vector<Uid>& options,int n) override {
         std::vector<Uid> s=options;
@@ -603,6 +654,8 @@ struct AI : Player {
     Hex pickHex(Game& g,const char* what,const std::vector<Hex>& o) override {
         if(o.empty()) return -1;
         std::string_view w_(what);
+        if(w_=="red_terror_city" && w[Wmakhno_hold])      // Red Terror keeps a Makhno city Red for good (13.1)
+            return maxBy(o,[&](Hex h){ return cityValue(g,h,RED)+dangerAt(g,h,RED)*0.2+(HEX[h].makhno?w[Wmakhno_hold]*3:0.0); });
         if(w_=="red_partisan_hex" || w_=="red_terror_city")
             return maxBy(o,[&](Hex h){ return cityValue(g,h,RED)+dangerAt(g,h,RED)*0.2; });
         if(w_=="red_train_hex" || w_=="white_train_hex" || w_=="tank_hex" || w_=="flotilla_hex")

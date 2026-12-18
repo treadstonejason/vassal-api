@@ -11,3 +11,5 @@ general/tune
 general/*.exe
 general/*.so
 general/lab/train_nohup.txt
+general/lab/balance_nohup.txt
+general/deep

@@ -15,14 +15,25 @@ How it is made:
    the same order (Python's way of adding floats included), so it makes the same choices.
 3. `src/plans.hpp`: plan files (one way of playing for one side: the AI's weights), the
    score a game is trained for, and playing one game between two plans.
-4. `tune` finds better weights by playing: AVA's method (a separable CMA-ES): every round 32
+4. The general's own settings above the AI (as AVA's general has its plans and dials), all
+   trainable and off at 0, where it plays exactly as the AI in `reds_ai.py`: Red's road to the
+   resource victory (4.2: every resource city and Poland conquered): when to try for peace
+   (`peace_ratio`, 15.5 closes that road), holding the Makhno District cities (`makhno_hold`,
+   13.1), the last resource cities (`resource_drive`), Warsaw (`warsaw`), Poland after the
+   conquest (`poland_hold`; and a firm rule: Red's last 4 manpower there never leave, 15.4), a
+   guard for Moscow (`moscow_min`); for White, denying the resource cities (`resource_deny`).
+5. `tune` finds better weights by playing: AVA's method (a separable CMA-ES): every round 32
    variations of the weights play the same games against a league of the other side's plans;
    the best ones move the weights; every 10 rounds the result plays 2000 fixed games and is
    kept if it is the best yet.
+6. `src/think.hpp`: the look-ahead (AVA's method): before every activation 16 or more ideas (the
+   usual plan, named changes such as careful, bold, no attacks, hold the cities, and small
+   random changes) are tried on copies of the game played to the end with other dice, the
+   weaker half dropped again and again; the chits still in the cup are shuffled anew in every
+   copy, and White does not see which fronts Red chose. `deep` measures it.
 
-Still to come, as in AVA's general: plans above the AI (`general.hpp` there), the look-ahead
-(`think.hpp`: choices tried on copies of the board, played on with other dice) and a learned
-judge of positions; then the library the VASSAL sidecar calls.
+Still to come: a learned judge of positions (so the copies need not play to the end), and the
+library the VASSAL side calls.
 
 ## Files
 
@@ -42,7 +53,10 @@ src/plans.hpp    plan files, the training score, one game between two plans
 src/check.cpp    check: one game, printed as its full record, for check.py
 src/match.cpp    match: many games between two plans on every core
 src/tune.cpp     tune: the trainer
+src/think.hpp    the look-ahead
+src/deep.cpp     deep: games with the look-ahead on one side, compared with the same games without
 lab/train.sh     trains both sides in turn and measures the result; logs in lab/
+lab/balance.sh   trains both sides round after round and checks the balance after each round
 lab/plans/       plans made by training (r1, w1 ... red and white)
 ```
 
@@ -63,6 +77,8 @@ or on Windows with MSYS2's g++); they run on every PC since about 2015.
   score, when games ended and the speed.
 * `tune <red|white> <minutes> <out plan> [start plan|-] [foe plans...]`: trains one side
   against the other side's plans (in turn). `GAMES=n` games per try (160), `THREADS=n`.
+* `deep <red|white> <games> <budget> [own plan] [foe plan] [first seed] [ideas]`: the look-ahead
+  on one side against the plain AI, and the same seeds without it, game by game.
 
 The score (`redScore` in plans.hpp) is the game from Red's side: a Red win 60 plus the turns
 to spare; a White win by Moscow or the resources -60 minus the turns to spare; a game run to

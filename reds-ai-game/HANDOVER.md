@@ -1,0 +1,123 @@
+# Reds! AI - handover, read this first
+
+Written for the next Claude session on this project (in the cloud on this repo, or on the user's PC
+in the `reds ai` folder), and for the user. Last updated 2026-12-18, branch
+`claude/wonderful-curie-1y28g9`.
+
+## 0. Keep this file current
+
+The repo is the only thing sessions share. Before you stop, and whenever the user says they are
+switching chats or running out of usage: commit and push everything, and update sections 3 and 7.
+When you start: pull the branch, read this file, `NOTES.md` and `git log --oneline -20`.
+
+## 1. The user and the rules of this project
+
+* `reds-ai-game/` is a **separate project** inside the AVA repo. **Never change the AVA files** (the
+  rest of the repo); read and copy from them when useful (the bridge sources were copied).
+* Build it the way the AVA AI is built: the **C++ general** (`general/`) is the AI; the Python parts
+  are the reference copy of the rules the C++ was checked against, and the link to VASSAL.
+* In reports, talk about the general, the C++ engine, the AI. Keep "Python" to a minimum.
+* Always read the rulebook (`rules/`, PDF and text with the pictures) before any claim about a rule.
+  Red does not need every city: 4.2 lets Red win with every resource city plus Poland conquered.
+* The user plays on Windows, wants plain words and short answers, and wants things tested before
+  they are reported. Ask before merging into another branch (AVA's HANDOVER asks for
+  `claude/nifty-clarke-uhhkt8`; the user has not said yes to a merge).
+* Target set by the user: trained Red v trained White should win about 3 games in 4 for Red.
+
+## 2. How it fits together
+
+```
+VASSAL + Reds_v4.31-AI.vmod                      (module/; bridge/ builds it from the user's module)
+  aibridge plugin, HTTP on 127.0.0.1:8775        (bridge/src: GameApi, Router, AiButtons, AiPoints,
+                                                  AiReach, AiCross, AiAsk ...)
+        ^  pieces, moves, menu commands, chat, dialogs, global properties, toolbar command queue
+        |
+python/reds_control.py, HTTP on 127.0.0.1:8780   the sidecar: /status for the toolbar label, /reach
+        |                                         for the click circles, /state
+        v
+python/reds_general.py -> python/general/reds_general.dll (.so on Linux)
+        the C++ general (general/src/web.cpp's reds_step): a game is a seed plus a record, one line
+        per decision; each step replays the record with the same dice, lets the general decide for
+        its side and stops at the person's next decision ("pause N": also before the general's next
+        activation, so VASSAL can show them one at a time)
+```
+
+* The whole game lives in the module's hidden global property `RedsAiState` (seed, scenario, human
+  side, record, log lines posted), so File > Save keeps it and a load goes on exactly.
+* After every step the sidecar puts the VASSAL board in line with the general's (units and their
+  disordered side; Control markers on controlled cities the controller does not occupy; Resource
+  Control levels 1 neutral / 2 Red / 3 White; Done markers; turn and initiative; resource markers;
+  seas; the gold; Denikin/Wrangel; Red Terror), posts the new log lines in the chat (unit codes turned
+  into names, events described) and sets `AiAttackedHexes` for the attack crosses.
+* The person's moves: the sidecar polls piece positions during the person's activation or strategic
+  movement; each changed unit is a drag, turned into a record line and checked by the general; a
+  refused one is put back with the reason. A change across many hexes at once is not a drag (VASSAL's
+  own undo, say): the board is put back quietly.
+* Data that ties the two together: `data/reds_vassal.json` (made by `tools/vassal_map.py`): every
+  engine unit's piece id in the module, the boxes, the turn and resource tracks, the markers.
+
+## 3. What was done (newest last)
+
+* Map data, unit data (from the counters), the rules engine with the rulebook's worked examples as
+  tests, the first AI - see NOTES.md and README.md.
+* The C++ general: the same rules and AI, move for move the same games as the original engine;
+  `tune` (CMA-ES self-play), `match`; balance training of both sides (Red 73-75% in 1918-21).
+* The look-ahead (`think.hpp`) and the learned judge (`judge.hpp`, `learn`): with 192 ideas and the
+  judge, 0.5 s a decision; Red with it beat the trained White 16 of 16, White with it won 69%.
+* The game page (`web/`, a claude.ai artifact): the general in WebAssembly, play from a link.
+* 2026-12-18: the VASSAL side. Plugin (ports 8775/8780, Reds buttons, status label, circles and
+  crosses on "Main Map", create/delete for Control and Done markers, no AVA right-click menus), the AI
+  module, the sidecar, launchers and guides (`launch/`, `SETUP.md`).
+  Tested in VASSAL 3.8.4 (Linux, virtual screen with openbox): whole games as Red and as White with
+  the look-ahead, Watch AI and pause, real mouse clicks (circles) and drags (legal kept, illegal put
+  back with the reason), Fight with the odds dialog, Undo, the decision dialogs, save and load (the
+  game picked up at the same decision).
+  Bug found and fixed in the Reds plugin: VASSAL left every piece the program moved selected, so the
+  person's next drag of one of them carried all of them along. `GameApi.move` and `create` now clear
+  VASSAL's selection. **AVA's bridge has the same code** (`bridge/src/GameApi.java`, `move`); it was
+  not changed (AVA is off limits) - tell the user, and fix it there only if they ask.
+
+## 4. Build and test
+
+```bash
+cd reds-ai-game/general && ./build.sh lib            # python/general/reds_general.so (Linux)
+cd reds-ai-game/general && WIN=1 ./build.sh lib      # python/general/reds_general.dll (mingw)
+cd reds-ai-game/general && ./build.sh web            # web/engine.js (emscripten)
+cd reds-ai-game/python && python3 test_engine.py     # and test_map, test_units, test_turn, test_ai
+cd reds-ai-game/bridge && javac --release 11 -cp <VASSAL>/lib/Vengine.jar -d . src/*.java
+cd reds-ai-game/bridge && python3 add_ai_bridge.py <Reds_v4.31.vmod> ../module/Reds_v4.31-AI.vmod
+```
+
+End to end on Linux (how it was tested): Xvfb `:77` + `openbox`, VASSAL 3.8.4 from its Linux tarball
+(`java -Duser.home=<scratch> -cp lib/Vengine.jar VASSAL.launch.Player --load -- module/Reds_v4.31-AI.vmod`),
+then the wizard with `xdotool` (Start new game offline, Scenario Setup, side, Finish; answer the
+logfile prompt), then `python3 reds_control.py` (`--think 0` for speed). Dialogs answer to the Enter
+key once their window is activated. Toolbar presses can be sent as
+`POST /api/ai/command {"command":"NEXT"}` with the header `X-AIBridge: 1`.
+Do not start games with the bridge's `/api/game/load`: VASSAL exited after the side dialog that way
+(cause not found); the wizard and File > Load work.
+
+## 5. Decisions made on the way (the user may change them)
+
+* The rulings where the rulebook leaves room: end of `RULES_SPEC.md` (waiting for the user).
+* Unit values: the 2012 countersheet where the module's pictures differ (listed in data/README.md).
+* The module author's extra units (Steel, Cheka, Finnish and Ukrainian armies ...) are left out.
+* Control markers only on controlled cities the controller does not occupy (as the module's set-up
+  does); Done markers one per hex.
+* An activation or strategic movement of the person's in which nothing can move or attack passes
+  by itself, with a line in the chat.
+* Look-ahead in VASSAL: 192 ideas a decision with the judge (`--think`).
+
+## 6. Not tested here
+
+* The Windows files: `reds_general.dll` is built with mingw (needs only KERNEL32 and msvcrt) but
+  could not be run here (no Wine); the .bat and .ps1 files follow AVA's tested ones but were not
+  run. The user's first start on Windows is their first real test.
+
+## 7. Open items
+
+* The user's first games in VASSAL, and their feedback.
+* Waiting on the user: their check of the unit data (`map-checker/reds_unit_checker.html`), their
+  answer on the rulings at the end of `RULES_SPEC.md`, and whether to merge onto
+  `claude/nifty-clarke-uhhkt8`.
+* More games for the look-ahead's measurements (16 a side so far).

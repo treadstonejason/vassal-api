@@ -6,34 +6,33 @@ separate project: it does not change or import the AVA code (that code may be re
 copied from).
 
 ```
+SETUP.md            how to install it on your Windows PC; launch/HOW TO PLAY.txt: how to play
+HANDOVER.md         read first: where everything stands, for the next session and for you
 NOTES.md            what the Reds! VASSAL module contains (maps, grid, boxes, setup)
-RULES_SPEC.md       the rules as the engine will implement them, with the rulebook's
-                    worked examples as test cases
+RULES_SPEC.md       the rules as the engine implements them, with the rulebook's worked
+                    examples as test cases, and the rulings to confirm at the end
 rules/              the rulebook (PDF) and its text, page by page
-data/               the map: every hex and hexside (data/README.md explains the columns)
-python/reds_map.py  loads the map and answers the rules' questions about it
-python/test_map.py  checks the map against the rulebook (python test_map.py)
-python/reds_units.py  loads the counters (data/reds_units.csv)
-python/test_units.py  checks the counters against the rulebook and the map
-python/reds_game.py   the rules engine: game state, set-up, control, stacking, ZOC,
-                      supply, movement, combat
-python/reds_turn.py   the sequence of play: initiative, events, chits and activations,
-                      logistics, strategic turns, Poland, winter; players make the choices
-python/test_engine.py, test_turn.py  the engine against the rulebook's examples, and
-                      whole games of random legal moves checked after every turn
-python/reds_ai.py     the AI, for either side (weights in W; trained ones in python/general/)
-python/playoff.py     plays games between ai / random / passive players, all cores:
-                      python playoff.py --red ai --white ai --games 8
-python/test_ai.py     the AI's arithmetic against the engine, wins against random play
-general/            the C++ general, built like AVA's: the rules and the AI in C++, checked
-                    move for move against the Python engine, ~50x faster; tune (the
-                    trainer) and match; general/README.md explains it
-map-checker/        reds_map_checker.html: the map data drawn on the real map;
-                    reds_unit_checker.html: every counter beside its picture; both to
-                    check and correct by hand (open, choose the Reds .vmod, export)
-tools/read_vmod.py  lists where every piece starts in the module's setup; hex <-> pixel
-tools/mapdata/      how the map data was read off the map picture (a record)
-tools/unitdata/     the counter values as read, and the script that writes reds_units.csv
+data/               the map: every hex and hexside (data/README.md explains the columns);
+                    reds_units.csv the counters; reds_vassal.json engine units <-> module pieces
+general/            the C++ general, built like AVA's: the rules and the AI in C++, the trainer
+                    (tune), playoffs (match), the look-ahead (think.hpp), the learned judge
+                    (judge.hpp, learn), the game page's engine and the VASSAL library (web.cpp);
+                    general/README.md explains it
+python/general/     the general as a library (reds_general.dll for Windows), its trained plans
+                    red.txt / white.txt and its judge judge.bin
+python/reds_control.py  the VASSAL side: runs the game through the general and keeps the VASSAL
+                    board in line (the sidecar, as in AVA); reds_general.py loads the library
+bridge/             the AI bridge plugin for VASSAL (sources started as a copy of AVA's) and
+                    add_ai_bridge.py, which builds the AI module; BUILD.txt
+module/             Reds_v4.31-AI.vmod: the Reds! module with the AI bridge in it
+launch/             Reds AI.bat, launch_vassal.ps1, Stop Reds AI.bat, sync-from-github.ps1,
+                    HOW TO PLAY.txt - the files for your PC
+web/                the game page (play in a browser from a link): the general in WebAssembly
+python/reds_game.py, reds_turn.py, reds_ai.py ...  the original rules engine and AI the C++
+                    general was checked against move for move, with their tests (test_*.py)
+map-checker/        reds_map_checker.html / reds_unit_checker.html: the map data and every
+                    counter drawn on the real module, to check and correct by hand
+tools/              how the map and counter data were read off the module (a record)
 ```
 
 ## Plan
@@ -45,7 +44,8 @@ tools/unitdata/     the counter values as read, and the script that writes reds_
 2. **Unit data** (done, waiting for your check) from the counters: manpower, attack/defence modifiers, movement,
    set-up hex or arrival turn, non-replaceable dot, Z symbol, faction.
 3. **Rules engine** (done; rulings to confirm at the end of RULES_SPEC.md) with tests (the rulebook's examples first).
-4. **The AI** for both sides (done) and the **C++ general** as in AVA (started: the rules and the AI
-   in C++, the same games as Python move for move; the trainer `tune`; next: look-ahead, a learned
-   judge of positions, and the library the sidecar calls).
-5. **VASSAL side**: the AI bridge plugin and a sidecar that runs the game, as for AVA.
+4. **The AI** for both sides and the **C++ general** as in AVA (done): the rules and the AI in C++,
+   trained by self-play (Reds win about 3 games in 4 between the trained sides, as the game should),
+   a look-ahead that tries ~200 ideas before each activation and a learned judge of positions.
+5. **VASSAL side** (done, tested in VASSAL 3.8.4): the AI bridge plugin, the AI module, the sidecar,
+   launchers and guides, as for AVA. Also a game page to play in a browser from a link.

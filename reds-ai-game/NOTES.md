@@ -78,13 +78,19 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   the same 16 games a side, Red with it wins 100% (plain 69%, copies played to the end 94%),
   White with it 69% (plain 31%, to the end 56%), with 192 tries in 0.5 s a decision (to the end:
   about 2.7 s). The game page's "thinks ahead" uses it.
-* Next: the VASSAL side; more games for the look-ahead's numbers.
-  and a learned judge; the library the sidecar calls; then the VASSAL side.
+* The VASSAL side (done, tested in VASSAL 3.8.4 on a virtual screen): the bridge plugin
+  (`bridge/`, Reds buttons Next / Fight / Undo / I=Red / I=White / Watch AI / Quit AI, the status
+  label, reach circles, attack crosses), the AI module (`module/Reds_v4.31-AI.vmod`), the sidecar
+  (`python/reds_control.py`) and the files for the user's PC (`launch/`, `SETUP.md`). Tested: whole
+  games as Red and as White, Watch AI, real mouse drags (legal kept, illegal put back with the
+  reason), Fight with odds, Undo, every dialog kind that came up, save and load. See HANDOVER.md.
+* Next: the user's first games in VASSAL and their feedback; more games for the look-ahead's
+  numbers.
 
 ## What can come from the AVA project (read only, nothing changed there)
 
 * The bridge plugin (`bridge/`): the core (HTTP API, read pieces, move, menu commands)
-  works for any module; the AVA buttons, movement circles and dialogs need redoing.
+  works for any module; copied into `reds-ai-game/bridge/` and redone there for Reds.
 * `python/vassal_bridge.py`: the Python client, works for any module.
 * The layout: rules engine + fast simulator + AI policy + sidecar that runs the game in
   VASSAL, plus rules tests. The AVA rules code itself does not carry over.

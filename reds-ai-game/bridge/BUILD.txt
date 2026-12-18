@@ -1,0 +1,13 @@
+Rebuild the Reds! AI plugin (needs a JDK 11+ and VASSAL's Vengine.jar):
+
+  javac --release 11 -cp /path/to/VASSAL/lib/Vengine.jar -d . src/*.java
+
+That writes aibridge/*.class next to add_ai_bridge.py. Then:
+
+  python add_ai_bridge.py "Reds_v4.31.vmod"        -> Reds_v4.31-AI.vmod
+  python add_ai_bridge.py in.vmod out.vmod --port 8775 [--omniscient]
+
+The sources started as a copy of AVA's bridge (../../bridge/src); AVA's own files are untouched.
+Reds changes: ports 8775 (bridge) / 8780 (sidecar), the Reds toolbar buttons (AiButtons), the
+status label (AiPoints, GET /status), crosses and reach circles on "Main Map", no right-click
+attack menus, and POST /api/create and /api/delete for Control and Done markers.

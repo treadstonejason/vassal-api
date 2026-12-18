@@ -1,0 +1,1714 @@
+{
+ "module": "7990d6a7-Reds_v4.31.vmod",
+ "units": {
+  "R1A": {
+   "piece": "1719513513418",
+   "name": "1 Army",
+   "image": "Red-Army-1.png",
+   "map": "Main Map",
+   "x": 2281,
+   "y": 1844,
+   "flip": true
+  },
+  "R2A": {
+   "piece": "1719513513420",
+   "name": "2 Army",
+   "image": "Red-Army-2.png",
+   "map": "Main Map",
+   "x": 2059,
+   "y": 1334,
+   "flip": true
+  },
+  "R3A": {
+   "piece": "1719513513442",
+   "name": "3 Army",
+   "image": "Red-Army-3.png",
+   "map": "Main Map",
+   "x": 2503,
+   "y": 823,
+   "flip": true
+  },
+  "R4A": {
+   "piece": "1719513513422",
+   "name": "4 Army",
+   "image": "Red-Army-4.png",
+   "map": "Main Map",
+   "x": 2503,
+   "y": 2100,
+   "flip": true
+  },
+  "R5A": {
+   "piece": "1719513513451",
+   "name": "5 Army",
+   "image": "Red-Army-5.png",
+   "map": "Main Map",
+   "x": 2059,
+   "y": 1589,
+   "flip": true
+  },
+  "R6A": {
+   "piece": "1719513513453",
+   "name": "6 Army",
+   "image": "Red-Army-6.png",
+   "map": "Main Map",
+   "x": 1504,
+   "y": 1397,
+   "flip": true
+  },
+  "R7A": {
+   "piece": "1719513513455",
+   "name": "7 Army",
+   "image": "Red-Army-7.png",
+   "map": "Main Map",
+   "x": 838,
+   "y": 1524,
+   "flip": true
+  },
+  "R8A": {
+   "piece": "1719513513424",
+   "name": "8 Army",
+   "image": "Red-Army-8.png",
+   "map": "Main Map",
+   "x": 1948,
+   "y": 2290,
+   "flip": true
+  },
+  "R9A": {
+   "piece": "1719513513457",
+   "name": "9 Army",
+   "image": "Red-Army-9.png",
+   "map": "Main Map",
+   "x": 2170,
+   "y": 2546,
+   "flip": true
+  },
+  "R10A": {
+   "piece": "1719513513400",
+   "name": "10 Army",
+   "image": "Red-Army-10.png",
+   "map": "Main Map",
+   "x": 2503,
+   "y": 2611,
+   "flip": true
+  },
+  "R11A": {
+   "piece": "1719513513426",
+   "name": "11 Army",
+   "image": "Red-Army-11.png",
+   "map": "Main Map",
+   "x": 2614,
+   "y": 3184,
+   "flip": true
+  },
+  "R12A": {
+   "piece": "1719513513428",
+   "name": "12 Army",
+   "image": "Red-Army-12.png",
+   "map": "Main Map",
+   "x": 2947,
+   "y": 3121,
+   "flip": true
+  },
+  "R13A": {
+   "piece": "1719513513576",
+   "name": "13 Army",
+   "image": "Red-Army-13.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 127,
+   "y": 160,
+   "flip": true
+  },
+  "R14A": {
+   "piece": "1719513513575",
+   "name": "14 Army",
+   "image": "Red-Army-14.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 127,
+   "y": 160,
+   "flip": true
+  },
+  "R15A": {
+   "piece": "1719513513574",
+   "name": "15 Army",
+   "image": "Red-Army-15.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 127,
+   "y": 160,
+   "flip": true
+  },
+  "R16A": {
+   "piece": "1719513513573",
+   "name": "16 Army",
+   "image": "Red-Army-16.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 127,
+   "y": 160,
+   "flip": true
+  },
+  "RTURK": {
+   "piece": "1719513513447",
+   "name": "Turkestan Army",
+   "image": "Red-Turkestan.png",
+   "map": "Main Map",
+   "x": 5056,
+   "y": 1652,
+   "flip": true
+  },
+  "RLAT": {
+   "piece": "1719513513430",
+   "name": "Latvian Rifles",
+   "image": "Red-LatRifles.png",
+   "map": "Main Map",
+   "x": 1615,
+   "y": 1589,
+   "flip": true
+  },
+  "R1KON": {
+   "piece": "1719513513578",
+   "name": "1 Konarmiia",
+   "image": "Red-KonArmy-1.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 419,
+   "y": 159,
+   "flip": true
+  },
+  "R2KON": {
+   "piece": "1719513513580",
+   "name": "2 Konormiia",
+   "image": "Red-KonArmy-2.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 574,
+   "y": 157,
+   "flip": true
+  },
+  "RG1": {
+   "piece": "1719513513495",
+   "name": "1 Garrison",
+   "image": "Red-Garr-1.png",
+   "map": "Main Map",
+   "x": 949,
+   "y": 1206,
+   "flip": false
+  },
+  "RG2": {
+   "piece": "1719513513432",
+   "name": "2 Garrison",
+   "image": "Red-Garr-2.png",
+   "map": "Main Map",
+   "x": 1504,
+   "y": 758,
+   "flip": false
+  },
+  "RG3": {
+   "piece": "1719513513434",
+   "name": "3 Garrison",
+   "image": "Red-Garr-3.png",
+   "map": "Main Map",
+   "x": 949,
+   "y": 2100,
+   "flip": false
+  },
+  "RG4": {
+   "piece": "1719513513519",
+   "name": "4 Garrison",
+   "image": "Red-Garr-4.png",
+   "map": "Main Map",
+   "x": 1615,
+   "y": 1844,
+   "flip": false
+  },
+  "RG5": {
+   "piece": "1719513513436",
+   "name": "5 Garrison",
+   "image": "Red-Garr-5.png",
+   "map": "Main Map",
+   "x": 1615,
+   "y": 2100,
+   "flip": false
+  },
+  "RG6": {
+   "piece": "1719513513438",
+   "name": "6 Garrison",
+   "image": "Red-Garr-6.png",
+   "map": "Main Map",
+   "x": 2281,
+   "y": 1461,
+   "flip": false
+  },
+  "RG7": {
+   "piece": "1719513513441",
+   "name": "7 Garrison",
+   "image": "Red-Garr-7.png",
+   "map": "Main Map",
+   "x": 2503,
+   "y": 823,
+   "flip": false
+  },
+  "RG8": {
+   "piece": "1719513513444",
+   "name": "8 Garrison",
+   "image": "Red-Garr-8.png",
+   "map": "Main Map",
+   "x": 2170,
+   "y": 1907,
+   "flip": false
+  },
+  "RG9": {
+   "piece": "1719513513446",
+   "name": "9 Garrison",
+   "image": "Red-Garr-9.png",
+   "map": "Main Map",
+   "x": 5056,
+   "y": 1652,
+   "flip": false
+  },
+  "RG10": {
+   "piece": "1719513513449",
+   "name": "10 Garrison",
+   "image": "Red-Garr-10.png",
+   "map": "Main Map",
+   "x": 3058,
+   "y": 2674,
+   "flip": false
+  },
+  "RG11": {
+   "piece": "1719513513523",
+   "name": "11 Garrison",
+   "image": "Red-Garr-11.png",
+   "map": "Main Map",
+   "x": 4057,
+   "y": 3632,
+   "flip": false
+  },
+  "RG12": {
+   "piece": "1719513513522",
+   "name": "12 Garrison",
+   "image": "Red-Garr-12.png",
+   "map": "Main Map",
+   "x": 4057,
+   "y": 3632,
+   "flip": false
+  },
+  "RP1": {
+   "piece": "1719513513510",
+   "name": "1 Partisans",
+   "image": "Red-Part-1.png",
+   "map": "Main Map",
+   "x": 3946,
+   "y": 3695,
+   "flip": true
+  },
+  "RP2": {
+   "piece": "1719513513511",
+   "name": "2 Partisans",
+   "image": "Red-Part-2.png",
+   "map": "Main Map",
+   "x": 3946,
+   "y": 3695,
+   "flip": true
+  },
+  "MAKHNO": {
+   "piece": "1719513513571",
+   "name": "Makhno Partisans",
+   "image": "Red-Makhno.png",
+   "map": "Red Reinf/Rebuild",
+   "x": 274,
+   "y": 160,
+   "flip": true
+  },
+  "RAT1": {
+   "piece": "1719513513504",
+   "name": "Red Armoured Train 1",
+   "image": "Red-Train-1.png",
+   "map": "Main Map",
+   "x": 4168,
+   "y": 3567,
+   "flip": false
+  },
+  "RAT2": {
+   "piece": "1719513513503",
+   "name": "Red Armoured Train 2",
+   "image": "Red-Train-2.png",
+   "map": "Main Map",
+   "x": 4168,
+   "y": 3567,
+   "flip": false
+  },
+  "RAT3": {
+   "piece": "1719513513502",
+   "name": "Red Armoured Train 3",
+   "image": "Red-Train-3.png",
+   "map": "Main Map",
+   "x": 4168,
+   "y": 3567,
+   "flip": false
+  },
+  "RAT4": {
+   "piece": "1719513513501",
+   "name": "Red Armoured Train 4",
+   "image": "Red-Train-4.png",
+   "map": "Main Map",
+   "x": 4168,
+   "y": 3567,
+   "flip": false
+  },
+  "RAT5": {
+   "piece": "1719513513500",
+   "name": "Red Armoured Train 5",
+   "image": "Red-Train-5.png",
+   "map": "Main Map",
+   "x": 4168,
+   "y": 3567,
+   "flip": false
+  },
+  "RRF1": {
+   "piece": "1719513513533",
+   "name": "Red River Flotilla 1",
+   "image": "Red-River-1.png",
+   "map": "Main Map",
+   "x": 3946,
+   "y": 3567,
+   "flip": false
+  },
+  "RRF2": {
+   "piece": "1719513513532",
+   "name": "Red River Flotilla 2",
+   "image": "Red-River-2.png",
+   "map": "Main Map",
+   "x": 3946,
+   "y": 3567,
+   "flip": false
+  },
+  "RRF3": {
+   "piece": "1719513513531",
+   "name": "Red River Flotilla 3",
+   "image": "Red-River-3.png",
+   "map": "Main Map",
+   "x": 3946,
+   "y": 3567,
+   "flip": false
+  },
+  "RAIR1": {
+   "piece": "1719513513548",
+   "name": "Red Air 1",
+   "image": "Red-Air-1.png",
+   "map": "Main Map",
+   "x": 4057,
+   "y": 3504,
+   "flip": false
+  },
+  "RAIR2": {
+   "piece": "1719513513547",
+   "name": "Red Air 2",
+   "image": "Red-Air-2.png",
+   "map": "Main Map",
+   "x": 4057,
+   "y": 3504,
+   "flip": false
+  },
+  "LEGOR": {
+   "piece": "1719513513635",
+   "name": "Egerov",
+   "image": "Red-Ldr-Egorov.png",
+   "map": "Countersheet",
+   "x": 300,
+   "y": 689,
+   "flip": false
+  },
+  "LFRUN": {
+   "piece": "1719513513653",
+   "name": "Frunze",
+   "image": "Red-Ldr-Frunze.png",
+   "map": "Countersheet",
+   "x": 407,
+   "y": 690,
+   "flip": false
+  },
+  "LKAME": {
+   "piece": "1719513513657",
+   "name": "Kamenev",
+   "image": "Red-Ldr-Kamenev.png",
+   "map": "Countersheet",
+   "x": 508,
+   "y": 690,
+   "flip": false
+  },
+  "LTUKH": {
+   "piece": "1719513513659",
+   "name": "Tukhachevski",
+   "image": "Red-Ldr-Tuck.png",
+   "map": "Countersheet",
+   "x": 93,
+   "y": 811,
+   "flip": false
+  },
+  "LVATS": {
+   "piece": "1719513513637",
+   "name": "Vatsetis",
+   "image": "Red-Ldr-Vatzetis.png",
+   "map": "Countersheet",
+   "x": 200,
+   "y": 811,
+   "flip": false
+  },
+  "WAFSR": {
+   "piece": "1719513513584",
+   "name": "AFSR Army",
+   "image": "AFSR-AFSR.png",
+   "map": "WSU",
+   "x": 104,
+   "y": 166,
+   "flip": true
+  },
+  "WALEK": {
+   "piece": "1719513513610",
+   "name": "Alekseev Div",
+   "image": "AFSR-Alekseev.png",
+   "map": "WSU",
+   "x": 903,
+   "y": 158,
+   "flip": true
+  },
+  "WCAUC": {
+   "piece": "1719513513611",
+   "name": "Caucasus Army ",
+   "image": "AFSR-Cauc.png",
+   "map": "WSU",
+   "x": 903,
+   "y": 158,
+   "flip": true
+  },
+  "WDROZ": {
+   "piece": "1719513513459",
+   "name": "Drovodsky Div",
+   "image": "AFSR-Drovod.png",
+   "map": "Main Map",
+   "x": 2392,
+   "y": 3184,
+   "flip": true
+  },
+  "WKORN": {
+   "piece": "1719513513460",
+   "name": "Kornilov Div",
+   "image": "AFSR-Kornilov.png",
+   "map": "Main Map",
+   "x": 2392,
+   "y": 3184,
+   "flip": true
+  },
+  "WKUBCR": {
+   "piece": "1719513513612",
+   "name": "Kub\\",
+   "image": "AFSR-KubCrim.png",
+   "map": "WSU",
+   "x": 903,
+   "y": 158,
+   "flip": true
+  },
+  "WMARK": {
+   "piece": "1719513513461",
+   "name": "Markov Div",
+   "image": "AFSR-Markov.png",
+   "map": "Main Map",
+   "x": 2392,
+   "y": 3184,
+   "flip": true
+  },
+  "WNCAUC": {
+   "piece": "1719513513613",
+   "name": "N. Caucasus Army",
+   "image": "AFSR-NCauc.png",
+   "map": "WSU",
+   "x": 903,
+   "y": 158,
+   "flip": true
+  },
+  "WDON1": {
+   "piece": "1719513513464",
+   "name": "1 Don Cossacks",
+   "image": "AFSR-DonCoss-1.png",
+   "map": "Main Map",
+   "x": 2281,
+   "y": 2866,
+   "flip": true
+  },
+  "WDON2": {
+   "piece": "1719513513463",
+   "name": "2 Don Cossacks",
+   "image": "AFSR-DonCoss-2.png",
+   "map": "Main Map",
+   "x": 2281,
+   "y": 2866,
+   "flip": true
+  },
+  "WKUBAN": {
+   "piece": "1719513513466",
+   "name": "Kuban Cossacks",
+   "image": "AFSR-KubanCoss.png",
+   "map": "Main Map",
+   "x": 2170,
+   "y": 3312,
+   "flip": true
+  },
+  "WTEREK": {
+   "piece": "1719513513468",
+   "name": "Terek Cossacks",
+   "image": "AFSR-TerekCoss.png",
+   "map": "Main Map",
+   "x": 3058,
+   "y": 3057,
+   "flip": true
+  },
+  "WAG1": {
+   "piece": "1719513513542",
+   "name": "1 Garrison",
+   "image": "AFSR-Garr-1.png",
+   "map": "Main Map",
+   "x": 4390,
+   "y": 3695,
+   "flip": false
+  },
+  "WAG2": {
+   "piece": "1719513513541",
+   "name": "2 Garrison",
+   "image": "AFSR-Garr-2.png",
+   "map": "Main Map",
+   "x": 4390,
+   "y": 3695,
+   "flip": false
+  },
+  "WAG3": {
+   "piece": "1719513513540",
+   "name": "3 Garrison",
+   "image": "AFSR-Garr-3.png",
+   "map": "Main Map",
+   "x": 4390,
+   "y": 3695,
+   "flip": false
+  },
+  "WAG4": {
+   "piece": "1719513513539",
+   "name": "4 Garrison",
+   "image": "AFSR-Garr-4.png",
+   "map": "Main Map",
+   "x": 4390,
+   "y": 3695,
+   "flip": false
+  },
+  "WSRP": {
+   "piece": "1719513513515",
+   "name": "S. Russia Partisans",
+   "image": "AFSR-SRussia.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3632,
+   "flip": true
+  },
+  "WCZ1": {
+   "piece": "1719513513470",
+   "name": "1 Czech Div",
+   "image": "Sib-Czech-1.png",
+   "map": "Main Map",
+   "x": 2725,
+   "y": 823,
+   "flip": true
+  },
+  "WCZ2": {
+   "piece": "1719513513472",
+   "name": "2 Czech Div",
+   "image": "Sib-Czech-2.png",
+   "map": "Main Map",
+   "x": 2614,
+   "y": 1524,
+   "flip": true
+  },
+  "WKAPP": {
+   "piece": "1719513513492",
+   "name": "Kappel Bde",
+   "image": "Sib-Kappel.png",
+   "map": "Main Map",
+   "x": 2392,
+   "y": 1652,
+   "flip": true
+  },
+  "WKOMU": {
+   "piece": "1719513513493",
+   "name": "Komuch People's Army",
+   "image": "Sib-Komuch.png",
+   "map": "Main Map",
+   "x": 2392,
+   "y": 1652,
+   "flip": true
+  },
+  "WSIB1": {
+   "piece": "1719513513486",
+   "name": "1 Siberian Army",
+   "image": "Sib-1.png",
+   "map": "Main Map",
+   "x": 3835,
+   "y": 312,
+   "flip": true
+  },
+  "WSIB2": {
+   "piece": "1719513513619",
+   "name": "2 Siberian Army",
+   "image": "Sib-2.png",
+   "map": "WSU",
+   "x": 1022,
+   "y": 156,
+   "flip": true
+  },
+  "WSIB3": {
+   "piece": "1719513513618",
+   "name": "3 Siberian Army",
+   "image": "Sib-3.png",
+   "map": "WSU",
+   "x": 1022,
+   "y": 156,
+   "flip": true
+  },
+  "WWEST": {
+   "piece": "1719513513617",
+   "name": "West Army",
+   "image": "Sib-West.png",
+   "map": "WSU",
+   "x": 1022,
+   "y": 156,
+   "flip": true
+  },
+  "WOREN": {
+   "piece": "1719513513474",
+   "name": "Orenburg Cossacks",
+   "image": "Sib-OrenCoss.png",
+   "map": "Main Map",
+   "x": 3058,
+   "y": 1652,
+   "flip": true
+  },
+  "WSIBC": {
+   "piece": "1719513513616",
+   "name": "Siberian Cossacks",
+   "image": "Sib-SiberCoss.png",
+   "map": "WSU",
+   "x": 1022,
+   "y": 156,
+   "flip": true
+  },
+  "WURAL": {
+   "piece": "1719513513476",
+   "name": "Uralsk Cossacks",
+   "image": "Sib-UralskCoss.png",
+   "map": "Main Map",
+   "x": 2836,
+   "y": 1907,
+   "flip": true
+  },
+  "WSG5": {
+   "piece": "1719513513478",
+   "name": "5 Garrison",
+   "image": "Sib-Garr-5.png",
+   "map": "Main Map",
+   "x": 2503,
+   "y": 1844,
+   "flip": false
+  },
+  "WSG6": {
+   "piece": "1719513513488",
+   "name": "6 Garrison",
+   "image": "Sib-Garr-6.png",
+   "map": "Main Map",
+   "x": 2947,
+   "y": 695,
+   "flip": false
+  },
+  "WSG7": {
+   "piece": "1719513513484",
+   "name": "7 Garrison",
+   "image": "Sib-Garr-7.png",
+   "map": "Main Map",
+   "x": 3058,
+   "y": 886,
+   "flip": false
+  },
+  "WSG8": {
+   "piece": "1719513513513",
+   "name": "8 Garrison",
+   "image": "Sib-Garr-8.png",
+   "map": "Main Map",
+   "x": 4390,
+   "y": 3567,
+   "flip": false
+  },
+  "WIZH": {
+   "piece": "1719513513490",
+   "name": "Izhevsk Garrison",
+   "image": "Sib-Garr-Izhevsk.png",
+   "map": "Main Map",
+   "x": 2503,
+   "y": 1206,
+   "flip": false
+  },
+  "WSIBP": {
+   "piece": "1719513513516",
+   "name": "Siberian Partisans",
+   "image": "Sib-SibPart.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3632,
+   "flip": true
+  },
+  "WTURK": {
+   "piece": "1719513513389",
+   "name": "Turkistan Army",
+   "image": "AIM-Turkistan.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 2994,
+   "flip": true
+  },
+  "WIG9": {
+   "piece": "1719513513480",
+   "name": "9 Garrison",
+   "image": "AIM-9G.png",
+   "map": "Main Map",
+   "x": 3946,
+   "y": 3057,
+   "flip": false
+  },
+  "WBOKH": {
+   "piece": "1719513513482",
+   "name": "Bokhara Garrison",
+   "image": "AIM-Bokhari.png",
+   "map": "Main Map",
+   "x": 4834,
+   "y": 2290,
+   "flip": false
+  },
+  "WBASM": {
+   "piece": "1719513513517",
+   "name": "Basmachi Partisans",
+   "image": "AIM-Basmachi.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3632,
+   "flip": true
+  },
+  "WNORTH": {
+   "piece": "1719513513621",
+   "name": "North Army",
+   "image": "AIM-North.png",
+   "map": "WSU",
+   "x": 1188,
+   "y": 156,
+   "flip": true
+  },
+  "WESTO": {
+   "piece": "1719513513588",
+   "name": "Estonia Army",
+   "image": "NW-Estonia.png",
+   "map": "WSU",
+   "x": 430,
+   "y": 162,
+   "flip": true
+  },
+  "WNW1": {
+   "piece": "1719513513589",
+   "name": "1 Northwest Div",
+   "image": "NW-NW-1.png",
+   "map": "WSU",
+   "x": 430,
+   "y": 162,
+   "flip": true
+  },
+  "WNW2": {
+   "piece": "1719513513590",
+   "name": "2 Northwest Div",
+   "image": "NW-NW-2.png",
+   "map": "WSU",
+   "x": 430,
+   "y": 162,
+   "flip": true
+  },
+  "WNW3": {
+   "piece": "1719513513591",
+   "name": "3 Northwest Div",
+   "image": "NW-NW-3.png",
+   "map": "WSU",
+   "x": 430,
+   "y": 162,
+   "flip": true
+  },
+  "WVDG": {
+   "piece": "1719513513592",
+   "name": "von der Goltz Corps",
+   "image": "NW-VdGoltz.png",
+   "map": "WSU",
+   "x": 430,
+   "y": 162,
+   "flip": true
+  },
+  "PL1": {
+   "piece": "1719513513601",
+   "name": "1 Polish Army",
+   "image": "Polish-1.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": true
+  },
+  "PL2": {
+   "piece": "1719513513600",
+   "name": "2 Polish Army",
+   "image": "Polish-2.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": true
+  },
+  "PL3": {
+   "piece": "1719513513599",
+   "name": "3 Polish Army",
+   "image": "Polish-3.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": true
+  },
+  "PL4": {
+   "piece": "1719513513598",
+   "name": "4 Polish Army",
+   "image": "Polish-4.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": true
+  },
+  "PL5": {
+   "piece": "1719513513597",
+   "name": "5 Polish Army",
+   "image": "Polish-5.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": true
+  },
+  "PL6": {
+   "piece": "1719513513596",
+   "name": "6 Polish Army",
+   "image": "Polish-6.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": true
+  },
+  "PLG": {
+   "piece": "1719513513595",
+   "name": "Polish Garrison",
+   "image": "Polish-Garr.png",
+   "map": "WSU",
+   "x": 547,
+   "y": 157,
+   "flip": false
+  },
+  "AARCH": {
+   "piece": "1719513513384",
+   "name": "Archangel Corps",
+   "image": "Allies-Archangel.png",
+   "map": "Main Map",
+   "x": 1171,
+   "y": 695,
+   "flip": true
+  },
+  "AMURM": {
+   "piece": "1719513513395",
+   "name": "Murmansk Corps",
+   "image": "Allies-Murmansk.png",
+   "map": "Main Map",
+   "x": 394,
+   "y": 247,
+   "flip": true
+  },
+  "AODES": {
+   "piece": "1719513513586",
+   "name": "Odessa Corps",
+   "image": "Allies-Odessa.png",
+   "map": "WSU",
+   "x": 324,
+   "y": 161,
+   "flip": true
+  },
+  "AONEG": {
+   "piece": "1719513513393",
+   "name": "Onega Corps",
+   "image": "Allies-Onega.png",
+   "map": "Main Map",
+   "x": 1171,
+   "y": 823,
+   "flip": true
+  },
+  "ATCASP": {
+   "piece": "1719513513388",
+   "name": "Trans-Casp Corps",
+   "image": "Allies-TransCasp.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 2994,
+   "flip": true
+  },
+  "NAZER": {
+   "piece": "1719513513606",
+   "name": "Azerbaijan Garrison",
+   "image": "Azer.png",
+   "map": "WSU",
+   "x": 666,
+   "y": 159,
+   "flip": false
+  },
+  "NGEOR": {
+   "piece": "1719513513607",
+   "name": "Georgia Garrison",
+   "image": "Georgia-Garr.png",
+   "map": "WSU",
+   "x": 666,
+   "y": 159,
+   "flip": false
+  },
+  "NLITH": {
+   "piece": "1719513513604",
+   "name": "Lithuania Garrison",
+   "image": "Lithuania.png",
+   "map": "WSU",
+   "x": 666,
+   "y": 159,
+   "flip": false
+  },
+  "NLATV": {
+   "piece": "1719513513605",
+   "name": "Latvia Garrison",
+   "image": "Latvia.png",
+   "map": "WSU",
+   "x": 666,
+   "y": 159,
+   "flip": false
+  },
+  "NUKR": {
+   "piece": "1719513513608",
+   "name": "Ukrainian Garrison",
+   "image": "Ukraine-Garr.png",
+   "map": "WSU",
+   "x": 666,
+   "y": 159,
+   "flip": false
+  },
+  "WAT1": {
+   "piece": "1719513513529",
+   "name": "Armoured Train 1",
+   "image": "White-Train-1.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3504,
+   "flip": false
+  },
+  "WAT2": {
+   "piece": "1719513513528",
+   "name": "Armoured Train 2",
+   "image": "White-Train-2.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3504,
+   "flip": false
+  },
+  "WAT3": {
+   "piece": "1719513513527",
+   "name": "Armoured Train 3",
+   "image": "White-Train-3.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3504,
+   "flip": false
+  },
+  "WAT4": {
+   "piece": "1719513513526",
+   "name": "Armoured Train 4",
+   "image": "White-Train-4.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3504,
+   "flip": false
+  },
+  "WAT5": {
+   "piece": "1719513513525",
+   "name": "Armoured Train 5",
+   "image": "White-Train-5.png",
+   "map": "Main Map",
+   "x": 4501,
+   "y": 3504,
+   "flip": false
+  },
+  "WRF1": {
+   "piece": "1719513513537",
+   "name": "River Flotilla 1",
+   "image": "White-River-1.png",
+   "map": "Main Map",
+   "x": 4612,
+   "y": 3695,
+   "flip": false
+  },
+  "WRF2": {
+   "piece": "1719513513536",
+   "name": "River Flotilla 2",
+   "image": "White-River-2.png",
+   "map": "Main Map",
+   "x": 4612,
+   "y": 3695,
+   "flip": false
+  },
+  "WRF3": {
+   "piece": "1719513513535",
+   "name": "River Flotilla 3",
+   "image": "White-River-3.png",
+   "map": "Main Map",
+   "x": 4612,
+   "y": 3695,
+   "flip": false
+  },
+  "WAIR1": {
+   "piece": "1719513513508",
+   "name": "Air 1",
+   "image": "White-Air-1.png",
+   "map": "Main Map",
+   "x": 4279,
+   "y": 3504,
+   "flip": false
+  },
+  "WAIR2": {
+   "piece": "1719513513507",
+   "name": "Air 2",
+   "image": "White-Air-2.png",
+   "map": "Main Map",
+   "x": 4279,
+   "y": 3504,
+   "flip": false
+  },
+  "WAIR3": {
+   "piece": "1719513513506",
+   "name": "Air 3",
+   "image": "White-Air-3.png",
+   "map": "Main Map",
+   "x": 4279,
+   "y": 3504,
+   "flip": false
+  },
+  "WTANK1": {
+   "piece": "1719513513545",
+   "name": "Tank 1",
+   "image": "White-Tank-1.png",
+   "map": "Main Map",
+   "x": 4612,
+   "y": 3567,
+   "flip": false
+  },
+  "WTANK2": {
+   "piece": "1719513513544",
+   "name": "Tank 2",
+   "image": "White-Tank-2.png",
+   "map": "Main Map",
+   "x": 4612,
+   "y": 3567,
+   "flip": false
+  },
+  "WNFWHI": {
+   "piece": "1719513513391",
+   "name": "White Sea Fleet",
+   "image": "White-Fleet-White.png",
+   "map": "Main Map",
+   "x": 1060,
+   "y": 630,
+   "flip": false
+  },
+  "WNFBAL": {
+   "piece": "1719513513623",
+   "name": "Baltic Fleet",
+   "image": "White-Fleet-Baltic.png",
+   "map": "WSU",
+   "x": 788,
+   "y": 157,
+   "flip": false
+  },
+  "WNFBLA": {
+   "piece": "1719513513624",
+   "name": "Black Sea Fleet",
+   "image": "White-Fleet-Black.png",
+   "map": "WSU",
+   "x": 788,
+   "y": 157,
+   "flip": false
+  },
+  "WNFCAS": {
+   "piece": "1719513513625",
+   "name": "Caspian Sea Fleet",
+   "image": "White-Fleet-Caspian.png",
+   "map": "WSU",
+   "x": 788,
+   "y": 157,
+   "flip": false
+  },
+  "RCHEKA": {
+   "piece": "1719513513665",
+   "name": "Cheka Div",
+   "image": "Red-Opt-ChekaDiv.png",
+   "map": "Countersheet",
+   "x": 1876,
+   "y": 591,
+   "flip": true
+  },
+  "RSTEEL": {
+   "piece": "1719513513663",
+   "name": "Steel Div",
+   "image": "Red-Opt-SteelDiv.png",
+   "map": "Countersheet",
+   "x": 1978,
+   "y": 588,
+   "flip": true
+  },
+  "WSHKU": {
+   "piece": "1719513513667",
+   "name": "Shkuro Wolves",
+   "image": "AFSR-Shkuro.png",
+   "map": "Countersheet",
+   "x": 1874,
+   "y": 465,
+   "flip": true
+  },
+  "WSHOCK": {
+   "piece": "1719513513669",
+   "name": "Shock Div",
+   "image": "AFSR-Shock.png",
+   "map": "Countersheet",
+   "x": 1978,
+   "y": 464,
+   "flip": true
+  },
+  "ABAKU": {
+   "piece": "1719513513671",
+   "name": "Baku Corps",
+   "image": "Allies-Opt-Baku.png",
+   "map": "Countersheet",
+   "x": 2085,
+   "y": 463,
+   "flip": true
+  },
+  "ABATUM": {
+   "piece": "1719513513673",
+   "name": "Batum Corps",
+   "image": "Allies-Opt-Batum.png",
+   "map": "Countersheet",
+   "x": 2186,
+   "y": 463,
+   "flip": true
+  },
+  "ABESS": {
+   "piece": "1719513513675",
+   "name": "Bessarabia Corps",
+   "image": "Allies-Romanian.png",
+   "map": "Countersheet",
+   "x": 2287,
+   "y": 464,
+   "flip": true
+  },
+  "FIN1": {
+   "piece": "1719513513683",
+   "name": "Finn 1 Army",
+   "image": "Fin-1.png",
+   "map": "Countersheet",
+   "x": 2189,
+   "y": 358,
+   "flip": true
+  },
+  "UKR1": {
+   "piece": "1719513513677",
+   "name": "Ukr 1 Army",
+   "image": "Ukr-Opt-1.png",
+   "map": "Countersheet",
+   "x": 1875,
+   "y": 359,
+   "flip": true
+  },
+  "FIN2": {
+   "piece": "1719513513685",
+   "name": "Finn 2 Army",
+   "image": "Fin-2.png",
+   "map": "Countersheet",
+   "x": 2290,
+   "y": 360,
+   "flip": true
+  },
+  "UKR2": {
+   "piece": "1719513513679",
+   "name": "Ukr 2 Army",
+   "image": "Ukr-Opt-2.png",
+   "map": "Countersheet",
+   "x": 1972,
+   "y": 360,
+   "flip": true
+  },
+  "FIN3": {
+   "piece": "1719513513687",
+   "name": "Finn 3 Army",
+   "image": "Fin-3.png",
+   "map": "Countersheet",
+   "x": 2394,
+   "y": 361,
+   "flip": true
+  },
+  "UKR3": {
+   "piece": "1719513513681",
+   "name": "Ukr 3 Army",
+   "image": "Ukr-Opt-3.png",
+   "map": "Countersheet",
+   "x": 2082,
+   "y": 360,
+   "flip": true
+  }
+ },
+ "places": {
+  "box Red": {
+   "map": "Main Map",
+   "xy": [
+    4012,
+    3579
+   ]
+  },
+  "box White": {
+   "map": "Main Map",
+   "xy": [
+    4448,
+    3581
+   ]
+  },
+  "elim Red": {
+   "map": "Red Reinf/Rebuild",
+   "xy": [
+    391,
+    324
+   ]
+  },
+  "elim White": {
+   "map": "WSU",
+   "xy": [
+    694,
+    570
+   ]
+  },
+  "out of play": {
+   "map": "Countersheet",
+   "xy": [
+    120,
+    120
+   ]
+  },
+  "leader Field Staff": {
+   "map": "Main Map",
+   "xy": [
+    163,
+    3430
+   ]
+  },
+  "leader North": {
+   "map": "Main Map",
+   "xy": [
+    322,
+    3431
+   ]
+  },
+  "leader West": {
+   "map": "Main Map",
+   "xy": [
+    477,
+    3431
+   ]
+  },
+  "leader Southwest": {
+   "map": "Main Map",
+   "xy": [
+    636,
+    3430
+   ]
+  },
+  "leader South": {
+   "map": "Main Map",
+   "xy": [
+    792,
+    3432
+   ]
+  },
+  "leader East": {
+   "map": "Main Map",
+   "xy": [
+    948,
+    3430
+   ]
+  },
+  "leader Central Asia": {
+   "map": "Main Map",
+   "xy": [
+    1107,
+    3433
+   ]
+  }
+ },
+ "turnTrack": {
+  "1": [
+   4164,
+   252
+  ],
+  "A": [
+   4337,
+   252
+  ],
+  "2": [
+   4509,
+   252
+  ],
+  "3": [
+   4682,
+   252
+  ],
+  "4": [
+   4854,
+   252
+  ],
+  "B": [
+   5027,
+   252
+  ],
+  "5": [
+   5199,
+   252
+  ],
+  "6": [
+   5372,
+   252
+  ],
+  "7": [
+   5544,
+   252
+  ],
+  "C": [
+   5717,
+   252
+  ],
+  "8": [
+   4164,
+   490
+  ],
+  "9": [
+   4337,
+   490
+  ],
+  "10": [
+   4509,
+   490
+  ],
+  "D": [
+   4682,
+   490
+  ],
+  "11": [
+   4854,
+   490
+  ],
+  "12": [
+   5027,
+   490
+  ],
+  "13": [
+   5199,
+   490
+  ],
+  "E": [
+   5372,
+   490
+  ],
+  "14": [
+   5544,
+   490
+  ],
+  "15": [
+   5717,
+   490
+  ],
+  "16": [
+   4164,
+   730
+  ],
+  "F": [
+   4337,
+   730
+  ],
+  "17": [
+   4509,
+   730
+  ],
+  "18": [
+   4682,
+   730
+  ],
+  "19": [
+   4854,
+   730
+  ],
+  "G": [
+   5027,
+   730
+  ],
+  "20": [
+   5199,
+   730
+  ],
+  "21": [
+   5372,
+   730
+  ],
+  "22": [
+   5544,
+   730
+  ],
+  "23": [
+   5717,
+   730
+  ],
+  "24": [
+   4164,
+   955
+  ]
+ },
+ "resourceTrack": [
+  [
+   4128,
+   1230
+  ],
+  [
+   4244,
+   1230
+  ],
+  [
+   4359,
+   1230
+  ],
+  [
+   4475,
+   1230
+  ],
+  [
+   4590,
+   1230
+  ],
+  [
+   4706,
+   1230
+  ],
+  [
+   4821,
+   1230
+  ],
+  [
+   4937,
+   1230
+  ],
+  [
+   5052,
+   1230
+  ],
+  [
+   5168,
+   1230
+  ],
+  [
+   5283,
+   1230
+  ],
+  [
+   5399,
+   1230
+  ],
+  [
+   5514,
+   1230
+  ],
+  [
+   5630,
+   1230
+  ],
+  [
+   5745,
+   1230
+  ]
+ ],
+ "markers": {
+  "turn": "1719513513363",
+  "red resources": "1719513513402",
+  "white resources": "1719513513397",
+  "tsar": "1719513513404",
+  "wrangel": "1719513513406",
+  "seas": {
+   "White": "1719513513414",
+   "Baltic": "1719513513412",
+   "Black": "1719513513410",
+   "Caspian": "1719513513408"
+  },
+  "gold": [
+   "1719513513439",
+   "1719513513386"
+  ],
+  "control": [
+   {
+    "piece": "1719513513365",
+    "hex": "1605"
+   },
+   {
+    "piece": "1719513513366",
+    "hex": "1403"
+   },
+   {
+    "piece": "1719513513367",
+    "hex": "3408"
+   },
+   {
+    "piece": "1719513513368",
+    "hex": "3212"
+   },
+   {
+    "piece": "1719513513369",
+    "hex": "5315"
+   },
+   {
+    "piece": "1719513513370",
+    "hex": "5320"
+   },
+   {
+    "piece": "1719513513371",
+    "hex": "2924"
+   },
+   {
+    "piece": "1719513513372",
+    "hex": "3912"
+   },
+   {
+    "piece": "1719513513373",
+    "hex": "3910"
+   },
+   {
+    "piece": "1719513513374",
+    "hex": "2612"
+   },
+   {
+    "piece": "1719513513375",
+    "hex": "2514"
+   },
+   {
+    "piece": "1719513513376",
+    "hex": "2716"
+   },
+   {
+    "piece": "1719513513377",
+    "hex": "2318"
+   },
+   {
+    "piece": "1719513513378",
+    "hex": "2217"
+   },
+   {
+    "piece": "1719513513379",
+    "hex": "2117"
+   },
+   {
+    "piece": "1719513513380",
+    "hex": "1918"
+   },
+   {
+    "piece": "1719513513381",
+    "hex": "2014"
+   },
+   {
+    "piece": "1719513513382",
+    "hex": "2405"
+   }
+  ],
+  "resource control": [
+   {
+    "piece": "1719513513350",
+    "hex": "3119"
+   },
+   {
+    "piece": "1719513513352",
+    "hex": "2315"
+   },
+   {
+    "piece": "1719513513353",
+    "hex": "2313"
+   },
+   {
+    "piece": "1719513513354",
+    "hex": "1920"
+   },
+   {
+    "piece": "1719513513355",
+    "hex": "1315"
+   },
+   {
+    "piece": "1719513513356",
+    "hex": "5410"
+   },
+   {
+    "piece": "1719513513357",
+    "hex": "2822"
+   },
+   {
+    "piece": "1719513513358",
+    "hex": "2420"
+   },
+   {
+    "piece": "1719513513359",
+    "hex": "4124"
+   },
+   {
+    "piece": "1719513513360",
+    "hex": "1518"
+   },
+   {
+    "piece": "1719513513361",
+    "hex": "2423"
+   },
+   {
+    "piece": "1719513513362",
+    "hex": "1611"
+   },
+   {
+    "piece": "1719513513364",
+    "hex": "3108"
+   },
+   {
+    "piece": "1719513513383",
+    "hex": "3012"
+   }
+  ],
+  "red terror": [
+   "1719513513655",
+   "1719513513651",
+   "1719513513661",
+   "1719513513633",
+   "1719513513631",
+   "1719513513629"
+  ],
+  "events": {
+   "AIF Offensive": "1719513513627",
+   "Amphib": "1719513513649",
+   "Cavalry Raid": "1719513513639",
+   "Minor Allied Withdrawal": "1719513513645",
+   "Semenov Cossack Raid": "1719513513647",
+   "White Corruption": "1719513513643",
+   "von der Glotz Freikorps": "1719513513641"
+  }
+ }
+}

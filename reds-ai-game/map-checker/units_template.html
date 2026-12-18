@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reds! unit checker</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ece8dd,#14191d);--panel:light-dark(#f8f6ef,#1d252b);--ink:light-dark(#1d2327,#e7eae5);--mute:light-dark(#5d666b,#9aa5aa);--line:light-dark(#cfc9b8,#304049);--acc:#c8371e;--ok:#2e7d32}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,"Segoe UI",sans-serif}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.grow{flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:600}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn input[type=file]{display:none}
+select.btn{font-weight:500}
+main{padding:12px 14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:10px}
+.card{display:grid;grid-template-columns:auto 1fr;gap:10px;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.card.done{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.pics{display:flex;gap:4px}
+.pics img,.pics .ph{width:90px;height:90px;border-radius:4px;background:var(--line)}
+.f{display:grid;grid-template-columns:repeat(4,auto);gap:3px 6px;align-items:center;font-size:13px}
+.f label{color:var(--mute)}
+.f input[type=text]{width:100%;padding:2px 4px;border:1px solid var(--line);border-radius:5px;background:var(--bg)}
+.f input.n{width:3.2em}
+.title{font-weight:700;grid-column:1/-1;display:flex;gap:8px;align-items:baseline}
+.title span{color:var(--mute);font-weight:500;font-size:12px}
+.note{grid-column:1/-1;font-size:12px;color:var(--mute)}
+.changed{background:light-dark(#ffe3dc,#5a2a20)!important}
+p.intro{margin:12px 14px 0;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Reds! unit checker<small>Every counter the AI knows, beside its picture from your module</small></h1>
+  <label class="btn primary">Open Reds .vmod<input id="vmod" type="file" accept=".vmod,.zip"></label>
+  <select class="btn" id="filter"><option value="">All units</option><option value="Red">Red</option><option value="White">White</option><option value="Neutral">Neutral</option><option value="todo">Not ticked yet</option><option value="opt">Module extras</option></select>
+  <span class="grow" id="prog"></span>
+  <button class="btn" id="exp">Export reds_units.csv</button>
+  <button class="btn" id="reset">Reset changes</button>
+</header>
+<p class="intro">The front values follow the 2012 countersheet, so a few differ from the module's own pictures on purpose (North Army, Kappel, Estonia, two partisan dots): those cards say so. "Set-up": a hex = on the map at the start, a letter = arrives on that strategic turn (letter + hex: in that hex), box = special units holding box, pool = Red leader pool. Tick <b>OK</b> on each card you have checked.</p>
+<main id="list"></main>
+<script>
+const DATA = /*DATA*/;
+const STORE = 'reds-unit-checker-v1';
+const $ = id => document.getElementById(id);
+let saved = {}; try { saved = JSON.parse(localStorage.getItem(STORE) || '{}'); } catch (e) {}
+const ORIG = {}, U = DATA.map(u => { ORIG[u.id] = u; return Object.assign({}, u, saved[u.id] || {}); });
+const persist = () => localStorage.setItem(STORE, JSON.stringify(saved));
+const FIELDS = [['manpower', 'MP', 'n'], ['attack', 'atk', 'n'], ['defense', 'def', 'n'], ['move', 'mv', 'n'],
+  ['manpower_d', 'MP back', 'n'], ['attack_d', 'atk back', 'n'], ['defense_d', 'def back', 'n'], ['steps', 'steps', 'n'],
+  ['setup', 'set-up', 't'], ['start', 'starts', 't'], ['krug', 'krug', 'n'], ['leader_stacking', 'stack', 'n'],
+  ['no_replace', 'dot', 'yn'], ['ignores_zoc', 'Z', 'yn'], ['faction', 'faction', 't'], ['size', 'size', 'n'], ['note', 'note', 'w'], ['ok', 'OK', 'yn']];
+const pics = {};
+function card(u) {
+  const f = FIELDS.map(([k, l, t]) => {
+    const ch = (u[k] || '') !== (ORIG[u.id][k] || '') ? ' changed' : '';
+    if (t === 'yn') return `<label>${l}</label><input type="checkbox" data-k="${k}" ${u[k] === 'Y' ? 'checked' : ''}>`;
+    const cls = (t === 'n' ? 'n' : '') + ch;
+    const style = t === 'w' ? ' style="grid-column:span 3"' : '';
+    return `<label>${l}</label><input type="text" class="${cls}" data-k="${k}" value="${(u[k] || '').replace(/"/g, '&quot;')}"${style}>`;
+  }).join('');
+  const back = u.image.replace(/\.png$/, '-F.png');
+  return `<div class="card${u.ok === 'Y' ? ' done' : ''}" data-id="${u.id}">
+    <div class="pics">${pics[u.image] ? `<img alt="front of ${u.name}" src="${pics[u.image]}">` : '<div class="ph"></div>'}${u.steps === '2' ? (pics[back] ? `<img alt="back of ${u.name}" src="${pics[back]}">` : '<div class="ph"></div>') : ''}</div>
+    <div class="f"><div class="title">${u.name}<span>${u.id} · ${u.side} · ${u.type}${u.optional === 'Y' ? ' · module extra' : ''}</span></div>${f}</div></div>`;
+}
+function render() {
+  const fl = $('filter').value;
+  const show = U.filter(u => !fl || (fl === 'todo' ? u.ok !== 'Y' : fl === 'opt' ? u.optional === 'Y' : u.side === fl));
+  $('list').innerHTML = show.map(card).join('');
+  const done = U.filter(u => u.ok === 'Y').length;
+  $('prog').textContent = `${done} of ${U.length} ticked · ${Object.keys(saved).length} changed here`;
+}
+$('list').addEventListener('change', e => {
+  const c = e.target.closest('.card'), k = e.target.dataset.k; if (!c || !k) return;
+  const u = U.find(x => x.id === c.dataset.id), v = e.target.type === 'checkbox' ? (e.target.checked ? 'Y' : '') : e.target.value.trim();
+  u[k] = v; (saved[u.id] = saved[u.id] || {})[k] = v; persist(); render();
+});
+$('filter').addEventListener('change', render);
+$('reset').addEventListener('click', () => { if (confirm('Throw away every change and tick made on this computer?')) { localStorage.removeItem(STORE); location.reload(); } });
+$('exp').addEventListener('click', () => {
+  const cols = Object.keys(DATA[0]).filter(c => c !== 'ok');
+  const cell = v => /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
+  const text = [cols.join(',')].concat(U.map(u => cols.map(c => cell(String(u[c] ?? ''))).join(','))).join('\n') + '\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = 'reds_units.csv'; a.click();
+});
+// read the counter pictures out of the module (zip) without any library
+$('vmod').addEventListener('change', async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    const buf = new DataView(await file.arrayBuffer()); let eocd = -1;
+    for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (buf.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    if (eocd < 0) throw new Error('This file is not a VASSAL module.');
+    let p = buf.getUint32(eocd + 16, true); const n = buf.getUint16(eocd + 10, true), dec = new TextDecoder();
+    const want = new Set(); for (const u of U) { want.add('images/' + u.image); want.add('images/' + u.image.replace(/\.png$/, '-F.png')); want.add('images/' + u.image.replace(/\.png$/, '_F.png')); want.add('images/' + u.image.replace(/\.png$/, '-f.png')); }
+    for (let i = 0; i < n; i++) {
+      const method = buf.getUint16(p + 10, true), csize = buf.getUint32(p + 20, true), nl = buf.getUint16(p + 28, true), el = buf.getUint16(p + 30, true), cl = buf.getUint16(p + 32, true), off = buf.getUint32(p + 42, true);
+      const name = dec.decode(new Uint8Array(buf.buffer, p + 46, nl));
+      if (want.has(name)) {
+        const start = off + 30 + buf.getUint16(off + 26, true) + buf.getUint16(off + 28, true);
+        let blob = new Blob([new Uint8Array(buf.buffer, start, csize)], { type: 'image/png' });
+        if (method === 8) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+        let key = name.slice(7); if (/_F\.png$|-f\.png$/.test(key)) key = key.replace(/(_F|-f)\.png$/, '-F.png');
+        pics[key] = URL.createObjectURL(new Blob([blob], { type: 'image/png' }));
+      }
+      p += 46 + nl + el + cl;
+    }
+    render();
+  } catch (err) { alert(err.message); }
+});
+render();
+</script>
+</body>
+</html>

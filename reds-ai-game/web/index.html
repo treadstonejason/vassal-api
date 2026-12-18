@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reds! against the general</title>
+<meta name="claude:search" content="A playable board wargame of the Russian Civil War, Reds!, against a computer opponent. Choose Red or White, then move counters on a hex map of Russia, attack, and answer the game's events turn by turn. It looks like a wargame map with coloured counters beside a command panel, like VASSAL or a hex-and-counter board game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=PT+Sans:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light dark;--red:#b3191e;--bg:light-dark(#ffffff,#141516);--panel:light-dark(#ffffff,#1c1d1f);--ink:light-dark(#1b1b1b,#eceae6);--mute:light-dark(#5c5c5c,#a9a6a0);--line:light-dark(#d9d6d0,#34363a);--soft:light-dark(#f3f1ed,#25272a);--gold:#e0a400}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "PT Sans",system-ui,sans-serif;overflow:hidden}
+button,select,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);cursor:pointer}
+button:hover{border-color:var(--ink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+button.sug{box-shadow:0 0 0 3px var(--gold) inset}
+button:disabled{opacity:.45;cursor:default}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr);height:100%}
+header{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;padding:8px max(16px,2vw)}
+header h1{font:700 28px/1.05 Oswald,Impact,sans-serif;margin:0;letter-spacing:.5px}
+header h1 small{font:500 15px Oswald,sans-serif;opacity:.85;margin-left:6px}
+#status{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px}
+#status b{font-weight:700}
+header .tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+header .tools button{background:transparent;color:#fff;border-color:rgba(255,255,255,.55);min-height:38px;padding:6px 12px}
+main{display:grid;grid-template-columns:minmax(0,1fr) min(420px,38vw);min-height:0}
+#wrap{position:relative;min-height:0;background:#cfe0ea;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+#zoom{position:absolute;left:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+#zoom button{width:44px;padding:0;font-size:22px;background:#fff;color:#1b1b1b}
+#busy{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#1b1b1b;color:#fff;padding:8px 16px;border-radius:20px;font-size:15px}
+aside{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--panel)}
+#ask{padding:14px 16px;border-bottom:1px solid var(--line);overflow:auto;max-height:62%}
+#ask h2{font:700 20px/1.15 Oswald,sans-serif;margin:0 0 6px}
+#ask p{margin:0 0 10px}
+#ask .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+#ask .err{background:#fde8e8;color:#8a1010;border-radius:8px;padding:8px 10px;margin:0 0 10px}
+#ask .hint{color:var(--mute);font-size:14px}
+#ask label.chk{display:flex;align-items:center;gap:8px;min-height:40px}
+#ask label.chk input{width:22px;height:22px}
+#ask select{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:0 10px}
+.ulist{display:flex;flex-direction:column;gap:6px;margin:8px 0}
+.ulist button{display:flex;align-items:center;gap:10px;text-align:left;width:100%}
+.ulist button.on{box-shadow:0 0 0 3px var(--gold) inset}
+.chip{display:inline-grid;place-items:center;width:46px;height:34px;border-radius:5px;font:700 12px/1 Oswald,sans-serif;border:1px solid rgba(0,0,0,.35);flex:none}
+#info{padding:10px 16px;border-bottom:1px solid var(--line);font-size:15px;min-height:44px}
+#log{flex:1;overflow:auto;padding:10px 16px;font-size:14px;color:var(--mute)}
+#log div{padding:1px 0}
+#log div:last-child{color:var(--ink);font-weight:700}
+dialog{border:0;border-radius:12px;padding:0;max-width:min(560px,94vw);background:var(--panel);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.4)}
+dialog::backdrop{background:rgba(20,10,10,.55)}
+dialog .in{padding:20px 22px}
+dialog h2{font:700 26px/1.1 Oswald,sans-serif;margin:0 0 12px;color:var(--red)}
+dialog fieldset{border:0;padding:0;margin:0 0 12px}
+dialog legend{font-weight:700;margin-bottom:4px}
+dialog label{display:inline-flex;align-items:center;gap:6px;margin:0 14px 6px 0;min-height:40px}
+dialog textarea{width:100%;height:140px;border-radius:8px;border:1px solid var(--line);background:var(--soft);padding:8px;font:13px/1.4 ui-monospace,monospace}
+.over{font:700 22px Oswald,sans-serif;color:var(--red)}
+@media (max-width:820px){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,46%)}
+  aside{border-left:0;border-top:1px solid var(--line)}
+  #ask{max-height:none;flex:1}
+  #log{display:none}
+  header h1 small{display:none}
+  header{padding:6px 12px;gap:2px 10px}
+  header h1{font-size:22px}
+  #status{font-size:13px;gap:2px 10px;order:3;width:100%}
+  #status .wide{display:none}
+  header .tools{gap:4px}
+  header .tools button{min-height:36px;padding:4px 10px;font-size:14px}
+  #info{font-size:14px;padding:8px 12px}
+  #ask{padding:10px 12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>Reds!<small>against the general</small></h1>
+    <div id="status">Loading the game…</div>
+    <div class="tools">
+      <button id="bUndo" title="Take back your last move" hidden>Undo</button>
+      <button id="bNew">New game</button>
+      <button id="bSave">Save / load</button>
+      <button id="bMap">Real map…</button>
+      <input id="vmod" type="file" accept=".vmod,.zip,.jpg,.jpeg,.png" hidden>
+    </div>
+  </header>
+  <main>
+    <div id="wrap">
+      <canvas id="cv"></canvas>
+      <div id="zoom"><button id="zIn" aria-label="Zoom in">+</button><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" aria-label="Whole map" style="font-size:14px">All</button></div>
+      <div id="busy" hidden>The general is thinking…</div>
+    </div>
+    <aside>
+      <section id="ask"><h2>Loading</h2><p>Starting the engine (the rules and the general run in this page).</p></section>
+      <section id="info" class="hint">Tap a hex to see what is there. Drag to move the map, wheel or the buttons to zoom.</section>
+      <section id="log"></section>
+    </aside>
+  </main>
+</div>
+
+<dialog id="dNew"><form class="in" method="dialog" id="fNew">
+  <h2>New game</h2>
+  <fieldset><legend>You play</legend>
+    <label><input type="radio" name="side" value="red" checked> the Reds</label>
+    <label><input type="radio" name="side" value="white"> the Whites</label>
+  </fieldset>
+  <fieldset><legend>Scenario</legend>
+    <label><input type="radio" name="scen" value="1918-21" checked> The Russian Civil War, 1918-21</label>
+    <label><input type="radio" name="scen" value="1918-19"> Red vs. White, 1918-19</label>
+  </fieldset>
+  <fieldset><legend>The general</legend>
+    <label><input type="radio" name="think" value="0" checked> plays at once</label>
+    <label><input type="radio" name="think" value="192"> thinks ahead (stronger, a little slower: before each activation it tries ideas on copies of the game, two turns on, and its judge says which did best)</label>
+  </fieldset>
+  <div class="row" style="display:flex;gap:8px;justify-content:flex-end"><button value="cancel" id="nCancel">Cancel</button><button class="go" value="ok">Start</button></div>
+</form></dialog>
+
+<dialog id="dSave"><div class="in">
+  <h2>Save or load</h2>
+  <p>Your game is kept in this browser by itself. To keep it elsewhere, copy it and paste it into a note; to load one, paste it here.</p>
+  <textarea id="saveText" spellcheck="false"></textarea>
+  <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:10px"><button id="sCopy">Copy</button><button id="sLoad">Load this game</button><button id="sClose" class="go">Close</button></div>
+</div></dialog>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const STORE = 'reds-game-v1';
+
+// ---------------------------------------------------------------- the engine (a worker)
+const worker = new Worker('worker.js');
+let nextId = 0; const waiting = {};
+worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; f && f(e.data.out); };
+const call = (op, req) => new Promise(r => { const id = ++nextId; waiting[id] = r; worker.postMessage({ id, op, req }); });
+
+// ---------------------------------------------------------------- the game: seed, scenario, side, record
+let D = null;                 // map and counters
+const HEX = {}, UNIT = {};
+let G = null;                 // {seed, scenario, human, think, record}
+let V = null;                 // the last answer of the engine
+let PLANS = { red: '', white: '' };
+let sel = null;               // selected unit id
+let mode = 'rail';            // strategic mode
+let attack = null;            // {hex, use:{id:true}, air:'-', naval:'-'}
+let odds = null;
+let busy = false;
+
+function reqText(extra) {
+  return `seed ${G.seed}\nscenario ${G.scenario}\nhuman ${G.human}\nthink ${G.think}\n` +
+    `plan red\n${PLANS.red}\nend\nplan white\n${PLANS.white}\nend\n` + (extra || '') + 'record\n' + G.record.join('\n') + '\n';
+}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(G)); } catch (e) {} }
+async function step() {
+  busy = true; showBusy();
+  const out = await call('step', reqText());
+  busy = false; showBusy();
+  let v; try { v = JSON.parse(out); } catch (e) { v = { fatal: 'The engine gave no answer.' }; }
+  if (v.fatal) { V = Object.assign({}, V || {}, { error: v.fatal }); render(); return; }
+  V = v; G.record = v.record; save(); sel = null; attack = null; odds = null;
+  render();
+}
+function answer(line) { G.record.push(line); step(); }
+const tag = () => (G.human === 'white' ? 'W' : 'R');
+function showBusy() {
+  $('busy').hidden = !busy;
+  $('busy').textContent = G && +G.think > 0 ? 'The general is thinking ahead…' : 'Playing…';
+}
+
+// ---------------------------------------------------------------- map view
+const cv = $('cv'), ctx = cv.getContext('2d');
+const R = 111.01727708819261 / 1.5;
+let view = { x: 0, y: 0, s: 0.2 }, img = null, W = 5300, H = 3810;
+function resize() { const r = $('wrap').getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; draw(); }
+function fit() { const r = $('wrap').getBoundingClientRect(); view.s = Math.min(r.width / W, r.height / H); view.x = (r.width - W * view.s) / 2; view.y = (r.height - H * view.s) / 2; draw(); }
+const toMap = (px, py) => [(px - view.x) / view.s, (py - view.y) / view.s];
+function zoomAt(px, py, k) { const [mx, my] = toMap(px, py); view.s = Math.max(0.05, Math.min(2.5, view.s * k)); view.x = px - mx * view.s; view.y = py - my * view.s; draw(); }
+new ResizeObserver(resize).observe($('wrap'));
+$('zIn').onclick = () => { const r = $('wrap').getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1.35); };
+$('zOut').onclick = () => { const r = $('wrap').getBoundingClientRect(); zoomAt(r.width / 2, r.height / 2, 1 / 1.35); };
+$('zFit').onclick = fit;
+cv.addEventListener('wheel', e => { e.preventDefault(); const r = cv.getBoundingClientRect(); zoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+let drag = null; const pts = new Map();
+cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, d: null }; });
+cv.addEventListener('pointermove', e => {
+  if (!drag || !pts.has(e.pointerId)) return;
+  pts.set(e.pointerId, [e.clientX, e.clientY]);
+  if (pts.size === 2) {
+    const [a, b] = [...pts.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    if (drag.d) { const r = cv.getBoundingClientRect(); zoomAt((a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top, d / drag.d); }
+    drag.d = d; drag.moved = true; return;
+  }
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+  if (drag.moved) { view.x = drag.vx + dx; view.y = drag.vy + dy; draw(); }
+});
+cv.addEventListener('pointerup', e => {
+  pts.delete(e.pointerId);
+  if (drag && !drag.moved && pts.size === 0) { const r = cv.getBoundingClientRect(); clickMap(...toMap(e.clientX - r.left, e.clientY - r.top)); }
+  if (pts.size === 0) drag = null;
+});
+
+// colours
+const TERRAIN = { clear: '#e8e2c4', forest: '#9fbd8a', swamp: '#a9cdbd', mountain: '#bba07d', desert: '#ecdcaa', lake: '#9fc8de', sea: '#8db7d1' };
+const FACTION = { Red: ['#c8102e', '#fff'], AFSR: ['#f4f4f4', '#14233c'], Siberian: ['#dbe8d2', '#1d3418'], North: ['#d6e4f4', '#13284a'], Northwest: ['#e6dcf2', '#2c1745'],
+  Estonia: ['#dfe9f7', '#18304f'], Freikorps: ['#cfcfcf', '#222'], Polish: ['#f5d6dc', '#5b0f22'], AIF: ['#e6dcc2', '#3d3218'], Islamic: ['#efe2bc', '#3d3010'],
+  Makhno: ['#202020', '#fff'], Nationalist: ['#d0d0d0', '#222'], Ukraine: ['#f3e08a', '#2d3c87'], Finnish: ['#dfe8f3', '#123'], '': ['#efefef', '#222'] };
+const colourOf = id => { const u = UNIT[id]; return FACTION[u.faction] || (u.side === 'Red' ? FACTION.Red : FACTION['']); };
+function corners(h) { const v = HEX[h]; return [0, 1, 2, 3, 4, 5].map(i => [v.x + R * Math.cos(i * Math.PI / 3), v.y + R * Math.sin(i * Math.PI / 3)]); }
+function hexPath(h) { ctx.beginPath(); corners(h).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); }
+function sideEnds(a, b) {
+  const A = HEX[a], B = HEX[b], mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2, dx = B.x - A.x, dy = B.y - A.y, L = Math.hypot(dx, dy);
+  const px = -dy / L * R / 2, py = dx / L * R / 2; return [[mx + px, my + py], [mx - px, my - py]];
+}
+function stacks() {
+  const s = {};
+  if (V) for (const [id, loc, dis] of V.units) if (/^\d{4}$/.test(loc)) (s[loc] = s[loc] || []).push({ id, dis: +dis });
+  return s;
+}
+function values(id, dis) {
+  const u = UNIT[id], two = u.steps === 2 && dis;
+  const n = v => v == null ? '' : (v > 0 ? '+' + v : String(v));
+  return { mp: two ? u.mp_d : u.mp, a: n(two ? u.att_d : u.att), d: n(two ? u.def_d : u.def) };
+}
+function short(id) { const u = UNIT[id]; let n = u.name.replace(/ Army$/, 'A').replace(/ Cavalry Corps$/, 'CC').replace(/ Corps$/, 'C').replace(/ Division$/, 'D').replace(/ Cossacks?$/, 'Cos'); return n.length > 9 ? n.slice(0, 9) : n; }
+
+function marks() {          // hexes to ring on the map, by the question asked
+  const m = {};
+  const p = V && V.pending; if (!p) return m;
+  const add = (h, c) => { if (h && h !== '-') m[h] = c; };
+  if (p.kind === 'hex') { p.hexes.forEach(h => add(h, 'opt')); add(p.suggest, 'sug'); }
+  if (p.kind === 'retreat') { p.ends.forEach(([h]) => add(h, 'opt')); add(p.suggest, 'sug'); }
+  if (p.kind === 'partisan') p.options.forEach(([, h]) => add(h, 'opt'));
+  if (p.kind === 'activation') {
+    if (sel) { const u = p.units.find(x => x.id === sel); (u && u.to || []).forEach(h => add(h, 'opt')); }
+    p.targets.forEach(t => add(t.hex, 'tgt'));
+    if (attack) add(attack.hex, 'sug');
+  }
+  if (p.kind === 'strategic') {
+    if (sel === 'GOLD') p.gold.forEach(h => add(h, 'opt'));
+    else if (sel) { const u = p.units.find(x => x.id === sel); ((u && u[mode]) || []).forEach(h => add(h, 'opt')); }
+  }
+  return m;
+}
+function active() {
+  const a = {}, p = V && V.pending;
+  if (p && p.kind === 'activation') p.units.forEach(u => { if (!u.attacked) a[u.id] = u.moved ? 'moved' : 'on'; });
+  if (p && p.kind === 'strategic') p.units.forEach(u => a[u.id] = 'on');
+  return a;
+}
+
+function draw() {
+  if (!D) return;
+  const d = devicePixelRatio;
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(view.s * d, 0, 0, view.s * d, view.x * d, view.y * d);
+  const [x0, y0] = toMap(0, 0), [x1, y1] = toMap(cv.width / d, cv.height / d);
+  const vis = h => HEX[h].x > x0 - 150 && HEX[h].x < x1 + 150 && HEX[h].y > y0 - 150 && HEX[h].y < y1 + 150;
+  if (img) ctx.drawImage(img, 0, 0);
+  for (const h in HEX) {
+    if (!vis(h)) continue; const v = HEX[h];
+    hexPath(h);
+    if (!img) { ctx.fillStyle = TERRAIN[v.terrain]; ctx.fill(); }
+    if (!img || view.s > .35) { ctx.strokeStyle = img ? 'rgba(0,0,0,.18)' : 'rgba(80,70,50,.22)'; ctx.lineWidth = 2; ctx.stroke(); }
+    if (!img && v.terrain === 'mountain') { ctx.fillStyle = 'rgba(90,60,30,.45)'; ctx.beginPath(); ctx.moveTo(v.x - 30, v.y + 18); ctx.lineTo(v.x - 8, v.y - 22); ctx.lineTo(v.x + 14, v.y + 18); ctx.fill(); }
+    if (!img && v.terrain === 'forest') { ctx.fillStyle = 'rgba(40,90,40,.45)'; for (const [dx, dy] of [[-22, 6], [0, -14], [20, 8]]) { ctx.beginPath(); ctx.arc(v.x + dx, v.y + dy, 13, 0, 7); ctx.fill(); } }
+    if (!img && v.terrain === 'swamp') { ctx.strokeStyle = 'rgba(30,90,90,.5)'; ctx.lineWidth = 4; for (const dy of [-12, 6]) { ctx.beginPath(); ctx.moveTo(v.x - 26, v.y + dy); ctx.lineTo(v.x + 26, v.y + dy); ctx.stroke(); } }
+  }
+  ctx.lineCap = 'round';
+  for (const [a, b, rail, river, water, front, nat, occ] of D.sides) {
+    if (!vis(a)) continue;
+    const A = HEX[a], B = HEX[b], [p, q] = sideEnds(a, b);
+    const seg = (c, w, dash) => { ctx.beginPath(); ctx.moveTo(p[0], p[1]); ctx.lineTo(q[0], q[1]); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.setLineDash(dash || []); ctx.stroke(); ctx.setLineDash([]); };
+    if (!img) {
+      if (front) seg('rgba(200,20,20,.55)', 5, [16, 10]);
+      if (nat) seg('rgba(120,40,140,.75)', 7);
+      if (occ) seg('rgba(0,0,0,.8)', 6, [22, 12]);
+      if (water === 2) seg('#6fb0d6', 10);
+      if (river) { const L = Math.hypot(B.x - A.x, B.y - A.y), ox = -(B.y - A.y) / L * 0, oy = 0; ctx.beginPath(); ctx.moveTo(A.x + ox, A.y + oy); ctx.lineTo(B.x + ox, B.y + oy); ctx.strokeStyle = '#2f6fae'; ctx.lineWidth = river === 2 ? 14 : 8; ctx.setLineDash(river === 3 ? [16, 10] : []); ctx.stroke(); ctx.setLineDash([]); }
+      if (rail) { ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y); ctx.strokeStyle = '#3b3b3b'; ctx.lineWidth = 6; ctx.stroke(); ctx.strokeStyle = '#f3efe2'; ctx.lineWidth = 2.5; ctx.setLineDash([10, 10]); ctx.stroke(); ctx.setLineDash([]); }
+    }
+  }
+  const ctl = V ? V.control : {}, terror = new Set(V ? V.terror : []);
+  const fs = Math.max(18, Math.min(42, 14 / view.s));
+  for (const h in HEX) {
+    const v = HEX[h]; if (!vis(h) || !v.city) continue;
+    const res = v.city === 'resource' || v.city === 'red_resource', redc = v.city === 'red' || v.city === 'red_resource' || terror.has(h);
+    ctx.beginPath(); ctx.arc(v.x, v.y, res ? 22 : 15, 0, 7);
+    ctx.fillStyle = ctl[h] === 'Red' ? '#c8102e' : ctl[h] === 'White' ? '#ffffff' : '#9a9a9a'; ctx.fill();
+    ctx.lineWidth = res ? 7 : 4; ctx.strokeStyle = redc ? '#7a0b10' : '#222'; ctx.stroke();
+    if (res) { ctx.fillStyle = ctl[h] === 'Red' ? '#ffd34d' : '#c8102e'; ctx.font = `700 22px Oswald`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('★', v.x, v.y + 1); }
+    if (view.s > .12 && v.name) { ctx.font = `700 ${fs}px "PT Sans"`; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.strokeText(v.name, v.x, v.y + 26); ctx.fillStyle = '#1b1b1b'; ctx.fillText(v.name, v.x, v.y + 26); }
+  }
+  if (view.s > .45) { ctx.font = '16px "PT Sans"'; ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.textAlign = 'center'; ctx.textBaseline = 'top'; for (const h in HEX) if (vis(h)) ctx.fillText(h, HEX[h].x, HEX[h].y - R * .84); }
+  if (V && V.redTrain && HEX[V.redTrain]) { const v = HEX[V.redTrain]; ctx.fillStyle = '#7a0b10'; ctx.fillRect(v.x + 30, v.y - 62, 40, 22); ctx.fillStyle = '#fff'; ctx.font = '700 15px Oswald'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TRAIN', v.x + 50, v.y - 51); }
+  if (V && V.gold && HEX[V.gold.hex]) { const v = HEX[V.gold.hex]; ctx.beginPath(); ctx.arc(v.x - 46, v.y - 46, 15, 0, 7); ctx.fillStyle = '#e0a400'; ctx.fill(); ctx.strokeStyle = '#5a4200'; ctx.lineWidth = 3; ctx.stroke(); }
+  // rings for the question asked
+  const m = marks();
+  for (const [h, kind] of Object.entries(m)) {
+    if (!HEX[h]) continue; hexPath(h);
+    ctx.lineWidth = kind === 'sug' ? 14 : 9;
+    ctx.strokeStyle = kind === 'tgt' ? '#e01b24' : kind === 'sug' ? '#e0a400' : '#ffd43b';
+    ctx.stroke();
+  }
+  // counters
+  const st = stacks(), act = active(), S = 84, tiny = view.s < .16;
+  for (const h in st) {
+    if (!vis(h)) continue; const v = HEX[h], list = st[h];
+    const shown = list.slice(-3);
+    shown.forEach((u, i) => {
+      const x = v.x - S / 2 + (i - shown.length + 1) * 10 + 8, y = v.y - S / 2 + (i - shown.length + 1) * 10 + 6;
+      const [bg, fg] = colourOf(u.id);
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.fillRect(x + 4, y + 5, S, S);
+      ctx.fillStyle = bg; ctx.fillRect(x, y, S, S);
+      if (u.dis) { ctx.fillStyle = 'rgba(0,0,0,.22)'; ctx.fillRect(x, y + S * .62, S, S * .38); }
+      ctx.lineWidth = act[u.id] ? 6 : 2; ctx.strokeStyle = u.id === sel ? '#e0a400' : act[u.id] === 'on' ? '#1f9d3a' : act[u.id] === 'moved' ? '#7fbf8c' : 'rgba(0,0,0,.6)';
+      ctx.strokeRect(x, y, S, S);
+      if (tiny) return;
+      ctx.fillStyle = fg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 20px Oswald'; ctx.fillText(short(u.id), x + S / 2, y + 20);
+      const val = values(u.id, u.dis);
+      ctx.font = '700 24px Oswald'; ctx.fillText(`${val.mp ?? '·'} ${val.a} ${val.d}`.trim(), x + S / 2, y + 56);
+    });
+    if (list.length > 3) { ctx.fillStyle = '#1b1b1b'; ctx.beginPath(); ctx.arc(v.x + 38, v.y + 34, 14, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.font = '700 16px Oswald'; ctx.fillText(list.length, v.x + 38, v.y + 35); }
+  }
+}
+
+function hexAt(mx, my) {
+  let best = null, bd = R * R;
+  for (const h in HEX) { const v = HEX[h], d = (v.x - mx) ** 2 + (v.y - my) ** 2; if (d < bd) { bd = d; best = h; } }
+  return best;
+}
+function clickMap(mx, my) {
+  const h = hexAt(mx, my); if (!h || busy) return;
+  showHex(h);
+  const p = V && V.pending; if (!p) return;
+  const m = marks();
+  if ((p.kind === 'hex') && m[h]) return answer(`${tag()} ${p.name} ${h}`);
+  if (p.kind === 'retreat' && m[h]) return answer(`${tag()} retreat ${p.unit} ${h}`);
+  if (p.kind === 'partisan') { const k = p.options.findIndex(([, x]) => x === h); if (k >= 0) return answer(`${tag()} partisan ${k}`); }
+  if (p.kind === 'activation') {
+    if (sel && m[h] === 'opt') return answer(`${tag()} act move ${sel} ${h}`);
+    const here = (stacks()[h] || []).map(u => u.id).filter(id => p.units.some(x => x.id === id && !x.attacked));
+    const t = p.targets.find(x => x.hex === h);
+    if (here.length) { const k = here.indexOf(sel); sel = here[(k + 1) % here.length]; attack = null; render(); return; }
+    if (t) { openAttack(t); return; }
+    sel = null; render(); return;
+  }
+  if (p.kind === 'strategic') {
+    if (sel && m[h] === 'opt') return answer(sel === 'GOLD' ? `${tag()} strategic gold ${h}` : `${tag()} strategic ${mode} ${sel} ${h}`);
+    const here = (stacks()[h] || []).map(u => u.id).filter(id => p.units.some(x => x.id === id));
+    if (here.length) { const k = here.indexOf(sel); sel = here[(k + 1) % here.length]; const u = p.units.find(x => x.id === sel); mode = ['rail', 'river', 'sea'].find(m => u[m]) || 'rail'; render(); return; }
+  }
+}
+function showHex(h) {
+  const v = HEX[h], st = stacks()[h] || [];
+  const ctl = V && V.control[h];
+  const bits = [`<b>${esc(h)}</b>${v.name ? ' ' + esc(v.name) : ''}`, esc(v.terrain)];
+  if (v.city) bits.push(esc({ city: 'city', red: 'Red city', resource: 'resource city', red_resource: 'Red resource city' }[v.city]) + (ctl ? `, held by ${esc(ctl)}` : ', neutral'));
+  if (v.front) bits.push(esc(v.front) + ' front');
+  if (v.region && v.region !== 'Russia') bits.push(esc(v.region));
+  const us = st.map(u => { const x = UNIT[u.id], val = values(u.id, u.dis); return `${esc(x.name)} (${esc(x.faction || x.side)}${u.dis ? ', disordered' : ''}${val.mp != null ? ': ' + esc(val.mp + ' ' + val.a + ' ' + val.d) : ''})`; });
+  $('info').innerHTML = bits.join(' · ') + (us.length ? '<br>' + us.join('<br>') : '');
+}
+
+// ---------------------------------------------------------------- the panel: the question asked
+function chip(id) { const [bg, fg] = colourOf(id); return `<span class="chip" style="background:${bg};color:${fg}">${esc(short(id))}</span>`; }
+function uname(id) { return UNIT[id] ? UNIT[id].name : id; }
+function render() {
+  draw(); status();
+  const a = $('ask'), p = V && V.pending;
+  $('bUndo').hidden = !canUndo();
+  let h = V && V.error ? `<p class="err">That was not allowed: ${esc(V.error)}</p>` : '';
+  if (!V) { a.innerHTML = '<h2>Loading</h2>'; return; }
+  if (!p) {
+    const won = V.winner === (G.human === 'white' ? 'White' : 'Red');
+    a.innerHTML = h + `<h2>The game is over</h2><p class="over">${esc(V.winner)}s win${G.human !== 'none' ? (won ? ' — you won.' : ' — the general won.') : '.'}</p><div class="row"><button class="go" id="again">New game</button></div>`;
+    $('again').onclick = newGame; log(); return;
+  }
+  const me = p.side;
+  h += `<h2>${esc(me)}: ${esc(titleOf(p))}</h2><p>${esc(p.prompt)}</p>`;
+  const k = p.kind;
+  if (k === 'hex') {
+    h += `<div class="row">${p.hexes.map(x => `<button data-a="${esc(x)}" class="${x === p.suggest ? 'sug' : ''}">${esc(x === 'avail' ? 'available box' : x + (HEX[x] && HEX[x].name ? ' ' + HEX[x].name : ''))}</button>`).join('')}${p.none ? `<button data-a="-">None</button>` : ''}</div>`;
+    h += hint(p.suggest !== '-' ? `The general suggests ${p.suggest}${HEX[p.suggest] && HEX[p.suggest].name ? ' ' + HEX[p.suggest].name : ''} (gold ring). You can also tap a ringed hex.` : '');
+    a.innerHTML = h; a.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(`${tag()} ${p.name} ${b.dataset.a}`));
+  } else if (k === 'unit') {
+    h += `<div class="ulist">${p.units.map(x => `<button data-a="${esc(x)}" class="${x === p.suggest ? 'sug' : ''}">${chip(x)}${esc(uname(x))}</button>`).join('')}${p.none ? '<button data-a="-">None</button>' : ''}</div>` + hint(p.suggest && p.suggest !== '-' ? `The general suggests ${uname(p.suggest)}.` : '');
+    a.innerHTML = h; a.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(`${tag()} ${p.name} ${b.dataset.a}`));
+  } else if (k === 'units') {
+    const s = new Set(p.suggest);
+    h += `<div>${p.units.map(x => `<label class="chk"><input type="checkbox" value="${esc(x)}" ${s.has(x) ? 'checked' : ''}>${chip(x)}${esc(uname(x))}</label>`).join('')}</div><div class="row"><button class="go" id="ok">Confirm</button></div>` + hint(`The general would choose: ${p.suggest.length ? p.suggest.map(uname).join(', ') : 'none'}. At most ${p.max}.`);
+    a.innerHTML = h; $('ok').onclick = () => {
+      const v = [...a.querySelectorAll('input:checked')].map(i => i.value);
+      if (v.length > p.max) { alertIn(`At most ${p.max}.`); return; }
+      answer(`${tag()} ${p.name}${v.length ? ' ' + v.join(',') : ''}`);
+    };
+  } else if (k === 'yesno') {
+    h += `<div class="row"><button data-a="${esc(p.yes)}" class="${p.suggest === p.yes ? 'sug' : ''}">${esc(p.yesText)}</button><button data-a="${esc(p.no)}" class="${p.suggest === p.no ? 'sug' : ''}">${esc(p.noText)}</button></div>`;
+    a.innerHTML = h; a.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(`${tag()} ${p.name} ${b.dataset.a}`));
+  } else if (k === 'partisan') {
+    h += `<div class="ulist">${p.options.map(([u, x], i) => `<button data-a="${i}" class="${i === p.suggest ? 'sug' : ''}">${chip(u)}${esc(uname(u))} to ${esc(x)}</button>`).join('')}<button data-a="-">None</button></div>`;
+    a.innerHTML = h; a.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(`${tag()} partisan ${b.dataset.a}`));
+  } else if (k === 'chits') {
+    const s = new Set(p.suggest);
+    h += `<div>${p.fronts.map(([f, n]) => `<label class="chk"><input type="checkbox" value="${f}" ${s.has(f) ? 'checked' : ''}>${esc(n)}</label>`).join('')}</div><div class="row"><button class="go" id="ok">Put them in the cup</button></div>` + hint('The general would choose: ' + p.fronts.filter(([f]) => s.has(f)).map(([, n]) => n).join(' and ') + '.');
+    a.innerHTML = h; $('ok').onclick = () => {
+      const v = [...a.querySelectorAll('input:checked')].map(i => i.value);
+      if (v.length !== Math.min(2, p.fronts.length)) { alertIn('Choose two fronts.'); return; }
+      answer(`${tag()} chits ${v.join(' ')}`);
+    };
+  } else if (k === 'first' || k === 'staff') {
+    const opts = k === 'first' ? p.chits : p.fronts;
+    h += `<div class="row">${opts.map(([c, n]) => `<button data-a="${c}" class="${c === p.suggest ? 'sug' : ''}">${esc(n)}</button>`).join('')}</div>`;
+    a.innerHTML = h; a.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(`${tag()} ${k} ${b.dataset.a}`));
+  } else if (k === 'retreat') {
+    h += `<div class="ulist">${p.ends.map(([x, extra, dies]) => `<button data-a="${esc(x)}" class="${x === p.suggest ? 'sug' : ''}">${esc(x)}${HEX[x] && HEX[x].name ? ' ' + esc(HEX[x].name) : ''}${extra ? ` — costs ${extra} step` : ''}${dies ? ' — eliminated there' : ''}</button>`).join('')}<button data-a="-">Eliminate it instead</button></div>`;
+    a.innerHTML = h; a.querySelectorAll('[data-a]').forEach(b => b.onclick = () => answer(`${tag()} retreat ${p.unit} ${b.dataset.a}`));
+  } else if (k === 'support') {
+    h += `<div class="row"><select id="sa" aria-label="Aircraft"><option value="-">No aircraft</option>${p.air.map(x => `<option value="${esc(x)}" ${p.suggest[0] === x ? 'selected' : ''}>${esc(uname(x))}</option>`).join('')}</select>${p.naval.length ? `<select id="sn" aria-label="Naval flotilla"><option value="-">No flotilla</option>${p.naval.map(x => `<option value="${esc(x)}" ${p.suggest[1] === x ? 'selected' : ''}>${esc(uname(x))}</option>`).join('')}</select>` : ''}<button class="go" id="ok">Defend</button></div>`;
+    a.innerHTML = h; $('ok').onclick = () => answer(`${tag()} support ${$('sa').value} ${$('sn') ? $('sn').value : '-'}`);
+  } else if (k === 'strategic') {
+    h += `<p class="hint">${esc(p.limits)}</p><div class="ulist">${p.units.map(u => `<button data-u="${esc(u.id)}" class="${u.id === sel ? 'on' : ''}">${chip(u.id)}${esc(uname(u.id))} <span class="hint">${['rail', 'river', 'sea'].filter(m => u[m]).join(', ')}</span></button>`).join('')}${p.gold.length ? `<button data-u="GOLD" class="${sel === 'GOLD' ? 'on' : ''}"><span class="chip" style="background:#e0a400">Gold</span>Move the People's Gold</button>` : ''}</div>`;
+    const u = p.units.find(x => x.id === sel);
+    if (u) h += `<div class="row">${['rail', 'river', 'sea'].filter(m => u[m]).map(m => `<button data-m="${m}" class="${m === mode ? 'sug' : ''}">By ${m}</button>`).join('')}</div><p class="hint">Tap a ringed city to move ${esc(uname(sel))} there by ${esc(mode)}.</p>`;
+    if (sel === 'GOLD') h += '<p class="hint">Tap a ringed city to move the Gold there.</p>';
+    h += `<div class="row"><button class="go" id="done">Done</button></div>`;
+    a.innerHTML = h;
+    a.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { sel = b.dataset.u; if (sel !== 'GOLD') { const x = p.units.find(y => y.id === sel); mode = ['rail', 'river', 'sea'].find(m => x[m]) || 'rail'; } render(); centreOn(sel === 'GOLD' ? V.gold.hex : unitHex(sel)); });
+    a.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { mode = b.dataset.m; render(); });
+    $('done').onclick = () => answer(`${tag()} strategic end`);
+  } else if (k === 'activation') {
+    renderActivation(a, h, p);
+  } else { a.innerHTML = h + `<p>Unknown question ${esc(k)}.</p>`; }
+  log();
+}
+function titleOf(p) {
+  return { hex: 'choose a hex', unit: 'choose a unit', units: 'choose units', yesno: 'decide', partisan: 'White partisans', chits: 'your chits', first: 'the first chit',
+    staff: 'the Field Staff', retreat: 'retreat', support: 'defence', strategic: 'strategic movement', activation: p.chit + ' activation' }[p.kind] || p.kind;
+}
+const hint = t => t ? `<p class="hint">${esc(t)}</p>` : '';
+function alertIn(t) { const e = document.createElement('p'); e.className = 'err'; e.textContent = t; $('ask').prepend(e); }
+function unitHex(id) { const u = V.units.find(x => x[0] === id); return u ? u[1] : null; }
+function centreOn(h) { if (!h || !HEX[h]) return; const r = $('wrap').getBoundingClientRect(); if (view.s < .25) view.s = .3; view.x = r.width / 2 - HEX[h].x * view.s; view.y = r.height / 2 - HEX[h].y * view.s; draw(); }
+
+function renderActivation(a, h, p) {
+  if (attack) { renderAttack(a, h, p); return; }
+  if (!p.combat) h += '<p class="hint">Tap one of your units (green frame) or pick it below, then tap a ringed hex. Red rings: hexes you can attack — tap one to set up the attack. Attacking ends movement.</p>';
+  else h += '<p class="hint">Movement is over. Tap a red-ringed hex to attack it, or press Done.</p>';
+  const us = p.units.filter(u => !u.attacked);
+  h += `<div class="ulist">${us.map(u => `<button data-u="${esc(u.id)}" class="${u.id === sel ? 'on' : ''}">${chip(u.id)}${esc(uname(u.id))} <span class="hint">${u.moved ? 'moved' : (u.to && u.to.length ? u.to.length + ' hexes' : 'stays')}</span></button>`).join('')}</div>`;
+  const su = p.units.find(u => u.id === sel);
+  if (su && su.garrison) h += `<div class="row"><button id="gar">Leave a garrison in ${esc(unitHex(sel))}</button></div>`;
+  if (p.targets.length) h += `<div class="row">${p.targets.map((t, i) => `<button data-t="${i}">Attack ${esc(t.hex)}${HEX[t.hex].name ? ' ' + esc(HEX[t.hex].name) : ''}</button>`).join('')}</div>`;
+  h += `<div class="row"><button class="go" id="done">Done</button></div>`;
+  a.innerHTML = h;
+  a.querySelectorAll('[data-u]').forEach(b => b.onclick = () => { sel = b.dataset.u; render(); centreOn(unitHex(sel)); });
+  a.querySelectorAll('[data-t]').forEach(b => b.onclick = () => openAttack(p.targets[+b.dataset.t]));
+  if ($('gar')) $('gar').onclick = () => answer(`${tag()} act garrison ${sel}`);
+  $('done').onclick = () => answer(`${tag()} act end`);
+}
+function openAttack(t) { attack = { hex: t.hex, use: Object.fromEntries(t.attackers.map(x => [x, true])), air: '-', naval: '-' }; odds = null; render(); centreOn(t.hex); askOdds(); }
+async function askOdds() {
+  if (!attack) return;
+  const who = Object.keys(attack.use).filter(x => attack.use[x]);
+  if (!who.length) { odds = { ok: false }; render(); return; }
+  const out = await call('step', reqText(`odds ${attack.hex} ${who.join('+')} ${attack.air} ${attack.naval}\n`));
+  try { odds = JSON.parse(out); } catch (e) { odds = { ok: false }; }
+  render();
+}
+function renderAttack(a, h, p) {
+  const t = p.targets.find(x => x.hex === attack.hex);
+  if (!t) { attack = null; render(); return; }
+  h += `<p><b>Attack ${esc(t.hex)}${HEX[t.hex].name ? ' ' + esc(HEX[t.hex].name) : ''}</b>, held by ${t.defenders.map(uname).map(esc).join(', ')}.</p>`;
+  h += `<div>${t.attackers.map(x => `<label class="chk"><input type="checkbox" data-x="${esc(x)}" ${attack.use[x] ? 'checked' : ''}>${chip(x)}${esc(uname(x))}</label>`).join('')}</div>`;
+  if (p.air.length || p.naval.length) h += `<div class="row">${p.air.length ? `<select id="aa" aria-label="Aircraft"><option value="-">No aircraft</option>${p.air.map(x => `<option value="${esc(x)}" ${attack.air === x ? 'selected' : ''}>${esc(uname(x))}</option>`).join('')}</select>` : ''}${p.naval.length ? `<select id="an" aria-label="Naval flotilla"><option value="-">No flotilla</option>${p.naval.map(x => `<option value="${esc(x)}" ${attack.naval === x ? 'selected' : ''}>${esc(uname(x))}</option>`).join('')}</select>` : ''}</div>`;
+  if (odds && odds.ok) {
+    const names = { AR: 'every attacking unit is disordered, and they retreat', a: 'the largest attacking unit is disordered', ad: 'the largest unit on each side is disordered',
+      adR: 'the largest unit on each side is disordered; the defenders retreat', dR: 'the largest defending unit is disordered; the defenders retreat',
+      aDR: 'the largest attacking unit and every defender are disordered; the defenders retreat', DR: 'every defending unit is disordered, and they retreat' };
+    h += `<p>Odds column <b>${esc(odds.column)}</b>. Out of 36 rolls:</p><div>${Object.entries(odds.results).map(([r, n]) => `<div style="display:flex;gap:8px;align-items:center"><span style="width:${Math.max(4, n * 6)}px;height:12px;background:${r.startsWith('A') || r === 'a' ? '#888' : 'var(--red)'};border-radius:3px;flex:none"></span><span>${n} — ${esc(names[r] || r)}</span></div>`).join('')}</div>`;
+  } else if (odds) h += '<p class="err">These units cannot make this attack together.</p>';
+  h += `<div class="row"><button class="go" id="go" ${odds && odds.ok ? '' : 'disabled'}>Attack</button><button id="back">Back</button></div>`;
+  if (!p.combat) h += '<p class="hint">Attacking ends movement for this activation.</p>';
+  a.innerHTML = h;
+  a.querySelectorAll('[data-x]').forEach(c => c.onchange = () => { attack.use[c.dataset.x] = c.checked; odds = null; askOdds(); });
+  if ($('aa')) $('aa').onchange = e => { attack.air = e.target.value; odds = null; askOdds(); };
+  if ($('an')) $('an').onchange = e => { attack.naval = e.target.value; odds = null; askOdds(); };
+  $('back').onclick = () => { attack = null; odds = null; render(); };
+  $('go').onclick = () => { const who = Object.keys(attack.use).filter(x => attack.use[x]); answer(`${tag()} act attack ${attack.hex} ${who.join('+')} ${attack.air} ${attack.naval}`); };
+}
+function status() {
+  if (!V) return;
+  const L = Object.entries(V.leaders).map(([b, l]) => `${b}: ${uname(l)}`).join(', ');
+  const items = [[`Turn <b>${esc(V.turn)}</b>`], [`${esc(V.scenario)}`, 1], [`initiative <b>${esc(V.initiative)}</b>`], [`resources Red <b>${V.resources.Red}</b> · White <b>${V.resources.White}</b>`],
+    [`Allied withdrawal: ${['none', 'minor', 'major'][V.withdrawal]}`, 1], [`Poland ${esc(V.poland)}`], [`you: ${G.human === 'white' ? 'Whites' : 'Reds'}`, 1]];
+  $('status').innerHTML = items.map(([x, wide]) => `<span${wide ? ' class="wide"' : ''}>${x}</span>`).join('') + (L ? `<span class="wide" title="Red leaders">${esc(L)}</span>` : '');
+}
+function log() {
+  const L = $('log'); L.innerHTML = (V.log || []).slice(-80).map(x => `<div>${esc(x)}</div>`).join(''); L.scrollTop = L.scrollHeight;
+}
+
+// ---------------------------------------------------------------- undo (moves only: no dice to roll again)
+function canUndo() {
+  if (!G || !G.record.length || !V || !V.pending) return false;
+  return new RegExp(`^${tag()} (act (move|garrison) |strategic (rail|river|sea|gold) )`).test(G.record[G.record.length - 1]);
+}
+$('bUndo').onclick = () => { if (canUndo()) { G.record.pop(); step(); } };
+
+// ---------------------------------------------------------------- new game, save, load, map picture
+function newGame() { $('dNew').showModal(); }
+$('bNew').onclick = newGame;
+$('fNew').addEventListener('submit', e => {
+  if (e.submitter && e.submitter.value === 'cancel') return;
+  const f = new FormData($('fNew'));
+  const seed = crypto.getRandomValues(new Uint32Array(1))[0];
+  G = { seed, scenario: f.get('scen'), human: f.get('side'), think: +f.get('think'), record: [] };
+  V = null; sel = null; attack = null; step();
+});
+$('bSave').onclick = () => { $('saveText').value = G ? reqText() : ''; $('dSave').showModal(); };
+$('sClose').onclick = () => $('dSave').close();
+$('sCopy').onclick = async () => { try { await navigator.clipboard.writeText($('saveText').value); $('sCopy').textContent = 'Copied'; } catch (e) { $('saveText').select(); } };
+$('sLoad').onclick = () => {
+  const t = $('saveText').value, g = { record: [] }; let rec = false, plan = false;
+  for (const line of t.split(/\r?\n/)) {
+    if (rec) { if (line.trim()) g.record.push(line.trim()); continue; }
+    const w = line.trim().split(/\s+/);
+    if (plan) { if (w[0] === 'end') plan = false; continue; }
+    if (w[0] === 'seed') g.seed = +w[1]; else if (w[0] === 'scenario') g.scenario = w[1]; else if (w[0] === 'human') g.human = w[1];
+    else if (w[0] === 'think') g.think = +w[1]; else if (w[0] === 'plan') plan = true; else if (w[0] === 'record') rec = true;
+  }
+  if (!g.seed || !g.scenario || !g.human) { $('saveText').value = 'That is not a saved game.\n\n' + t; return; }
+  G = Object.assign({ think: 0 }, g); $('dSave').close(); step();
+};
+$('bMap').onclick = () => $('vmod').click();
+async function readZipEntry(file, name) {
+  const buf = new DataView(await file.arrayBuffer());
+  let eocd = -1;
+  for (let i = buf.byteLength - 22; i >= Math.max(0, buf.byteLength - 70000); i--) if (buf.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error('This file is not a VASSAL module.');
+  let p = buf.getUint32(eocd + 16, true); const n = buf.getUint16(eocd + 10, true), dec = new TextDecoder();
+  for (let i = 0; i < n; i++) {
+    const method = buf.getUint16(p + 10, true), csize = buf.getUint32(p + 20, true);
+    const nl = buf.getUint16(p + 28, true), el = buf.getUint16(p + 30, true), cl = buf.getUint16(p + 32, true), off = buf.getUint32(p + 42, true);
+    const fname = dec.decode(new Uint8Array(buf.buffer, p + 46, nl));
+    if (fname === name) {
+      const start = off + 30 + buf.getUint16(off + 26, true) + buf.getUint16(off + 28, true);
+      const data = new Blob([new Uint8Array(buf.buffer, start, csize)]);
+      if (method === 0) return data;
+      if (method === 8) return await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+      throw new Error('Unknown compression in the module.');
+    }
+    p += 46 + nl + el + cl;
+  }
+  throw new Error('The map picture is not in this module. Is it the Reds! module?');
+}
+$('vmod').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const blob = /\.(jpe?g|png)$/i.test(f.name) ? f : await readZipEntry(f, 'images/Map 200p.jpg');
+    const im = new Image(); im.src = URL.createObjectURL(blob); await im.decode();
+    img = im; W = im.naturalWidth; H = im.naturalHeight; fit();
+    $('info').textContent = 'The map picture comes from your module and stays in this browser.';
+  } catch (err) { $('info').textContent = err.message; }
+});
+
+// ---------------------------------------------------------------- start
+async function start(hot) {
+  const [data, red, white] = await Promise.all([call('data'), fetch('plans/red.txt').then(r => r.ok ? r.text() : ''), fetch('plans/white.txt').then(r => r.ok ? r.text() : '')]);
+  PLANS = { red: red.split('\n').filter(l => l && l[0] !== '#').join('\n'), white: white.split('\n').filter(l => l && l[0] !== '#').join('\n') };
+  D = JSON.parse(data);
+  for (const [hex, x, y, terrain, front, region, city, port, krug, supply, west, makhno, name] of D.hexes) HEX[hex] = { x, y, terrain, front, region, city, port, krug, supply, west, makhno, name };
+  for (const [id, name, side, faction, type, size, mp, att, def, mp_d, att_d, def_d, steps, krug] of D.units) UNIT[id] = { name, side, faction, type, size, mp, att, def, mp_d, att_d, def_d, steps, krug };
+  fit();
+  let saved = hot && hot.seed ? hot : null;
+  if (!saved) try { saved = JSON.parse(localStorage.getItem(STORE) || 'null'); } catch (e) {}
+  if (saved && saved.seed) { G = saved; step(); }
+  else { $('ask').innerHTML = '<h2>Reds! The Russian Civil War</h2><p>Play the Reds or the Whites against the general: the rules and the AI run inside this page.</p><div class="row"><button class="go" id="begin">New game</button></div>'; $('begin').onclick = newGame; }
+}
+window.redsDebug = { state: () => ({ V, G, view, HEX, sel, attack }) };    // for tests of the page
+window.claude?.hot?.snapshot?.(() => G || {});
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>

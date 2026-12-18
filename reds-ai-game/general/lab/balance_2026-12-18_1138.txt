@@ -1,0 +1,50 @@
+== balance.sh 3 rounds, 20 min a stint, from lab/plans/r1g.txt and lab/plans/w1.txt, Fri Dec 18 11:38:51 UTC 2026
+== round 1: White against red 0 and red 0
+  0.3 min, round 0, start: White wins 30.6%, score -29.36, step 0.60
+  8.5 min, round 10, now: White wins 30.6%, score -29.03, step 0.32
+ 16.9 min, round 20, now: White wins 30.0%, score -30.17, step 0.30
+ 21.1 min, round -1, end: White wins 30.2%, score -29.57, step 0.37
+ 21.4 min, round -1, kept: White wins 30.6%, score -29.02, step 0.37
+== round 1: Red against white 1 and white 0
+  0.3 min, round 0, start: Red wins 70.5%, score 30.87, step 0.60
+  8.6 min, round 10, now: Red wins 72.9%, score 31.63, step 0.61
+ 17.1 min, round 20, now: Red wins 76.3%, score 38.44, step 0.50
+ 20.7 min, round -1, end: Red wins 76.7%, score 39.09, step 0.45
+ 21.0 min, round -1, kept: Red wins 76.7%, score 39.09, step 0.45
+== round 1: red 1 v white 1
+3000 games (1918-21): Red wins 2194 (73.1%), White 806; Red score 34.14 +- 1.00; major withdrawal 2592
+  ends: C:4 D:240 E:223 F:402 G:978 24:1153
+  1918-21: 3000 games, Red wins 73.1% (1240 before the last turn); White wins early 607 (Moscow or resources lost), at the end 199 (Red then held 86% of the cities, 91% of the resource cities)
+  31.7 s, 94.6 games a second on 4 threads
+1500 games (1918-19): Red wins 1247 (83.1%), White 253; Red score 46.37 +- 1.01; major withdrawal 1247
+  ends: C:2 D:823 E:675
+  1918-19: 1500 games, Red wins 83.1% (714 before the last turn); White wins early 111 (Moscow or resources lost), at the end 142 (Red then held 59% of the cities, 59% of the resource cities)
+  10.2 s, 147.1 games a second on 4 threads
+== round 2: White against red 1 and red 0
+  0.3 min, round 0, start: White wins 27.5%, score -33.15, step 0.60
+  8.5 min, round 10, now: White wins 26.2%, score -36.06, step 0.42
+ 16.9 min, round 20, now: White wins 28.1%, score -32.17, step 0.42
+ 21.1 min, round -1, end: White wins 29.1%, score -31.08, step 0.42
+ 21.4 min, round -1, kept: White wins 29.2%, score -31.00, step 0.42
+== round 2: Red against white 2 and white 1
+  0.3 min, round 0, start: Red wins 75.2%, score 37.27, step 0.60
+  8.6 min, round 10, now: Red wins 75.8%, score 37.85, step 0.45
+ 16.9 min, round 20, now: Red wins 78.3%, score 42.09, step 0.43
+ 20.5 min, round -1, end: Red wins 75.3%, score 39.67, step 0.47
+ 20.8 min, round -1, kept: Red wins 78.3%, score 42.09, step 0.47
+== round 2: red 2 v white 2
+3000 games (1918-21): Red wins 2262 (75.4%), White 738; Red score 39.15 +- 0.91; major withdrawal 2678
+  ends: B:2 C:4 D:220 E:150 F:318 G:934 24:1372
+  1918-21: 3000 games, Red wins 75.4% (1151 before the last turn); White wins early 477 (Moscow or resources lost), at the end 261 (Red then held 86% of the cities, 90% of the resource cities)
+  32.6 s, 92.1 games a second on 4 threads
+1500 games (1918-19): Red wins 1293 (86.2%), White 207; Red score 48.26 +- 0.99; major withdrawal 1293
+  ends: B:1 C:2 D:977 E:520
+  1918-19: 1500 games, Red wins 86.2% (858 before the last turn); White wins early 122 (Moscow or resources lost), at the end 85 (Red then held 58% of the cities, 56% of the resource cities)
+  9.9 s, 151.6 games a second on 4 threads
+== round 3: White against red 2 and red 1
+  0.3 min, round 0, start: White wins 23.5%, score -38.65, step 0.60
+  8.7 min, round 10, now: White wins 24.9%, score -37.53, step 0.51
+ 17.3 min, round 20, now: White wins 22.9%, score -39.09, step 0.39
+ 20.8 min, round -1, end: White wins 25.2%, score -36.24, step 0.33
+ 21.1 min, round -1, kept: White wins 25.2%, score -36.23, step 0.33
+== round 3: Red against white 3 and white 2

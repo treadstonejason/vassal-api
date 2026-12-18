@@ -1,0 +1,142 @@
+id,name,side,faction,type,size,manpower,attack,defense,move,manpower_d,attack_d,defense_d,steps,no_replace,ignores_zoc,krug,leader_stacking,setup,start,optional,image,note
+R1A,1 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,2913,,,Red-Army-1.png,
+R2A,2 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,2709,,,Red-Army-2.png,
+R3A,3 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,3105,disordered,,Red-Army-3.png,
+R4A,4 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,3115,,,Red-Army-4.png,
+R5A,5 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,2711,disordered,,Red-Army-5.png,
+R6A,6 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,2210,disordered,,Red-Army-6.png,
+R7A,7 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,1611,disordered,,Red-Army-7.png,
+R8A,8 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,2617,,,Red-Army-8.png,
+R9A,9 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,2819,disordered,,Red-Army-9.png,
+R10A,10 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,3119,,,Red-Army-10.png,
+R11A,11 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,3224,,,Red-Army-11.png,
+R12A,12 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,3523,,,Red-Army-12.png,
+R13A,13 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,A,,,Red-Army-13.png,
+R14A,14 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,A,,,Red-Army-14.png,
+R15A,15 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,A,,,Red-Army-15.png,
+R16A,16 Army,Red,Red,infantry,XXXX,4,3,2,3,4,0,-1,2,,,,,A,,,Red-Army-16.png,
+RTURK,Turkestan,Red,Red,infantry,XXXX,3,2,1,3,3,-1,-2,2,,,,,5412,disordered,,Red-Turkestan.png,
+RLAT,Latvian Rifles,Red,Red,infantry,XX,1,2,1,3,1,-1,-2,2,,,,,2311,,,Red-LatRifles.png,
+R1KON,1 Konarmiia,Red,Red,cavalry,XXXX,4,4,1,4,4,1,-2,2,,Y,,,D,,,Red-KonArmy-1.png,
+R2KON,2 Konarmiia,Red,Red,cavalry,XXXX,4,4,1,4,4,1,-2,2,,,,,E,,,Red-KonArmy-2.png,
+RG1,1G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,1708,,,Red-Garr-1.png,
+RG2,2G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,2205,,,Red-Garr-2.png,
+RG3,3G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,1715,,,Red-Garr-3.png,
+RG4,4G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,2313,,,Red-Garr-4.png,
+RG5,5G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,2315,,,Red-Garr-5.png,
+RG6,6G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,2910,,,Red-Garr-6.png,
+RG7,7G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,3105,,,Red-Garr-7.png,
+RG8,8G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,2814,,,Red-Garr-8.png,
+RG9,9G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,5412,,,Red-Garr-9.png,
+RG10,10G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,3620,,,Red-Garr-10.png,
+RG11,11G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,box,,,Red-Garr-11.png,
+RG12,12G,Red,Red,garrison,G,1,,-2,0,,,,1,,,,,box,,,Red-Garr-12.png,
+RP1,Partisans 1,Red,Red,partisan,XXXX,1,-1,0,3,1,-4,-3,2,,,,,box,,,Red-Part-1.png,
+RP2,Partisans 2,Red,Red,partisan,XXXX,1,-1,0,3,1,-4,-3,2,,,,,box,,,Red-Part-2.png,
+MAKHNO,Makhno,Neutral,Makhno,partisan,XXXX,1,1,2,3,1,-2,-1,2,,Y,,,B2522,,,Red-Makhno.png,"one unit, two counters (Red and White); joins a side each turn (16.1); Z only inside the Makhno District"
+RAT1,Armored Train 1,Red,Red,armored_train,,1,2,0,U,,,,1,,,,,box,,,Red-Train-1.png,
+RAT2,Armored Train 2,Red,Red,armored_train,,1,2,0,U,,,,1,,,,,box,,,Red-Train-2.png,
+RAT3,Armored Train 3,Red,Red,armored_train,,1,2,0,U,,,,1,,,,,box,,,Red-Train-3.png,
+RAT4,Armored Train 4,Red,Red,armored_train,,1,2,0,U,,,,1,,,,,box,,,Red-Train-4.png,
+RAT5,Armored Train 5,Red,Red,armored_train,,1,2,0,U,,,,1,,,,,box,,,Red-Train-5.png,
+RRF1,River Flotilla 1,Red,Red,river_flotilla,,1,0,0,U,,,,1,,,,,box,,,Red-River-1.png,
+RRF2,River Flotilla 2,Red,Red,river_flotilla,,1,0,0,U,,,,1,,,,,box,,,Red-River-2.png,
+RRF3,River Flotilla 3,Red,Red,river_flotilla,,1,0,0,U,,,,1,,,,,box,,,Red-River-3.png,
+RAIR1,Air 1,Red,Red,aircraft,,0,0,1,*,,,,1,,,,,box,,,Red-Air-1.png,
+RAIR2,Air 2,Red,Red,aircraft,,0,0,1,*,,,,1,,,,,box,,,Red-Air-2.png,
+LEGOR,Egorov,Red,Red,leader,,,,,,,,,,,,,1,pool,,,Red-Ldr-Egorov.png,
+LFRUN,Frunze,Red,Red,leader,,,,,,,,,,,,,2,pool,,,Red-Ldr-Frunze.png,
+LKAME,Kamenev,Red,Red,leader,,,,,,,,,,,,,0,pool,,,Red-Ldr-Kamenev.png,
+LTUKH,Tukhachevskii,Red,Red,leader,,,,,,,,,,,,,2,pool,,,Red-Ldr-Tuck.png,
+LVATS,Vatsetis,Red,Red,leader,,,,,,,,,,,,,1,pool,,,Red-Ldr-Vatzetis.png,
+WAFSR,AFSR,White,AFSR,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,A,,,AFSR-AFSR.png,
+WALEK,Alekseev,White,AFSR,infantry,XX,1,2,1,3,1,-1,-2,2,Y,,,,B,,,AFSR-Alekseev.png,
+WCAUC,Caucasus,White,AFSR,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,AFSR-Cauc.png,
+WDROZ,Drozdovsky,White,AFSR,infantry,XX,1,2,1,3,1,-1,-2,2,Y,,,,3024,disordered,,AFSR-Drovod.png,
+WKORN,Kornilov,White,AFSR,infantry,XX,1,2,1,3,1,-1,-2,2,Y,,,,3024,disordered,,AFSR-Kornilov.png,
+WKUBCR,Kuban/Crimea,White,AFSR,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,AFSR-KubCrim.png,
+WMARK,Markov,White,AFSR,infantry,XX,1,2,1,3,1,-1,-2,2,Y,,,,3024,disordered,,AFSR-Markov.png,
+WNCAUC,N. Caucasus,White,AFSR,infantry,XXXX,2,2,1,3,2,-1,-2,2,,,,,B,,,AFSR-NCauc.png,
+WDON1,1 Don Cossack,White,AFSR,cavalry,XXXX,2,2,1,4,2,-1,-2,2,,,D,,2921,,,AFSR-DonCoss-1.png,
+WDON2,2 Don Cossack,White,AFSR,cavalry,XXXX,2,2,1,4,2,-1,-2,2,,,D,,2921,,,AFSR-DonCoss-2.png,
+WKUBAN,Kuban Cossack,White,AFSR,cavalry,XXX,2,2,1,4,2,-1,-2,2,,,K,,2825,disordered,,AFSR-KubanCoss.png,
+WTEREK,Terek Cossack,White,AFSR,cavalry,XXX,2,2,1,4,2,-1,-2,2,,,T,,3623,,,AFSR-TerekCoss.png,
+WAG1,1G (AFSR),White,AFSR,garrison,G,1,,-3,0,,,,1,,,,,box,,,AFSR-Garr-1.png,
+WAG2,2G (AFSR),White,AFSR,garrison,G,1,,-3,0,,,,1,,,,,box,,,AFSR-Garr-2.png,
+WAG3,3G (AFSR),White,AFSR,garrison,G,1,,-3,0,,,,1,,,,,box,,,AFSR-Garr-3.png,
+WAG4,4G (AFSR),White,AFSR,garrison,G,1,,-3,0,,,,1,,,,,box,,,AFSR-Garr-4.png,
+WSRP,South Russia,White,AFSR,partisan,XXXX,1,-1,0,3,1,-4,-3,2,,,,,box,,,AFSR-SRussia.png,
+WCZ1,1 Czech,White,Siberian,infantry,XX,1,3,1,3,1,0,-2,2,Y,,,,3305,,,Sib-Czech-1.png,
+WCZ2,2 Czech,White,Siberian,infantry,XX,1,3,1,3,1,0,-2,2,Y,,,,3211,,,Sib-Czech-2.png,
+WKAPP,Kappel,White,Siberian,infantry,X,1,2,0,3,1,-1,-3,2,Y,,,,3012,,,Sib-Kappel.png,
+WKOMU,Komuch People's,White,Siberian,infantry,XXXX,2,1,0,3,2,-2,-3,2,Y,,,,3012,,,Sib-Komuch.png,
+WSIB1,1 Siberian,White,Siberian,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,4301,,,Sib-1.png,
+WSIB2,2 Siberian,White,Siberian,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Sib-2.png,
+WSIB3,3 Siberian,White,Siberian,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Sib-3.png,
+WWEST,West,White,Siberian,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Sib-West.png,
+WOREN,Orenburg Cossack,White,Siberian,cavalry,XXX,2,2,1,4,2,-1,-2,2,,,O,,3612,,,Sib-OrenCoss.png,
+WSIBC,Siberian Cossack,White,Siberian,cavalry,XXX,2,2,1,4,2,-1,-2,2,,,S,,B,,,Sib-SiberCoss.png,
+WURAL,Uralsk Cossack,White,Siberian,cavalry,XXX,2,2,1,4,2,-1,-2,2,,,U,,3414,,,Sib-UralskCoss.png,
+WSG5,5G (Siberian),White,Siberian,garrison,G,1,,-3,0,,,,1,,,,,3113,,,Sib-Garr-5.png,
+WSG6,6G (Siberian),White,Siberian,garrison,G,1,,-3,0,,,,1,,,,,3504,,,Sib-Garr-6.png,
+WSG7,7G (Siberian),White,Siberian,garrison,G,1,,-3,0,,,,1,,,,,3606,,,Sib-Garr-7.png,
+WSG8,8G (Siberian),White,Siberian,garrison,G,1,,-3,0,,,,1,,,,,box,,,Sib-Garr-8.png,
+WIZH,Izhevsk,White,Siberian,garrison,G,2,,3,0,,,,1,Y,,,,3108,,,Sib-Garr-Izhevsk.png,
+WSIBP,Siberian partisans,White,Siberian,partisan,XXXX,1,-1,0,3,1,-4,-3,2,,,,,box,,,Sib-SibPart.png,
+WTURK,Turkistan,White,Islamic,infantry,XXXX,2,1,2,3,2,-2,-1,2,Y,,,,4922,,,AIM-Turkistan.png,
+WIG9,9G (Islamic),White,Islamic,garrison,G,1,,-3,0,,,,1,,,,,4423,,,AIM-9G.png,
+WBOKH,Bokhara,White,Islamic,garrison,G,2,,1,0,,,,1,Y,,,,5217,,,AIM-Bokhari.png,
+WBASM,Basmachi,White,Islamic,partisan,XXXX,1,0,1,3,1,-3,-2,2,,,,,box,,,AIM-Basmachi.png,
+WNORTH,North,White,North,infantry,XXXX,2,2,0,3,2,-1,-3,2,Y,,,,B,,,AIM-North.png,2012 counter +2 +0 (module picture +1 +2); back side from the module picture: check
+WESTO,Estonia,White,Estonia,infantry,XXXX,1,1,3,3,1,-2,0,2,Y,,,,B1312,,,NW-Estonia.png,2012 counter 1 manpower (module picture 2); back side from the module picture: check
+WNW1,1 Northwest,White,Northwest,infantry,XX,1,2,0,3,1,-1,-3,2,Y,,,,B,,,NW-NW-1.png,arrival hex not printed on the front; module sets them up with the turn B reinforcements
+WNW2,2 Northwest,White,Northwest,infantry,XX,1,2,0,3,1,-1,-3,2,Y,,,,B,,,NW-NW-2.png,arrival hex not printed on the front; module sets them up with the turn B reinforcements
+WNW3,3 Northwest,White,Northwest,infantry,XX,1,2,0,3,1,-1,-3,2,Y,,,,B,,,NW-NW-3.png,arrival hex not printed on the front; module sets them up with the turn B reinforcements
+WVDG,von der Goltz,White,Freikorps,infantry,XXX,2,3,1,3,2,0,-2,2,Y,,,,B1116,,,NW-VdGoltz.png,
+PL1,1 Polish,White,Polish,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Polish-1.png,
+PL2,2 Polish,White,Polish,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Polish-2.png,
+PL3,3 Polish,White,Polish,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Polish-3.png,
+PL4,4 Polish,White,Polish,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Polish-4.png,
+PL5,5 Polish,White,Polish,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Polish-5.png,
+PL6,6 Polish,White,Polish,infantry,XXXX,2,3,1,3,2,0,-2,2,,,,,B,,,Polish-6.png,
+PLG,Polish G,White,Polish,garrison,G,1,,-2,0,,,,1,,,,,B,,,Polish-Garr.png,
+AARCH,Archangel,White,AIF,infantry,XXX,1,3,2,3,1,0,-1,2,Y,,,,1904,disordered,,Allies-Archangel.png,Br; attacks only on White event 6
+AMURM,Murmansk,White,AIF,infantry,XXX,1,3,2,3,1,0,-1,2,Y,,,,1201,disordered,,Allies-Murmansk.png,US; attacks only on White event 6
+AODES,Odessa,White,AIF,infantry,XXX,4,1,4,3,4,-2,1,2,Y,,,,B2124,,,Allies-Odessa.png,Fr/G; attacks only on White event 6
+AONEG,Onega,White,AIF,infantry,XXX,1,1,0,3,1,-2,-3,2,Y,,,,1905,disordered,,Allies-Onega.png,Br; attacks only on White event 6
+ATCASP,Trans-Caspian,White,AIF,infantry,XXX,1,0,-1,3,1,-3,-4,2,Y,,,,4922,disordered,,Allies-TransCasp.png,Br; attacks only on White event 6
+NAZER,Azerbaijan,Neutral,Nationalist,garrison,G,1,,-1,0,,,,1,Y,,,,B4124,,,Azer.png,
+NGEOR,Georgia,Neutral,Nationalist,garrison,G,1,,1,0,,,,1,Y,,,,B3625,,,Georgia-Garr.png,
+NLITH,Lithuania,Neutral,Nationalist,garrison,G,1,,0,0,,,,1,Y,,,,B1218,,,Lithuania.png,
+NLATV,Latvia,Neutral,Nationalist,garrison,G,1,,0,0,,,,1,Y,,,,B1315,,,Latvia.png,
+NUKR,Ukrainian,Neutral,Nationalist,garrison,G,1,,0,0,,,,1,,,,,B1920,,,Ukraine-Garr.png,
+WAT1,Armored Train 1,White,,armored_train,,1,2,0,U,,,,1,Y,,,,box,,,White-Train-1.png,
+WAT2,Armored Train 2,White,,armored_train,,1,2,0,U,,,,1,Y,,,,box,,,White-Train-2.png,
+WAT3,Armored Train 3,White,,armored_train,,1,2,0,U,,,,1,Y,,,,box,,,White-Train-3.png,
+WAT4,Armored Train 4,White,,armored_train,,1,2,0,U,,,,1,Y,,,,box,,,White-Train-4.png,
+WAT5,Armored Train 5,White,,armored_train,,1,2,0,U,,,,1,Y,,,,box,,,White-Train-5.png,
+WRF1,River Flotilla 1,White,,river_flotilla,,1,0,0,U,,,,1,,,,,box,,,White-River-1.png,
+WRF2,River Flotilla 2,White,,river_flotilla,,1,0,0,U,,,,1,,,,,box,,,White-River-2.png,
+WRF3,River Flotilla 3,White,,river_flotilla,,1,0,0,U,,,,1,,,,,box,,,White-River-3.png,
+WAIR1,Air 1,White,,aircraft,,0,0,1,*,,,,1,Y,,,,box,,,White-Air-1.png,
+WAIR2,Air 2,White,,aircraft,,0,0,1,*,,,,1,Y,,,,box,,,White-Air-2.png,
+WAIR3,Air 3,White,,aircraft,,0,0,1,*,,,,1,Y,,,,box,,,White-Air-3.png,
+WTANK1,Tank 1,White,,tank,X,1,2,0,3,,,,1,,,,,box,,,White-Tank-1.png,
+WTANK2,Tank 2,White,,tank,X,1,2,0,3,,,,1,,,,,box,,,White-Tank-2.png,
+WNFWHI,White Sea flotilla,White,AIF,naval_flotilla,,0,-1,1,*,,,,1,,,,,start,,,White-Fleet-White.png,held off map; used in combat on its sea
+WNFBAL,Baltic Sea flotilla,White,AIF,naval_flotilla,,0,0,2,*,,,,1,,,,,B,,,White-Fleet-Baltic.png,held off map; used in combat on its sea
+WNFBLA,Black Sea flotilla,White,AIF,naval_flotilla,,0,0,2,*,,,,1,,,,,B,,,White-Fleet-Black.png,held off map; used in combat on its sea
+WNFCAS,Caspian Sea flotilla,White,AIF,naval_flotilla,,0,0,2,*,,,,1,,,,,B,,,White-Fleet-Caspian.png,held off map; used in combat on its sea
+RCHEKA,Cheka,Red,Red,infantry,XX,1,2,1,3,1,-1,-2,2,,,,,optional,,Y,Red-Opt-ChekaDiv.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+RSTEEL,Steel,Red,Red,infantry,XX,1,2,1,3,1,-1,-2,2,,,,,optional,,Y,Red-Opt-SteelDiv.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+WSHKU,Shkuro Wolves,White,AFSR,infantry,XX,1,2,1,3,1,-1,-2,2,Y,,,,optional,,Y,AFSR-Shkuro.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+WSHOCK,Shock,White,AFSR,infantry,XX,1,2,1,3,1,-1,-2,2,Y,,,,optional,,Y,AFSR-Shock.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+ABAKU,Baku,White,AIF,infantry,XXX,2,1,3,3,2,1,3,2,Y,,,,optional,,Y,Allies-Opt-Baku.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+ABATUM,Batum,White,AIF,infantry,XXX,2,1,3,3,2,1,3,2,Y,,,,optional,,Y,Allies-Opt-Batum.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+ABESS,Bessarabia,White,AIF,infantry,XXX,3,0,-1,3,3,0,-1,2,Y,,,,optional,,Y,Allies-Romanian.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+FIN1,1 Finnish,White,Finnish,infantry,XXXX,3,2,1,3,3,2,1,2,,,,,optional,,Y,Fin-1.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+UKR1,1 Ukraine,Neutral,Ukraine,infantry,XXXX,3,-2,-2,3,3,-3,-3,2,,,,,optional,,Y,Ukr-Opt-1.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+FIN2,2 Finnish,White,Finnish,infantry,XXXX,3,2,1,3,3,2,1,2,,,,,optional,,Y,Fin-2.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+UKR2,2 Ukraine,Neutral,Ukraine,infantry,XXXX,3,-2,-2,3,3,-3,-3,2,,,,,optional,,Y,Ukr-Opt-2.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+FIN3,3 Finnish,White,Finnish,infantry,XXXX,3,2,1,3,3,2,1,2,,,,,optional,,Y,Fin-3.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"
+UKR3,3 Ukraine,Neutral,Ukraine,infantry,XXXX,3,-2,-2,3,3,-3,-3,2,,,,,optional,,Y,Ukr-Opt-3.png,"module extra unit, not in the rulebook (Reds 2.0 Module Help Tips)"

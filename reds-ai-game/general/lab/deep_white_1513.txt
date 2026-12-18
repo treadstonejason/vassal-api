@@ -1,0 +1,21 @@
+game 1 (seed 700000001, 1918-19): thinking lost -60.0, plain lost -64.0   [100 s]
+game 2 (seed 700000002, 1918-21): thinking won 77.0, plain won 73.0   [139 s]
+game 3 (seed 700000004, 1918-19): thinking won -26.5, plain lost -64.0   [183 s]
+game 4 (seed 700000003, 1918-21): thinking won -43.8, plain lost -60.0   [237 s]
+game 5 (seed 700000000, 1918-21): thinking lost -60.0, plain lost -60.0   [247 s]
+game 6 (seed 700000005, 1918-21): thinking won 77.0, plain won 77.0   [266 s]
+game 7 (seed 700000007, 1918-19): thinking won 64.0, plain lost -64.0   [301 s]
+game 8 (seed 700000010, 1918-19): thinking lost -60.0, plain lost -60.0   [389 s]
+game 9 (seed 700000006, 1918-21): thinking lost -65.0, plain lost -60.0   [413 s]
+game 10 (seed 700000009, 1918-21): thinking lost -65.0, plain won -37.7   [455 s]
+game 11 (seed 700000008, 1918-21): thinking lost -60.0, plain won 73.0   [496 s]
+game 12 (seed 700000013, 1918-19): thinking won 64.0, plain lost -60.0   [533 s]
+game 13 (seed 700000011, 1918-21): thinking won 69.0, plain won -43.8   [577 s]
+game 14 (seed 700000012, 1918-21): thinking won 73.0, plain lost -60.0   [617 s]
+game 15 (seed 700000015, 1918-21): thinking won 77.0, plain lost -60.0   [642 s]
+game 16 (seed 700000014, 1918-21): thinking lost -60.0, plain lost -60.0   [725 s]
+
+White with look-ahead (budget 64, 16 ideas) v the plain AI, 16 games:
+  thinking: wins 56.2%, score 0.04    plain on the same seeds: wins 31.2%, score -33.16
+  difference, game by game: +33.20 +- 18.06; 1091 decisions, 116 tries each
+  ideas taken: as usual 866, careful 39, bold 28, no attacks 67, hold the cities 41, far objectives 16, near objectives 32, cities first 8, safety first 14, ignore danger 7, move less 37, race for the Allied aid 12, variation 13 38, variation 14 50, variation 15 6, variation 16 4,

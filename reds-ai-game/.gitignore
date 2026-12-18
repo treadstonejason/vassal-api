@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+node_modules/
+build/
+dist/
+.env
+# the C++ general's programs (build.sh makes them) and training scratch
+general/check
+general/match
+general/tune
+general/*.exe
+general/*.so
+general/lab/train_nohup.txt
+general/lab/balance_nohup.txt
+general/deep
+general/learn
+python/general/*.so
+bridge/aibridge/
+python/reds_ai_sidecar.log

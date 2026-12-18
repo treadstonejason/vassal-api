@@ -67,7 +67,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     `rear_depth_2.patch`; the patch files stay in `general/lab/rear_depth/` as the record), `python/general/axis.txt` =
     `general/lab/plans/a12.txt` (= a11 + `Gcut` 1.5 + the new dials), `open_axis.txt` with `Gcut` 1.5, a new
     `python/general/general.dll`. Merged into `claude/nifty-clarke-uhhkt8` on 2026-12-18 (the user said "merge into
-    main branch"). The branch `claude/optimistic-bell-bod6cr` still exists on GitHub (same commits); it may be deleted.
+    main branch"). The branch `claude/optimistic-bell-bod6cr` was merged in full on 2026-12-18 evening (raider included, off by default) and deleted: one AVA branch again.
   - Why installed, all measured with the same seeds (`general/lab/exam_2026-12-18_rear.txt`):
     look-ahead exam v the thinking Soviet s6, 24 games: old 43.5 VP / 20.8% wins / Kaunas 67%, new **45.0 / 29.2% / 83%**;
     quick games +0.4 to +0.5 VP; game-9-like weak rail guards (rearstat) 2-3 times rarer from turn 6.

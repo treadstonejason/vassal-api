@@ -45,6 +45,8 @@ version and copies it in. It is safe while a game is open; the new AI takes over
   hidden module property), so a saved game goes on exactly where it was.
 * The AI uses ports 8775 (inside VASSAL) and 8780 (the AI program); the AVA AI uses 8765 and 8770,
   so both can be installed side by side (play one at a time).
+* No VASSAL at hand? The same general plays in a browser on the game page
+  https://claude.ai/artifact/5Vv6b9nbkvXg6KzNNCMN8p (private to you until you share it).
 * Something wrong? Look in `reds ai\reds_ai.log` and `reds ai\python\reds_ai_sidecar.log`. The usual
   causes: VASSAL is not in the default folder (step 1), or Python is not on PATH (rerun its installer
   and tick the box).

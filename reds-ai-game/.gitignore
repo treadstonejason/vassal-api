@@ -14,3 +14,4 @@ general/lab/train_nohup.txt
 general/lab/balance_nohup.txt
 general/deep
 general/learn
+python/general/*.so

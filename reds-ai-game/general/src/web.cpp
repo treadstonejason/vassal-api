@@ -13,8 +13,10 @@
 #ifdef __EMSCRIPTEN__
 #include <emscripten.h>
 #define WEB_API extern "C" EMSCRIPTEN_KEEPALIVE
+#elif defined(_WIN32)
+#define WEB_API extern "C" __declspec(dllexport)
 #else
-#define WEB_API extern "C"
+#define WEB_API extern "C" __attribute__((visibility("default")))
 #endif
 
 namespace reds {
@@ -536,7 +538,7 @@ WEB_API const char* reds_step(const char* text){
     return answer.c_str();
 }
 
-#ifndef __EMSCRIPTEN__
+#if !defined(__EMSCRIPTEN__) && !defined(REDS_LIBRARY)
 // A test on the desktop: plays a whole game through reds_step, the person always taking the general's
 // suggestion (or Done), and checks that the record plays back to the same end.
 //   web_test <seed> <red|white> [think]

@@ -71,8 +71,14 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   with and without it, trained plans, 64 tries a decision): Red with it wins 94% against the
   trained White (plain Red on the same games 69%); White with it wins 56% against the trained Red
   (plain White 31%). Logs: general/lab/deep_red_1513.txt, deep_white_1513.txt.
-* Next: more games for the look-ahead's numbers; a learned judge (copies need not play to the
-  end); the VASSAL side.
+* The judge (general/src/judge.hpp, taught by learn from 74,554 quick games; lab/judge.bin, also
+  python/general/judge.bin and, in base64, web/plans/judge.txt): on games it never saw it names
+  the winner 86.7% of the time (always Red: 80.7%) and explains 32% of the final score (the rest
+  is dice to come). With it the look-ahead plays its copies two turns on and asks the judge: on
+  the same 16 games a side, Red with it wins 100% (plain 69%, copies played to the end 94%),
+  White with it 69% (plain 31%, to the end 56%), with 192 tries in 0.5 s a decision (to the end:
+  about 2.7 s). The game page's "thinks ahead" uses it.
+* Next: the VASSAL side; more games for the look-ahead's numbers.
   and a learned judge; the library the sidecar calls; then the VASSAL side.
 
 ## What can come from the AVA project (read only, nothing changed there)

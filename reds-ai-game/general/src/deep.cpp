@@ -2,7 +2,8 @@
 // with the plain AI on both sides, compared game by game.
 //   deep <red|white> <games> <budget> [own plan|-] [foe plan|-] [first seed] [ideas]
 // Games run side by side on every core (THREADS=n); each thinks on one thread. SCEN=1918-21|1918-19
-// for one scenario only (default: two in three 1918-21).
+// for one scenario only (default: two in three 1918-21). JUDGE=file: copies play AHEAD turns (2) and the
+// judge says how they stand, instead of playing to the end.
 #include <chrono>
 #include <cstdio>
 #include "think.hpp"
@@ -16,6 +17,10 @@ int main(int argc,char** argv) try {
     std::uint64_t first=argc>6?std::stoull(argv[6]):700000000;
     int nIdeas=argc>7?std::atoi(argv[7]):16;
     const char* sc=std::getenv("SCEN");
+    Judge judge; bool judged=false;
+    if(const char* f=std::getenv("JUDGE")){ judge.load(f); judged=true; }
+    const int ahead=std::getenv("AHEAD")?std::atoi(std::getenv("AHEAD")):2;
+    std::atomic<long> thinkMicros{0};
     int threads=std::getenv("THREADS")?std::atoi(std::getenv("THREADS")):int(std::thread::hardware_concurrency());
     std::atomic<int> next{0};
     std::mutex lock;
@@ -33,9 +38,12 @@ int main(int argc,char** argv) try {
             Outcome plain=side==RED?playOne(seed,scen,own,foe):playOne(seed,scen,foe,own);
             Game g(seed,scen); g.keepLog=false;
             Thinker me(side,own,nIdeas); me.budget=budget; me.foes={foe}; me.dice=seed;
+            if(judged){ me.judge=&judge; me.ahead=ahead; }
+            auto t1=std::chrono::steady_clock::now();
             AI them(other(side),foe.w);
             Players p; if(side==RED){ p.red=&me; p.white=&them; } else { p.red=&them; p.white=&me; }
             playGame(g,p);
+            thinkMicros+=long(std::chrono::duration<double,std::micro>(std::chrono::steady_clock::now()-t1).count());
             double s=redScore(g);
             std::lock_guard l(lock);
             rows.push_back({side==RED?s:-s,side==RED?plain.score:-plain.score,g.winner==side,plain.winner==side});
@@ -52,9 +60,11 @@ int main(int argc,char** argv) try {
     int n=int(rows.size()); double st=0,sp=0,d=0,dd=0; int wt=0,wp=0;
     for(auto& r:rows){ st+=r.think; sp+=r.plain; wt+=r.wonThink; wp+=r.wonPlain; d+=r.think-r.plain; dd+=(r.think-r.plain)*(r.think-r.plain); }
     double md=d/n,se=std::sqrt(std::max(0.0,dd/n-md*md)/n);
-    std::printf("\n%s with look-ahead (budget %d, %d ideas) v the plain AI, %d games:\n",SIDE_NAME[side],budget,nIdeas,n);
+    std::printf("\n%s with look-ahead (budget %d, %d ideas, %s) v the plain AI, %d games:\n",SIDE_NAME[side],budget,nIdeas,
+        judged?("judge, "+std::to_string(ahead)+" turns ahead").c_str():"copies played to the end",n);
     std::printf("  thinking: wins %.1f%%, score %.2f    plain on the same seeds: wins %.1f%%, score %.2f\n",100.0*wt/n,st/n,100.0*wp/n,sp/n);
-    std::printf("  difference, game by game: %+.2f +- %.2f; %ld decisions, %.0f tries each\n",md,se,decisions,decisions?double(tries)/decisions:0.0);
+    std::printf("  difference, game by game: %+.2f +- %.2f; %ld decisions, %.0f tries each, %.2f s a decision on one thread\n",md,se,decisions,
+        decisions?double(tries)/decisions:0.0,decisions?thinkMicros.load()/1e6/double(decisions):0.0);
     std::printf("  ideas taken:"); for(std::size_t i=0;i<chosen.size();++i) if(chosen[i]) std::printf(" %s %ld,",names[i].c_str(),chosen[i]);
     std::puts("");
 } catch(const std::exception& e){ std::printf("STOPPED %s\n",e.what()); return 1; }

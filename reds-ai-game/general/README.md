@@ -42,8 +42,16 @@ wins 73-75% of 1918-21 games and 85% of 1918-19 (the user: Reds should win about
 The game page (../web/): web.cpp, compiled to WebAssembly (bash build.sh web), plays the game
 in a browser; see ../web/README.md.
 
-Still to come: a learned judge of positions (so the copies need not play to the end), and the
-library the VASSAL side calls.
+7. `src/judge.hpp`: the judge (AVA's kind): a small network (two layers, 96 and 48) over plain
+   facts about the board at the start of a turn (the turn; who holds each city; Red and White
+   strength around each resource city and whether Red supply reaches it; strength on each front;
+   Poland, the withdrawal, the Gold, Makhno, the Tsar, the seas; units out of supply and lost; how
+   far Red is on its better road to victory). It gives the Reds' chance to win and the final
+   score. `learn` teaches it from many quick games in which both sides change their way of
+   playing up to a random turn, then play as usual; a tenth of the games is its exam. With a
+   judge the look-ahead plays its copies two turns on and asks it, instead of playing to the end.
+
+Still to come: the library the VASSAL side calls.
 
 ## Files
 
@@ -65,6 +73,8 @@ src/match.cpp    match: many games between two plans on every core
 src/tune.cpp     tune: the trainer
 src/think.hpp    the look-ahead
 src/deep.cpp     deep: games with the look-ahead on one side, compared with the same games without
+src/judge.hpp    the judge
+src/learn.cpp    learn: teaches the judge (lab/judge.bin)
 lab/train.sh     trains both sides in turn and measures the result; logs in lab/
 lab/balance.sh   trains both sides round after round and checks the balance after each round
 lab/plans/       plans made by training (r1, w1 ... red and white)
@@ -88,7 +98,11 @@ or on Windows with MSYS2's g++); they run on every PC since about 2015.
 * `tune <red|white> <minutes> <out plan> [start plan|-] [foe plans...]`: trains one side
   against the other side's plans (in turn). `GAMES=n` games per try (160), `THREADS=n`.
 * `deep <red|white> <games> <budget> [own plan] [foe plan] [first seed] [ideas]`: the look-ahead
-  on one side against the plain AI, and the same seeds without it, game by game.
+  on one side against the plain AI, and the same seeds without it, game by game. `JUDGE=file`
+  (and `AHEAD=n`, 2): the copies play n turns and the judge says how they stand.
+* `learn <out judge> <minutes of games> <minutes of lessons> <red plan> <white plan>`: teaches the
+  judge and prints its exam: how much of the final score it explains, how often it names the
+  winner. `PASSES=n` (8).
 
 The score (`redScore` in plans.hpp) is the game from Red's side: a Red win 60 plus the turns
 to spare; a White win by Moscow or the resources -60 minus the turns to spare; a game run to

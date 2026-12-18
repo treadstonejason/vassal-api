@@ -1,7 +1,8 @@
 // The look-ahead (AVA's think.hpp, the same method): before every activation the general tries ways of
 // playing it ("ideas": its usual plan, named changes of it, small random changes) on copies of the game,
-// plays each copy on to the end with other dice, both sides by their plans, and takes the idea that does
-// best. The field is halved again and again, the better half getting more games (successive halving),
+// plays each copy on with other dice, both sides by their plans, to the end, or with a judge (judge.hpp)
+// `ahead` turns and asks the judge how it stands, and takes the idea that does best.
+// The field is halved again and again, the better half getting more games (successive halving),
 // and every idea plays the same dice in each round (common luck), so the comparison is fair.
 // It sees only what a player sees: the order of the chits still in the cup is guessed anew in every
 // copy, and White does not know which two fronts Red chose until their chits come out.
@@ -12,7 +13,7 @@
 #include <numeric>
 #include <random>
 #include <thread>
-#include "plans.hpp"
+#include "judge.hpp"
 
 namespace reds {
 
@@ -21,6 +22,8 @@ struct Thinker : Player {
     AI ai;                                               // its own way of playing, with its memory (chit rotation)
     std::vector<Plan_> foes{Plan_{}};                    // the enemies it expects, in turn
     int budget=192;                                      // games tried per decision
+    const Judge* judge=nullptr;                          // with a judge, copies play `ahead` turns and it says how they stand
+    int ahead=2;
     int threads=1;
     std::uint64_t dice=1;
     std::vector<Weights> ideas;
@@ -105,8 +108,8 @@ struct Thinker : Player {
         idea.doActivate(*g,a);
         a.end();
         afterActivation(*g,act.chit);
-        continueGame(*g,p);
-        double s=redScore(*g);
+        continueGame(*g,p,judge?base.turn_i+ahead-1:NTURNS);
+        double s=g->winner?redScore(*g):judge->worth(*g);
         return me==RED?s:-s;
     }
 

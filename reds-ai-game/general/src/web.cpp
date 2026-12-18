@@ -401,6 +401,8 @@ inline std::string boardJson(const Game& g){
     return o;
 }
 
+inline Judge& theJudge(){ static Judge j; return j; }   // set once by the page (reds_set_judge): the look-ahead's judge
+
 struct Request {
     std::uint64_t seed=1; int scenario=S_1918_21; Side human=RED; int think=0;
     Plan_ plan[3];
@@ -440,6 +442,7 @@ inline std::string run(const Request& rq,std::string& error){
         if(s==rq.human) continue;
         if(rq.think>0){
             auto t=std::make_unique<Thinker>(s,rq.plan[s]); t->budget=rq.think; t->foes={rq.plan[other(s)]}; t->dice=rq.seed*31+std::uint64_t(s);
+            if(theJudge().ready()){ t->judge=&theJudge(); t->ahead=2; }
             seat.lastActive=&t->ai.lastActive; gen[s]=std::move(t);
         } else { auto a=std::make_unique<AI>(s,rq.plan[s].w); seat.lastActive=&a->lastActive; gen[s]=std::move(a); }
         seat.ai=gen[s].get();
@@ -495,6 +498,11 @@ WEB_API const char* reds_data(){
     }
     answer=o+"]}";
     return answer.c_str();
+}
+
+// The look-ahead's judge for the page (judge.bin: Judge::size floats); returns 1 when taken.
+WEB_API int reds_set_judge(const float* data,int n){
+    try { theJudge().load(data,n); return 1; } catch(const std::exception&){ return 0; }
 }
 
 // The whole game step for the page: request text in, JSON out (see the top of this file).

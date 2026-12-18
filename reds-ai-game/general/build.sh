@@ -8,8 +8,8 @@ cd "$(dirname "$0")/src"
 F="-std=c++20 -O2 -fno-math-errno -fno-trapping-math -ffp-contract=off -Wall -Wextra"
 if [ "$1" = "web" ]; then                # the game page's engine: ../web/engine.js (needs emscripten's emcc)
   emcc -std=c++20 -O2 -fexceptions -ffp-contract=off web.cpp -o ../../web/engine.js -s SINGLE_FILE=1 -s MODULARIZE=1 \
-    -s EXPORT_NAME=RedsEngine -s ALLOW_MEMORY_GROWTH=1 -s ENVIRONMENT=worker,node -s "EXPORTED_FUNCTIONS=['_reds_step','_reds_data']" \
-    -s "EXPORTED_RUNTIME_METHODS=['cwrap']" -s TOTAL_STACK=8388608 2>&1 | grep -E "error|warning" | head -30
+    -s EXPORT_NAME=RedsEngine -s ALLOW_MEMORY_GROWTH=1 -s ENVIRONMENT=worker,node -s "EXPORTED_FUNCTIONS=['_reds_step','_reds_data','_reds_set_judge','_malloc','_free']" \
+    -s "EXPORTED_RUNTIME_METHODS=['cwrap','HEAPF32']" -s TOTAL_STACK=8388608 2>&1 | grep -E "error|warning" | head -30
   exit
 fi
 if [ -n "$WIN" ]; then

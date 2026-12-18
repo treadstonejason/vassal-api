@@ -9,6 +9,8 @@ worker.js      runs the engine in the background, so the page never freezes
 engine.js      the engine: general/src/web.cpp (the rules and the general) compiled to
                WebAssembly with emscripten: bash general/build.sh web
 plans/         the general's weights for each side (copies of python/general/red.txt, white.txt)
+               and its judge, judge.txt (general/lab/judge.bin, made by learn, in base64:
+               base64 -w 0 general/lab/judge.bin > web/plans/judge.txt)
 ```
 
 How it works: the page keeps a game as its seed and a record, one line for every decision of
@@ -23,4 +25,5 @@ The map is drawn from the game's map data. "Real map..." shows the module's own 
 under the hexes: choose your Reds .vmod (it is read in the browser, not uploaded).
 
 Options in New game: your side, the scenario, and whether the general plays at once or thinks
-ahead (the look-ahead of general/src/think.hpp, about 48 tries a decision; slower).
+ahead (the look-ahead of general/src/think.hpp: 192 tries a decision, each played two turns on
+and then judged by the judge; about a second or two a decision in the page).

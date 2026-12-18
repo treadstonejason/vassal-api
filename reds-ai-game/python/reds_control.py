@@ -532,6 +532,8 @@ class Director:
 
     def try_drag(self, u, piece):
         side = self.units[u]["side"]
+        if side not in ("Red", "White"):             # Makhno's men fight for whichever side he joined
+            side = self.res.get("makhno")
         if self.st.get("over"):
             return False, "the game is over"
         if self.st["human"] not in SIDES or SIDES[self.human()] != side:

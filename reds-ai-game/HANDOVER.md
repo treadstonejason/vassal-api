@@ -76,6 +76,10 @@ python/reds_general.py -> python/general/reds_general.dll (.so on Linux)
   person's next drag of one of them carried all of them along. `GameApi.move` and `create` now clear
   VASSAL's selection. **AVA's bridge has the same code** (`bridge/src/GameApi.java`, `move`); it was
   not changed (AVA is off limits) - tell the user, and fix it there only if they ask.
+* `python/test_control.py`: whole games through the sidecar against a stand-in for the bridge (the
+  module's snapping, Flip and Change Control): drags legal and illegal, Fight, Undo, dialogs, Watch
+  AI, a game picked up from the property. 35 games ran clean. It found one bug at once: Makhno's
+  units, once he joins the person's side, could not be dragged (fixed).
 
 ## 4. Build and test
 
@@ -84,6 +88,7 @@ cd reds-ai-game/general && ./build.sh lib            # python/general/reds_gener
 cd reds-ai-game/general && WIN=1 ./build.sh lib      # python/general/reds_general.dll (mingw)
 cd reds-ai-game/general && ./build.sh web            # web/engine.js (emscripten)
 cd reds-ai-game/python && python3 test_engine.py     # and test_map, test_units, test_turn, test_ai
+cd reds-ai-game/python && python3 test_control.py    # the VASSAL side against a stand-in for VASSAL
 cd reds-ai-game/bridge && javac --release 11 -cp <VASSAL>/lib/Vengine.jar -d . src/*.java
 cd reds-ai-game/bridge && python3 add_ai_bridge.py <Reds_v4.31.vmod> ../module/Reds_v4.31-AI.vmod
 ```

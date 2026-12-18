@@ -22,6 +22,7 @@ python/general/     the general as a library (reds_general.dll for Windows), its
                     red.txt / white.txt and its judge judge.bin
 python/reds_control.py  the VASSAL side: runs the game through the general and keeps the VASSAL
                     board in line (the sidecar, as in AVA); reds_general.py loads the library
+python/test_control.py  whole games through the sidecar against a stand-in for VASSAL
 bridge/             the AI bridge plugin for VASSAL (sources started as a copy of AVA's) and
                     add_ai_bridge.py, which builds the AI module; BUILD.txt
 module/             Reds_v4.31-AI.vmod: the Reds! module with the AI bridge in it

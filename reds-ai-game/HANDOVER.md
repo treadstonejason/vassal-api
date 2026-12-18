@@ -56,6 +56,28 @@ python/reds_general.py -> python/general/reds_general.dll (.so on Linux)
 * Data that ties the two together: `data/reds_vassal.json` (made by `tools/vassal_map.py`): every
   engine unit's piece id in the module, the boxes, the turn and resource tracks, the markers.
 
+## 2b. Reds against AVA's bar, side by side
+
+From AVA's own docs (`../general/README.md`, `../HANDOVER.md`, `../launch/HOW TO PLAY.txt`) and Reds'
+logs. The two games differ, so win rates compare only as gains on the same dice.
+
+| | AVA (Leningrad) | Reds! |
+|---|---|---|
+| C++ general = the original AI | same results over 3,000 games | 3,000 of 3,000 identical, die for die (`general/lab/check3000`) |
+| Speed of the C++ copy | about 250x | about 90x (0.04 s v 4.1 s a game, one core) |
+| Trained by self-play | CMA-ES plans, measured on 2,000-3,000 games | CMA-ES plans, both sides in turn, measured on 3,000 games a round |
+| Look-ahead | up to 48 ideas, two turns on, about 3 s an activation | 192 ideas, two turns on and judged, 0.5 s a decision |
+| Judge | small network from about 80,000 games | small network from 74,554 games (right winner 86.7%) |
+| Look-ahead measured | 24 games each, 80 tries: v `s5` 29% -> 50% wins, v `s3b` 21% -> 29% | 48 games a side, 192 tries: Red 77.1% -> 91.7%, White 22.9% -> 54.2% |
+| Balance | - | trained Red v trained White 73-75% (target 3 in 4) |
+| VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
+| Automatic tests | `test_rules.py`, `selftest.py` | `test_map/units/engine/turn/ai.py`, `test_control.py` (VASSAL side) |
+| Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |
+| On the user's Windows PC | in use | Windows files tested under Wine only - first real start pending |
+
+Not ported: AVA's `learner/` and `gpu-lab/` (a GPU-trained player, an experiment that is not
+the AI in the game).
+
 ## 3. What was done (newest last)
 
 * Map data, unit data (from the counters), the rules engine with the rulebook's worked examples as

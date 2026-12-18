@@ -431,6 +431,9 @@ final class GameApi {
     }
     finally {
       db.clear();
+      // VASSAL leaves the moved piece selected; the player's next drag of any selected piece
+      // would then carry every piece the program moved along with it
+      VASSAL.counters.KeyBuffer.getBuffer().clear();
     }
     gm().refreshVisibleMaps();
     events.bump();

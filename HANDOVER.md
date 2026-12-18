@@ -53,6 +53,15 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-18 night, cloud - a fix in the AI bridge (asked for by the user):** after the program moved a
+  piece (`GameApi.move`), VASSAL left it selected, so the player's next drag of any such piece carried every
+  piece the program had moved along with it (found while testing the Reds plugin, which has the same code).
+  `bridge/src/GameApi.java` now clears VASSAL's selection after each move; `module/AVA-v1_31_3_-AI.vmod`
+  rebuilt with `bridge/add_ai_bridge.py` - only `aibridge/GameApi.class` differs from the module before;
+  it loads in VASSAL 3.8.4 with its buttons and right-click menus. Nothing else in AVA changed. Same day:
+  the rest of the Reds work merged (3,000-game same-results check, look-ahead on 48 games a side, the
+  VASSAL-side test `reds-ai-game/python/test_control.py`); see `reds-ai-game/HANDOVER.md`.
+
 * **2026-12-18 evening, desktop - Reds! merged into the main branch** (`reds-ai-game/`, from the cloud branch
   `claude/wonderful-curie-1y28g9`). On the PC it lives in its own folder, `ava ai\Reds`: the sync script mirrors the
   whole `reds-ai-game` folder there. Launch files: `Reds AI.bat`, `launch_reds_vassal.ps1`, `Stop Reds AI.bat`

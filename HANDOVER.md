@@ -111,10 +111,30 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     the game the general thinks for a fixed time, so it would try fewer ideas; keep that in mind before installing.
   - **Tuning the G dials with Gdepth/Gcut on** (`ONLY=Gturn,Gmany,Gpull,Gleast,Gtown,Gmech,Garrive,Gkaunas,Gkturn,Gfrail,
     Gdepth,Gcut`, 50 min on 4 cores, foes s6 s6 s5 s3b foe2): no gain at all (start 45.42 VP, round 10 45.36,
-    round 20 45.38). The a11 values are already where tuning against the AI Soviets can take them.
+    round 20 45.38, round 30 45.05, end 45.31; it kept the start). The a11 values are already where tuning against
+    the AI Soviets can take them, and the new dials stay at their defaults (Gdepth 1, Gfrail 3, Gcut 1).
+  - **No Windows test here:** the MinGW compiler works (it builds `match.exe`, `general.dll`), but Wine 9.0 crashes in
+    the cloud container even on a hello-world program ("free(): invalid pointer"). A DLL built in the cloud has to be
+    tried on the user's PC (`python test_rules.py` runs the general's tests on Windows) before anyone relies on it.
   - **The AI Soviets do not punish an open rear:** `S:Cunlock` 0 / 1.5 / 4 against a11 changes nothing (2000 games:
     41.04 / 41.00 / 40.82 VP with the old rear, units cut off late 2.3-2.4 in all). So neither tuning nor quick games
     can show what rear in depth is for, and the look-ahead does not see it either (see the game-9 replay above).
+  - **A Soviet trained to raid the rail rear** (`tune 2`, `ONLY=Crail,Ctown,Crturn,Cdeep,Cdpull,Cdturn,Cunlock`, 30 min,
+    start s6, foe a11 with the old rear = `a11` + `Gdepth=0 Gcut=0 Cunlock=0`): 40.83 -> 40.65 VP, i.e. hardly better.
+    Kept as `general/lab/plans/s7r.txt` (Crail 2.80, Ctown 12.11, Crturn 4.0 ...) for tests.
+  - **The measure that shows it: `general/lab/rear_depth/rearstat.cpp`** (C++, needs the two patches; copy it into
+    `general/src`). At the start of turns 4-8 it asks, for every German stack, what its fall would open to Soviet trains
+    (`findUnlock`) and whether the Soviets can hit it at 2 to 1 or better - the game-9 situation (2226: 27, at 2 to 1).
+    2000 games each, same seeds, "a weak stack whose fall opens 20+ / 10+", turns 5 6 7 8:
+
+    | | v s6 (in the game) | v s7r (raider) |
+    |---|---|---|
+    | old rear (a11 as installed) | 20+: 2.0 2.4 2.4 2.5% / 10+: 5.3 3.6 4.1 5.2% - 40.99 VP | 20+: 1.9 2.4 2.5 2.4% / 10+: 5.0 3.5 4.5 5.3% - 40.69 VP |
+    | new, Gcut 1 | 20+: 1.3 1.1 1.1 0.8% / 10+: 4.2 2.2 2.5 2.6% - 41.36 VP | 20+: 1.3 1.2 1.1 0.7% / 10+: 4.2 2.1 2.2 2.6% - 41.21 VP |
+    | new, Gcut 1.5 | 20+: 1.3 1.1 0.9 0.7% / 10+: 4.2 2.2 2.2 2.6% - 41.45 VP | 20+: 1.3 1.2 1.0 0.6% / 10+: 4.2 2.2 2.2 2.5% - 41.23 VP |
+
+    So from turn 6 on the new general leaves such a weak point 2-3 times less often, and gets +0.4 to +0.5 VP. Turn 5
+    (when game 9 broke) improves least: worth a look next (the army is still moving up then).
   - Running / results: see the next lines (kept up to date as the work goes on).
 
 * **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the

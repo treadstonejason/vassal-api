@@ -56,12 +56,15 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   where the rulebook leaves room are at the end of `RULES_SPEC.md`, for the user to confirm.
 * AI, first version (`python/reds_ai.py`): exact odds for every possible attack, a value
   map for movement, exposure to enemy attacks, city defence (Moscow watched 6 hexes out),
-  front rotation for Red chits, strategic moves, every other decision. Results (8 games
-  each, PYTHONHASHSEED=0): AI White beats random Reds 8/8; AI Reds beat random Whites
-  6/8; AI vs AI long scenario: White 7/8 (Reds force the Major Withdrawal in 6 of 8 but
-  rarely clear the whole map by turn 24); AI vs AI 1918-19: Red 6/8 (earlier version).
-  ~12 s a game.
-* Next: train the AI's weights by self-play (as for AVA), then the VASSAL side.
+  front rotation for Red chits, strategic moves, every other decision. It reads trained
+  weights from `python/general/red.txt` and `white.txt` (plan files) when they are there.
+* The C++ general (`general/`, see its README), built like AVA's: the rules and the AI in
+  C++ with Python-exact dice, checked move for move against the Python engine (150 random
+  and 124 AI games identical); ~26 AI games a second on one core. `tune` trains a side's
+  weights (AVA's CMA-ES, against a league of the other side's plans), `match` measures.
+  `lab/train.sh` trains both sides in turn; plans and logs in `general/lab/`.
+* Next: the general's look-ahead (choices tried on copies of the board, as AVA's think.hpp)
+  and a learned judge; the library the sidecar calls; then the VASSAL side.
 
 ## What can come from the AVA project (read only, nothing changed there)
 

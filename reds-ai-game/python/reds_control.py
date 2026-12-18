@@ -305,6 +305,7 @@ class Director:
         self.step()
         self.sync()
         self.post_log(quiet=True)
+        self.waiting = self.describe_wait()
         self.say(f"Reds AI: game picked up at turn {self.res['turn']} ({len(self.st['record'])} decisions so far). "
                  + self.describe_wait())
 
@@ -480,6 +481,16 @@ class Director:
             if p["id"] == gid and self.gold_at and self.gold_at != (p["map"], p["x"], p["y"]):
                 gold = p
         if not moved and not gold:
+            return
+        groups = {(self.positions[p["id"]], (p["map"], p["x"], p["y"])) for p in moved}
+        if len(groups) > 2:
+            # a drag moves one unit or one stack: this is something else (VASSAL's own undo, a
+            # load): put the board back as the game has it, without a word per piece
+            log(f"board changed outside a drag: {len(moved)} pieces in {len(groups)} places, e.g. "
+                + "; ".join(f"{self.uid[p['id']]} {self.positions[p['id']]} -> {(p['map'], p['x'], p['y'])}" for p in moved[:4]))
+            self.sync()
+            self.say("Reds AI: the board was put back in line with the game (only your own activated units move, "
+                     "one unit or stack at a time).")
             return
         changed = False
         for p in moved:

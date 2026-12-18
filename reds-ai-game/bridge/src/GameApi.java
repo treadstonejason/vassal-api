@@ -430,6 +430,9 @@ final class GameApi {
     }
     finally {
       db.clear();
+      // VASSAL leaves the moved piece selected; the player's next drag of any selected piece
+      // would then carry every piece the program moved along with it
+      VASSAL.counters.KeyBuffer.getBuffer().clear();
     }
     gm().refreshVisibleMaps();
     events.bump();
@@ -456,6 +459,7 @@ final class GameApi {
     final GamePiece p = VASSAL.counters.PieceCloner.getInstance().clonePiece(found.getPiece());
     final Command c = dest.placeOrMerge(p, pt);
     gm().sendAndLog(c);
+    VASSAL.counters.KeyBuffer.getBuffer().clear();
     gm().refreshVisibleMaps();
     events.bump();
     final Map<String, Object> r = new LinkedHashMap<>();

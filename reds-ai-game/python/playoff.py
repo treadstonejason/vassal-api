@@ -5,7 +5,7 @@ playoff.py - play Reds! games between players in the simulator and print the res
     python playoff.py --red ai --white random --games 20
     python playoff.py --red ai --white passive --scenario 1918-19 --games 12
 
-Players: ai, random, passive. Uses every core. Only the Python standard library is used.
+Players: ai (trained weights from weights.json), ai0 (the original weights), random, passive. Uses every core. Only the Python standard library is used.
 """
 import argparse
 import random
@@ -15,7 +15,7 @@ from multiprocessing import Pool
 
 from reds_game import Game
 import reds_turn as T
-from reds_ai import AI
+from reds_ai import AI, W
 
 
 class RandomPlayer(T.Player):
@@ -73,6 +73,8 @@ class RandomPlayer(T.Player):
 def make(kind, side, seed):
     if kind == "ai":
         return AI(side, seed=seed)
+    if kind == "ai0":
+        return AI(side, weights=dict(W), seed=seed)
     if kind == "random":
         return RandomPlayer(seed)
     return T.Player()

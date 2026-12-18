@@ -16,10 +16,13 @@ It plays from the board, with no look-ahead yet:
   * strategic movement sends reserves where the map says they are needed; the Red Train
     goes where the most disordered Red units can rally.
 
-Every number it uses is in W (the weights), to be tuned or trained later, like the AVA AI's
-weights. The rules engine checks every move, so the AI can only play legal moves.
+Every number it uses is in W (the weights). train.py trains them by self-play and saves them
+in weights.json, which the AI then uses on its own (AI(side, weights=W) plays the original
+ones). The rules engine checks every move, so the AI can only play legal moves.
 Only the Python standard library is used.
 """
+import json
+import os
 import random
 from collections import deque
 
@@ -51,13 +54,31 @@ W = {
     "front_idle": 3.0,           # Red chit choice: bonus per turn a front has waited
 }
 
+WEIGHTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.json")
+_trained = {}
+
+
+def trained_weights(side, path=WEIGHTS_FILE):
+    """The trained weights for `side` from weights.json ({} if there are none)."""
+    try:
+        stamp = os.path.getmtime(path)
+    except OSError:
+        return {}
+    if _trained.get(path, (None,))[0] != stamp:
+        try:
+            with open(path, encoding="utf-8") as f:
+                _trained[path] = (stamp, json.load(f))
+        except (OSError, ValueError):
+            return {}
+    return {k: v for k, v in _trained[path][1].get(side, {}).items() if k in W}
+
 
 class AI(T.Player):
     def __init__(self, side, weights=None, seed=0):
+        """weights: None = the trained ones in weights.json (if any), else a dict of weights."""
         self.side = side
         self.w = dict(W)
-        if weights:
-            self.w.update(weights)
+        self.w.update(trained_weights(side) if weights is None else weights)
         self.rng = random.Random(seed)
         self._field = None
 

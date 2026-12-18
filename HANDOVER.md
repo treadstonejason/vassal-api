@@ -77,6 +77,22 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   - Still open (section 7): turn 5 improves least; the AI Soviets do not play the user's knock-off-and-rail trick, so the
     look-ahead does not value rear guards as much as the user's games say it should (game-9 replay).
 
+  **After the merge (same day, same branch, merged again):**
+  - **The raider (Soviet `J` dials, in `general/src/general.hpp`, `sovietOrders`)**: from turn `Jturn` the `Jmany` nearest
+    units (mobile ones counted `Jmech` hexes nearer, recruited up to `Jrange`) wait next to the German stack whose fall
+    opens most of the rail rear (`unlock`, divided by its defence); `Cunlock` makes the attack, `Crail`/`Ctown` the trains.
+    `Jmany` 0 = off, so every plan so far plays exactly as before (the installed DLL is the same play). First trials v the
+    old German rear, 1000 games: s6 40.73 VP; + Jmany 3: 40.60; + Jmany 4, Cunlock 2: 40.63; + Jmany 6, Jmech 6: 40.57.
+    Small. Not trained yet.
+  - **Disasters are common in AI games**: `rearstat` now also counts games in which, at the start of some turn from 5
+    on, 8+ / 15+ German units are cut off at once. v s6, 1000 games: old German 29.2% / 14.4%, new 27.9% / 13.2%; with
+    the raider (Jmany 4, Cunlock 2) 29.2% / 15.6% and 28.1% / 13.7%. So German units cut off in numbers happen in a
+    seventh of the games, and mostly not by the rail trick: worth finding out how (front pockets? the end?).
+  - **The user asked: "do the Germans win half the time? if not, train so that they do"** (2026-12-18). Answer: no -
+    with look-ahead v the thinking s6 29% (new) / 21% (old). Training started: `tune 1`, all German weights and dials,
+    start `a12`, foes s6 s6 s6 s3b s5 s7r, 120 min on 4 cores (start: 10.2% wins, 43.49 VP without look-ahead).
+    Results below when done.
+
   **Details:**
   - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep
     tune` works in a cloud container (g++ 13). `tune.cpp` has `#ifdef _WIN32` round the graphics-card foe (`net:`),

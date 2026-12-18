@@ -70,6 +70,10 @@ enum Dial {
     // ... and where one guard alone changes nothing (two or more routes): shut them all at once (a minimum cut; 1 on,
     // 1.5 and up: even with guards the Soviets could knock off)
     Gcut,
+    // the raider (Soviet, the user's 9th game): from this turn, so many units - mobile ones first, by so many hexes - wait
+    // next to the German stack whose fall opens most of the rail rear to our trains (the weaker it is, the better), drawn
+    // so hard, recruited from so far; then the attack (Cunlock) and the trains (Crail, Ctown) do the rest. 0 units: off
+    Jturn,Jmany,Jpull,Jrange,Jmech,
     DIALS };
 using Dials=std::array<float,DIALS>;
 struct DialInfo { const char* name; float start,scale,low,high; };
@@ -99,8 +103,9 @@ constexpr DialInfo dialInfo[DIALS]={
     {"Xloss",1,.3f,0,5},{"Xretreat",1,.4f,0,8},{"Xdefstep",1,.3f,0,5},{"Xadvance",1,.4f,-3,6},{"Xcapture",1,.4f,0,8},{"Xclear",1,.4f,0,6},{"Xtrap",1,.4f,0,6},{"Xrear",1,.4f,0,6},
     {"Xhunt",1,.4f,0,6},{"Xcut",1,.4f,0,6},{"Xguard",1,.4f,0,6},{"Xrace",1,.4f,0,8},{"Xleash",1,.4f,0,6},{"Xcare",1,.4f,0,6},
     {"Zfrom",10,.7f,6,10},{"Zobj",1,.4f,0,8},{"Zthreat",1,.4f,-3,6},{"Zsupply",1,.4f,-3,6},{"Zoos",1,.4f,0,4},{"Zzoc",1,.4f,-2,6},{"Zterrain",1,.4f,-2,6},{"Zstay",1,.4f,-3,6},{"Zthreshold",1,.6f,-9,9}, {"Zloss",1,.3f,0,5},{"Zretreat",1,.4f,0,8},{"Zdefstep",1,.3f,0,5},{"Zadvance",1,.4f,-3,6},{"Zcapture",1,.4f,0,8},{"Zclear",1,.4f,0,6},{"Ztrap",1,.4f,0,6},{"Zrear",1,.4f,0,6}, {"Zhunt",1,.4f,0,6},{"Zcut",1,.4f,0,6},{"Zguard",1,.4f,0,6},{"Zrace",1,.4f,0,8},{"Zleash",1,.4f,0,6},{"Zcare",1,.4f,0,6},
-    {"Gdepth",1,.4f,0,2},{"Gfrail",3,.6f,1.5f,8},{"Cunlock",.5f,.3f,0,4},{"Gcut",1,.4f,0,2}};
-constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || (i>=Xend && i<Cunlock) || i==Gcut:(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend) || i==Cunlock; }
+    {"Gdepth",1,.4f,0,2},{"Gfrail",3,.6f,1.5f,8},{"Cunlock",.5f,.3f,0,4},{"Gcut",1,.4f,0,2},
+    {"Jturn",3,1,1,9},{"Jmany",0,1.5f,0,8},{"Jpull",3,1,0,12},{"Jrange",12,3,2,30},{"Jmech",3,1.5f,0,12}};
+constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || (i>=Xend && i<Cunlock) || i==Gcut:(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend) || i==Cunlock || i>=Jturn; }
 inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
 
 const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
@@ -507,7 +512,7 @@ struct General:Soldiers {
     std::array<float,M> unlock{};
     void findUnlock(){
         unlock.fill(0);
-        if(dial[Soviet][Cunlock]<=0 || g.turn<3) return;
+        if((dial[Soviet][Cunlock]<=0 && dial[Soviet][Jmany]<1) || g.turn<3) return;
         cover.fill(0);
         harmOf(1,5,false);
         std::bitset<M> seen;
@@ -545,7 +550,7 @@ struct General:Soldiers {
         for(Word c:ground.town) if(control(c)==Axis && terrain[c].source!=Axis) tell(c,D[Cback]*4/(2+guard[c]));
     }
     float arriveWorth(int,Word h) const override { return arrival[at(h)]; }
-    Far toTallinn,toPrey,toCut;
+    Far toTallinn,toPrey,toCut,toRaid;
     // ---------------------------------------------------------------- units taken off the map (11.2)
     // Whom to withdraw, the most worthwhile first. Only who can trace a line, never who holds a city or a post.
     List toWithdraw(bool all=false){
@@ -626,6 +631,21 @@ struct General:Soldiers {
                 Word i=a[k].second,h=hexes[k%hn];
                 for(int q=0;q<hn;++q) if(pos(i)==hexes[q]) h=hexes[q];
                 given[i]=true; anchor[i]=h; task[i]={&idle,0,0,0,0,0};
+            }
+        }
+        if(D[Jmany]>=1 && g.turn>=D[Jturn]){            // the raider: a strike group next to the weak guard that matters most
+            Word goal=offboard; float top=0;
+            for(Word h=0;h<M;++h) if(unlock[h]>0){
+                float def=0; for(U i=0;i<N;++i) if(pos(i)==h && pieces[i].counts && pieces[i].side==Axis) def+=defense(i);
+                if(float v=unlock[h]/(1+def*(1+.5f*terrain[h].shift));v>top){top=v;goal=h;}
+            }
+            if(goal!=offboard){
+                route(Soviet,{{goal,0.f}},W[Wcross],W[Wblock],toRaid);
+                int m=0;
+                for(Word i=0;i<N && m<64;++i) if(unit(i) && pieces[i].side==Soviet && pos(i)!=offboard && !given[i] && toRaid[at(pos(i))]<=D[Jrange])
+                    a[m++]={toRaid[at(pos(i))]-(pieces[i].mech?D[Jmech]:0),i};
+                std::sort(a.begin(),a.begin()+m);
+                for(int k=0;k<std::min(m,int(D[Jmany]));++k){ given[a[k].second]=true; task[a[k].second]={&toRaid,D[Jpull],W[Wthreat],W[Wsupply],0,0}; }
             }
         }
         if(!fighting) line(given,Soviet);

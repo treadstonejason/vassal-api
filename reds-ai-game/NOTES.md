@@ -52,6 +52,9 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
 * Map data: done and checked by the user (three hexsides fixed in the checker).
 * Unit data: done (`data/reds_units.csv`), waiting for the user's check. Open questions are
   listed in `data/README.md` (backs of the counters are not in the module).
+* Rules engine: done (`python/reds_game.py`, `python/reds_turn.py`); the rulings it makes
+  where the rulebook leaves room are at the end of `RULES_SPEC.md`, for the user to confirm.
+* Next: the AI (a Player that makes the choices), then the VASSAL side.
 
 ## What can come from the AVA project (read only, nothing changed there)
 

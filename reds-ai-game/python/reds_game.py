@@ -83,7 +83,9 @@ class Game:
         self.turn_i = 0
         self.initiative = "White"                           # 6.1: White on turn 1
         # unit state
-        self.loc = {}             # id -> hex, or 'box' / 'pool' / 'reinf' / 'elim' / 'gone' / 'off'
+        self.loc = {}             # id -> hex, or 'box' (holding box / not yet in play), 'avail'
+                                  # (air and naval units ready off map), 'pool' (Red leaders),
+                                  # a front box (leaders), 'reinf', 'elim', 'gone', 'off'
         self.dis = {}             # id -> disordered
         self.done = set()         # Red units marked Done (10.9)
         self.raiding = set()      # White cavalry under the Cavalry Raid marker (20.4)
@@ -99,6 +101,13 @@ class Game:
         self.red_train = RED_TRAIN_START                     # 20.10 (None while off map)
         self.red_verdun = True                               # 20.11
         self.leaders = {}         # box ('Field Staff' or a front) -> leader id
+        self.red_terror_left = 6  # Red Terror markers in the counter mix (2.7)
+        self.makhno_replaced = False   # 14.5
+        self.vistula_used = False      # 15.3
+        self.peace_tried = None        # turn of the last peace attempt (15.5)
+        self.nw_purge_due = False      # 18.4: first Logistics after the Major Withdrawal
+        self.winner = None             # 'Red' / 'White' once decided
+        self.log = []
         # political state
         self.tsar_alive = False
         self.wrangel = False
@@ -121,7 +130,7 @@ class Game:
             elif s in ("box", "pool"):
                 self.loc[uid] = s
             elif s == "start":
-                self.loc[uid] = "box"                    # White Sea flotilla: available (3.1)
+                self.loc[uid] = "avail"                  # White Sea flotilla: available (3.1)
             elif s == "optional":
                 self.loc[uid] = "reinf"
                 self.arrive[uid] = ("", "")
@@ -160,6 +169,7 @@ class Game:
             setattr(g, k, dict(getattr(self, k)))
         for k in ("done", "raiding", "used", "left_baltic", "red_terror", "events"):
             setattr(g, k, set(getattr(self, k)))
+        g.log = list(self.log)
         g.rng = random.Random()
         g.rng.setstate(self.rng.getstate())
         g._index()
@@ -257,7 +267,8 @@ class Game:
                 self.control.pop(h, None)              # Polish-held cities are neutral (13.1)
             return
         if self.U[uid]["faction"] == "Polish" and (v["city"] or h == "5421"):
-            self.control.pop(h, None)
+            if not any(self.U[o]["faction"] != "Polish" and self.side(o) == "White" for o in self.at.get(h, ())):
+                self.control.pop(h, None)              # Polish-held cities are neutral (13.1)
             return
         if self.U[uid]["faction"] == "Freikorps" and not self.freikorps:
             return                                     # 13.6: counts for nobody
@@ -272,11 +283,23 @@ class Game:
         if h == self.red_train and side == "White":
             self.red_train = None                      # 20.10: back next turn
 
+    def _takes_cities(self, uid):
+        """Units whose presence decides who holds a city (13.1, 13.6)."""
+        f = self.U[uid]["faction"]
+        if f in ("Makhno", "Nationalist", "Polish") or self.side(uid) == "Neutral":
+            return False
+        return not (f == "Freikorps" and not self.freikorps)
+
     def refresh_control(self):
-        """Red cities (and Red Terror cities) free of White units revert to Red (13.1);
-        Makhno District cities are neutral unless occupied by non-Makhno units (13.1)."""
+        """A city held by one side's units is that side's (the last to enter it); Red cities
+        (and Red Terror cities) free of White units revert to Red; Makhno District cities are
+        neutral unless occupied by non-Makhno units (13.1)."""
         for h, v in self.M.hexes.items():
             if not (v["city"] or h == "5421"):
+                continue
+            holders = {self.side(u) for u in self.at.get(h, ()) if self._takes_cities(u)}
+            if len(holders) == 1:
+                self.control[h] = holders.pop()
                 continue
             occ = [u for u in self.at.get(h, ()) if self.U[u]["faction"] not in ("Makhno", "Nationalist")]
             if self.is_red_city(h) and not any(self.side(u) == "White" for u in occ):

@@ -437,3 +437,33 @@ rules, not in the rulebook; left out.
 8. **Operational movement (10.9, 10.12)**: 15 Army has a Done marker after entering the
    East front; the 1st Siberian can't take Kazan because it can't move out of supply; the
    Siberian Cossacks are at 8 hexes from Omsk and can't go further west.
+
+## Rulings: where the rulebook leaves room, and what the engine does
+
+For the user to confirm or change. Each one is a single place in the code.
+
+1. **Combat strength (11.3 F)**: "the number of his participating units" counts every unit
+   in the combat, aircraft, naval flotillas, armored trains and tanks included.
+2. **Attacker retreats (AR)**: 11.6 speaks of "the defending hex"; attackers retreat two
+   hexes from the hex they attacked from, ending two or more hexes from every defender.
+3. **Rivers (11.4)**: an attacker is "along the same river" when the river runs from its hex
+   into the defender's hex. Where three river lines meet (Kazan, for example), attackers
+   must come along two of them, as the Kazan example says.
+4. **Cities passed through (13.1)**: a unit that moves through an empty city takes it (the
+   last side to enter it). Strategic movement through cities changes nothing (10.3 lets
+   units pass through neutral cities).
+5. **The Volga (TEC)**: entering a Volga hex ends the move unless the unit began on a Volga
+   hex; from there it may still go on across a rail hexside.
+6. **Supply, the one-hex step (12.4)**: may cross a lake hexside (the TEC lets supply cross
+   lakes), not an all-sea hexside.
+7. **Reinforcements of armies without a line in 14.1** (Northwest Army, Estonia, Islamic,
+   AIF): a White-controlled city that can trace supply to their own source (Reval for the
+   Northwest Army). The Northwest divisions' arrival hex is not printed on the front.
+8. **Peace with Poland (15.5)**: tried at most once per turn, in any Logistics segment while
+   Poland is at war and the two conditions hold.
+9. **The Red Train (20.10)**: when an enemy unit enters its hex it comes back in Moscow at
+   the start of the next operational turn, and may then be moved in the Red Train step.
+10. **Makhno**: never changes who controls a city (13.1 treats Makhno District cities as
+   neutral unless occupied by other units); his Z works only inside the District (8.3).
+11. **Combat example 2 (11.6)**: the rulebook's example has the 1st Don Cossacks attack
+   Moscow, more than 8 hexes from their krug; 10.12 forbids that, so the engine does too.

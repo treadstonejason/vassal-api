@@ -2,8 +2,8 @@
 
 Written for the next Claude session working on this project (in the cloud on this repo, or in
 the desktop app on the user's PC in the `ava ai` folder), and for the user. Last updated
-2026-12-18 by a cloud session on branch `claude/optimistic-bell-bod6cr` (see the first entry of section 3:
-its work is not yet on `claude/nifty-clarke-uhhkt8`).
+2026-12-18 by a cloud session (branch `claude/optimistic-bell-bod6cr`, merged into `claude/nifty-clarke-uhhkt8` the
+same day at the user's word; see the first entry of section 3).
 
 ## 0. Keep this file current
 
@@ -53,14 +53,14 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
-* **2026-12-18, cloud session (branch `claude/optimistic-bell-bod6cr`) - REAR IN DEPTH FINISHED AND INSTALLED there.**
+* **2026-12-18, cloud session (branch `claude/optimistic-bell-bod6cr`, merged) - REAR IN DEPTH FINISHED AND INSTALLED.**
   The user asked this session to continue the open work and to write down everything for the desktop AI.
   **Summary first** (details below, in the order they were done):
   - Installed on `claude/optimistic-bell-bod6cr`: both patches applied to `general/src` (`rear_depth.patch`, then
     `rear_depth_2.patch`; the patch files stay in `general/lab/rear_depth/` as the record), `python/general/axis.txt` =
     `general/lab/plans/a12.txt` (= a11 + `Gcut` 1.5 + the new dials), `open_axis.txt` with `Gcut` 1.5, a new
-    `python/general/general.dll`. **Not yet merged into `claude/nifty-clarke-uhhkt8`**: the user decides (the session
-    asked). Merge with `git merge origin/claude/optimistic-bell-bod6cr` on that branch.
+    `python/general/general.dll`. Merged into `claude/nifty-clarke-uhhkt8` on 2026-12-18 (the user said "merge into
+    main branch"). The branch `claude/optimistic-bell-bod6cr` still exists on GitHub (same commits); it may be deleted.
   - Why installed, all measured with the same seeds (`general/lab/exam_2026-12-18_rear.txt`):
     look-ahead exam v the thinking Soviet s6, 24 games: old 43.5 VP / 20.8% wins / Kaunas 67%, new **45.0 / 29.2% / 83%**;
     quick games +0.4 to +0.5 VP; game-9-like weak rail guards (rearstat) 2-3 times rarer from turn 6.
@@ -737,8 +737,9 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
-* **Merge the cloud session's branch** `claude/optimistic-bell-bod6cr` into `claude/nifty-clarke-uhhkt8` once the user
-  agrees, then on the PC: sync, `python test_rules.py`, a game. If the cloud-built DLL misbehaves, rebuild it on the PC.
+* **Try the cloud-built `general.dll` on the PC** (merged 2026-12-18): sync, `python test_rules.py` (the general's tests
+  must run, not be skipped), then a game. If it misbehaves, rebuild it on the PC (`bash general/build.sh general.dll`,
+  `CPU=x86-64-v3`) and sync again. The desktop folder was last synced before all of this.
 * **Rear in depth, what is left** (section 3, 2026-12-18): (a) turn 5: weak rail guards there are only 20% rarer (2.0% ->
   1.3% worth 20+), later turns 2-3 times; (b) a Soviet that plays the user's knock-off-and-rail trick for the look-ahead to
   expect (`foe*.txt`): `Cunlock` and tuning the rail dials did not make one (s7r is only a little better); maybe a scripted

@@ -26,6 +26,10 @@ Double-click **`AVA AI.bat`** in the `ava ai` folder. VASSAL opens with the modu
 invisibly. Choose **Start new game offline**, your side, the **Leningrad** board, and press **Next**.
 The rest is in [README.md](README.md) ("How to play"). **Watch AI** on the toolbar lets the AI play itself.
 
+## Reds! too
+The same download brings the AI for *Reds! The Russian Civil War* into its own folder, `ava ai\Reds`.
+Double-click **`Reds AI.bat`** there. The rest is in `Reds\README.md` ("How to play").
+
 ## 4. Updates
 Run `sync-from-github.ps1` in the `ava ai` folder again whenever you like. It fetches the newest
 version and copies it in. It is safe while a game is open; the new AI takes over at the next start.

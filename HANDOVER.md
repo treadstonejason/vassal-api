@@ -53,6 +53,15 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-18 evening, desktop - Reds! merged into the main branch** (`reds-ai-game/`, from the cloud branch
+  `claude/wonderful-curie-1y28g9`). On the PC it lives in its own folder, `ava ai\Reds`: the sync script mirrors the
+  whole `reds-ai-game` folder there. Launch files: `Reds AI.bat`, `launch_reds_vassal.ps1`, `Stop Reds AI.bat`
+  (ports 8775 bridge / 8780 sidecar, next to AVA's 8765/8770). Checked on Windows:
+  - the Python tests all pass;
+  - the cloud-built `reds_general.dll` played 6 whole games without a crash;
+  - VASSAL plus the sidecar came up from the bat and played a 1918-19 game in Watch AI to turn 9 with AVA's VASSAL open at the same time.
+  Still open for Reds: the user's check of the unit data, and the 11 rulings at the end of `RULES_SPEC.md`.
+
 * **2026-12-18 11:40, desktop - the cloud-built `general.dll` crashed on Windows; replaced.** On the PC, `test_rules.py`
   died in `general()` with *Windows fatal exception 0xc0000374* (heap corruption) at the first `_ask`, exit 127,
   no output. The same source built on the PC (`CPU=x86-64-v3 bash general/build.sh general.dll`, MSYS2 mingw-w64)

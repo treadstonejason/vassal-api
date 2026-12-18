@@ -5,6 +5,23 @@ VASSAL, built the same way as the A Victory Awaits AI in the rest of this repo. 
 separate project: it does not change or import the AVA code (that code may be read and
 copied from).
 
+## How to play (start here)
+
+On the PC this folder is `ava ai\Reds` (the sync script `ava ai\sync-from-github.ps1` keeps it up to date;
+new PCs: see `SETUP.md` at the top of the repo).
+
+1. Double-click **`Reds AI.bat`**. VASSAL opens with `module\Reds_v4.31-AI.vmod` and the AI starts invisibly.
+   It runs beside AVA without trouble (Reds uses ports 8775/8780, AVA 8765/8770).
+2. A dialog asks the scenario (1918-19 or 1918-21) and your side: the Reds, the Whites, or neither
+   (watch the AI play both sides).
+3. Press **Next** on the toolbar. In your activations drag your units (illegal moves are undone, with
+   the reason in the chat), use **Fight** for attacks, and Next when done. Every other choice comes as
+   a dialog with the AI's own choice already ticked.
+4. **Watch AI** lets the AI play both sides; **I=Red** / **I=White** take a side over at any time;
+   **Undo** takes back your last step; **Quit AI** (or `Stop Reds AI.bat`) stops the AI.
+5. File > Save keeps the game; loading the save goes on exactly where it was.
+   Something wrong? See `reds_ai.log` here and `python\reds_ai_sidecar.log`.
+
 ```
 NOTES.md            what the Reds! VASSAL module contains (maps, grid, boxes, setup)
 RULES_SPEC.md       the rules as the engine will implement them, with the rulebook's

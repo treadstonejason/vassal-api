@@ -6,6 +6,7 @@
 # branch, and copies the project files over the two deployed layouts used in this folder:
 #   * the desktop version: project root + .\unpacked\bridge\AVA-AI-Bridge
 #   * the web version (Docker):  .\web version   (same layout as the repo)
+#   * Reds!: the repo's reds-ai-game folder, mirrored into .\Reds
 # Runtime files - logs, control_config.json, saved games - are never touched.
 # Exit code 0 = every file copied and verified byte-identical.
 # (This file lives in the repo under launch\, so each sync also updates the script itself.)
@@ -90,6 +91,18 @@ foreach ($doc in @('README.md', 'RULES_IMPLEMENTATION.md', 'RULES_AUDIT.md', 'HA
 }
 Add-File '.gitignore' (Join-Path $R '.gitignore')
 Add-File 'module\AVA-v1_31_3_-AI.vmod' (Join-Path $R 'AVA-v1_31_3_-AI.vmod')
+
+# Reds! - the whole reds-ai-game folder of the repo, mirrored into .\Reds (its own folder)
+$RedsSrc = Join-Path $C 'reds-ai-game'
+$RedsDst = Join-Path $R 'Reds'
+if (Test-Path -LiteralPath $RedsSrc) {
+    Get-ChildItem -LiteralPath $RedsSrc -Recurse -File -Force | Where-Object {
+        $Skip -notcontains $_.Name -and $_.Extension -ne '.log'
+    } | ForEach-Object {
+        $rel = $_.FullName.Substring($RedsSrc.Length).TrimStart('\')
+        [void]$pairs.Add([pscustomobject]@{ Src = $_.FullName; Dst = (Join-Path $RedsDst $rel) })
+    }
+}
 
 # web version (only if that folder is in use here)
 if (Test-Path -LiteralPath $W) {

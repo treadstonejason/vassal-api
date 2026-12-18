@@ -53,6 +53,13 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-18 11:40, desktop - the cloud-built `general.dll` crashed on Windows; replaced.** On the PC, `test_rules.py`
+  died in `general()` with *Windows fatal exception 0xc0000374* (heap corruption) at the first `_ask`, exit 127,
+  no output. The same source built on the PC (`CPU=x86-64-v3 bash general/build.sh general.dll`, MSYS2 mingw-w64)
+  passes `test_rules.py` 236/236 and `selftest.py` 46/46. In quick games a12 v s6 gives 41.2 VP (a11 without rear depth: 40.8),
+  as the cloud measured. That DLL is now installed. **Rule from now on: build `general.dll` only on Windows**; a
+  cross-built one must not be shipped untested (the user's desktop had not synced the bad one).
+
 * **2026-12-18, cloud session (branch `claude/optimistic-bell-bod6cr`, merged) - REAR IN DEPTH FINISHED AND INSTALLED.**
   The user asked this session to continue the open work and to write down everything for the desktop AI.
   **Summary first** (details below, in the order they were done):

@@ -113,11 +113,21 @@ Do not start games with the bridge's `/api/game/load`: VASSAL exited after the s
   by itself, with a line in the chat.
 * Look-ahead in VASSAL: 192 ideas a decision with the judge (`--think`).
 
-## 6. Not tested here
+## 6. Windows: what was tested, and what only the user's PC can test
 
-* The Windows files: `reds_general.dll` is built with mingw (needs only KERNEL32 and msvcrt) but
-  could not be run here (no Wine); the .bat and .ps1 files follow AVA's tested ones but were not
-  run. The user's first start on Windows is their first real test.
+Tested in the cloud (recipe in `tools/windows/README.md`):
+* `reds_general.dll` under Wine, loaded by a Windows program as the AI program loads it: four
+  test games (with and without the look-ahead and the judge) byte-identical to the Linux library.
+* The AI program with the official Windows Python 3.12 under Wine: `test_control.py` passes with
+  the same results as on Linux; `reds_control.py` starts, loads the library, answers /status.
+* `sync-from-github.ps1` with PowerShell 7: on a fresh clone it installed 33 of 33 files, verified,
+  in the layout `Reds AI.bat` expects; a second run changed nothing. The Windows files come out of
+  git with CRLF endings (`.gitattributes`).
+* `Reds AI.bat` in Wine's command shell, up to its first PowerShell call.
+
+Not testable here: the PowerShell port checks in the .bat files (`Get-NetTCPConnection`, Windows
+only) and VASSAL on Windows. They are AVA's tested lines with the Reds names and ports. The user's
+first start is the test of those.
 
 ## 7. Open items
 

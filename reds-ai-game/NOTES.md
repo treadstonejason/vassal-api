@@ -59,8 +59,9 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   front rotation for Red chits, strategic moves, every other decision. It reads trained
   weights from `python/general/red.txt` and `white.txt` (plan files) when they are there.
 * The C++ general (`general/`, see its README), built like AVA's: the rules and the AI in
-  C++ with Python-exact dice, checked move for move against the Python engine (150 random
-  and 124 AI games identical); ~26 AI games a second on one core. `tune` trains a side's
+  C++ with Python-exact dice, checked move for move against the Python engine: 3,000 of 3,000
+  games identical (general/lab/check3000), as AVA's general was checked; ~26 AI games a second
+  on one core. `tune` trains a side's
   weights (AVA's CMA-ES, against a league of the other side's plans), `match` measures.
   `lab/train.sh` trains both sides in turn; plans and logs in `general/lab/`.
 * The game page (`web/`): Reds! against the general in a browser, from a link (a claude.ai
@@ -77,7 +78,8 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   is dice to come). With it the look-ahead plays its copies two turns on and asks the judge: on
   the same 16 games a side, Red with it wins 100% (plain 69%, copies played to the end 94%),
   White with it 69% (plain 31%, to the end 56%), with 192 tries in 0.5 s a decision (to the end:
-  about 2.7 s). The game page's "thinks ahead" uses it.
+  about 2.7 s). The game page's "thinks ahead" uses it. Measured again on 48 new games a side
+  (lab/deep_*_judge_48.txt): Red 91.7% (77.1% without), White 54.2% (22.9% without).
 * The VASSAL side (done, tested in VASSAL 3.8.4 on a virtual screen): the bridge plugin
   (`bridge/`, Reds buttons Next / Fight / Undo / I=Red / I=White / Watch AI / Quit AI, the status
   label, reach circles, attack crosses), the AI module (`module/Reds_v4.31-AI.vmod`), the sidecar

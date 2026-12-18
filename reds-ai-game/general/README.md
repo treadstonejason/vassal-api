@@ -3,7 +3,9 @@
 The AI for Reds! in C++, built the way AVA's general is (`general/` at the top of this repo):
 the rules and the AI rewritten in C++, a trainer that improves the AI's weights by playing
 itself, and plan files that hold the result. The Python engine in `../python` stays the
-reference: the C++ copy is checked against it move by move.
+reference: the C++ copy is checked against it move by move - **3,000 of 3,000 games identical**
+(lab/check3000: 1,500 general v general, 750 random v random, 750 general v random, both scenarios;
+every die, every move and every log line), the bar AVA's general was held to.
 
 How it is made:
 
@@ -32,9 +34,12 @@ How it is made:
    weaker half dropped again and again; the chits still in the cup are shuffled anew in every
    copy, and White does not see which fronts Red chose. `deep` measures it.
 
-Measured (deep, 16 games a side, same seeds with and without, 64 tries a decision): Red with
-the look-ahead wins 94% against the trained White (69% without); White with it wins 56% against
-the trained Red (31% without). In about two decisions of three it keeps its usual plan.
+Measured (deep, 16 games a side, same seeds with and without, 64 tries a decision, copies played to
+the end): Red with the look-ahead wins 94% against the trained White (69% without); White with it
+wins 56% against the trained Red (31% without). In about two decisions of three it keeps its usual plan.
+With the judge (192 tries, two turns ahead, 0.5 s a decision), 48 new games a side (twice the 24 AVA's
+look-ahead was measured on; lab/deep_red_judge_48.txt, deep_white_judge_48.txt): Red wins 91.7%
+(77.1% without, +23.5 +- 7.4 points game by game), White wins 54.2% (22.9% without, +45.4 +- 12.7).
 
 Balance (lab/balance.sh): both sides trained in turn; the newest Red against the newest White
 wins 73-75% of 1918-21 games and 85% of 1918-19 (the user: Reds should win about 3 in 4).

@@ -63,7 +63,10 @@ python/reds_general.py -> python/general/reds_general.dll (.so on Linux)
 * The C++ general: the same rules and AI, move for move the same games as the original engine;
   `tune` (CMA-ES self-play), `match`; balance training of both sides (Red 73-75% in 1918-21).
 * The look-ahead (`think.hpp`) and the learned judge (`judge.hpp`, `learn`): with 192 ideas and the
-  judge, 0.5 s a decision; Red with it beat the trained White 16 of 16, White with it won 69%.
+  judge, 0.5 s a decision. On 48 new games a side: Red with it wins 91.7% against the trained White
+  (77.1% without), White with it 54.2% against the trained Red (22.9% without).
+* The C++ general against the original engine: 3,000 of 3,000 games identical, die for die and
+  move for move (`general/lab/check3000`) - the bar AVA's general was held to.
 * The game page (`web/`, a claude.ai artifact): the general in WebAssembly, play from a link.
 * 2026-12-18: the VASSAL side. Plugin (ports 8775/8780, Reds buttons, status label, circles and
   crosses on "Main Map", create/delete for Control and Done markers, no AVA right-click menus), the AI

@@ -122,6 +122,14 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     explains 27% overall, 58% on turn 9 - like j11). `exam_game.sh` takes `JUDGEFILE=` now. The user then set the goal:
     **"get to 50 by improving both"** - 50% German wins as in the game (look-ahead on both sides), the German and the
     Soviet both made stronger.
+    - a14 + its own judge j14, same exam: 42.95 VP, 3 wins in 20 (stopped at 20). So a14 is not better with look-ahead
+      even with a judge of its own: it learned to beat the plain s6's habits, which a thinking s6 does not have. Do not
+      install a14. Lesson: **quick-game gains against one plain plan need not survive look-ahead; judge every candidate
+      with the look-ahead exam.**
+    - `deep.cpp` now ends with "by seed from N: v v v ...", so two exams on the same seeds can be compared game by game.
+    - The German look-ahead expects s5, s2, s1u and "-" (python/general/foe1-3.txt), not s6 (the game's Soviet) nor s3b
+      (like the user); the Soviet one expects a11 and a5, not a12. Testing "expect the real enemy" next (`FOES=` in
+      `exam_game.sh`).
 
   **Details:**
   - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep

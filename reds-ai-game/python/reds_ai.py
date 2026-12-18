@@ -16,12 +16,12 @@ It plays from the board, with no look-ahead yet:
   * strategic movement sends reserves where the map says they are needed; the Red Train
     goes where the most disordered Red units can rally.
 
-Every number it uses is in W (the weights). train.py trains them by self-play and saves them
-in weights.json, which the AI then uses on its own (AI(side, weights=W) plays the original
-ones). The rules engine checks every move, so the AI can only play legal moves.
+Every number it uses is in W (the weights). The C++ general (../general) has this AI in C++,
+move for move the same, and its trainer (tune) writes the trained weights as plan files,
+python/general/red.txt and white.txt, which this AI then uses on its own (AI(side, weights=W)
+plays the original ones). The rules engine checks every move, so the AI can only play legal moves.
 Only the Python standard library is used.
 """
-import json
 import os
 import random
 from collections import deque
@@ -54,28 +54,32 @@ W = {
     "front_idle": 3.0,           # Red chit choice: bonus per turn a front has waited
 }
 
-WEIGHTS_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "weights.json")
-_trained = {}
+PLANS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "general")
+_plans = {}
 
 
-def trained_weights(side, path=WEIGHTS_FILE):
-    """The trained weights for `side` from weights.json ({} if there are none)."""
+def trained_weights(side, folder=PLANS):
+    """The trained weights for `side` from its plan file (general/red.txt or white.txt: one
+    "name value" a line, as the C++ general writes them); {} if there is none."""
+    path = os.path.join(folder, side.lower() + ".txt")
     try:
         stamp = os.path.getmtime(path)
     except OSError:
         return {}
-    if _trained.get(path, (None,))[0] != stamp:
-        try:
-            with open(path, encoding="utf-8") as f:
-                _trained[path] = (stamp, json.load(f))
-        except (OSError, ValueError):
-            return {}
-    return {k: v for k, v in _trained[path][1].get(side, {}).items() if k in W}
+    if _plans.get(path, (None,))[0] != stamp:
+        w = {}
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                parts = line.split()
+                if len(parts) >= 2 and not parts[0].startswith("#") and parts[0] in W:
+                    w[parts[0]] = float(parts[1])
+        _plans[path] = (stamp, w)
+    return dict(_plans[path][1])
 
 
 class AI(T.Player):
     def __init__(self, side, weights=None, seed=0):
-        """weights: None = the trained ones in weights.json (if any), else a dict of weights."""
+        """weights: None = the trained ones in general/<side>.txt (if any), else a dict of weights."""
         self.side = side
         self.w = dict(W)
         self.w.update(trained_weights(side) if weights is None else weights)

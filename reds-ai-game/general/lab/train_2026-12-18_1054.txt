@@ -1,0 +1,7 @@
+== train.sh 30 min a stint, Fri Dec 18 10:54:03 UTC 2026
+== red 1: against the usual White
+  0.4 min, round 0, start: Red wins 28.4%, score 1.64, step 0.60
+  1.5 min, round 1: best try 15.40, worst -6.55
+  2.5 min, round 2: best try 17.62, worst -1.81
+  3.3 min, round 3: best try 17.84, worst -2.94
+  4.2 min, round 4: best try 20.28, worst -2.47

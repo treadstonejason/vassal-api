@@ -1,0 +1,637 @@
+// The game's AI without look-ahead (python/reds_ai.py, class AI) in C++, for both sides: the same
+// judgement, the same weights, the same arithmetic in the same order (float sums as Python adds them),
+// so it makes the same choices as the Python AI (check.py --red ai --white ai). The general's plans and
+// look-ahead come on top of this, as in AVA's general.
+#pragma once
+#include <cmath>
+#include <map>
+#include "turn.hpp"
+
+namespace reds {
+
+enum Weight { Wunit_mp,Wno_replace,Welim_extra,Wcity,Wresource,Wred_city_red,Wmoscow,Wsupply_source,Wwithdrawal_urgency,
+    Wattack_threshold,Wattacker_risk,Wpull,Wdanger,Whold_city,Wrally_train,Wmove_margin,Wred_risk,Wred_late_risk,Wred_late_city,
+    Wfront_idle,WEIGHTS };
+inline const char* const WEIGHT_NAME[WEIGHTS]={"unit_mp","no_replace","elim_extra","city","resource","red_city_red","moscow",
+    "supply_source","withdrawal_urgency","attack_threshold","attacker_risk","pull","danger","hold_city","rally_train","move_margin",
+    "red_risk","red_late_risk","red_late_city","front_idle"};
+using Weights=std::array<double,WEIGHTS>;
+constexpr Weights DEFAULT_WEIGHTS={1.0,1.5,0.5,1.5,6.0,1.0,25.0,2.0,1.5,0.4,1.0,0.35,1.0,1.0,1.5,0.05,0.7,0.5,1.5,3.0};
+
+// Hexes from a start over land, not across all-water hexsides, up to 40 (AI._land_dist), in the order
+// the Python BFS finds them.
+struct LandDist {
+    std::vector<std::vector<std::pair<Hex,std::int8_t>>> from;
+    LandDist():from(NH){
+        for(Hex s=0;s<NH;++s){
+            std::array<std::int8_t,NH> d; d.fill(-1);
+            auto& out=from[std::size_t(s)];
+            d[s]=0; out.push_back({s,0});
+            for(std::size_t i=0;i<out.size();++i){
+                Hex h=out[i].first;
+                if(d[h]>=40) continue;
+                for(Hex n:neighbours(h)) if(d[n]<0 && isLand(n) && HEX[n].terrain!=DESERT && !waterSide(h,n)){ d[n]=std::int8_t(d[h]+1); out.push_back({n,d[n]}); }
+            }
+        }
+    }
+};
+inline const LandDist& landDist(){ static const LandDist l; return l; }
+inline const std::vector<std::pair<Hex,std::int8_t>>& landFrom(Hex h){ return landDist().from[std::size_t(h)]; }
+
+struct AI : Player {
+    Side me;
+    Weights w=DEFAULT_WEIGHTS;
+    explicit AI(Side side,const Weights& weights=DEFAULT_WEIGHTS):me(side),w(weights){}
+
+    // ================================================================== values
+    double unitValue(const Game&,Uid u) const {
+        const auto& x=UNIT[u];
+        int mp=orZero(x.mp);
+        double v=std::max<double>(mp,0.5)*w[Wunit_mp];
+        if(x.type==ARMORED_TRAIN || x.type==TANK || x.type==RIVER_FLOTILLA) v=1.5;
+        if(x.type==AIRCRAFT) v=1.0;
+        if(x.no_replace) v*=w[Wno_replace];
+        return v;
+    }
+    double stepLoss(const Game& g,Uid u,bool alreadyHit=false) const {
+        const auto& x=UNIT[u];
+        if(x.type==NAVAL_FLOTILLA) return 0.0;
+        double v=unitValue(g,u);
+        bool flipped=g.dis[u] || alreadyHit;
+        if(x.steps==2 && !flipped) return 0.45*v;
+        return (x.steps==2?0.55:1.0)*v*(1+w[Welim_extra]);
+    }
+    static int nextWithdrawal(const Game& g){ for(int t=g.turn_i;t<NTURNS;++t) if(withdrawalNumber(t)) return withdrawalNumber(t); return 0; }
+    double cityValue(const Game& g,Hex h,Side side) const {
+        const auto& v=HEX[h];
+        if(!v.city && h!=H5421) return 0.0;
+        double val=w[Wcity];
+        if(v.city==CITY_RESOURCE || v.city==CITY_RED_RESOURCE){
+            val+=w[Wresource];
+            if(side==WHITE && g.resources(WHITE)<nextWithdrawal(g)) val*=w[Wwithdrawal_urgency];
+        }
+        if(v.supply) val+=w[Wsupply_source];
+        if(side==RED && g.isRedCity(h)) val+=w[Wred_city_red];
+        if(h==MOSCOW) val+=w[Wmoscow];
+        if(h==g.goldHex) val+=w[Wresource];
+        if(side==RED && g.turn_i>=18) val*=w[Wred_late_city];
+        return val;
+    }
+
+    // ------------------------------------------------------------------ the value map
+    struct FieldCache { const Game* g=nullptr; int turn=-1,logN=-1; std::array<double,NH> f; };
+    FieldCache fcache[4];
+    const std::array<double,NH>& field(const Game& g,Side side){
+        auto& c=fcache[side];
+        if(c.g==&g && c.turn==g.turn_i && c.logN==g.logN) return c.f;
+        std::vector<std::pair<Hex,double>> targets;
+        for(Hex h=0;h<NH;++h){
+            const auto& v=HEX[h];
+            if((v.city || h==H5421) && !g.outOfBounds(h)){
+                if(g.controller(h)!=side){
+                    double val=cityValue(g,h,side);
+                    if(side==WHITE && g.isRedCity(h)) val*=0.8;
+                    if(v.region==POLAND && side==WHITE) continue;
+                    targets.push_back({h,val});
+                }
+            }
+        }
+        for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==other(side) && g.dis[u] && isType(u,INF_CAV)) targets.push_back({g.loc[u],0.6*unitValue(g,u)});
+        c.f.fill(0.0);
+        double k=w[Wpull];
+        for(auto [t,val]:targets) for(auto [h,dd]:landFrom(t)){ double x=val/(1+k*dd); if(x>c.f[h]) c.f[h]=x; }
+        c.g=&g; c.turn=g.turn_i; c.logN=g.logN;
+        return c.f;
+    }
+    double threat(const Game& g,Hex h,Side side) const {
+        double t=0.0;
+        for(Hex n:neighbours(h)) for(Uid u:g.at[n]) if(g.side(u)==other(side) && isType(u,INF_CAV)) t+=g.manpower(u)+std::max(0,g.modA(u));
+        return t;
+    }
+
+    // ================================================================== combat odds
+    int column(const Game& g,Side side,const std::vector<Uid>& att,const std::vector<Hex>& appr,Hex target,Uid air) const {
+        auto dfn=g.defenders(target,side);
+        int amp=0,dmp=0;
+        for(Uid x:att) amp+=g.manpower(x);
+        if(air>=0) amp+=g.manpower(air);
+        for(Uid x:dfn) dmp+=g.manpower(x);
+        int shifts=0;
+        if(HEX[target].terrain==MOUNTAIN) ++shifts;
+        if(isCity(target)){
+            if(g.isRedCity(target)){ for(Uid d:dfn) if(g.side(d)==RED){ ++shifts; break; } }
+            else ++shifts;
+        }
+        auto lines=riverLinks(target);
+        if(!lines.empty()){
+            std::vector<Hex> along;
+            for(std::size_t i=0;i<att.size();++i) if(riverLink(appr[i],target) && !contains(along,appr[i])) along.push_back(appr[i]);
+            if(int(along.size())<(lines.size()>=3?2:1)) ++shifts;
+        }
+        return std::max(-2,std::min(3,Game::oddsIndex(amp,dmp)-shifts));
+    }
+    double attackEv(Game& g,Side side,const std::vector<Uid>& att,const std::vector<Hex>& appr,Hex target,Uid air=-1){
+        auto dfn=g.defenders(target,side);
+        if(dfn.empty()) return -99;
+        std::vector<Uid> aIds=att; if(air>=0) aIds.push_back(air);
+        int amp=0; for(Uid x:aIds) amp+=g.manpower(x);
+        int col=column(g,side,att,appr,target,air);
+        int na=int(aIds.size()),nd=int(dfn.size());
+        int ma=0,md=0; for(Uid x:aIds) ma+=g.modA(x); for(Uid x:dfn) md+=g.modD(x);
+        auto bigger=[&](Uid a,Uid b){ int ma_=g.manpower(a),mb=g.manpower(b); if(ma_!=mb) return ma_>mb; return -stepLoss(g,a)>-stepLoss(g,b); };
+        Uid bigA=att[0]; for(Uid x:att) if(bigger(x,bigA)) bigA=x;
+        std::vector<Uid> candD; for(Uid d:dfn) if(UNIT[d].type!=GARRISON && UNIT[d].type!=NAVAL_FLOTILLA) candD.push_back(d);
+        if(candD.empty()) candD=dfn;
+        Uid bigD=candD[0]; for(Uid x:candD) if(bigger(x,bigD)) bigD=x;
+        std::vector<Hex> hexes; for(Hex a:appr) if(!contains(hexes,a)) hexes.push_back(a);
+        std::vector<char> safe(dfn.size());
+        for(std::size_t i=0;i<dfn.size();++i){
+            Uid d=dfn[i];
+            if(UNIT[d].type==GARRISON){ safe[i]=0; continue; }
+            if(g.ignoresRetreat(d,att)){ safe[i]=1; continue; }
+            auto ends=g.retreatEnds(d,target,{},&hexes);
+            safe[i]=0; for(auto& e:ends) if(!e.dies && e.extra==0) safe[i]=1;
+        }
+        double capture=cityValue(g,target,side)+0.5;
+        double risk=w[Wattacker_risk];
+        if(side==RED) risk*=g.turn_i>=18?w[Wred_late_risk]:w[Wred_risk];
+        PySum sa; for(Uid x:aIds) sa.add(stepLoss(g,x));
+        PySum sd; for(Uid x:dfn) sd.add(stepLoss(g,x));
+        double lossA=sa.value(),lossD=sd.value();
+        bool anyIgnores=false; for(Uid x:dfn) if(g.ignoresRetreat(x,att)) anyIgnores=true;
+        bool allDie=true; for(Uid x:dfn) if(!(g.dis[x] || UNIT[x].steps==1)) allDie=false;
+        double total=0.0;
+        for(int a=1;a<=6;++a){
+            int A=std::max(na,a*na+ma);
+            for(int d=1;d<=6;++d){
+                int D=std::max(nd,d*nd+md);
+                Result r=CRT[crtRow(A-D)][col+2];
+                double v=0.0;
+                bool hitBig=false,hitAll=false;
+                if(hasa(r)) v-=risk*stepLoss(g,bigA);
+                if(hasA(r)){ v-=risk*lossA; if(startsA(r) && endsR(r)) v-=risk*0.3*amp; }
+                if(hasd(r)){ v+=stepLoss(g,bigD); hitBig=true; }
+                if(hasD(r)){ v+=lossD; hitAll=true; }
+                if(endsR(r) && !startsA(r)){
+                    for(std::size_t i=0;i<dfn.size();++i){
+                        Uid x=dfn[i];
+                        bool hit=hitAll || (hitBig && x==bigD);
+                        if(hit && (g.dis[x] || UNIT[x].steps==1)) continue;
+                        if(!safe[i] && !g.ignoresRetreat(x,att)) v+=stepLoss(g,x,hit)*1.5;
+                    }
+                    if(!anyIgnores) v+=capture;
+                } else if(hasD(r) && allDie) v+=capture;
+                total+=v;
+            }
+        }
+        return total/36.0;
+    }
+
+    // ================================================================== activation
+    struct Planned { Hex target; std::vector<Uid> group; std::vector<Hex> appr; double ev; };
+    void activate(Game& g,Activation& act) override {
+        if(isFront(act.chit)) lastActive[act.chit]=g.turn_i;
+        doActivate(g,act);
+    }
+    void doActivate(Game& g,Activation& act){
+        Side side=act.side;
+        auto f=field(g,side);                           // a copy: Python keeps the map it started with
+        std::vector<Uid> units; for(Uid u:act.units) if(g.onMap(u)) units.push_back(u);
+        auto plans=planAttacks(g,act,units);
+        std::array<bool,NU> committed{};
+        for(auto& p:plans)
+            for(std::size_t i=0;i<p.group.size();++i){
+                Uid u=p.group[i];
+                if(g.loc[u]!=p.appr[i]) if(!act.move(u,p.appr[i])) break;
+                committed[u]=true;
+            }
+        std::vector<Uid> rest;
+        for(Uid u:units) if(!committed[u] && g.onMap(u) && isType(u,COMBAT)) rest.push_back(u);
+        std::stable_sort(rest.begin(),rest.end(),[&](Uid a,Uid b){ return -g.manpower(a)<-g.manpower(b); });
+        for(Uid u:rest) position(g,act,u,f);
+        for(Uid u:units) if(g.onMap(u) && isType(u,SPECIAL_MOVERS) && !committed[u]) follow(g,act,u);
+        act.endMovement();
+        std::vector<std::size_t> order(plans.size()); for(std::size_t i=0;i<order.size();++i) order[i]=i;
+        std::stable_sort(order.begin(),order.end(),[&](std::size_t a,std::size_t b){ return -plans[a].ev<-plans[b].ev; });
+        for(std::size_t k:order){
+            auto& p=plans[k];
+            std::vector<Uid> group; for(Uid u:p.group) if(g.onMap(u) && !act.attacked[u] && g.mayAttack(u,p.target)) group.push_back(u);
+            if(group.empty() || g.defenders(p.target,side).empty()) continue;
+            std::vector<Hex> appr; for(Uid u:group) appr.push_back(g.loc[u]);
+            Uid air=airFor(g,side,group);
+            double ev=attackEv(g,side,group,appr,p.target,air);
+            if(ev<w[Wattack_threshold]) continue;
+            Uid naval=navalFor(g,side,p.target,group);
+            act.attack(group,p.target,air,naval);
+        }
+    }
+    Uid airFor(const Game& g,Side side,const std::vector<Uid>& group) const {
+        for(Uid a=0;a<NU;++a) if(UNIT[a].type==AIRCRAFT && UNIT[a].side==side && g.airOk(a,group)) return a;
+        return -1;
+    }
+    Uid navalFor(const Game& g,Side side,Hex target,const std::vector<Uid>& group) const {
+        if(side!=WHITE) return -1;
+        for(Uid n=0;n<NU;++n) if(UNIT[n].type==NAVAL_FLOTILLA && g.navalOk(n,target,group)) return n;
+        return -1;
+    }
+    std::pair<Uid,Uid> defendSupport(Game& g,const Plan& plan) override {
+        Uid air=airFor(g,me,plan.defenders);
+        Uid nav=me==WHITE?navalFor(g,me,plan.target,plan.defenders):Uid(-1);
+        return {air,nav};
+    }
+    std::vector<Planned> planAttacks(Game& g,Activation& act,const std::vector<Uid>& units){
+        Side side=act.side;
+        std::vector<std::vector<Hex>> dests(units.size());
+        for(std::size_t i=0;i<units.size();++i){
+            Reach r=act.destinations(units[i]);
+            dests[i]=r.order.empty()?std::vector<Hex>{g.loc[units[i]]}:r.order;
+        }
+        HexSet targets;
+        for(std::size_t i=0;i<units.size();++i) for(Hex h:dests[i]) for(Hex n:neighbours(h))
+            for(Uid o:g.at[n]){ Side s=g.side(o); if(s==other(side) || (s==NEUTRAL && side==RED)){ targets.set(std::size_t(n)); break; } }
+        std::vector<int> freeIdx;
+        for(std::size_t i=0;i<units.size();++i) if(isType(units[i],COMBAT|SPECIAL_MOVERS)) freeIdx.push_back(int(i));
+        std::map<Hex,int> load;
+        std::vector<Planned> plans;
+        for(;;){
+            bool have=false; Planned best;
+            for(Hex t=0;t<NH;++t){
+                if(!targets[std::size_t(t)]) continue;
+                bool planned=false; for(auto& p:plans) if(p.target==t) planned=true;
+                if(planned) continue;
+                std::vector<std::pair<Uid,Hex>> cand;
+                for(int i:freeIdx) for(Hex a:dests[std::size_t(i)])
+                    if(contains(neighbours(a),t) && canAttackFrom(g,units[std::size_t(i)],a,t)) cand.push_back({units[std::size_t(i)],a});
+                if(cand.empty()) continue;
+                Planned pick;
+                if(bestGroup(g,side,t,cand,load,pick) && (!have || pick.ev>best.ev)){ best=pick; best.target=t; have=true; }
+            }
+            if(!have || best.ev<w[Wattack_threshold]) break;
+            plans.push_back(best);
+            for(std::size_t k=0;k<best.group.size();++k){
+                Uid u=best.group[k];
+                for(std::size_t j=0;j<freeIdx.size();++j) if(units[std::size_t(freeIdx[j])]==u){ freeIdx.erase(freeIdx.begin()+long(j)); break; }
+                Hex a=best.appr[k];
+                if(a!=g.loc[u]) load[a]+=g.manpower(u);
+            }
+        }
+        return plans;
+    }
+    bool canAttackFrom(Game& g,Uid u,Hex a,Hex t) const {
+        Hex src=g.loc[u];
+        if(src==a) return g.mayAttack(u,t);
+        g.loc[u]=a;                                      // hypothetical: no side effects
+        bool ok=g.mayAttack(u,t);
+        g.loc[u]=src;
+        return ok;
+    }
+    bool bestGroup(Game& g,Side side,Hex t,const std::vector<std::pair<Uid,Hex>>& cand,const std::map<Hex,int>& load,Planned& out){
+        std::vector<Uid> byUnit; std::vector<Hex> byHex; std::vector<std::pair<int,int>> byScore;
+        for(auto [u,a]:cand){
+            std::pair<int,int> score{riverLink(a,t)?1:0,a==g.loc[u]?1:0};
+            auto it=std::find(byUnit.begin(),byUnit.end(),u);
+            if(it==byUnit.end()){ byUnit.push_back(u); byHex.push_back(a); byScore.push_back(score); }
+            else { std::size_t k=std::size_t(it-byUnit.begin()); if(score>byScore[k]){ byHex[k]=a; byScore[k]=score; } }
+        }
+        auto hexOfUnit=[&](Uid u){ return byHex[std::size_t(std::find(byUnit.begin(),byUnit.end(),u)-byUnit.begin())]; };
+        std::vector<Uid> order=byUnit;
+        std::stable_sort(order.begin(),order.end(),[&](Uid a,Uid b){ return -(g.manpower(a)+g.modA(a))<-(g.manpower(b)+g.modA(b)); });
+        std::vector<Uid> partisans; for(Uid u:order) if(UNIT[u].type==PARTISAN) partisans.push_back(u);
+        std::vector<Uid> group; std::vector<Hex> appr; double bestEv=-99.0;
+        std::map<Hex,int> room;
+        auto base=[&](Hex a){ auto it=room.find(a); if(it!=room.end()) return it->second; auto l=load.find(a); return (l==load.end()?0:l->second)+g.stackManpower(a,side); };
+        for(Uid u:order){
+            if(UNIT[u].type==PARTISAN) continue;
+            Hex a=hexOfUnit(u);
+            if(a!=g.loc[u]){
+                int used=base(a);
+                if(used+g.manpower(u)>g.stackLimit(a,side)) continue;
+                if(isType(u,SPECIAL_MOVERS)){
+                    bool ok=false;
+                    for(std::size_t i=0;i<group.size();++i) if(appr[i]==a && isType(group[i],INF_CAV)) ok=true;
+                    for(Uid o:g.at[a]) if(g.side(o)==side && isType(o,INF_CAV)) ok=true;
+                    if(!ok) continue;
+                }
+            }
+            std::vector<Uid> trial=group; trial.push_back(u);
+            std::vector<Hex> tappr=appr; tappr.push_back(a);
+            double ev=attackEv(g,side,trial,tappr,t);
+            if(ev>bestEv+0.05){
+                group=trial; appr=tappr; bestEv=ev;
+                if(a!=g.loc[u]) room[a]=base(a)+g.manpower(u);
+            }
+        }
+        for(Uid p:partisans){
+            Hex a=hexOfUnit(p);
+            double ev=attackEv(g,side,{p},{a},t);
+            if(ev>bestEv){ group={p}; appr={a}; bestEv=ev; }
+        }
+        if(group.empty()) return false;
+        out.group=group; out.appr=appr; out.ev=bestEv;
+        return true;
+    }
+    void position(Game& g,Activation& act,Uid u,const std::array<double,NH>& f){
+        Reach d=act.destinations(u);
+        if(d.order.empty()) return;
+        Hex cur=g.loc[u];
+        double stay=posScore(g,u,cur,f);
+        Hex bestH=cur; double bestS=stay;
+        for(Hex h:d.order){
+            if(h==cur) continue;
+            double s=posScore(g,u,h,f);
+            if(s>bestS && s>stay+w[Wmove_margin]+0.02*std::abs(stay)){ bestH=h; bestS=s; }
+        }
+        if(bestH!=cur){
+            if(shouldGarrison(g,u,cur)) act.garrison(u,cur);
+            act.move(u,bestH);
+        }
+    }
+    double posScore(Game& g,Uid u,Hex h,const std::array<double,NH>& f){
+        Side side=g.side(u);
+        double s=f[h];
+        s+=w[Whold_city]*defNeed(g,h,side,u);
+        s-=w[Wdanger]*exposure(g,u,h,side);
+        if(side==RED && g.dis[u] && g.redTrain>=0 && (h==g.redTrain || contains(neighbours(g.redTrain),h))) s+=w[Wrally_train];
+        if(!g.inSupply(u,h,&nets(g,side))) s-=2.0;
+        return s;
+    }
+    // supply networks, made again whenever anything they depend on has changed (AI._nets)
+    struct NetsCache {
+        bool ready=false; const Game* g=nullptr; int turn=-1,withdrawal=-1,poland=-1; Side makhno=NO_SIDE;
+        std::array<Hex,NU> loc; std::array<std::int8_t,NH> control; std::array<Side,5> sea;
+        std::array<bool,NU> dis,raiding; std::array<bool,NH> terror; Nets nets;
+    };
+    NetsCache ncache[4];
+    const Nets& nets(const Game& g,Side side){
+        auto& c=ncache[side];
+        if(!(c.ready && c.g==&g && c.turn==g.turn_i && c.withdrawal==g.withdrawal && c.poland==g.poland && c.makhno==g.makhnoSide
+             && c.loc==g.loc && c.control==g.control && c.sea==g.sea && c.dis==g.dis && c.raiding==g.raiding && c.terror==g.redTerror)){
+            c.ready=true; c.g=&g; c.turn=g.turn_i; c.withdrawal=g.withdrawal; c.poland=g.poland; c.makhno=g.makhnoSide;
+            c.loc=g.loc; c.control=g.control; c.sea=g.sea; c.dis=g.dis; c.raiding=g.raiding; c.terror=g.redTerror;
+            c.nets=g.supplyNets(side);
+        }
+        return c.nets;
+    }
+    double exposure(const Game& g,Uid uid,Hex h,Side side) const {
+        std::vector<Uid> enemies;
+        for(auto [n,d]:landFrom(h)){
+            if(d>4) break;                               // the list is in order of distance
+            for(Uid o:g.at[n]) if(g.side(o)==other(side) && isType(o,INF_CAV) && g.manpower(o)>0) enemies.push_back(o);
+        }
+        if(enemies.empty()) return 0.0;
+        std::stable_sort(enemies.begin(),enemies.end(),[&](Uid a,Uid b){ return -(g.manpower(a)+g.modA(a))<-(g.manpower(b)+g.modA(b)); });
+        if(enemies.size()>4) enemies.resize(4);
+        std::vector<Uid> dfn; for(Uid o:g.at[h]) if(g.side(o)==side && o!=uid && UNIT[o].type!=GARRISON) dfn.push_back(o);
+        dfn.push_back(uid);
+        int shifts=0;
+        if(HEX[h].terrain==MOUNTAIN) ++shifts;
+        if(isCity(h) && (!g.isRedCity(h) || side==RED)) ++shifts;
+        if(isRiverHex(h)) ++shifts;
+        int amp=0,dmp=0; for(Uid o:enemies) amp+=g.manpower(o); for(Uid o:dfn) dmp+=g.manpower(o);
+        int col=std::max(-2,std::min(3,Game::oddsIndex(amp,dmp)-shifts));
+        int na=int(enemies.size()),nd=int(dfn.size());
+        int ma=0,md=0; for(Uid o:enemies) ma+=g.modA(o); for(Uid o:dfn) md+=g.modD(o);
+        Uid big=dfn[0]; for(Uid o:dfn) if(g.manpower(o)>g.manpower(big)) big=o;
+        PySum sl; for(Uid o:dfn) sl.add(stepLoss(g,o));
+        PySum uv; for(Uid o:dfn) uv.add(unitValue(g,o));
+        double lossAll=sl.value(),valueAll=uv.value(),lossBig=stepLoss(g,big);
+        double total=0.0;
+        for(int a=1;a<=6;++a){
+            int A=std::max(na,a*na+ma);
+            for(int d=1;d<=6;++d){
+                int D=std::max(nd,d*nd+md);
+                Result r=CRT[crtRow(A-D)][col+2];
+                if(startsA(r)) continue;
+                if(hasD(r)) total+=lossAll;
+                else if(hasd(r)) total+=lossBig;
+                if(endsR(r)) total+=0.3*valueAll;
+            }
+        }
+        double share=double(g.manpower(uid))/double(std::max(1,dmp));
+        return total/36.0*share;
+    }
+    bool enemyNear(const Game& g,Hex h,Side side,int r) const {
+        for(auto [n,d]:landFrom(h)){
+            if(d>r) break;
+            for(Uid o:g.at[n]) if(g.side(o)==other(side) && isType(o,INF_CAV)) return true;
+        }
+        return false;
+    }
+    bool shouldGarrison(const Game& g,Uid u,Hex h) const {
+        if(!isCity(h) || !isType(u,INF_CAV)) return false;
+        for(Uid o:g.at[h]) if(o!=u && g.side(o)==g.side(u)) return false;
+        return cityValue(g,h,g.side(u))>=w[Wcity]+1 && enemyNear(g,h,g.side(u),4);
+    }
+    void follow(Game& g,Activation& act,Uid u){
+        Side side=act.side;
+        Hex here=g.loc[u];
+        for(Uid o:g.at[here]) if(g.side(o)==side && isType(o,INF_CAV)) return;
+        Reach d=act.destinations(u);
+        if(d.order.empty()) return;
+        const auto& f=field(g,side);
+        Hex best=d.order[0]; double bs=-1e300;
+        for(Hex h:d.order){ double s=g.stackManpower(h,side)+f[h]*0.1; if(s>bs){ bs=s; best=h; } }
+        act.move(u,best);
+    }
+
+    // ================================================================== strategic movement
+    void strategic(Game& g,Side side,StrategicMove& sm) override {
+        auto f=field(g,side);
+        std::array<double,NH> need{}; std::array<bool,NH> hasNeed{};
+        for(Hex h=0;h<NH;++h) if(isCity(h) && g.controller(h)==side){ need[h]=f[h]+defNeed(g,h,side)+0.3*dangerAt(g,h,side); hasNeed[h]=true; }
+        struct Mv { double gain; Uid u; Hex h; int mode; };
+        std::vector<Mv> moves;
+        for(Uid u=0;u<NU;++u){
+            if(!(g.onMap(u) && g.side(u)==side && isType(u,INF_CAV))) continue;
+            Hex here=g.loc[u];
+            if(dangerAt(g,here,side)>0 && threat(g,here,side)) continue;
+            if(defNeed(g,here,side)>1.0) continue;
+            double base=(hasNeed[here]?need[here]:f[here])+1.0;
+            for(int mode:{Game::RAIL,Game::SEAS,Game::RIVERS}){
+                HexSet reach=g.stratReach(u,mode);
+                for(Hex h=0;h<NH;++h) if(reach[std::size_t(h)]){
+                    double gain=(hasNeed[h]?need[h]:0.0)-base;
+                    if(gain>0.5) moves.push_back({gain*g.manpower(u),u,h,mode});
+                }
+            }
+        }
+        std::stable_sort(moves.begin(),moves.end(),[](const Mv& a,const Mv& b){
+            if(-a.gain!=-b.gain) return -a.gain<-b.gain;
+            if(UNIT[a.u].rank!=UNIT[b.u].rank) return UNIT[a.u].rank<UNIT[b.u].rank;
+            return a.h<b.h; });
+        std::array<bool,NU> done{};
+        for(auto& m:moves){ if(done[m.u]) continue; if(sm.byMode(m.u,m.h,m.mode)) done[m.u]=true; }
+        if(g.goldSide==side){
+            std::vector<Hex> enemies; for(Uid x=0;x<NU;++x) if(g.onMap(x) && g.side(x)==other(side)) enemies.push_back(g.loc[x]);
+            std::vector<std::pair<Hex,int>> cities;
+            for(Hex h=0;h<NH;++h) if(isCity(h) && g.controller(h)==side){
+                int m=99; bool any=false; for(Hex e:enemies){ int d=distance(h,e); if(!any || d<m){ m=d; any=true; } }
+                cities.push_back({h,any?m:99});
+            }
+            std::stable_sort(cities.begin(),cities.end(),[](auto& a,auto& b){ return -a.second<-b.second; });
+            for(std::size_t i=0;i<cities.size() && i<5;++i) if(cities[i].first!=g.goldHex && sm.gold(cities[i].first)) break;
+        }
+    }
+    double defNeed(const Game& g,Hex h,Side side,Uid exclude=-1) const {
+        if(!isCity(h) || !(g.controller(h)==side || g.controller(h)==NO_SIDE)) return 0.0;
+        double danger=dangerAt(g,h,side,side==RED && h==MOSCOW?6:3);
+        if(danger<=0) return 0.0;
+        int mine=0; for(Uid o:g.at[h]) if(g.side(o)==side && o!=exclude && UNIT[o].type!=GARRISON) mine+=g.manpower(o);
+        return cityValue(g,h,side)*std::min(1.0,danger/(2.0+mine));
+    }
+    double dangerAt(const Game& g,Hex h,Side side,int radius=3) const {
+        double n=0.0;
+        for(auto [x,d]:landFrom(h)){
+            if(d>radius) break;
+            for(Uid o:g.at[x]) if(g.side(o)==other(side) && isType(o,INF_CAV)) n+=double(g.manpower(o))/double(1+d);
+        }
+        return n;
+    }
+    Hex redTrain(Game& g,const std::vector<Hex>& options) override {
+        Hex best=-1; double bs=-1;
+        for(Hex h:options){
+            int s=0;
+            auto count=[&](Hex n){ for(Uid u:g.at[n]) if(g.side(u)==RED && g.dis[u] && isType(u,INF_CAV)) s+=g.manpower(u); };
+            count(h); for(Hex n:neighbours(h)) count(n);
+            double v=s+0.01*dangerAt(g,h,RED);
+            if(v>bs){ best=h; bs=v; }
+        }
+        return best;
+    }
+
+    // ================================================================== chits
+    std::array<int,8> lastActive{-100,-100,-100,-100,-100,-100,-100,-100};
+    double activity(Game& g,const std::vector<Uid>& group){
+        double s=0.0;
+        for(Uid u:group){
+            if(!g.onMap(u) || !isType(u,COMBAT)) continue;
+            Hex h=g.loc[u]; Side side=g.side(u);
+            const auto& f=field(g,side);
+            s+=dangerAt(g,h,side)+(g.dis[u]?2:0)+f[h];
+        }
+        return s;
+    }
+    double frontScore(Game& g,int fr){
+        int idle=g.turn_i-(lastActive[fr]==-100?-4:lastActive[fr]);
+        return activity(g,groupOf(g,fr))+w[Wfront_idle]*idle;
+    }
+    std::vector<int> redChits(Game& g,const std::vector<int>& fronts) override {
+        std::vector<double> sc; for(int f:fronts) sc.push_back(frontScore(g,f));
+        std::vector<std::size_t> ord(fronts.size()); for(std::size_t i=0;i<ord.size();++i) ord[i]=i;
+        std::stable_sort(ord.begin(),ord.end(),[&](std::size_t a,std::size_t b){ return -sc[a]<-sc[b]; });
+        std::vector<int> out; for(std::size_t i=0;i<ord.size() && i<2;++i) out.push_back(fronts[ord[i]]);
+        return out;
+    }
+    int firstChit(Game& g,Side,const std::vector<int>& chits) override {
+        std::vector<int> cand; for(int c:chits) if(c!=C_FIELD_STAFF) cand.push_back(c);
+        if(cand.empty()) cand=chits;
+        int best=cand[0]; double bs=0; bool first=true;
+        for(int c:cand){ double s=activity(g,groupOf(g,c)); if(first || s>bs){ best=c; bs=s; first=false; } }
+        return best;
+    }
+    int fieldStaff(Game& g,const std::vector<int>& fronts) override {
+        if(fronts.empty()) return -1;
+        int best=fronts[0]; double bs=0; bool first=true;
+        for(int f:fronts){ double s=frontScore(g,f); if(first || s>bs){ best=f; bs=s; first=false; } }
+        return best;
+    }
+
+    // ================================================================== combat choices
+    Uid loss(Game& g,const std::vector<Uid>& choices) override {
+        Uid best=choices[0]; double bs=stepLoss(g,best);
+        for(Uid u:choices){ double s=stepLoss(g,u); if(s<bs){ best=u; bs=s; } }
+        return best;
+    }
+    Hex retreat(Game& g,Uid uid,const RetreatEnds& ends) override {
+        if(ends.empty()) return -1;
+        Side side=g.side(uid);
+        const auto& f=field(g,side);
+        Hex best=-1; double bs=0;
+        for(const auto& e:ends){
+            double s=double(-100*int(e.dies)-10*e.extra+(g.inSupply(uid,e.end)?5:0))+f[e.end]*0.2;
+            int own=0; for(Uid o:g.at[e.end]) if(g.side(o)==side) ++own;
+            s+=own;
+            if(best<0 || s>bs){ best=e.end; bs=s; }
+        }
+        return best;
+    }
+    std::vector<Uid> advance(Game& g,const std::vector<Uid>& surv,Hex target) override {
+        if(surv.empty()) return {};
+        Side side=g.side(surv[0]);
+        if(!isCity(target) && field(g,side)[target]<1.0) return {};
+        std::vector<Uid> s=surv;
+        std::stable_sort(s.begin(),s.end(),[&](Uid a,Uid b){ return -g.manpower(a)<-g.manpower(b); });
+        std::vector<Uid> out; int mp=0;
+        for(Uid u:s) if(mp+g.manpower(u)<=6 && isType(u,INF_CAV)){ out.push_back(u); mp+=g.manpower(u); if(mp>=4) break; }
+        return out;
+    }
+
+    // ================================================================== other decisions
+    Hex reinforce(Game& g,Uid uid,const std::vector<Hex>& hexes) override {
+        if(hexes.empty()) return -1;
+        Side s=g.side(uid); Side side=(s==RED || s==WHITE)?s:WHITE;
+        const auto f=field(g,side);
+        Hex best=hexes[0]; double bs=0; bool first=true;
+        for(Hex h:hexes){
+            double v=h<0?0.0:f[h]+defNeed(g,h,side)+dangerAt(g,h,side)*0.3;
+            if(first || v>bs){ best=h; bs=v; first=false; }
+        }
+        return best;
+    }
+    std::vector<Uid> replacements(Game& g,Side,const std::vector<Uid>& options,int n) override {
+        std::vector<Uid> s=options;
+        std::stable_sort(s.begin(),s.end(),[&](Uid a,Uid b){ return -unitValue(g,a)<-unitValue(g,b); });
+        if(int(s.size())>n) s.resize(std::size_t(std::max(n,0)));
+        return s;
+    }
+    Uid tsarRally(Game& g,const std::vector<Uid>& o) override {
+        if(o.empty()) return -1;
+        Uid best=o[0]; for(Uid u:o) if(g.manpower(u)>g.manpower(best)) best=u;
+        return best;
+    }
+    std::vector<Uid> removeGarrisons(Game& g,Side side,const std::vector<Uid>& gars) override {
+        for(Uid x=0;x<NU;++x) if(UNIT[x].type==GARRISON && g.loc[x]==P_BOX && UNIT[x].side==side) return {};
+        std::vector<Uid> out;
+        for(Uid x:gars) if(!enemyNear(g,g.loc[x],side,8)){ out.push_back(x); if(out.size()==2) break; }
+        return out;
+    }
+    template<class T,class K> static T maxBy(const std::vector<T>& o,K key){
+        T best=o[0]; auto bs=key(o[0]);
+        for(const T& x:o){ auto s=key(x); if(s>bs){ best=x; bs=s; } }
+        return best;
+    }
+    Hex pickHex(Game& g,const char* what,const std::vector<Hex>& o) override {
+        if(o.empty()) return -1;
+        std::string_view w_(what);
+        if(w_=="red_partisan_hex" || w_=="red_terror_city")
+            return maxBy(o,[&](Hex h){ return cityValue(g,h,RED)+dangerAt(g,h,RED)*0.2; });
+        if(w_=="red_train_hex" || w_=="white_train_hex" || w_=="tank_hex" || w_=="flotilla_hex")
+            return maxBy(o,[&](Hex h){ return dangerAt(g,h,me)+g.stackManpower(h,me)*0.3; });
+        return o[0];
+    }
+    Uid pickUnit(Game& g,const char* what,const std::vector<Uid>& o) override {
+        if(o.empty()) return -1;
+        std::string_view w_(what);
+        if(w_=="typhus") return maxBy(o,[&](Uid u){ return std::pair<int,int>{threat(g,g.loc[u],RED)>0,g.manpower(u)}; });
+        if(w_=="peace_army"){
+            Uid best=o[0]; std::pair<int,int> bs{!g.dis[best],g.manpower(best)};
+            for(Uid u:o){ std::pair<int,int> s{!g.dis[u],g.manpower(u)}; if(s<bs){ best=u; bs=s; } }
+            return best;
+        }
+        return o[0];
+    }
+    int pickPartisan(Game& g,const std::vector<PartisanOption>& o) override {
+        if(o.empty()) return -1;
+        int best=0; double bs=0;
+        for(std::size_t i=0;i<o.size();++i){
+            Hex h=o[i].second;
+            int rail=isRailHex(h)?1:0; for(Hex n:neighbours(h)) if(isRailHex(n)) ++rail;
+            PySum cv; for(Hex n:neighbours(h)) cv.add(cityValue(g,n,WHITE));
+            double s=rail+0.3*cv.value();
+            if(i==0 || s>bs){ best=int(i); bs=s; }
+        }
+        return best;
+    }
+};
+
+}

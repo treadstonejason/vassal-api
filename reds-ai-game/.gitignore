@@ -4,3 +4,10 @@ node_modules/
 build/
 dist/
 .env
+# the C++ general's programs (build.sh makes them) and training scratch
+general/check
+general/match
+general/tune
+general/*.exe
+general/*.so
+general/lab/train_nohup.txt

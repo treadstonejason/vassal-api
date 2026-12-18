@@ -5,7 +5,7 @@ playoff.py - play Reds! games between players in the simulator and print the res
     python playoff.py --red ai --white random --games 20
     python playoff.py --red ai --white passive --scenario 1918-19 --games 12
 
-Players: ai (trained weights from weights.json), ai0 (the original weights), random, passive. Uses every core. Only the Python standard library is used.
+Players: ai (trained weights from general/red.txt, white.txt), ai0 (the original weights), random, passive. Uses every core. Only the Python standard library is used.
 """
 import argparse
 import random

@@ -1,0 +1,59 @@
+Reds! - you against the AI in VASSAL
+====================================
+
+1. Double-click "Reds AI.bat". VASSAL opens with the AI module; the AI starts in the background.
+2. In VASSAL's wizard: Start new game offline -> Scenario Setup -> pick YOUR side (Reds or Whites)
+   -> Finish. (The very first time VASSAL also asks for a name and a password: any will do.)
+   If VASSAL asks "New Session Beginning. Start new Logfile?", press "Do not prompt again".
+3. The AI asks which scenario: the 1918-1921 campaign (24 turns) or 1918-1919 (short: the Reds
+   win if the Allies withdraw, 4.4). Then press Next on the toolbar.
+   The game now runs by itself and stops only when YOU have to decide. The chat always says
+   what it is waiting for.
+
+   - Dialogs: whenever a decision is yours a small window asks, with the AI's own choice
+     already ticked (just press OK to take it): the two front chits for the cup (Reds), the
+     first chit when you have the initiative, the Field Staff front, where a random event's
+     unit goes, which unit takes a loss, where a unit retreats, who advances, air or naval
+     support when you are attacked, reinforcements and replacements, Logistics, peace with
+     Poland, the Miracle of the Vistula. Closing a dialog without OK: press Next to see it again.
+   - Your activation: drag the activated units. Click a unit first and blue circles show
+     every hex it may go to. A move the rules forbid is put back and the chat says why.
+     Each unit moves once; Undo takes your last move back. Then press Fight for each attack:
+     pick the hex and the attackers (and an aircraft or flotilla if you have one); the odds
+     column and all 36 possible results are shown before you roll. Once you attack, movement
+     is over. Press Next when you are done.
+     A garrison (20.5): drag one from your holding box onto a city where one of your
+     activated infantry or cavalry units stands (or choose it in the Fight list).
+   - Your strategic movement (10.2): drag units from city to city by rail, river or sea -
+     light blue circles show where. The gold moves the same way. Next when done.
+   - The AI's activations play one at a time, with a short pause: the map scrolls there, the
+     chat lists every attack and its result, the attacked hexes get a red cross and the units
+     it moved get VASSAL's blue MOVED flag (cleared when the next activation starts).
+   - The toolbar label shows the turn, both sides' resource cities and the Allied withdrawal
+     level; point at it for Poland, the seas, the gold, Makhno, the Tsar and the victory
+     conditions. Big news shows there in red.
+   - The AI keeps the markers in line: Control and Resource Control, Done (10.9), the turn and
+     initiative marker, the resource markers, the seas, the gold, Denikin/Wrangel and Red
+     Terror. Leave them to it.
+   - Watch AI: both sides play by themselves while you watch. Press it again to pause or go
+     on; I=Red or I=White gives you that side at any time.
+
+   Combat results: a/d = the attacker's/defender's largest unit is disordered, A/D = all of
+   that side's units are disordered, R = that side retreats two hexes (in "dR", "adR", "aDR"
+   and "DR" the defender retreats; in "AR" the attacker). A disordered unit that is hit
+   again is eliminated.
+
+   The AI thinks ahead: before each of its activations it tries about 200 ideas on copies of
+   the board, plays each two turns on, judges the result with a trained network and takes the
+   best - well under a second each time.
+
+4. Everything else is automatic: random events, chit draws, the AI's turns, supply and rally,
+   Makhno, Poland, winter, Allied withdrawal, reinforcements, replacements and the Victory
+   Checks (4.2-4.5). The chat announces the end and the winner.
+
+Save with File > Save; when you load the save later (File > Load, or the wizard's "Load saved
+game") the AI goes on exactly where you were - the whole game is kept inside the save.
+"Stop Reds AI.bat" or the Quit AI button stops the AI. Starting "Reds AI.bat" again while
+VASSAL is open just restarts the AI.
+
+Something wrong? Look in reds_ai.log (the start) and python\reds_ai_sidecar.log (the game).

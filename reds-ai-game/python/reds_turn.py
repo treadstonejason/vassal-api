@@ -77,6 +77,10 @@ class Player:
         """11.8: which attacking units advance into the emptied hex."""
         return []
 
+    def defend_support(self, g, plan):
+        """11.3 C: the defender's aircraft and naval flotilla for this combat, or None."""
+        return None, None
+
     def tsar_rally(self, g, options):
         return options[0] if options else None
 
@@ -200,17 +204,35 @@ class Activation:
         g.dis[free[0]] = False
         return True
 
+    def end_movement(self):
+        """End of the movement step: stacking (9.1); trains, flotillas and tanks not with
+        infantry or cavalry are eliminated (20.3, 20.12, 20.13)."""
+        if self.combat_started:
+            return
+        self.combat_started = True
+        g = self.g
+        enforce_stacking(g, self.side)
+        for u in list(self.units):
+            if g.on_map(u) and g.is_type(u, "armored_train", "river_flotilla", "tank"):
+                if not any(g.side(o) == self.side and g.is_type(o, "infantry", "cavalry") for o in g.at[g.loc[u]]):
+                    g.eliminate(u)
+
     # combat step
     def attack(self, attackers, target, air=(None, None), naval=(None, None), dice=None):
         g = self.g
-        if not self.combat_started:
-            self.combat_started = True
-            enforce_stacking(g, self.side)
+        self.end_movement()
         if any(a not in self.units or a in self.attacked for a in attackers) or target in self.hit:
             return None
         plan = g.combat_plan(attackers, target, air, naval)
         if not g.plan_ok(plan):
             return None
+        if air[1] is None and naval[1] is None:
+            da, dn = self.players[other(self.side)].defend_support(g, plan)
+            if da and g.air_ok(da, plan["defenders"]):
+                plan["air"] = (air[0], da)
+            if dn and g.naval_ok(dn, target, plan["defenders"]):
+                plan["naval"] = (naval[0], dn)
+            air, naval = plan["air"], plan["naval"]
         a_die, d_die = dice if dice else (d6(g), d6(g))
         r = g.resolve(plan, a_die, d_die)
         note(g, f"{'+'.join(attackers)} attack {target} at {r['column']}: {r['att']}-{r['def']} = {r['diff']:+d}, {r['result']}")
@@ -223,6 +245,7 @@ class Activation:
         return r
 
     def end(self):
+        self.end_movement()
         enforce_stacking(g=self.g, side=self.side)            # 9.1: end of each step
 
 

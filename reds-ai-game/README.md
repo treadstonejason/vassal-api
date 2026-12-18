@@ -21,6 +21,10 @@ python/reds_turn.py   the sequence of play: initiative, events, chits and activa
                       logistics, strategic turns, Poland, winter; players make the choices
 python/test_engine.py, test_turn.py  the engine against the rulebook's examples, and
                       whole games of random legal moves checked after every turn
+python/reds_ai.py     the AI, for either side (weights in W, to be trained)
+python/playoff.py     plays games between ai / random / passive players, all cores:
+                      python playoff.py --red ai --white ai --games 8
+python/test_ai.py     the AI's arithmetic against the engine, wins against random play
 map-checker/        reds_map_checker.html: the map data drawn on the real map;
                     reds_unit_checker.html: every counter beside its picture; both to
                     check and correct by hand (open, choose the Reds .vmod, export)
@@ -38,5 +42,5 @@ tools/unitdata/     the counter values as read, and the script that writes reds_
 2. **Unit data** (done, waiting for your check) from the counters: manpower, attack/defence modifiers, movement,
    set-up hex or arrival turn, non-replaceable dot, Z symbol, faction.
 3. **Rules engine** (done; rulings to confirm at the end of RULES_SPEC.md) with tests (the rulebook's examples first).
-4. **Fast simulator** and the **AI** for both sides.
+4. **Fast simulator** and the **AI** for both sides (first version done; next: train its weights by self-play).
 5. **VASSAL side**: the AI bridge plugin and a sidecar that runs the game, as for AVA.

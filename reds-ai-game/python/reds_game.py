@@ -847,6 +847,16 @@ class Game:
             return False
         if len(a) > 1 and any(self.is_type(x, "partisan") for x in a):
             return False                                          # 11.2: partisans attack alone
+        aa, da = plan["air"]
+        if aa and not self.air_ok(aa, a):
+            return False
+        if da and not self.air_ok(da, plan["defenders"]):
+            return False
+        an, dn = plan["naval"]
+        if an and not self.naval_ok(an, plan["target"], a):
+            return False
+        if dn and not self.naval_ok(dn, plan["target"], plan["defenders"]):
+            return False
         return bool(plan["defenders"])
 
     def _participants(self, plan, attacker):
@@ -949,7 +959,7 @@ class Game:
         top = max(self.manpower(u) for u in cand)
         return [u for u in cand if self.manpower(u) == top]
 
-    def retreat_ends(self, uid, from_hex, enemies):
+    def retreat_ends(self, uid, from_hex, enemies, enemy_hexes=None):
         """11.6: where a unit could end a two-hex retreat. {end hex: (path, extra disorders,
         dies_there)}: 2 hexes from `from_hex`, 2 or more from every enemy unit in the combat,
         only through hexes it may enter; each unnegated EZOC hex passed costs a disorder;
@@ -957,7 +967,8 @@ class Game:
         M, u = self.M, self.U[uid]
         side = self.side(uid)
         ezoc = self.enemy_zoc(side)
-        enemy_hexes = {self.loc[e] for e in enemies if self.on_map(e)}
+        if enemy_hexes is None:
+            enemy_hexes = {self.loc[e] for e in enemies if self.on_map(e)}
         out = {}
         for a in M.neighbours(from_hex):
             if not self._retreat_step(uid, from_hex, a):
@@ -982,6 +993,27 @@ class Game:
         if self.move_cost(uid, a, b) is None:
             return False
         return self.may_enter(uid, b)
+
+    def air_ok(self, air, units):
+        """20.1: an available aircraft with a supplied, non-partisan, non-raiding Red, AFSR,
+        Northwest, Polish or AIF unit in the combat."""
+        if not air or self.loc.get(air) != "avail" or air in self.used:
+            return False
+        side = self.U[air]["side"]
+        return any(self.side(u) == side and self.faction(u) in ("Red", "AFSR", "Northwest", "Polish", "AIF")
+                   and not self.is_type(u, "partisan") and u not in self.raiding and self.in_supply(u) for u in units)
+
+    def naval_ok(self, flotilla, target, units):
+        """20.7: a White flotilla of the target's sea, a White unit in the combat, not on the
+        White or Baltic Sea in winter."""
+        if not flotilla or self.loc.get(flotilla) != "avail" or flotilla in self.used:
+            return False
+        sea = self.U[flotilla]["name"].split()[0]
+        if self.winter() and sea in ("White", "Baltic"):
+            return False
+        if sea not in self.M.hexes[target]["coast"]:
+            return False
+        return any(self.side(u) == "White" for u in units)
 
     def ignores_retreat(self, uid, plan):
         """11.7, 20.11: Red units with Red Verdun stay unless tanks attack; aircraft ignore

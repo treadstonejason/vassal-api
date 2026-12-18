@@ -54,7 +54,14 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   listed in `data/README.md` (backs of the counters are not in the module).
 * Rules engine: done (`python/reds_game.py`, `python/reds_turn.py`); the rulings it makes
   where the rulebook leaves room are at the end of `RULES_SPEC.md`, for the user to confirm.
-* Next: the AI (a Player that makes the choices), then the VASSAL side.
+* AI, first version (`python/reds_ai.py`): exact odds for every possible attack, a value
+  map for movement, exposure to enemy attacks, city defence (Moscow watched 6 hexes out),
+  front rotation for Red chits, strategic moves, every other decision. Results (8 games
+  each, PYTHONHASHSEED=0): AI White beats random Reds 8/8; AI Reds beat random Whites
+  6/8; AI vs AI long scenario: White 7/8 (Reds force the Major Withdrawal in 6 of 8 but
+  rarely clear the whole map by turn 24); AI vs AI 1918-19: Red 6/8 (earlier version).
+  ~12 s a game.
+* Next: train the AI's weights by self-play (as for AVA), then the VASSAL side.
 
 ## What can come from the AVA project (read only, nothing changed there)
 

@@ -71,7 +71,8 @@ logs. The two games differ, so win rates compare only as gains on the same dice.
 | Look-ahead | up to 48 ideas, two turns on, about 3 s an activation | 192 ideas, two turns on and judged, 0.5 s a decision |
 | Judge | small network from about 80,000 games | small network from 74,554 games (right winner 86.7%); one from 95,184 games was taught and measured too (87.0%, but it played no better on the same 48 games a side: Red +15.6 v +23.5, White 52.1% v 54.2%), so the first stays |
 | Look-ahead measured | 24 games each, 80 tries: v `s5` 29% -> 50% wins, v `s3b` 21% -> 29% | 48 games a side, 192 tries: Red 77.1% -> 91.7%, White 22.9% -> 54.2% |
-| Balance | - | trained Red v trained White 73-75% (target 3 in 4) |
+| Look-ahead on both sides | 24 games each, 80 tries (`night.sh`): v `s5` 50% wins, v `s3b` 29% | 96 games, 192 tries, both sides with the judge (`BOTH=1 deep`): Red wins 75.0% of 1918-21 (48 of 64; 67.2% without look-ahead on the same dice), 53.1% of 1918-19 (17 of 32; 81.2% without) |
+| Balance | - | trained Red v trained White 73-75% in 1918-21 (target 3 in 4), and 75.0% with both sides thinking |
 | VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
 | Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 91 tests in `test_map/units/engine/turn/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
 | Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |

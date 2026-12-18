@@ -43,6 +43,9 @@ look-ahead was measured on; lab/deep_red_judge_48.txt, deep_white_judge_48.txt):
 A second judge, taught from 95,184 games (lab/judge2.bin, lab/learn_judge2.txt; exam: right winner
 87.0%, explains 33.1%), played no better on the same games (Red 91.7%, +15.6 +- 8.1; White 52.1%,
 +36.7 +- 10.7; lab/deep_*_judge2_48.txt), so lab/judge.bin stays the one in the game.
+Both sides thinking (`BOTH=1 deep red 96 192 ...`, lab/deep_both_judge_96.txt, the way AVA's night.sh
+measures): Red wins 75.0% of 1918-21 games (48 of 64; 67.2% with neither thinking, on the same dice) -
+the user's 3 in 4 - and 53.1% of 1918-19 (17 of 32; 81.2% with neither thinking).
 
 Balance (lab/balance.sh): both sides trained in turn; the newest Red against the newest White
 wins 73-75% of 1918-21 games and 85% of 1918-19 (the user: Reds should win about 3 in 4).

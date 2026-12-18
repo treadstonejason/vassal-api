@@ -1,0 +1,55 @@
+Look-ahead exam, 2026-12-18 (cloud session, Linux build): Germans think (80 tries, game files of python/general), the Soviet s6 thinks too
+(RIVAL 80), 24 games, seeds 700000-700023, 2 threads each. Old = installed a11; new = rear_depth + rear_depth_2 patches, a11 + Gcut 1.5.
+== old
+42 49 53 64 25 42 45 28 42 59 75 26 45 19 58 47 48 18 29 47 40 64 39 40 
+24 games, 80 tries: VP 43.5 +-2.9, Axis wins 20.8% +-8.3, good 0.249, mech 5.1 | 0130:100% 1231:67% 1419:92% 1704:8% 3602:33% 3603:38% 3702:38%  3030 s
+
+== new
+39 32 45 59 45 44 27 59 31 65 38 84 18 34 28 40 46 65 54 44 44 54 41 44 
+24 games, 80 tries: VP 45.0 +-2.9, Axis wins 29.2% +-9.3, good 0.261, mech 5.0 | 0130:100% 1231:83% 1419:88% 1704:8% 3602:38% 3603:38% 3702:38%  3393 s
+
+== rearstat (2000 games each, no look-ahead)
+######## v s6_full
+== old rear
+2000 games, VP 40.99 | start of turn: worst opening by one stack / by one open to 2-1 / such a stack worth 10+ / 20+
+  turn 4:   1.1    0.2   0.6%   0.1%
+  turn 5:   3.0    1.0   5.3%   2.0%
+  turn 6:   2.0    0.9   3.6%   2.4%
+  turn 7:   2.0    1.1   4.1%   2.4%
+  turn 8:   2.2    1.4   5.2%   2.5%
+== new, Gcut 1
+2000 games, VP 41.36 | start of turn: worst opening by one stack / by one open to 2-1 / such a stack worth 10+ / 20+
+  turn 4:   1.1    0.2   0.5%   0.1%
+  turn 5:   3.0    0.8   4.2%   1.3%
+  turn 6:   1.5    0.6   2.2%   1.1%
+  turn 7:   1.6    0.6   2.5%   1.1%
+  turn 8:   1.9    0.8   2.6%   0.8%
+== new, Gcut 1.5
+2000 games, VP 41.45 | start of turn: worst opening by one stack / by one open to 2-1 / such a stack worth 10+ / 20+
+  turn 4:   1.1    0.2   0.5%   0.1%
+  turn 5:   3.0    0.8   4.2%   1.3%
+  turn 6:   1.5    0.6   2.2%   1.1%
+  turn 7:   1.6    0.6   2.2%   0.9%
+  turn 8:   1.8    0.8   2.6%   0.7%
+######## v s7r
+== old rear
+2000 games, VP 40.69 | start of turn: worst opening by one stack / by one open to 2-1 / such a stack worth 10+ / 20+
+  turn 4:   1.1    0.2   0.6%   0.1%
+  turn 5:   2.9    0.9   5.0%   1.9%
+  turn 6:   2.0    0.9   3.5%   2.4%
+  turn 7:   2.1    1.2   4.5%   2.5%
+  turn 8:   2.3    1.4   5.3%   2.4%
+== new, Gcut 1
+2000 games, VP 41.21 | start of turn: worst opening by one stack / by one open to 2-1 / such a stack worth 10+ / 20+
+  turn 4:   1.1    0.2   0.5%   0.1%
+  turn 5:   3.0    0.8   4.2%   1.3%
+  turn 6:   1.5    0.5   2.1%   1.2%
+  turn 7:   1.6    0.6   2.2%   1.1%
+  turn 8:   1.8    0.7   2.6%   0.7%
+== new, Gcut 1.5
+2000 games, VP 41.23 | start of turn: worst opening by one stack / by one open to 2-1 / such a stack worth 10+ / 20+
+  turn 4:   1.1    0.2   0.5%   0.1%
+  turn 5:   3.0    0.8   4.2%   1.3%
+  turn 6:   1.5    0.5   2.2%   1.2%
+  turn 7:   1.6    0.6   2.2%   1.0%
+  turn 8:   1.8    0.7   2.5%   0.6%

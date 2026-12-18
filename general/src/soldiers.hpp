@@ -877,6 +877,7 @@ struct Soldiers:PlayerGame {
         planAttacks(active,f,done);
         if(moves!=before){ maps(side,f,true); orders(side); }
         railway(f);
+        moreRaid(f);
         List rest;
         for(auto i:active) if(!done[i] && pos(i)!=offboard) rest.push_back(i);
         std::stable_sort(rest.begin(),rest.end(),[&](Word a,Word b){
@@ -916,6 +917,7 @@ struct Soldiers:PlayerGame {
     // ---------------------------------------------------------------- reinforcements
     virtual void arriving(int){}                         // before each reinforcement is placed
     virtual float arriveWorth(int,Word) const { return 0; }
+    virtual void moreRaid(Maps&){}                       // the general's own places worth reaching behind the front
     bool fighting=false;                                 // only attacks are left in this activation: nobody moves any more
     virtual float huntShare() const { return 1; }        // how much those without an order care about enemies behind the front
     virtual float extraHQ(U,Word) const { return 0; }    // the general's care for an HQ

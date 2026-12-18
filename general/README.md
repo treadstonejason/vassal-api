@@ -19,6 +19,11 @@ How it decides:
    The Germans have their own weights for the opening and the last turns (`X..`, `Z..` dials, `phase`). The Soviet general also tries out which HQ chits to pick (6.2) and where to build (14.1). A second look at single
    units (`refine`: in every copy a few units go somewhere else than the plan says) is built but off
    (`SECOND_LOOK` in `ava_general.py`): it wins nothing.
+   The rail rear (`rear()` in `general.hpp`, "rear in depth", 2026-12-18): guards that keep Soviet trains (12.1) from cutting
+   the German railroad. A guard the Soviets could knock off (out of supply, or open to `Gfrail` to 1) does not count for sure
+   (`Gdepth`); where one guard alone changes nothing because there are two or more routes, it shuts them all at once with a
+   minimum cut (`railCut`, `Gcut`); the best rear-guard place is always among the reinforcement places the look-ahead tries.
+   The Soviets know what knocking off each German stack would open (`findUnlock`, `Cunlock`).
 4. `src/judge.hpp` - says how good the position at the end of such a copy is. A small network taught
    in a few minutes from about 80,000 finished games.
 
@@ -29,7 +34,13 @@ the ordinary AI (optional), `judge.bin` the judge.
 After a change in the map data run `python general/update_map.py` first: these programs carry a copy of it.
 
 Build (g++ with C++20): `bash build.sh general.dll tune learn deep`, with `CPU=x86-64-v3` for a file
-that runs on every PC since about 2015.
+that runs on every PC since about 2015. On Linux (a cloud session): `bash build.sh match why deep tune general.so`
+(no graphics card: `tune` refuses only the `net:` foe; copy `general.so` into `python/general/` and the Python side
+uses it, tests included). The DLL can be cross-built there with MinGW:
+`x86_64-w64-mingw32-g++ -std=c++20 -O3 -march=x86-64-v3 -fno-math-errno -fno-trapping-math -static -shared general.cpp -o ../general.dll`
+(from `src`; `apt-get install g++-mingw-w64-x86-64-posix`).
+* `rearstat.exe <games> <axis plan> <soviet plan>`: how often the German rail rear hangs on one stack the Soviets can
+  knock off at 2 to 1 (the user's 9th game), turn by turn.
 
 * `tune.exe <1 Axis|2 Soviet> <minutes> <out> <start|-> <foes...>`: finds better settings by playing.
   `net:brain.bin` as a foe is the learned Soviet player (see `learner/`) on the graphics card.

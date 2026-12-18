@@ -421,6 +421,15 @@ struct Thinker {
             a.push_back({-s,h});
         }
         std::sort(a.begin(),a.end());
+        // Rear in depth: the best place for a guard of the railways behind the front is always among those tried, even
+        // when being far from the goals keeps it out of the first eight; the look-ahead then decides.
+        if(a.size()>8 && side==Axis && now.dial[Axis][Gdepth]>=1){
+            auto rear=[&](size_t k){ return now.arriveWorth(side,Word(a[k].second)); };
+            float inside=0; for(size_t k=0;k<8;++k) inside=std::max(inside,rear(k));
+            size_t g=0; float top=inside;
+            for(size_t k=8;k<a.size();++k) if(rear(k)>top){top=rear(k);g=k;}
+            if(g) std::swap(a[7],a[g]);
+        }
         if(a.size()>8) a.resize(8);
         auto& q=now.g.queues[side];
         auto it=std::find(q.begin(),q.end(),piece);

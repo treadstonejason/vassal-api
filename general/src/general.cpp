@@ -153,6 +153,18 @@ API const char* ask(Desk* d,const Word* table,const int* order,int orderSize,int
         } else if(what==8){
             mind.seconds=d->fightTime;
             out<<"B "<<mind.chooseFort(m,Word(arg));
+        } else if(what==9){                              // for checking: how open the Axis rear is to arrivals by rail
+            float now_=0,open=0; m.railDanger(now_,open);
+            int where=-1; General::Row came{}; float top=m.worst(&where,&came);
+            out<<"R "<<now_<<" "<<open<<" "<<top;
+            for(int r=where,s=0;r>=0 && s<90;r=came[r],++s) out<<" "<<ground.land[ground.rail[r]];
+            m.arriving(Axis);                            // where it wants the next reinforcements, as guards
+            std::vector<std::pair<float,Word>> want;
+            for(int x=0;x<ground.L;++x) if(m.arrival[x]>0) want.push_back({-m.arrival[x],ground.land[x]});
+            std::sort(want.begin(),want.end());
+            out<<"\nG"; for(size_t k=0;k<std::min<size_t>(want.size(),8);++k) out<<" "<<want[k].second<<":"<<-want[k].first;
+            m.findUnlock();                              // and what knocking off each Axis stack would open (Soviet view)
+            out<<"\nU"; for(Word h=0;h<M;++h) if(m.unlock[h]>0) out<<" "<<h<<":"<<m.unlock[h];
         }
     } catch(const std::exception& x){ out<<"ERROR "<<x.what(); }
     d->said=out.str();

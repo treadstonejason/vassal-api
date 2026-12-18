@@ -2,7 +2,8 @@
 
 Written for the next Claude session working on this project (in the cloud on this repo, or in
 the desktop app on the user's PC in the `ava ai` folder), and for the user. Last updated
-2026-12-16, branch `claude/nifty-clarke-uhhkt8`.
+2026-12-18 by a cloud session on branch `claude/optimistic-bell-bod6cr` (see the first entry of section 3:
+its work is not yet on `claude/nifty-clarke-uhhkt8`).
 
 ## 0. Keep this file current
 
@@ -52,8 +53,31 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
-* **2026-12-17 night, cloud session (branch `claude/optimistic-bell-bod6cr`) - rear in depth, carried on.**
+* **2026-12-18, cloud session (branch `claude/optimistic-bell-bod6cr`) - REAR IN DEPTH FINISHED AND INSTALLED there.**
   The user asked this session to continue the open work and to write down everything for the desktop AI.
+  **Summary first** (details below, in the order they were done):
+  - Installed on `claude/optimistic-bell-bod6cr`: both patches applied to `general/src` (`rear_depth.patch`, then
+    `rear_depth_2.patch`; the patch files stay in `general/lab/rear_depth/` as the record), `python/general/axis.txt` =
+    `general/lab/plans/a12.txt` (= a11 + `Gcut` 1.5 + the new dials), `open_axis.txt` with `Gcut` 1.5, a new
+    `python/general/general.dll`. **Not yet merged into `claude/nifty-clarke-uhhkt8`**: the user decides (the session
+    asked). Merge with `git merge origin/claude/optimistic-bell-bod6cr` on that branch.
+  - Why installed, all measured with the same seeds (`general/lab/exam_2026-12-18_rear.txt`):
+    look-ahead exam v the thinking Soviet s6, 24 games: old 43.5 VP / 20.8% wins / Kaunas 67%, new **45.0 / 29.2% / 83%**;
+    quick games +0.4 to +0.5 VP; game-9-like weak rail guards (rearstat) 2-3 times rarer from turn 6.
+  - **The DLL was cross-built in the cloud** (Ubuntu MinGW gcc 13 posix, `-march=x86-64-v3 -static`) and could NOT be
+    run on Windows there (Wine crashes in the container). Checked: it imports only KERNEL32 and msvcrt and exports the
+    same 12 functions as the old one; the very same source built as `general.so` passes `test_rules.py` (236/236, the
+    general's tests included) and `selftest.py` (46/46) and plays whole games. **First thing on the PC: run
+    `python test_rules.py` (the general's tests must not say "skipped") and start a game; if the DLL fails, rebuild it there
+    with `bash general/build.sh general.dll` (`CPU=x86-64-v3`) - the source is the installed one.** The old DLL is in git
+    history (commit 0744cf3 and before).
+  - Speed: the new general plays ~30% slower per game, so in the game (fixed thinking time) it tries fewer ideas; the
+    exam with a fixed number of tries does not show that cost. "Twice the thinking time" was worth +0.2% a decision
+    (`gain.cpp`), so this should be small next to the gain.
+  - Still open (section 7): turn 5 improves least; the AI Soviets do not play the user's knock-off-and-rail trick, so the
+    look-ahead does not value rear guards as much as the user's games say it should (game-9 replay).
+
+  **Details:**
   - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep
     tune` works in a cloud container (g++ 13). `tune.cpp` has `#ifdef _WIN32` round the graphics-card foe (`net:`),
     so on Linux that one foe is refused and everything else works. `general/*.exe` is in `.gitignore`.
@@ -137,7 +161,7 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     (when game 9 broke) improves least: worth a look next (the army is still moving up then).
   - Running / results: see the next lines (kept up to date as the work goes on).
 
-* **2026-12-17 evening - rear in depth (NOT installed, work in progress).** Game 9 was lost because the
+* **2026-12-17 evening - rear in depth (installed 2026-12-18, see above).** Game 9 was lost because the
   Germans held the Soviet rail route into Lithuania with one stack (2226, later 2026). Soviet 11A beat it
   back, a supply check weakened it, and 27A destroyed it. Soviet reinforcements then came by rail to 0628/0832
   and cut both German railroads (23 units lost on turn 8). The user wants the German AI to *understand*
@@ -713,7 +737,13 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
-* **Finish the rear in depth** (section 3, 2026-12-17 evening): tune, exam, install if better.
+* **Merge the cloud session's branch** `claude/optimistic-bell-bod6cr` into `claude/nifty-clarke-uhhkt8` once the user
+  agrees, then on the PC: sync, `python test_rules.py`, a game. If the cloud-built DLL misbehaves, rebuild it on the PC.
+* **Rear in depth, what is left** (section 3, 2026-12-18): (a) turn 5: weak rail guards there are only 20% rarer (2.0% ->
+  1.3% worth 20+), later turns 2-3 times; (b) a Soviet that plays the user's knock-off-and-rail trick for the look-ahead to
+  expect (`foe*.txt`): `Cunlock` and tuning the rail dials did not make one (s7r is only a little better); maybe a scripted
+  one, like `opponents.RiverLinePolicy` in Python; (c) `Gfrail` 2 (count 2 to 1 as weak, as the user won game 9) is
+  untested with rearstat and the exam.
 
 0. **The general goes on learning.** The training of both sides in turns was cut short (one round of
    30 steps for the Germans); in the user's position of turn 4 (2026-12-16, second game) Panevezys still

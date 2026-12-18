@@ -69,11 +69,11 @@ logs. The two games differ, so win rates compare only as gains on the same dice.
 | Speed of the C++ copy | about 250x | about 90x (0.04 s v 4.1 s a game, one core) |
 | Trained by self-play | CMA-ES plans, measured on 2,000-3,000 games | CMA-ES plans, both sides in turn, measured on 3,000 games a round |
 | Look-ahead | up to 48 ideas, two turns on, about 3 s an activation | 192 ideas, two turns on and judged, 0.5 s a decision |
-| Judge | small network from about 80,000 games | small network from 74,554 games (right winner 86.7%) |
+| Judge | small network from about 80,000 games | small network from 74,554 games (right winner 86.7%); one from 95,184 games was taught and measured too (87.0%, but it played no better on the same 48 games a side: Red +15.6 v +23.5, White 52.1% v 54.2%), so the first stays |
 | Look-ahead measured | 24 games each, 80 tries: v `s5` 29% -> 50% wins, v `s3b` 21% -> 29% | 48 games a side, 192 tries: Red 77.1% -> 91.7%, White 22.9% -> 54.2% |
 | Balance | - | trained Red v trained White 73-75% (target 3 in 4) |
 | VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
-| Automatic tests | `test_rules.py`, `selftest.py` | `test_map/units/engine/turn/ai.py`, `test_control.py` (VASSAL side) |
+| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 91 tests in `test_map/units/engine/turn/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
 | Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |
 | On the user's Windows PC | in use | runs there (`ava ai\Reds`): tests, 6 whole games through the .dll, VASSAL + AI from `Reds AI.bat` |
 

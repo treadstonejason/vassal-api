@@ -40,6 +40,9 @@ wins 56% against the trained Red (31% without). In about two decisions of three 
 With the judge (192 tries, two turns ahead, 0.5 s a decision), 48 new games a side (twice the 24 AVA's
 look-ahead was measured on; lab/deep_red_judge_48.txt, deep_white_judge_48.txt): Red wins 91.7%
 (77.1% without, +23.5 +- 7.4 points game by game), White wins 54.2% (22.9% without, +45.4 +- 12.7).
+A second judge, taught from 95,184 games (lab/judge2.bin, lab/learn_judge2.txt; exam: right winner
+87.0%, explains 33.1%), played no better on the same games (Red 91.7%, +15.6 +- 8.1; White 52.1%,
++36.7 +- 10.7; lab/deep_*_judge2_48.txt), so lab/judge.bin stays the one in the game.
 
 Balance (lab/balance.sh): both sides trained in turn; the newest Red against the newest White
 wins 73-75% of 1918-21 games and 85% of 1918-19 (the user: Reds should win about 3 in 4).

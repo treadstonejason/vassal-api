@@ -1,0 +1,16 @@
+15.0 min: 95184 games, 365864 positions to learn from, 40435 for the exam
+15.0 min, untaught: explains -7.6% of the final score (off by 40.0 points), right winner 27.0% (always Red: 80.4%)
+   1918-21 by turns 1-7, 8-15, 16-23, 24-30: -12% -14% -8% -26%
+   1918-19 by turns 1-7, 8-15, 16-23, 24-30: -3% -10% -16%
+  200 lessons
+  400 lessons
+  600 lessons
+  800 lessons
+  1000 lessons
+  1200 lessons
+  1400 lessons
+1429 lessons of 2048 positions
+15.3 min, taught (the exam: games it never saw): explains 33.1% of the final score (off by 31.5 points), right winner 87.0% (always Red: 80.4%)
+   1918-21 by turns 1-7, 8-15, 16-23, 24-30: 11% 31% 40% 44%
+   1918-19 by turns 1-7, 8-15, 16-23, 24-30: 11% 37% 59%
+saved lab/judge2.bin

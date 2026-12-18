@@ -79,7 +79,8 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   the same 16 games a side, Red with it wins 100% (plain 69%, copies played to the end 94%),
   White with it 69% (plain 31%, to the end 56%), with 192 tries in 0.5 s a decision (to the end:
   about 2.7 s). The game page's "thinks ahead" uses it. Measured again on 48 new games a side
-  (lab/deep_*_judge_48.txt): Red 91.7% (77.1% without), White 54.2% (22.9% without).
+  (lab/deep_*_judge_48.txt): Red 91.7% (77.1% without), White 54.2% (22.9% without). A judge from
+  95,184 games was tried as well and played no better (lab/deep_*_judge2_48.txt); not installed.
 * The VASSAL side (done, tested in VASSAL 3.8.4 on a virtual screen): the bridge plugin
   (`bridge/`, Reds buttons Next / Fight / Undo / I=Red / I=White / Watch AI / Quit AI, the status
   label, reach circles, attack crosses), the AI module (`module/Reds_v4.31-AI.vmod`), the sidecar

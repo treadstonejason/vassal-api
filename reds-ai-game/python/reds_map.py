@@ -74,6 +74,11 @@ class RedsMap:
                     r[k] = r[k] == "Y"
                 self.sides[side_key(r["hex_a"], r["hex_b"])] = r
         self._nb = {h: [n for n in neighbours_of(h) if n in self.hexes] for h in self.hexes}
+        # precomputed per hex (the rules ask these millions of times a game)
+        self._rail = {h: [n for n in self._nb[h] if self._flag(h, n, "rail")] for h in self.hexes}
+        self._river = {h: [n for n in self._nb[h] if self._flag(h, n, "river")] for h in self.hexes}
+        self._volga = {h for h in self.hexes if any(self._flag(h, n, "river") == "volga" for n in self._nb[h])}
+        self._names = {v["name"]: h for h, v in self.hexes.items() if v["name"]}
 
     # ---- hexes
     def neighbours(self, h):
@@ -110,10 +115,7 @@ class RedsMap:
         return self.hexes[h]["region"]         # Russia, Poland, Baltic, Transcaucasus
 
     def by_name(self, name):
-        for h, v in self.hexes.items():
-            if v["name"] == name:
-                return h
-        raise KeyError(name)
+        return self._names[name]
 
     # ---- hexsides
     def side(self, a, b):
@@ -144,16 +146,16 @@ class RedsMap:
         return self._flag(a, b, "occupation")
 
     def rail_links(self, h):
-        return [n for n in self.neighbours(h) if self.rail_link(h, n)]
+        return self._rail[h]
 
     def river_links(self, h):
-        return [n for n in self.neighbours(h) if self.river_link(h, n)]
+        return self._river[h]
 
     def is_rail_hex(self, h):
-        return bool(self.rail_links(h))
+        return bool(self._rail[h])
 
     def is_river_hex(self, h):
-        return bool(self.river_links(h))
+        return bool(self._river[h])
 
     def is_volga_hex(self, h):
-        return any(self.river_link(h, n) == "volga" for n in self.neighbours(h))
+        return h in self._volga

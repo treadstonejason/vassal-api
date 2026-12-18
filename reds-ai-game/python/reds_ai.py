@@ -437,9 +437,19 @@ class AI(T.Player):
         # Red: disordered units near the Red Train rally automatically
         if side == "Red" and g.dis[u] and g.red_train and (h == g.red_train or h in g.M.neighbours(g.red_train)):
             s += self.w["rally_train"]
-        if not g.in_supply(u, at=h):
+        if not g.in_supply(u, at=h, nets=self._nets(g, side)):
             s -= 2.0
         return s
+
+    def _nets(self, g, side):
+        """Supply networks, rebuilt whenever anything they depend on has changed."""
+        stamp = (id(g), g.turn_i, g.withdrawal, g.makhno_side, g.poland, g.winter,
+                 frozenset(g.loc.items()), frozenset(g.control.items()), frozenset(g.sea.items()),
+                 frozenset(k for k, v in g.dis.items() if v), frozenset(g.red_terror), frozenset(g.raiding))
+        cache = self.__dict__.setdefault("_ncache", {})
+        if cache.get(side, (None,))[0] != stamp:
+            cache[side] = (stamp, g.supply_nets(side))
+        return cache[side][1]
 
     def exposure(self, g, uid, h, side):
         """Expected loss (in value) if the strongest enemy group within reach attacks this

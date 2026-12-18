@@ -66,6 +66,9 @@ FACTION_SOURCES = {"AFSR": ("AFSR",), "Siberian": ("Siberian",), "North": ("Nort
                    "AIF": ("AFSR", "Siberian", "North", "Islamic"), "Red": ("Red",)}
 
 
+B_INDEX = TURNS.index("B")
+
+
 def other(side):
     return "White" if side == "Red" else "Red"
 
@@ -192,6 +195,8 @@ class Game:
 
     def after(self, letter):
         """True from strategic turn `letter` on (e.g. after('B'): Turn B has happened)."""
+        if letter == "B":
+            return self.turn_i >= B_INDEX
         return self.turn_i >= TURNS.index(letter)
 
     def winter(self):
@@ -325,10 +330,12 @@ class Game:
     def out_of_bounds(self, h):
         """Before Turn B the area west of the Occupation Line and the Transcaucasus are out of
         bounds for movement, supply and ZOC (3.4, 10.13)."""
-        if self.after("B"):
+        if self.turn_i >= B_INDEX:
             return False
-        v = self.M.hexes[h]
-        return v["west_of_line"] or v["region"] == "Transcaucasus"
+        oob = Game._oob
+        if oob is None:
+            oob = Game._oob = {x for x, v in self.M.hexes.items() if v["west_of_line"] or v["region"] == "Transcaucasus"}
+        return h in oob
 
     def crosses_line(self, a, b):
         return not self.after("B") and self.M.occupation_line(a, b)
@@ -349,15 +356,23 @@ class Game:
         """9.7: a leader lets N hexes of his front stack 9; the hexes already over 6 count."""
         lid = self.leaders[front]
         n = self.U[lid]["leader_stacking"] or 0
-        over = [x for x in self.at if self.M.hexes[x]["front"] == front and self.stack_manpower(x, "Red") > STACK_LIMIT]
-        return h in over[:n] or len(over) < n
+        hexes = self.M.hexes
+        found = 0
+        for x in self.at:
+            if found >= n:
+                return False
+            if hexes[x]["front"] == front and self.stack_manpower(x, "Red") > STACK_LIMIT:
+                if x == h:
+                    return True
+                found += 1
+        return found < n
 
     def stacking_ok(self, h, side, extra=()):
         """Manpower limit (9.1, 9.7), one special unit of each type (9.3), partisans alone
         (9.4), different White factions apart (9.5). `extra` = units about to arrive."""
         ids = [u for u in self.at.get(h, ()) if self.side(u) == side] + list(extra)
         mp = sum(self.manpower(u) for u in ids if not self.is_type(u, *NO_STACK_TYPES))
-        if mp > self.stack_limit(h, side):
+        if mp > STACK_LIMIT and mp > self.stack_limit(h, side):
             return False
         types = [self.U[u]["type"] for u in ids if self.is_type(u, *NO_STACK_TYPES)]
         if len(types) != len(set(types)):
@@ -456,11 +471,14 @@ class Game:
         for h, s in self.control.items():
             if s == other(side):
                 blocked.add(h)
-        for h, v in self.M.hexes.items():
-            if v["makhno"] and v["city"] and not self.at.get(h) and not (side == "Red" and h in self.red_terror):
+        if Game._makhno_cities is None:
+            Game._makhno_cities = [x for x, v in self.M.hexes.items() if v["makhno"] and v["city"]]
+        for h in Game._makhno_cities:
+            if not self.at.get(h) and not (side == "Red" and h in self.red_terror):
                 blocked.add(h)
-            if self.out_of_bounds(h):
-                blocked.add(h)
+        if self.turn_i < B_INDEX:
+            self.out_of_bounds("0000") if Game._oob is None else None
+            blocked |= Game._oob
         return blocked
 
     def supply_net(self, faction, blocked=None):
@@ -476,6 +494,9 @@ class Game:
             if v["port"] and self.sea.get(v["port"]) == side and h not in blocked:
                 ports[v["port"]].append(h)
 
+        line = not self.after("B")
+        occ = M.occupation_line
+
         def spread(starts, kind):
             seen = set(starts)
             q = deque(starts)
@@ -490,7 +511,7 @@ class Game:
                     if p and h in ports.get(p, ()):
                         nxt += ports[p]
                 for n in nxt:
-                    if n not in seen and n not in blocked and not self.crosses_line(h, n):
+                    if n not in seen and n not in blocked and not (line and occ(h, n)):
                         seen.add(n)
                         q.append(n)
             return seen
@@ -1046,3 +1067,5 @@ class Game:
 
 
 Game._dist_cache = {}
+Game._oob = None
+Game._makhno_cities = None

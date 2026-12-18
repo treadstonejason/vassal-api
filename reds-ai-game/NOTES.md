@@ -67,7 +67,12 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   artifact). The engine runs inside the page (WebAssembly); see web/README.md.
 * Balance (lab/balance.sh): both sides trained in turn; trained Red v trained White, 1918-21:
   Red wins 73-75% (the user: Reds should win about 3 in 4); 1918-19: 85%.
-* Next: measure the look-ahead (deep); a learned judge; the VASSAL side.
+* The look-ahead (general/src/think.hpp), measured with deep (16 games a side, the same seeds
+  with and without it, trained plans, 64 tries a decision): Red with it wins 94% against the
+  trained White (plain Red on the same games 69%); White with it wins 56% against the trained Red
+  (plain White 31%). Logs: general/lab/deep_red_1513.txt, deep_white_1513.txt.
+* Next: more games for the look-ahead's numbers; a learned judge (copies need not play to the
+  end); the VASSAL side.
   and a learned judge; the library the sidecar calls; then the VASSAL side.
 
 ## What can come from the AVA project (read only, nothing changed there)

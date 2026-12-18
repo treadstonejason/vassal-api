@@ -32,6 +32,16 @@ How it is made:
    weaker half dropped again and again; the chits still in the cup are shuffled anew in every
    copy, and White does not see which fronts Red chose. `deep` measures it.
 
+Measured (deep, 16 games a side, same seeds with and without, 64 tries a decision): Red with
+the look-ahead wins 94% against the trained White (69% without); White with it wins 56% against
+the trained Red (31% without). In about two decisions of three it keeps its usual plan.
+
+Balance (lab/balance.sh): both sides trained in turn; the newest Red against the newest White
+wins 73-75% of 1918-21 games and 85% of 1918-19 (the user: Reds should win about 3 in 4).
+
+The game page (../web/): web.cpp, compiled to WebAssembly (bash build.sh web), plays the game
+in a browser; see ../web/README.md.
+
 Still to come: a learned judge of positions (so the copies need not play to the end), and the
 library the VASSAL side calls.
 

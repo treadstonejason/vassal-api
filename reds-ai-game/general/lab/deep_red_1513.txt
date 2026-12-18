@@ -3,3 +3,19 @@ game 2 (seed 700000004, 1918-19): thinking won 60.0, plain won 64.0   [108 s]
 game 3 (seed 700000003, 1918-21): thinking won 65.0, plain won 60.0   [141 s]
 game 4 (seed 700000000, 1918-21): thinking won 60.0, plain won 60.0   [154 s]
 game 5 (seed 700000002, 1918-21): thinking won 65.0, plain lost -73.0   [159 s]
+game 6 (seed 700000007, 1918-19): thinking won 64.0, plain won 64.0   [203 s]
+game 7 (seed 700000006, 1918-21): thinking won 69.0, plain won 60.0   [260 s]
+game 8 (seed 700000010, 1918-19): thinking won 64.0, plain won 60.0   [298 s]
+game 9 (seed 700000005, 1918-21): thinking won 65.0, plain lost -77.0   [310 s]
+game 10 (seed 700000008, 1918-21): thinking won 60.0, plain lost -73.0   [327 s]
+game 11 (seed 700000009, 1918-21): thinking won 65.0, plain lost 37.7   [355 s]
+game 12 (seed 700000013, 1918-19): thinking won 60.0, plain won 60.0   [370 s]
+game 13 (seed 700000014, 1918-21): thinking lost -77.0, plain won 60.0   [413 s]
+game 14 (seed 700000011, 1918-21): thinking won 60.0, plain lost 43.8   [428 s]
+game 15 (seed 700000012, 1918-21): thinking won 65.0, plain won 60.0   [434 s]
+game 16 (seed 700000015, 1918-21): thinking won 65.0, plain won 60.0   [506 s]
+
+Red with look-ahead (budget 64, 16 ideas) v the plain AI, 16 games:
+  thinking: wins 93.8%, score 54.62    plain on the same seeds: wins 68.8%, score 33.16
+  difference, game by game: +21.47 +- 16.48; 761 decisions, 116 tries each
+  ideas taken: as usual 510, careful 70, bold 19, no attacks 83, hold the cities 19, far objectives 14, near objectives 11, cities first 5, safety first 24, ignore danger 1, move less 20, move freely 2, rally at the train 3, variation 15 16, variation 16 7,

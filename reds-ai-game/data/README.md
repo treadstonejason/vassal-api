@@ -61,7 +61,7 @@ module's map picture (5888 x 3810).
 
 Front values from the 2012 countersheet picture in the module (it matches the rulebook's
 own pictures); back (disordered) values from the module's counter pictures, which show
-both sides. Check or correct them with `map-checker/reds_unit_checker.html`.
+both sides. Checked by the user on 2026-12-18 with `map-checker/reds_unit_checker.html` (all correct).
 
 | column | values |
 |---|---|

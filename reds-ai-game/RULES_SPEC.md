@@ -440,7 +440,7 @@ rules, not in the rulebook; left out.
 
 ## Rulings: where the rulebook leaves room, and what the engine does
 
-For the user to confirm or change. Each one is a single place in the code.
+Confirmed by the user on 2026-12-18: all 11 as written. Each one is a single place in the code.
 
 1. **Combat strength (11.3 F)**: "the number of his participating units" counts every unit
    in the combat, aircraft, naval flotillas, armored trains and tanks included.

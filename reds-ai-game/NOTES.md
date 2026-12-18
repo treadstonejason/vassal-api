@@ -50,10 +50,10 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
 ## Still needed
 
 * Map data: done and checked by the user (three hexsides fixed in the checker).
-* Unit data: done (`data/reds_units.csv`), waiting for the user's check. Open questions are
+* Unit data: done (`data/reds_units.csv`), checked by the user (2026-12-18). Open questions are
   listed in `data/README.md` (backs of the counters are not in the module).
 * Rules engine: done (`python/reds_game.py`, `python/reds_turn.py`); the rulings it makes
-  where the rulebook leaves room are at the end of `RULES_SPEC.md`, for the user to confirm.
+  where the rulebook leaves room are at the end of `RULES_SPEC.md`, confirmed by the user (2026-12-18).
 * AI, first version (`python/reds_ai.py`): exact odds for every possible attack, a value
   map for movement, exposure to enemy attacks, city defence (Moscow watched 6 hexes out),
   front rotation for Red chits, strategic moves, every other decision. It reads trained
@@ -83,7 +83,7 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
 * The VASSAL side (done, tested in VASSAL 3.8.4 on a virtual screen): the bridge plugin
   (`bridge/`, Reds buttons Next / Fight / Undo / I=Red / I=White / Watch AI / Quit AI, the status
   label, reach circles, attack crosses), the AI module (`module/Reds_v4.31-AI.vmod`), the sidecar
-  (`python/reds_control.py`) and the files for the user's PC (`launch/`, `SETUP.md`). Tested: whole
+  (`python/reds_control.py`) and the files for the user's PC (`Reds AI.bat` ..., `SETUP.md`). Tested: whole
   games as Red and as White, Watch AI, real mouse drags (legal kept, illegal put back with the
   reason), Fight with odds, Undo, every dialog kind that came up, save and load. See HANDOVER.md.
 * Next: the user's first games in VASSAL and their feedback; more games for the look-ahead's

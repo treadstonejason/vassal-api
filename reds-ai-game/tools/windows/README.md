@@ -13,7 +13,7 @@ How `reds_general.dll`, the AI program and the update script were tested in the 
   `python.exe Z:\...\python\test_control.py` under Wine (passes as on Linux), and
   `python.exe Z:\...\python\reds_control.py --port 8790` in the foreground (it starts, loads the
   library and answers /status). In the background Wine cannot give Python its standard streams.
-* **The update script**: PowerShell 7 for Linux (GitHub release tarball). The scripts parse with
-  `[System.Management.Automation.Language.Parser]::ParseFile`; `sync-from-github.ps1` ran on a test
-  folder with a fresh clone after its backslash paths were turned into slashes in a copy.
+* **PowerShell scripts**: PowerShell 7 for Linux (GitHub release tarball) parses them with
+  `[System.Management.Automation.Language.Parser]::ParseFile`.
 * **Reds AI.bat** runs in Wine's `cmd` up to its first PowerShell call (port checks need Windows).
+* The real test was on the user's PC (desktop session, 2026-12-18): see SETUP.md.

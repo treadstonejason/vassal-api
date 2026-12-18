@@ -1,4 +1,4 @@
 # Windows files: CRLF line endings when checked out
 *.bat text eol=crlf
 *.ps1 text eol=crlf
-launch/*.txt text eol=crlf
+HOW?TO?PLAY.txt text eol=crlf

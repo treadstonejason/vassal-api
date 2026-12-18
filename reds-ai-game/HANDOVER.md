@@ -2,7 +2,8 @@
 
 Written for the next Claude session on this project (in the cloud on this repo, or on the user's PC
 in the `reds ai` folder), and for the user. Last updated 2026-12-18, branch
-`claude/wonderful-curie-1y28g9`.
+`claude/nifty-clarke-uhhkt8` (the repo's one branch: Reds was merged into it on 2026-12-18; the cloud
+branch `claude/wonderful-curie-1y28g9` carries the same commits). On the PC this folder is `ava ai\Reds`.
 
 ## 0. Keep this file current
 
@@ -12,16 +13,17 @@ When you start: pull the branch, read this file, `NOTES.md` and `git log --oneli
 
 ## 1. The user and the rules of this project
 
-* `reds-ai-game/` is a **separate project** inside the AVA repo. **Never change the AVA files** (the
-  rest of the repo); read and copy from them when useful (the bridge sources were copied).
+* `reds-ai-game/` is a **separate project** inside the AVA repo. **Do not change the AVA files** (the
+  rest of the repo) unless the user asks; read and copy from them when useful (the bridge sources
+  were copied). On 2026-12-18 the user asked for one AVA fix: the drag bug in AVA's plugin (section 3).
 * Build it the way the AVA AI is built: the **C++ general** (`general/`) is the AI; the Python parts
   are the reference copy of the rules the C++ was checked against, and the link to VASSAL.
 * In reports, talk about the general, the C++ engine, the AI. Keep "Python" to a minimum.
 * Always read the rulebook (`rules/`, PDF and text with the pictures) before any claim about a rule.
   Red does not need every city: 4.2 lets Red win with every resource city plus Poland conquered.
 * The user plays on Windows, wants plain words and short answers, and wants things tested before
-  they are reported. Ask before merging into another branch (AVA's HANDOVER asks for
-  `claude/nifty-clarke-uhhkt8`; the user has not said yes to a merge).
+  they are reported. Work goes on `claude/nifty-clarke-uhhkt8`, as AVA's HANDOVER asks (the user
+  said yes to the merge on 2026-12-18).
 * Target set by the user: trained Red v trained White should win about 3 games in 4 for Red.
 
 ## 2. How it fits together
@@ -73,7 +75,7 @@ logs. The two games differ, so win rates compare only as gains on the same dice.
 | VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
 | Automatic tests | `test_rules.py`, `selftest.py` | `test_map/units/engine/turn/ai.py`, `test_control.py` (VASSAL side) |
 | Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |
-| On the user's Windows PC | in use | Windows files tested under Wine only - first real start pending |
+| On the user's Windows PC | in use | runs there (`ava ai\Reds`): tests, 6 whole games through the .dll, VASSAL + AI from `Reds AI.bat` |
 
 Not ported: AVA's `learner/` and `gpu-lab/` (a GPU-trained player, an experiment that is not
 the AI in the game).
@@ -92,7 +94,7 @@ the AI in the game).
 * The game page (`web/`, a claude.ai artifact): the general in WebAssembly, play from a link.
 * 2026-12-18: the VASSAL side. Plugin (ports 8775/8780, Reds buttons, status label, circles and
   crosses on "Main Map", create/delete for Control and Done markers, no AVA right-click menus), the AI
-  module, the sidecar, launchers and guides (`launch/`, `SETUP.md`).
+  module, the sidecar, launchers and guides (`SETUP.md`).
   Tested in VASSAL 3.8.4 (Linux, virtual screen with openbox): whole games as Red and as White with
   the look-ahead, Watch AI and pause, real mouse clicks (circles) and drags (legal kept, illegal put
   back with the reason), Fight with the odds dialog, Undo, the decision dialogs, save and load (the
@@ -129,8 +131,9 @@ Do not start games with the bridge's `/api/game/load`: VASSAL exited after the s
 
 ## 5. Decisions made on the way (the user may change them)
 
-* The rulings where the rulebook leaves room: end of `RULES_SPEC.md` (waiting for the user).
-* Unit values: the 2012 countersheet where the module's pictures differ (listed in data/README.md).
+* The rulings where the rulebook leaves room: end of `RULES_SPEC.md` (confirmed by the user, 2026-12-18).
+* Unit values: the 2012 countersheet where the module's pictures differ (listed in data/README.md);
+  the unit data was checked by the user (2026-12-18, all correct).
 * The module author's extra units (Steel, Cheka, Finnish and Ukrainian armies ...) are left out.
 * Control markers only on controlled cities the controller does not occupy (as the module's set-up
   does); Done markers one per hex.
@@ -138,26 +141,21 @@ Do not start games with the bridge's `/api/game/load`: VASSAL exited after the s
   by itself, with a line in the chat.
 * Look-ahead in VASSAL: 192 ideas a decision with the judge (`--think`).
 
-## 6. Windows: what was tested, and what only the user's PC can test
+## 6. Windows
 
-Tested in the cloud (recipe in `tools/windows/README.md`):
-* `reds_general.dll` under Wine, loaded by a Windows program as the AI program loads it: four
-  test games (with and without the look-ahead and the judge) byte-identical to the Linux library.
-* The AI program with the official Windows Python 3.12 under Wine: `test_control.py` passes with
-  the same results as on Linux; `reds_control.py` starts, loads the library, answers /status.
-* `sync-from-github.ps1` with PowerShell 7: on a fresh clone it installed 33 of 33 files, verified,
-  in the layout `Reds AI.bat` expects; a second run changed nothing. The Windows files come out of
-  git with CRLF endings (`.gitattributes`).
-* `Reds AI.bat` in Wine's command shell, up to its first PowerShell call.
+On the user's PC (desktop session, 2026-12-18, folder `ava ai\Reds`, mirrored there by AVA's
+`ava ai\sync-from-github.ps1`): the tests pass, the cloud-built `reds_general.dll` played 6 whole games
+without a crash, and VASSAL plus the AI came up from `Reds AI.bat` (`launch_reds_vassal.ps1`) and played a
+1918-19 game in Watch AI to turn 9, with AVA's VASSAL open at the same time.
+Note: AVA's cross-built `general.dll` once crashed on the PC (heap corruption) and AVA now builds it
+on Windows; Reds' cross-built library has not shown that. If it ever does, build it on the PC.
 
-Not testable here: the PowerShell port checks in the .bat files (`Get-NetTCPConnection`, Windows
-only) and VASSAL on Windows. They are AVA's tested lines with the Reds names and ports. The user's
-first start is the test of those.
+Also tested in the cloud (recipe in `tools/windows/README.md`): the .dll under Wine, byte-identical to
+the Linux library over four games with and without the look-ahead; the AI program and
+`test_control.py` on the official Windows Python under Wine.
 
 ## 7. Open items
 
-* The user's first games in VASSAL, and their feedback.
-* Waiting on the user: their check of the unit data (`map-checker/reds_unit_checker.html`), their
-  answer on the rulings at the end of `RULES_SPEC.md`, and whether to merge onto
-  `claude/nifty-clarke-uhhkt8`.
-* More games for the look-ahead's measurements (16 a side so far).
+* The user's games against the AI in VASSAL, and their feedback.
+* (Done 2026-12-18: the unit data checked and the 11 rulings confirmed by the user; Reds merged onto
+  `claude/nifty-clarke-uhhkt8`; the look-ahead measured on 48 games a side.)

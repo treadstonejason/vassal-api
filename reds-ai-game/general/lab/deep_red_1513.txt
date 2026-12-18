@@ -1,0 +1,5 @@
+game 1 (seed 700000001, 1918-19): thinking won 64.0, plain won 64.0   [52 s]
+game 2 (seed 700000004, 1918-19): thinking won 60.0, plain won 64.0   [108 s]
+game 3 (seed 700000003, 1918-21): thinking won 65.0, plain won 60.0   [141 s]
+game 4 (seed 700000000, 1918-21): thinking won 60.0, plain won 60.0   [154 s]
+game 5 (seed 700000002, 1918-21): thinking won 65.0, plain lost -73.0   [159 s]

@@ -1,21 +1,21 @@
 # Reds! plan (weights of the C++ general and the Python AI): name value
-# start
-unit_mp 0.926298
-no_replace 1.54041
-elim_extra 0.55884
-city 1.38609
-resource 6.04588
+# round 10
+unit_mp 1.06228
+no_replace 1.20578
+elim_extra 0.634243
+city 1.35848
+resource 5.31914
 red_city_red 1
-moscow 35.1597
-supply_source 2.45038
-withdrawal_urgency 1.64431
-attack_threshold 0.220695
-attacker_risk 0.798517
-pull 0.173962
-danger 0.961984
-hold_city 0.470532
+moscow 37.1033
+supply_source 2.65335
+withdrawal_urgency 1.9109
+attack_threshold 0.308331
+attacker_risk 0.847613
+pull 0.138211
+danger 0.939504
+hold_city 0.429198
 rally_train 1.5
-move_margin 0.16076
+move_margin 0.133101
 red_risk 0.7
 red_late_risk 0.5
 red_late_city 1.5

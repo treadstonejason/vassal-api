@@ -60,8 +60,8 @@ def build():
     for h in hexes:
         v = M.hexes[h]
         coast = sum(1 << SEAS.index(s) for s in v["coast"])
-        out.append("{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s}," % (
-            h, TERRAIN.index(v["terrain"]), FRONTS.index(v["front"]), REGIONS.index(v["region"]),
+        out.append("{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%s}," % (
+            h, v["x"], v["y"], TERRAIN.index(v["terrain"]), FRONTS.index(v["front"]), REGIONS.index(v["region"]),
             CITY.index(v["city"]), SEAS.index(v["port"]), KRUGS.index(v["krug"]), SUPPLY.index(v["supply"]),
             int(v["west_of_line"]), int(v["makhno"]), coast, q(v["name"])))
     out.append("};")

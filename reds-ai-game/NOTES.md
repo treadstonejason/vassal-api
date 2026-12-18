@@ -63,7 +63,11 @@ GMT Games 2nd edition). The module file itself is not in the repo yet. The rules
   and 124 AI games identical); ~26 AI games a second on one core. `tune` trains a side's
   weights (AVA's CMA-ES, against a league of the other side's plans), `match` measures.
   `lab/train.sh` trains both sides in turn; plans and logs in `general/lab/`.
-* Next: the general's look-ahead (choices tried on copies of the board, as AVA's think.hpp)
+* The game page (`web/`): Reds! against the general in a browser, from a link (a claude.ai
+  artifact). The engine runs inside the page (WebAssembly); see web/README.md.
+* Balance (lab/balance.sh): both sides trained in turn; trained Red v trained White, 1918-21:
+  Red wins 73-75% (the user: Reds should win about 3 in 4); 1918-19: 85%.
+* Next: measure the look-ahead (deep); a learned judge; the VASSAL side.
   and a learned judge; the library the sidecar calls; then the VASSAL side.
 
 ## What can come from the AVA project (read only, nothing changed there)

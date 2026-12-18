@@ -140,7 +140,7 @@ struct Thinker : Player {
                 for(int c=0;c<choices;++c){ t[std::size_t(c)].sum+=mine[std::size_t(c)].sum; t[std::size_t(c)].n+=mine[std::size_t(c)].n; }
             };
             if(threads<=1) work();
-            else { std::vector<std::jthread> h; for(int i=0;i<threads;++i) h.emplace_back(work); }
+            else { std::vector<std::thread> h; for(int i=0;i<threads;++i) h.emplace_back(work); for(auto& x:h) x.join(); }
             tries+=total;
             done+=each;
             auto mean=[&](int c){ return t[std::size_t(c)].n?std::round(t[std::size_t(c)].sum/t[std::size_t(c)].n*1e7)/1e7:-1e9; };   // rounded: the same choice whichever thread was first

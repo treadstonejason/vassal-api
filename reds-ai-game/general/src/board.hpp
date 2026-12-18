@@ -32,7 +32,7 @@ enum Box : std::int8_t { NO_BOX,NORTH_FRONT,WEST_FRONT,SOUTHWEST_FRONT,SOUTH_FRO
 enum Place : Hex { P_BOX=-1,P_POOL=-2,P_AVAIL=-3,P_REINF=-4,P_ELIM=-5,P_GONE=-6,P_OFF=-7,P_WINTER=-8,P_LEADERBOX=-10 };
 constexpr Hex leaderPlace(int box){ return Hex(P_LEADERBOX-box); }
 
-struct HexInfo { int label; std::int8_t terrain,front,region,city,port,krug,supply,west,makhno,coast; const char* name; };
+struct HexInfo { int label,x,y; std::int8_t terrain,front,region,city,port,krug,supply,west,makhno,coast; const char* name; };   // x, y: the hex's centre on the module's map picture
 struct UnitInfo {
     const char* id; const char* name;
     std::int8_t side,faction,type,size,mp,att,def,move,mp_d,att_d,def_d,steps,no_replace,ignores_zoc,krug,leader_stacking;

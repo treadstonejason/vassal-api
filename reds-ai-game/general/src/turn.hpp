@@ -3,6 +3,7 @@
 // moves, as in Python. The rules decide everything else with the game's own (Python-exact) dice.
 #pragma once
 #include <cstring>
+#include <functional>
 #include <memory>
 #include "game.hpp"
 
@@ -111,6 +112,7 @@ struct Activation {
     HexSet hit;
     bool combatStarted=false;
     const std::vector<int>& activatedFronts;
+    std::function<void(const std::string&)> record;      // told of every action as it is made (the web page's record)
 
     // the same activation, as it stands, in a copy of the game
     Activation(Game& g2,Players& p2,const Activation& o):g(g2),chit(o.chit),players(p2),units(o.units),side(o.side),moved(o.moved),
@@ -133,6 +135,7 @@ struct Activation {
         for(std::size_t i=1;i+1<p.size();++i) if(g.at[p[i]].empty()) g.entered(u,p[i]);   // 13.1: cities passed
         g.moveUnit(u,dest);
         moved[u]=true;
+        if(record) record(std::string("move ")+UNIT[u].id+" "+label(dest));
         if(UNIT[u].faction==F_NORTHWEST && region(dest)!=BALTIC) g.leftBaltic[u]=true;  // 10.11
         if(side==RED){ int f=front(dest); if(f!=chit && !contains(activatedFronts,f)) g.done[u]=true; }   // 10.9
         return true;
@@ -147,7 +150,15 @@ struct Activation {
         if(free.empty() || has) return false;
         g.moveUnit(free[0],city);
         g.dis[free[0]]=false;
+        if(record) record(std::string("garrison ")+UNIT[u].id);
         return true;
+    }
+    bool canGarrison(Uid u) const {                      // garrison() would place one
+        if(!inUnits[u] || combatStarted || !g.onMap(u) || !isType(u,INF_CAV) || !isCity(g.loc[u])) return false;
+        int fac=side==RED?F_RED:g.faction(u);
+        bool free=false; for(Uid x:garrisons(fac)) if(!g.onMap(x) && g.loc[x]!=P_GONE && !UNIT[x].no_replace) free=true;
+        for(Uid o:g.at[g.loc[u]]) if(UNIT[o].type==GARRISON) return false;
+        return free;
     }
     static std::vector<Uid> garrisons(int fac){
         std::vector<std::string> names;
@@ -174,6 +185,7 @@ struct Activation {
         if(hit[std::size_t(target)]) return false;
         Plan plan=g.combatPlan(attackers,target,airA,airD,navA,navD);
         if(!g.planOk(plan)) return false;
+        if(record) record("attack "+label(target)+" "+ids(attackers)+" "+(airA>=0?UNIT[airA].id:"-")+" "+(navA>=0?UNIT[navA].id:"-"));
         if(airD<0 && navD<0){
             auto [da,dn]=players[other(side)].defendSupport(g,plan);
             if(da>=0 && g.airOk(da,plan.defenders)) plan.air[1]=da;
@@ -451,6 +463,7 @@ inline void makhnoAllegiance(Game& g){                   // 16.1-16.2
 
 struct StrategicMove {                                   // 10.2-10.5
     Game& g; Side side;
+    std::function<void(const std::string&)> record;      // told of every move as it is made (the web page's record)
     int railMp=0,afsrMp=0,sibMp=0;
     int seaMp[5]{};
     std::array<bool,NU> moved{};
@@ -477,6 +490,7 @@ struct StrategicMove {                                   // 10.2-10.5
         }
         g.moveUnit(u,dest);
         moved[u]=true;
+        if(record) record(std::string(mode==Game::RAIL?"rail ":mode==Game::RIVERS?"river ":"sea ")+UNIT[u].id+" "+label(dest));
         return true;
     }
     bool rail(Uid u,Hex d){ return go(u,d,Game::RAIL); }
@@ -486,7 +500,7 @@ struct StrategicMove {                                   // 10.2-10.5
     bool gold(Hex dest){                                 // 20.6
         if(goldMoved || g.goldSide!=side) return false;
         bool ok=dest>=0 && g.stratReach(-1,Game::BOTH,true)[std::size_t(dest)];
-        if(ok){ g.goldHex=dest; goldMoved=true; }
+        if(ok){ g.goldHex=dest; goldMoved=true; if(record) record("gold "+label(dest)); }
         return ok;
     }
 };

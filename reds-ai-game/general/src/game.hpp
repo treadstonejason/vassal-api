@@ -13,7 +13,7 @@
 namespace reds {
 
 // ------------------------------------------------------------------ turn track (5.0)
-inline const char* const TURNS[]={"1","A","2","3","4","B","5","6","7","C","8","9","10","D","11","12",
+inline constexpr const char* TURNS[]={"1","A","2","3","4","B","5","6","7","C","8","9","10","D","11","12",
                                   "13","E","14","15","16","F","17","18","19","G","20","21","22","23","24"};
 constexpr int NTURNS=31;
 constexpr int turnIndex(std::string_view t){ for(int i=0;i<NTURNS;++i) if(std::string_view(TURNS[i])==t) return i; return -1; }

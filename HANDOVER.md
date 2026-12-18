@@ -71,7 +71,8 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   - Why installed, all measured with the same seeds (`general/lab/exam_2026-12-18_rear.txt`):
     look-ahead exam v the thinking Soviet s6, 24 games: old 43.5 VP / 20.8% wins / Kaunas 67%, new **45.0 / 29.2% / 83%**;
     quick games +0.4 to +0.5 VP; game-9-like weak rail guards (rearstat) 2-3 times rarer from turn 6.
-  - **The DLL was cross-built in the cloud** (Ubuntu MinGW gcc 13 posix, `-march=x86-64-v3 -static`) and could NOT be
+  - **(Superseded: the cross-built DLL crashed on Windows; the desktop rebuilt it there, see above.)**
+    **The DLL was cross-built in the cloud** (Ubuntu MinGW gcc 13 posix, `-march=x86-64-v3 -static`) and could NOT be
     run on Windows there (Wine crashes in the container). Checked: it imports only KERNEL32 and msvcrt and exports the
     same 12 functions as the old one; the very same source built as `general.so` passes `test_rules.py` (236/236, the
     general's tests included) and `selftest.py` (46/46) and plays whole games. **First thing on the PC: run
@@ -104,9 +105,8 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep
     tune` works in a cloud container (g++ 13). `tune.cpp` has `#ifdef _WIN32` round the graphics-card foe (`net:`),
     so on Linux that one foe is refused and everything else works. `general/*.exe` is in `.gitignore`.
-    `general.cpp` (the DLL) still needs Windows headers; the MinGW cross-compiler (`apt-get install
-    g++-mingw-w64-x86-64-posix`) can build it in a cloud container; the shipped DLL was built with the same family
-    (MSYS2 mingw-w64, winpthreads).
+    `general.cpp` (the DLL) still needs Windows headers. (A DLL cross-built here with Ubuntu's MinGW crashed on the PC -
+    see the desktop entry above: build `general.dll` only on Windows.)
   - **New: `ONLY=` for the tuner.** `ONLY=Gmany,Gfrail,... tune.exe 1 ...` tunes just those dials and keeps the rest
     of the plan as it is (a few dials settle in far fewer rounds than all 160).
   - **The patch still applies** (`cd general/src && patch -p3 < ../lab/rear_depth/rear_depth.patch`) and the quick

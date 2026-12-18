@@ -36,9 +36,9 @@ After a change in the map data run `python general/update_map.py` first: these p
 Build (g++ with C++20): `bash build.sh general.dll tune learn deep`, with `CPU=x86-64-v3` for a file
 that runs on every PC since about 2015. On Linux (a cloud session): `bash build.sh match why deep tune general.so`
 (no graphics card: `tune` refuses only the `net:` foe; copy `general.so` into `python/general/` and the Python side
-uses it, tests included). The DLL can be cross-built there with MinGW:
-`x86_64-w64-mingw32-g++ -std=c++20 -O3 -march=x86-64-v3 -fno-math-errno -fno-trapping-math -static -shared general.cpp -o ../general.dll`
-(from `src`; `apt-get install g++-mingw-w64-x86-64-posix`).
+uses it, tests included). **Build `general.dll` only on Windows** (MSYS2 mingw-w64, `CPU=x86-64-v3 bash build.sh
+general.dll`): a cross-built one from Linux (Ubuntu MinGW) crashed on the PC with heap corruption at the first move
+(2026-12-18), although it looked right from outside.
 * `rearstat.exe <games> <axis plan> <soviet plan>`: how often the German rail rear hangs on one stack the Soviets can
   knock off at 2 to 1 (the user's 9th game), turn by turn.
 

@@ -47,6 +47,7 @@ inline const char* chitName(int c){
 struct Script {                                          // the record, and how far the game has come in it
     std::vector<std::string> lines;
     std::size_t at=0;
+    long pauseAt=-1;                                       // "pause N": stop before the general's next activation once the record holds N lines
 };
 
 // One side at the table: the general or the person. Every answer goes into the record.
@@ -67,6 +68,11 @@ struct Seat : Player {
         payload=line.size()>head.size()?line.substr(head.size()+1):"";
         ++s.at;
         return true;
+    }
+    // VASSAL shows the general's activations one at a time: stop before the next one
+    void pauseHere(const char* what,const std::string& chit){
+        if(s.pauseAt>=0 && long(s.lines.size())>=s.pauseAt)
+            throw NeedInput{"{\"kind\":\"pause\",\"side\":"+esc(SIDE_NAME[side])+",\"prompt\":"+esc(std::string("The general's ")+what)+",\"chit\":"+esc(chit)+"}"};
     }
     void write(const std::string& kind,const std::string& payload){
         s.lines.push_back(std::string(1,tag())+" "+kind+(payload.empty()?"":" "+payload));
@@ -265,6 +271,7 @@ struct Seat : Player {
                 continue;
             }
             if(ai){
+                pauseHere("strategic movement","");
                 sm.record=[this](const std::string& a){ write("strategic",a); };
                 ai->strategic(g,sd,sm);
                 sm.record=nullptr;
@@ -322,6 +329,7 @@ struct Seat : Player {
                 continue;
             }
             if(ai){
+                pauseHere("activation",chitName(act.chit));
                 act.record=[this](const std::string& a){ write("act",a); };
                 ai->activate(g,act);
                 act.record=nullptr;
@@ -393,12 +401,13 @@ inline std::string boardJson(const Game& g){
     static const char* PL[4]={"neutral","at war","conquered","at peace"};
     o+=",\"poland\":"+esc(PL[g.poland])+",\"resources\":{\"Red\":"+std::to_string(g.resources(RED))+",\"White\":"+std::to_string(g.resources(WHITE))+"}";
     o+=",\"gold\":{\"hex\":"+jl(g.goldHex)+",\"side\":"+esc(SIDE_NAME[g.goldSide])+"},\"redTrain\":"+(g.redTrain>=0?jl(g.redTrain):"null");
-    o+=",\"makhno\":"+esc(SIDE_NAME[g.makhnoSide])+",\"tsar\":"+(g.tsarAlive?"true":"false")+",\"redVerdun\":"+(g.redVerdun?"true":"false");
+    o+=",\"makhno\":"+esc(SIDE_NAME[g.makhnoSide])+",\"tsar\":"+(g.tsarAlive?"true":"false")+",\"redVerdun\":"+(g.redVerdun?"true":"false")+",\"wrangel\":"+(g.wrangel?"true":"false");
     o+=",\"seas\":{"; for(int s=1;s<=4;++s) o+=std::string(s>1?",":"")+esc(SEA_LABEL[s])+":"+esc(SIDE_NAME[g.sea[std::size_t(s)]]); o+="}";
     o+=",\"leaders\":{"; bool f=true; for(int b=1;b<=7;++b) if(g.leaders[std::size_t(b)]>=0){ o+=std::string(f?"":",")+esc(BOX_NAME[b])+":"+ju(g.leaders[std::size_t(b)]); f=false; } o+="}";
     o+=",\"units\":["; for(Uid u=0;u<NU;++u){ if(u) o+=','; o+="["+ju(u)+","+jl(g.loc[u])+","+(g.dis[u]?"1":"0")+","+(g.done[u]?"1":"0")+"]"; } o+="]";
     o+=",\"control\":{"; f=true; for(Hex h=0;h<NH;++h) if(g.control[h]){ o+=std::string(f?"":",")+jl(h)+":"+esc(SIDE_NAME[g.control[h]]); f=false; } o+="}";
     o+=",\"terror\":["; f=true; for(Hex h=0;h<NH;++h) if(g.redTerror[h]){ o+=std::string(f?"":",")+jl(h); f=false; } o+="]";
+    o+=",\"logCount\":"+std::to_string(g.log.size());
     o+=",\"log\":["; std::size_t from=g.log.size()>400?g.log.size()-400:0; for(std::size_t i=from;i<g.log.size();++i) o+=(i>from?",":"")+esc(g.log[i]); o+="]";
     return o;
 }
@@ -428,6 +437,7 @@ inline Request parse(const std::string& text){
         else if(w[0]=="think") r.think=std::stoi(w.at(1));
         else if(w[0]=="plan") planFor=w.at(1)=="white"?WHITE:RED;
         else if(w[0]=="odds") r.query=line;
+        else if(w[0]=="pause") r.script.pauseAt=std::stol(w.at(1));
         else if(w[0]=="record") rec=true;
     }
     return r;

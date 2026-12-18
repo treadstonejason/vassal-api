@@ -16,7 +16,7 @@ import VASSAL.launch.Launcher;
  * HTTP/JSON API on 127.0.0.1, so an external program (an AI) can read the game and make moves.
  *
  * Add to a module's buildFile.xml, directly under the root element:
- *   &lt;aibridge.AiBridge port="8765" enabled="true" allowOmniscient="false"/&gt;
+ *   &lt;aibridge.AiBridge port="8775" enabled="true" allowOmniscient="false"/&gt;
  * and put the aibridge/*.class files into the .vmod (zip) under aibridge/.
  *
  * The port can be overridden per VASSAL process with the Java property -Daibridge.port=NNNN
@@ -29,7 +29,7 @@ public class AiBridge extends AbstractConfigurable {
   public static final String ENABLED = "enabled";
   public static final String OMNISCIENT = "allowOmniscient";
 
-  private int port = 8765;
+  private int port = 8775;
   private boolean enabled = true;
   private boolean allowOmniscient;
 
@@ -109,15 +109,11 @@ public class AiBridge extends AbstractConfigurable {
     return buttons.isInstalled();
   }
 
-  int rightClickArmed() {
-    return AiRightClick.armedCount;
-  }
-
   /** Scroll a map so that a point (map coordinates) is in the middle of the window. */
   java.util.Map<String, Object> center(java.util.Map<String, Object> body) {
     final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
     final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));
-    final String mapName = body.get("map") == null ? "Maps" : String.valueOf(body.get("map"));
+    final String mapName = body.get("map") == null ? "Main Map" : String.valueOf(body.get("map"));
     final VASSAL.build.module.Map map = GameApi.findMap(mapName, true);
     map.centerAt(new java.awt.Point(x, y));
     return java.util.Map.of("ok", true, "map", mapName, "x", x, "y", y);
@@ -127,19 +123,11 @@ public class AiBridge extends AbstractConfigurable {
   java.util.Map<String, Object> screenPoint(java.util.Map<String, Object> body) {
     final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
     final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));
-    final String mapName = body.get("map") == null ? "Maps" : String.valueOf(body.get("map"));
+    final String mapName = body.get("map") == null ? "Main Map" : String.valueOf(body.get("map"));
     final VASSAL.build.module.Map map = GameApi.findMap(mapName, true);
     final java.awt.Point c = map.mapToComponent(new java.awt.Point(x, y));
     final java.awt.Point o = map.getView().getLocationOnScreen();
     return java.util.Map.of("ok", true, "x", o.x + c.x, "y", o.y + c.y, "zoom", map.getZoom());
-  }
-
-  java.util.Map<String, Object> debugClick(java.util.Map<String, Object> body) {
-    final int x = (int) Math.round(Double.parseDouble(String.valueOf(body.get("x"))));
-    final int y = (int) Math.round(Double.parseDouble(String.valueOf(body.get("y"))));
-    final String mapName = body.get("map") == null ? "Maps" : String.valueOf(body.get("map"));
-    AiRightClick.debugClick(mapName, new java.awt.Point(x, y));
-    return java.util.Map.of("ok", true, "map", mapName, "x", x, "y", y);
   }
 
   @Override

@@ -8,9 +8,9 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 
-/** Minimal client for the Python AI sidecar that owns the rules engine. */
+/** Minimal client for the Reds! AI sidecar (reds_control.py), which runs the C++ general. */
 final class AiClient {
-  static final String BASE = "http://127.0.0.1:8770";
+  static final String BASE = "http://127.0.0.1:8780";
 
   private AiClient() {}
 
@@ -39,7 +39,7 @@ final class AiClient {
     final Object st = getJson("/state");
     final Object h = st instanceof java.util.Map ? ((java.util.Map<?, ?>) st).get("humanSide") : null;
     final String v = h == null ? "" : String.valueOf(h);
-    return "Soviet".equals(v) ? "Soviet" : "Axis";
+    return "White".equals(v) ? "White" : "Red";
   }
 
   private static String call(String method, String path, String body) throws IOException {

@@ -80,7 +80,7 @@ final class Router implements HttpLite.Handler {
         "GET /api/wait?since=<revision>&timeout=30", "GET /api/state?log_since=0",
         "POST /api/move", "POST /api/command", "POST /api/chat", "POST /api/ask", "POST /api/property", "POST /api/button",
         "POST /api/key", "POST /api/side", "POST /api/center", "POST /api/game/new", "POST /api/game/save", "POST /api/game/load",
-        "POST /api/replay/step"));
+        "POST /api/replay/step", "POST /api/create", "POST /api/delete"));
     case "/api/info":
       return Edt.call(api::info, EDT_TIMEOUT);
     case "/api/maps":
@@ -162,8 +162,10 @@ final class Router implements HttpLite.Handler {
       return Edt.call(() -> owner.center(body), 10000L);
     case "/api/debug/screen":
       return Edt.call(() -> owner.screenPoint(body), 10000L);
-    case "/api/debug/click":
-      return owner.debugClick(body);
+    case "/api/create":
+      return Edt.call(() -> api.create(body), EDT_TIMEOUT);
+    case "/api/delete":
+      return Edt.call(() -> api.delete(body), EDT_TIMEOUT);
     case "/api/ai/command":
       owner.buttons().push(GameApi.str(body, "command"));
       return java.util.Collections.singletonMap("ok", true);

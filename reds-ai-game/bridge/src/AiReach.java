@@ -23,10 +23,10 @@ import VASSAL.counters.GamePiece;
 import VASSAL.counters.PieceFinder;
 
 /**
- * Left-click one of your activated units and the hexes it may move to are circled on the
- * map: blue for normal movement (9.2), light blue for hexes it can reach only by strategic
- * movement along roads (9.3). The sidecar works the hexes out with the same rules as the move
- * checker (GET /reach). The circles go away on a click elsewhere, a drag, or a toolbar button.
+ * Left-click one of your units while it may move and the hexes it may move to are circled on the
+ * map: blue for an activation's movement (9.0), light blue for strategic movement by rail, river
+ * or sea (10.2). The sidecar asks the C++ general, which also checks the move itself (GET /reach).
+ * The circles go away on a click elsewhere, a drag, or a toolbar button.
  */
 public final class AiReach implements Drawable, MouseListener {
   private static final Map<String, AiReach> byMap = new HashMap<>();

@@ -15,3 +15,5 @@ general/lab/balance_nohup.txt
 general/deep
 general/learn
 python/general/*.so
+bridge/aibridge/
+python/reds_ai_sidecar.log

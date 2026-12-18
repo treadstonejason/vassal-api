@@ -29,7 +29,7 @@ public final class AiCross implements Drawable {
     if (gm == null) return;
     for (final VASSAL.build.module.Map m
         : gm.getAllDescendantComponentsOf(VASSAL.build.module.Map.class)) {
-      if (!"Maps".equals(m.getMapName()) || byMap.containsKey(m.getMapName())) continue;
+      if (!"Main Map".equals(m.getMapName()) || byMap.containsKey(m.getMapName())) continue;
       final AiCross c = new AiCross();
       m.addDrawComponent(c);
       byMap.put(m.getMapName(), c);

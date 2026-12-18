@@ -86,7 +86,6 @@ final class GameApi {
     m.put("online", g.isMultiplayerConnected());
     m.put("omniscientAllowed", owner.isOmniscientAllowed());
     m.put("buttonsInstalled", owner.isButtonsInstalled());
-    m.put("rightClickArmed", owner.rightClickArmed());
     final PlayerRoster r = g.getPlayerRoster();
     if (r != null) {
       m.put("sides", new ArrayList<>(r.getSides()));
@@ -438,6 +437,43 @@ final class GameApi {
     r.put("ok", c != null && !c.isNull());
     r.put("piece", piece(p, false, false, false));
     return r;
+  }
+
+  /** Puts a new piece from the module's palette (a piece slot, by its name) on a map. */
+  Map<String, Object> create(Map<String, Object> body) {
+    requireGame();
+    final String slotName = str(body, "slot");
+    VASSAL.build.widget.PieceSlot found = null;
+    for (final VASSAL.build.widget.PieceSlot s : gm().getAllDescendantComponentsOf(VASSAL.build.widget.PieceSlot.class)) {
+      if (slotName != null && slotName.equals(s.getConfigureName())) {
+        found = s;
+        break;
+      }
+    }
+    if (found == null) throw new ApiException(404, "The module's palette has no piece '" + slotName + "'.");
+    final VASSAL.build.module.Map dest = findMap(str(body, "map"), true);
+    final Point pt = resolvePoint(dest, body);
+    final GamePiece p = VASSAL.counters.PieceCloner.getInstance().clonePiece(found.getPiece());
+    final Command c = dest.placeOrMerge(p, pt);
+    gm().sendAndLog(c);
+    gm().refreshVisibleMaps();
+    events.bump();
+    final Map<String, Object> r = new LinkedHashMap<>();
+    r.put("ok", true);
+    r.put("piece", piece(p, false, true, false));
+    return r;
+  }
+
+  /** Takes a piece out of the game. */
+  Map<String, Object> delete(Map<String, Object> body) {
+    requireGame();
+    final GamePiece p = findPiece(str(body, "piece"));
+    final Command c = new VASSAL.command.RemovePiece(Decorator.getOutermost(p));
+    c.execute();
+    gm().sendAndLog(c);
+    gm().refreshVisibleMaps();
+    events.bump();
+    return java.util.Collections.singletonMap("ok", true);
   }
 
   /** Runs one of the piece's right-click menu commands, or a raw key stroke. */

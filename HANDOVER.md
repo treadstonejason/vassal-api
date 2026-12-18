@@ -130,6 +130,17 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
     - The German look-ahead expects s5, s2, s1u and "-" (python/general/foe1-3.txt), not s6 (the game's Soviet) nor s3b
       (like the user); the Soviet one expects a11 and a5, not a12. Testing "expect the real enemy" next (`FOES=` in
       `exam_game.sh`).
+    - **The installed version (a12, today's source with the J dials = the DLL in the game), 72 games v the thinking s6,
+      80 tries:** seeds 700000-23: 52.3 VP / 11 wins; 700024-47: 47.5 / 5; 700048-71: 52.1 / 9 -> **25 of 72 = 35%
+      (+-6%), 50.6 VP**. (Yesterday's 29% was the build before the J dials: adding dials changes the random variations of
+      the look-ahead's 48 ideas, `prepare()` in `think.hpp`, so the same seeds give other games. 24 games are +-10%.)
+    - Expecting the real Soviets (FOES = s6 s3b s5 -), seeds 700000-23: 49.2 VP / 8 wins v 52.3 / 11: no help. Dropped.
+    - **The exam thinks much worse than the game:** with 80 tries `best()` gives every idea at least 4 rollouts a round
+      (48 ideas: 48, 24, 12, 6, 3 alive -> ~372 rollouts, the final pick among 3 on 4 rollouts each), while the game
+      (3 s on ~10 threads, ~2,000 rollouts a decision) ends with ~130 each. So exam results at 80 tries mostly measure a
+      noisy pick among random variations; that may be why a14's better plan vanished there. Next: exams at 400 tries
+      (last round ~26 each, ~1.4x the cost).
+    - Soviet side ("improving both"): `tune 2`, all Soviet dials, start s6, foes a12 a12 a14 a11 a10, 75 min -> `s8`.
 
   **Details:**
   - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep

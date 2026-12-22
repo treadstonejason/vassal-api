@@ -1,0 +1,16 @@
+  0.6 min, round 0, start: wins 10.2%, VP 43.49, good 0.3597, step 0.60
+ 14.8 min, round 10, now: wins 8.1%, VP 44.18, good 0.3694, step 0.50
+ 29.6 min, round 20, now: wins 16.6%, VP 45.18, good 0.4086, step 0.46
+ 44.8 min, round 30, now: wins 24.7%, VP 46.73, good 0.4560, step 0.43
+ 60.3 min, round 40, now: wins 25.4%, VP 47.29, good 0.4665, step 0.40
+ 75.4 min, round 50, now: wins 27.8%, VP 47.92, good 0.4829, step 0.38
+ 90.8 min, round 60, now: wins 31.6%, VP 48.76, good 0.5048, step 0.36
+== resumed from round 60 (a13) for 60 min:
+  0.6 min, round 0, start: wins 31.6%, VP 48.78, good 0.5050, step 0.60
+ 12.8 min, round 10, now: wins 26.0%, VP 47.70, good 0.4724, step 0.49
+ 25.4 min, round 20, now: wins 28.0%, VP 48.00, good 0.4863, step 0.44
+ 38.5 min, round 30, now: wins 29.4%, VP 48.55, good 0.4967, step 0.40
+ 52.1 min, round 40, now: wins 32.8%, VP 49.33, good 0.5175, step 0.37
+ 61.5 min, round -1, end: wins 31.4%, VP 49.14, good 0.5125, step 0.36
+ 62.1 min, round -1, kept: wins 32.9%, VP 49.33, good 0.5174, step 0.36
+Tmech 14.00  Tfoot 0.00  Tnorth 1.20  Tturn 7.85  Tpull 0.00  Tthreat 0.39  Tsupply -0.50  Thunt 0.01  Tleash 0.24  Thq 5.41  Tkeep 2.23  Tworth 0.35  Smech 0.44  Sfoot 0.00  Spull 5.64  Sthreat 0.57  Shq 0.00  Sguard 1.18  Sriga 9.04  Smid -15.00  Seast 0.89  Suntil 5.13  Rmech 1.59  Rturn 6.60  Rpull 0.00  Lmech 0.00  Lpull 3.31  Amech 1.94  Afoe 2.45  Dmech 2.06  Dfoot 0.26  Dstack -2.00  Gturn 1.97  Gmany 4.36  Gpull 11.91  Gleast 8.74  Gtown 8.44  Gmech 9.77  Garrive 30.29  Gkaunas 0.00  Gkturn 7.56  Gnkaunas 1.26  Gnriga 1.44  Gntallinn 2.20  Gnear 7.75  Hescort 45.78  Hrisk 3.00  Omech 8.99  Ofoot 7.66  Opull 8.70  Ohq 4.89  Oturn 7.43  Vmech 0.00  Vfoot 1.45  Vpull 6.20  Vturn 2.00  Vrest 0.00  Vbold -0.14  Lturn 6.01  Lmany 14.00  Lleast 1.00  Ldeep 9.96  Ltown 1.64  Linf 17.53  Pmech 1.16  Pfoot 1.70  Pnear 3.04  Pturn 2.00  Hlate 8.00  Epull 13.72  Emech 2.57  Bwait 3.82  Bmech 10.38  Bfoot 1.93  Bfar 0.77  Bfront 3.96  Bleast 3.09  Ucome 2.17  Uover 1.10  Xend 1.95  Xobj 2.71  Xthreat 2.28  Xsupply 0.04  Xoos 1.22  Xzoc 1.32  Xterrain 0.31  Xstay -0.06  Xthreshold -0.19  Xloss 2.35  Xretreat 2.82  Xdefstep 1.57  Xadvance 2.32  Xcapture 1.12  Xclear 0.00  Xtrap 0.00  Xrear 1.33  Xhunt 2.13  Xcut 1.63  Xguard 0.62  Xrace 1.74  Xleash 0.00  Xcare 0.00  Zfrom 8.98  Zobj 1.97  Zthreat 2.42  Zsupply 1.15  Zoos 0.00  Zzoc 0.78  Zterrain 1.08  Zstay 1.32  Zthreshold 3.25  Zloss 1.06  Zretreat 0.27  Zdefstep 0.96  Zadvance 1.43  Zcapture 0.63  Zclear 0.37  Ztrap 0.00  Zrear 0.55  Zhunt 0.00  Zcut 0.26  Zguard 0.46  Zrace 1.40  Zleash 1.62  Zcare 0.61  Gdepth 1.10  Gfrail 3.36  Gcut 0.83  

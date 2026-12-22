@@ -1,9 +1,17 @@
 // Teaches the judge: learn <out> <minutes of games> <minutes of lessons> <axis plan> [soviet plan|- ...]
 #include <barrier>
+#ifdef _WIN32
 #include "arena.hpp"
 namespace ava {
 #include "think.hpp"
 }
+#else                                                    // Linux (a cloud session): no graphics card, so no "net:" foe
+#include "think.hpp"
+}
+#include <atomic>
+#include <mutex>
+#include <thread>
+#endif
 using namespace ava;
 struct Sample { std::array<float,Judge::facts> x; float good,vp; int turn; };
 // Up to a random turn the Axis tries all kinds of plans, from then on it plays as usual: the judge has to
@@ -48,6 +56,9 @@ int main(int argc,char** argv) try {
             std::lock_guard l(lock); all.insert(all.end(),mine.begin(),mine.end());
         });
     }
+#ifndef _WIN32
+    if(!brain.empty()) throw std::runtime_error("net: needs the graphics card (Windows)");
+#else
     if(!brain.empty()){                                  // as long again against the learned player
         double until=spent()+playing;
         static Card card(look.atlas);
@@ -60,6 +71,7 @@ int main(int argc,char** argv) try {
         arena.done=[&](Finished&& x){ std::lock_guard l(door); auto p=class_[x.tag]; class_.erase(x.tag); for(auto& s:p->seen){s.good=good(x.vp);s.vp=x.vp;all.push_back(s);} ++games; };
         while(spent()<until) arena.step();
     }
+#endif
     std::printf("%.1f min: %d games, %zu positions\n",spent(),games.load(),all.size()); std::fflush(stdout);
     std::mt19937 r(1);
     // a tenth is the exam: whole stretches of games, so that no game is in both
@@ -132,5 +144,9 @@ int main(int argc,char** argv) try {
     exam("taught");
     j.save(out);
     for(int T=2;T<=9;++T){ double e=0,b=0,q=0; size_t c=0; for(size_t i=train;i<all.size();++i) if(all[i].turn==T){ float y[2]; j.think(all[i].x.data(),y); double p=1/(1+std::exp(-y[0])); e+=(p-all[i].good)*(p-all[i].good); b+=all[i].good; q+=double(all[i].good)*all[i].good; ++c; } std::printf("turn %d: explains %.0f%%, average %.2f\n",T,100*(1-e/c/(q/c-b/c*b/c)),b/c); }
+#ifdef _WIN32
     std::fflush(stdout); ExitProcess(0);                 // the card's games are left where they are
+#else
+    std::fflush(stdout); std::_Exit(0);
+#endif
 } catch(const std::exception& e){ std::printf("STOPPED %s\n",e.what()); return 1; }

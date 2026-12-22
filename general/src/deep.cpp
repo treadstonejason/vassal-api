@@ -27,6 +27,7 @@ int main(int argc,char** argv) try {
     std::atomic<int> next{0};
     std::mutex lock;
     double vp=0,sq=0,won=0,has[7]{},sure=0,mech=0; int n=0;
+    std::vector<int> bySeed(games,-1);                   // for comparing two runs game by game (same seeds, same dice)
     auto began=std::chrono::steady_clock::now();
     auto now=[&]{return std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count();};
     std::vector<std::jthread> hands;
@@ -42,7 +43,7 @@ int main(int argc,char** argv) try {
             if(rivalTries){ second.side=3-side; second.own=foe; second.foes=rivalFoes; second.budget=rivalTries; second.judge=mind.judge; second.ahead=ahead; second.dice=U(first+k)*1000ull+900; second.prepare(); mind.rival=&second; }
             int v=mind.play(*g);
             std::lock_guard l(lock);
-            ++n; vp+=v; sq+=double(v)*v; won+=v>=goal; sure+=good(v);
+            ++n; vp+=v; sq+=double(v)*v; won+=v>=goal; sure+=good(v); bySeed[k]=v;
             for(int c=0;c<7;++c) has[c]+=g->control(ground.town[c])==Axis;
             for(U i=0;i<N;++i) mech+=pieces[i].side==Axis && pieces[i].mech && g->pos(i)!=offboard && !g->flipped(i);
             std::printf("%d ",v); std::fflush(stdout);
@@ -52,5 +53,7 @@ int main(int argc,char** argv) try {
     double m=vp/n;
     std::printf("\n%d games, %d tries: VP %.1f +-%.1f, Axis wins %.1f%% +-%.1f, good %.3f, mech %.1f |",n,budget,m,std::sqrt((sq/n-m*m)/n),100*won/n,100*std::sqrt(won/n*(1-won/n)/n),sure/n,mech/n);
     for(int c=0;c<7;++c) std::printf(" %04d:%.0f%%",terrain[ground.town[c]].name,100*has[c]/n);
-    std::printf("  %.0f s\n",now());
+    std::printf("  %.0f s\nby seed from %d:",now(),first);
+    for(int v:bySeed) std::printf(" %d",v);
+    std::printf("\n");
 } catch(const std::exception& e){ std::printf("STOPPED %s\n",e.what()); return 1; }

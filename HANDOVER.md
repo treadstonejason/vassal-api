@@ -117,7 +117,39 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
   - **The user asked: "do the Germans win half the time? if not, train so that they do"** (2026-12-18). Answer: no -
     with look-ahead v the thinking s6 29% (new) / 21% (old). Training started: `tune 1`, all German weights and dials,
     start `a12`, foes s6 s6 s6 s3b s5 s7r, 120 min on 4 cores (start: 10.2% wins, 43.49 VP without look-ahead).
-    Results below when done.
+    Cut off at round 60 by a session break (31.6% wins, 48.76 VP; kept as `general/lab/plans/a13.txt`), resumed from it
+    for 60 min: **`a14`** (`general/lab/plans/a14.txt`; log `general/lab/tune_2026-12-18_a14.txt`), 32.9% / 49.33 v the mix.
+    Quick games, 3000 each, same seeds, a12 -> a14 (wins / VP / steps lost to supply):
+    v s6 3.7% / 41.37 / 10.1 -> **33.5% / 49.40 / 4.8**; v s3b 34.3% / 50.43 -> 37.3% / 50.78; v s5 16.8% / 46.06 ->
+    19.9% / 46.93; v s7r 3.2% / 41.21 -> 33.3% / 49.30. a14 withdraws ~5.7 units a game (11.2; they return at full
+    strength, the user's ruling) instead of 0.5, holds Riga less (94% -> 69% v s6) and never Tallinn, and loses far fewer
+    units to supply. **But with look-ahead (exam v the thinking s6, the same 24 seeds) a14 was no better:** 44.1 VP, 3 wins
+    in 20 games (cut off at 20 by a break), against a12's 45.0 VP / 7 of 24. Suspect: the judge (j11) was taught on games
+    of the old German style and misreads a14's positions (withdrawn units, Riga given up). `learn.cpp` now builds on
+    Linux (`#ifdef _WIN32` round the graphics-card foe, as `tune.cpp`); a judge for a14 was taught here:
+    `learn j14.bin 9 1.2 a14.txt s6 s6 s3b s5 s7r -` (4 threads; 42,871 games, 208,799 positions; right winner 75.4%,
+    explains 27% overall, 58% on turn 9 - like j11). `exam_game.sh` takes `JUDGEFILE=` now. The user then set the goal:
+    **"get to 50 by improving both"** - 50% German wins as in the game (look-ahead on both sides), the German and the
+    Soviet both made stronger.
+    - a14 + its own judge j14, same exam: 42.95 VP, 3 wins in 20 (stopped at 20). So a14 is not better with look-ahead
+      even with a judge of its own: it learned to beat the plain s6's habits, which a thinking s6 does not have. Do not
+      install a14. Lesson: **quick-game gains against one plain plan need not survive look-ahead; judge every candidate
+      with the look-ahead exam.**
+    - `deep.cpp` now ends with "by seed from N: v v v ...", so two exams on the same seeds can be compared game by game.
+    - The German look-ahead expects s5, s2, s1u and "-" (python/general/foe1-3.txt), not s6 (the game's Soviet) nor s3b
+      (like the user); the Soviet one expects a11 and a5, not a12. Testing "expect the real enemy" next (`FOES=` in
+      `exam_game.sh`).
+    - **The installed version (a12, today's source with the J dials = the DLL in the game), 72 games v the thinking s6,
+      80 tries:** seeds 700000-23: 52.3 VP / 11 wins; 700024-47: 47.5 / 5; 700048-71: 52.1 / 9 -> **25 of 72 = 35%
+      (+-6%), 50.6 VP**. (Yesterday's 29% was the build before the J dials: adding dials changes the random variations of
+      the look-ahead's 48 ideas, `prepare()` in `think.hpp`, so the same seeds give other games. 24 games are +-10%.)
+    - Expecting the real Soviets (FOES = s6 s3b s5 -), seeds 700000-23: 49.2 VP / 8 wins v 52.3 / 11: no help. Dropped.
+    - **The exam thinks much worse than the game:** with 80 tries `best()` gives every idea at least 4 rollouts a round
+      (48 ideas: 48, 24, 12, 6, 3 alive -> ~372 rollouts, the final pick among 3 on 4 rollouts each), while the game
+      (3 s on ~10 threads, ~2,000 rollouts a decision) ends with ~130 each. So exam results at 80 tries mostly measure a
+      noisy pick among random variations; that may be why a14's better plan vanished there. Next: exams at 400 tries
+      (last round ~26 each, ~1.4x the cost).
+    - Soviet side ("improving both"): `tune 2`, all Soviet dials, start s6, foes a12 a12 a14 a11 a10, 75 min -> `s8`.
 
   **Details:**
   - **The C++ tools now build on Linux too** (no Windows, no graphics card needed): `bash general/build.sh match why deep

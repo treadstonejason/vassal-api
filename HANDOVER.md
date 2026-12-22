@@ -53,6 +53,12 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-22 evening, desktop - the AVA general's engine is faster, with the same results.** A plain game takes 43 ms instead
+  of 66 (one thread, old and new measured one after the other). `soldiers.hpp`: supply is worked out from the sources and the last board of each side is
+  remembered; the railway cuts are found on a tree of the railway. `general.hpp`: `worst()` and the front-line planner stop early.
+  `think.hpp`: an imagined game that has the same board and the same dice as one already played is not played again.
+  Checked with the new `bench.cpp` (a fingerprint over whole games): equal to the old engine for the installed plans and five
+  other pairs of plans; whole thinking games give the same scores. 236/236 and 46/46 with the DLL built on the PC.
 * **2026-12-22, desktop - everything on one branch again.** `claude/optimistic-bell-bod6cr` merged in full (plans a13/a14 and
   their exams, not installed; exam tools). No game file changed. `reds-ai-game/HOW TO PLAY.txt` had become an empty file when
   it was moved (37e0ea5); its text is back. On the PC: AVA 236/236 and 46/46, Reds 91/91, the rebuilt AVA module opens in VASSAL.
@@ -818,9 +824,6 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
-* **Try the cloud-built `general.dll` on the PC** (merged 2026-12-18): sync, `python test_rules.py` (the general's tests
-  must run, not be skipped), then a game. If it misbehaves, rebuild it on the PC (`bash general/build.sh general.dll`,
-  `CPU=x86-64-v3`) and sync again. The desktop folder was last synced before all of this.
 * **Rear in depth, what is left** (section 3, 2026-12-18): (a) turn 5: weak rail guards there are only 20% rarer (2.0% ->
   1.3% worth 20+), later turns 2-3 times; (b) a Soviet that plays the user's knock-off-and-rail trick for the look-ahead to
   expect (`foe*.txt`): `Cunlock` and tuning the rail dials did not make one (s7r is only a little better); maybe a scripted

@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <unordered_map>
 #include <fstream>
 #include <functional>
 #include <map>
@@ -56,6 +57,7 @@ struct Ground {
     static constexpr int most=512;
     std::vector<short> rail;                             // land hexes with a railway
     std::array<short,cap> railAt;
+    std::vector<int> sources[3];                         // the supply sources of each side
     std::vector<std::array<short,7>> railNb;             // -1 ends the list
     std::vector<std::bitset<most>> near6,near7;
     std::vector<int> ends;                               // both sides of every crossing
@@ -111,6 +113,7 @@ struct Ground {
         for(int i=0;i<L;++i){ bool any=false; for(int k=0;k<nbs[i];++k) any|=bool(nb[i][k].f&Rail); if(any || terrain[land[i]].source==Axis){railAt[i]=rail.size();rail.push_back(i);} }
         require(rail.size()<=most,"too many railway hexes");
         for(int i:rail){ std::array<short,7> a; a.fill(-1); int m=0; for(int k=0;k<nbs[i];++k) if(nb[i][k].f&Rail) a[m++]=railAt[nb[i][k].n]; railNb.push_back(a); }
+        for(int i=0;i<L;++i) if(int o=terrain[land[i]].source;o==1 || o==2) sources[o].push_back(i);
         near6.resize(L); near7.resize(L);
         for(int i=0;i<L;++i) for(size_t r=0;r<rail.size();++r){ near6[i][r]=far[i][rail[r]]<=railRange; near7[i][r]=far[i][rail[r]]<=railRange+1; }
         for(auto& c:crossings){ends.push_back(at[c.a]);ends.push_back(at[c.b]);}
@@ -175,32 +178,38 @@ struct Soldiers:PlayerGame {
     int speed(U i) const { return flipped(i)?stats[i].rmp:stats[i].mp; }
     // ---------------------------------------------------------------- supply
     void supplyOf(int side,const Field& own,const Field& zone,Lines& s) const {
+        struct Last { Field own,zone; Lines s; bool any=false; };
+        static thread_local Last last_[3];               // the same board is asked for again and again
+        auto& l=last_[side];
+        if(l.any && l.own==own && l.zone==zone){ s=l.s; return; }
+        findSupply(side,own,zone,s);
+        l.own=own; l.zone=zone; l.s=s; l.any=true;
+    }
+    void findSupply(int side,const Field& own,const Field& zone,Lines& s) const {
         int foe=foeOf(side);
         auto open=[&](int i){Word h=ground.land[i];return own[h]!=foe && (!(zone[h]&foe) || own[h]==side);};
         s.d.fill(none); s.traced.fill(0);
         std::array<short,cap> q;
         int end=0;
-        for(int i=0;i<ground.L;++i) if(terrain[ground.land[i]].source==side && open(i)){q[end++]=i;s.d[i]=0;}
-        auto flood=[&](bool rail,int limit){
+        for(int i:ground.sources[side]) if(open(i)){q[end++]=i;s.d[i]=0;}
+        auto flood=[&](int limit){
             for(int j=0;j<end;++j){
                 int i=q[j];
                 if(s.d[i]>=limit) continue;
                 for(int k=0;k<ground.nbs[i];++k){
                     auto [n,f]=ground.nb[i][k];
-                    if(s.d[n]!=none || (rail && !(f&Rail)) || (side==Soviet && (f&Line)) || !open(n)) continue;
-                    s.d[n]=rail?0:s.d[i]+1;
+                    if(s.d[n]!=none || (side==Soviet && (f&Line)) || !open(n)) continue;
+                    s.d[n]=s.d[i]+1;
                     q[end++]=n;
                 }
             }
         };
-        if(side==Axis) flood(true,none);
-        flood(false,side==Axis?railRange:none-1);
-        for(int j=0;j<end;++j){
-            s.traced[q[j]]=1;
-            for(int k=0;k<ground.nbs[q[j]];++k){
-                int n=ground.nb[q[j]][k].n; Word h=ground.land[n];
-                if(s.d[n]==none && (zone[h]&foe) && own[h]!=foe) s.traced[n]=1;
-            }
+        if(side==Axis) for(int j=0;j<end;++j) if(int r=ground.railAt[q[j]];r>=0) for(short y:ground.railNb[r]){ if(y<0) break; int n=ground.rail[y]; if(s.d[n]==none && open(n)){s.d[n]=0;q[end++]=n;} }
+        flood(side==Axis?railRange:none-1);
+        for(int i=0;i<ground.L;++i){
+            if(s.d[i]!=none){ s.traced[i]=1; continue; }
+            Word h=ground.land[i];
+            if((zone[h]&foe) && own[h]!=foe) for(int k=0;k<ground.nbs[i];++k) if(s.d[ground.nb[i][k].n]!=none){ s.traced[i]=1; break; }
         }
     }
     // ---------------------------------------------------------------- distances
@@ -354,7 +363,7 @@ struct Soldiers:PlayerGame {
             for(Word e:gone) own[e]=0;
             for(Word e:gone) around(e,[&](Word n,int){ bool still=false; around(n,[&](Word m,int){still|=own[m]==foe;}); if(!still) zone[n]&=~foe; });
             Lines s;
-            supplyOf(side,own,zone,s);
+            findSupply(side,own,zone,s);                 // a board that does not exist: not worth remembering
             int n=0;
             for(Word h:cut) n+=s.traced[at(h)];
             return n;
@@ -366,6 +375,15 @@ struct Soldiers:PlayerGame {
     // Hexes near the Axis railway where one Soviet unit would cut off `n` Axis units.
     struct Pocket { int lost; std::bitset<Ground::most> alive; };     // a cut: how many units it starves, the railway left after it
     std::vector<std::pair<Word,int>> cuts(const Lines& s,const Near& close,int most,std::vector<Pocket>* keep=nullptr) const {
+        struct Last { Near d,close; Field own; std::array<Word,N> at_; int most=-1; std::vector<std::pair<Word,int>> out; };
+        static thread_local Last l;
+        std::array<Word,N> stand; for(U u=0;u<N;++u) stand[u]=pieces[u].counts && pieces[u].side==Axis?pos(u):offboard;
+        if(!keep && l.most==most && l.at_==stand && l.d==s.d && l.own==owner && l.close==close) return l.out;
+        auto out=findCuts(s,close,most,keep);
+        if(!keep){ l.d=s.d; l.close=close; l.own=owner; l.at_=stand; l.most=most; l.out=out; }
+        return out;
+    }
+    std::vector<std::pair<Word,int>> findCuts(const Lines& s,const Near& close,int most,std::vector<Pocket>* keep) const {
         std::vector<std::pair<Word,int>> out;
         using Set=std::bitset<Ground::most>;
         auto& G=ground;
@@ -376,18 +394,26 @@ struct Soldiers:PlayerGame {
         bool any=false;
         for(int r=0;r<n;++r) if(s.d[G.rail[r]]==0){on[r]=1;use[r]=any=true;if(terrain[G.land[G.rail[r]]].source==Axis && starts<64) start[starts++]=r;}
         if(!any) return out;
-        std::vector<Set> reachOf;
+        struct Reach { Set r; int one; };                // the railway a unit can draw on, and one hex of it
+        std::vector<Reach> reachOf;
         for(U u=0;u<N;++u) if(pieces[u].counts && pieces[u].side==Axis && pos(u)!=offboard && s.traced[at(pos(u))]){
             auto r=(ez(pos(u),Axis)?G.near7:G.near6)[at(pos(u))]&use;
-            if(r.any()) reachOf.push_back(r);
+            if(r.any()) reachOf.push_back({r,int(r._Find_first())});
         }
         if(reachOf.size()<2) return out;
         std::bitset<cap> cand;
         for(int r=0;r<n;++r) if(on[r]){int i=G.rail[r];cand[i]=true;for(int k=0;k<G.nbs[i];++k) cand[G.nb[i][k].n]=true;}
-        std::array<std::uint8_t,Ground::most> left;
-        std::array<short,Ground::most> q;
+        // The railway as it is, as a tree from the sources: taking a hex away can only cut off what hangs below it.
+        static thread_local std::array<Set,Ground::most> below;
+        std::array<short,Ground::most> q,up;
+        Set whole; int all=0;
+        for(int k=0;k<starts;++k) if(!whole[start[k]]){ whole[start[k]]=true; up[start[k]]=-1; q[all++]=start[k]; }
+        for(int j=0;j<all;++j) for(short y:G.railNb[q[j]]){ if(y<0) break; if(on[y] && !whole[y]){ whole[y]=true; up[y]=q[j]; q[all++]=y; } }
+        for(int j=0;j<all;++j){ below[q[j]].reset(); below[q[j]][q[j]]=true; }
+        for(int j=all-1;j>=0;--j) if(up[q[j]]>=0) below[up[q[j]]]|=below[q[j]];
         struct Known { std::array<short,7> gone; int lost; };
-        std::vector<Known> known;
+        std::vector<Known> known; known.reserve(256);
+        std::array<short,2048> table; table.fill(-1);    // known sets by hash; more places than there are hexes
         for(int c=cand._Find_first();c<cap;c=cand._Find_next(c)) if(close[c]<=most && !owner[G.land[c]]){
             Known x; x.gone.fill(-1); x.lost=0;
             int m=0;
@@ -396,15 +422,18 @@ struct Soldiers:PlayerGame {
             if(!m) continue;
             std::sort(x.gone.begin(),x.gone.begin()+m);
             bool seen=false;
-            for(auto& y:known) if(y.gone==x.gone){x.lost=y.lost;seen=true;break;}
+            unsigned key=0; for(int k=0;k<m;++k) key=key*521u+unsigned(x.gone[k])+1u;
+            key=(key^(key>>11))&2047;
+            while(table[key]>=0){ auto& y=known[table[key]]; if(y.gone==x.gone){x.lost=y.lost;seen=true;break;} key=(key+1)&2047; }
             if(!seen){
-                left=on;
-                for(int k=0;k<m;++k) left[x.gone[k]]=0;
-                Set alive; int end=0;
-                for(int k=0;k<starts;++k) if(left[start[k]]){left[start[k]]=0;q[end++]=start[k];}
-                for(int j=0;j<end;++j){ alive[q[j]]=true; for(short y:G.railNb[q[j]]){ if(y<0) break; if(left[y]){left[y]=0;q[end++]=y;} } }
-                for(auto& r:reachOf) x.lost+=(r&alive).none();
-                known.push_back(x);
+                Set loose; for(int k=0;k<m;++k) if(whole[x.gone[k]]) loose|=below[x.gone[k]];
+                Set alive=whole&~loose; int end=0;
+                for(int k=0;k<m;++k) loose[x.gone[k]]=false;
+                for(int y=loose._Find_first();y<Ground::most;y=loose._Find_next(y)) for(short z:G.railNb[y]){ if(z<0) break; if(alive[z]){ q[end++]=y; break; } }
+                for(int j=0;j<end;++j){ loose[q[j]]=false; alive[q[j]]=true; }          // another way round still reaches these
+                for(int j=0;j<end;++j) for(short y:G.railNb[q[j]]){ if(y<0) break; if(loose[y]){ loose[y]=false; alive[y]=true; q[end++]=y; } }
+                for(auto& r:reachOf) if(!alive[r.one]) x.lost+=(r.r&alive).none();
+                table[key]=short(known.size()); known.push_back(x);
                 if(keep && x.lost) keep->push_back({x.lost,alive});
             }
             if(x.lost>=2) out.push_back({G.land[c],x.lost});

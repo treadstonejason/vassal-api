@@ -243,12 +243,14 @@ struct General:Soldiers {
         if(int r=ground.railAt[at(h)];r>=0) cover[r]+=change;
         around(h,[&](Word n,int){ if(terrain[n].land) if(int r=ground.railAt[at(n)];r>=0) cover[r]+=change; });
     }
+    mutable float harmTop=0;                             // the greatest harm anywhere: once found, no need to look further
     float worst(int* where=nullptr,Row* came=nullptr,std::bitset<Ground::most>* reach=nullptr) const {
+        if(!reach && harmTop<=0) return 0;
         std::bitset<Ground::most> seen; Row q; int end=0; float top=0;
         for(short r:redRail.from) if(!cover[r]){seen[r]=true;q[end++]=r;if(came) (*came)[r]=-1;}
         for(int j=0;j<end;++j){
             int r=q[j];
-            if(harm[r]>top){top=harm[r];if(where) *where=r;}
+            if(harm[r]>top){top=harm[r];if(where) *where=r; if(!reach && top>=harmTop) return top;}
             for(short n:redRail.nb[r]){ if(n<0) break; if(seen[n] || cover[n]) continue; seen[n]=true; q[end++]=n; if(came) (*came)[n]=r; }
         }
         if(reach) *reach=seen;
@@ -275,6 +277,7 @@ struct General:Soldiers {
         Lines& s=supNow; supplyOf(Axis,owner,zones,s);
         for(auto& [h,n]:cuts(s,near,0)) harm[ground.railAt[at(h)]]+=perUnit*n;
         for(Word c:ground.town) if(control(c)==Axis && (everywhere || !stack[c]) && ground.railAt[at(c)]>=0) harm[ground.railAt[at(c)]]+=town;
+        harmTop=*std::max_element(harm.begin(),harm.end());
     }
     // For the judge: the worst an arrival by rail could do now, and if nobody stood in the way.
     void railDanger(float& now_,float& open) const {
@@ -713,7 +716,33 @@ struct General:Soldiers {
                 if(d[i]>=deep) continue;
                 for(int k=0;k<ground.nbs[i];++k){ auto [x,f]=ground.nb[i][k]; if(seen[x] || cover[x] || (Ground::major(f) && !Ground::bridge(f))) continue; seen[x]=true; d[x]=d[i]+1; came[x]=i; q[end++]=x; }
             }
+            for(int i=0;i<cap;++i) dist[i]=255;
+            for(int j=0;j<end;++j) dist[q[j]]=d[q[j]];
             return top;
+        }
+        // The stack at h has just gone (add(h,-1)). Does a way worth `least` open? Only what is new or nearer now can
+        // tell; `dist` is brought up to date if not, and left as it was if so.
+        std::array<std::uint8_t,cap> dist;
+        bool opens(Word h,float least){
+            struct Old { short x; std::uint8_t d; };
+            std::array<short,2*cap> q; std::array<Old,2*cap> was; int end=0,m=0; bool yes=false;
+            auto enter=[&](int x,int d){
+                was[m++]=Old{short(x),dist[x]}; dist[x]=d; q[end++]=x;
+                if(worth[x]*(1-.5f*d/deep)>=least) yes=true;
+            };
+            auto check=[&](int x){
+                if(cover[x]) return;
+                int low=255;
+                for(int k=0;k<ground.nbs[x];++k){ auto [y,f]=ground.nb[x][k]; if(dist[y]<deep && !(Ground::major(f) && !Ground::bridge(f))) low=std::min<int>(low,dist[y]+1); }
+                if(low<dist[x]) enter(x,low);
+            };
+            int i=at(h); check(i); for(int k=0;k<ground.nbs[i] && !yes;++k) check(ground.nb[i][k].n);
+            for(int j=0;j<end && !yes;++j){
+                int y=q[j]; if(dist[y]>=deep) continue;
+                for(int k=0;k<ground.nbs[y] && !yes;++k){ auto [x,f]=ground.nb[y][k]; if(cover[x] || dist[x]<=dist[y]+1 || (Ground::major(f) && !Ground::bridge(f))) continue; if(end>=2*cap-1){ yes=true; break; } enter(x,dist[y]+1); }
+            }
+            if(yes) while(m) { --m; dist[was[m].x]=was[m].d; }
+            return yes;
         }
     };
     void line(std::array<bool,N>& given,int side=Axis){
@@ -743,7 +772,7 @@ struct General:Soldiers {
         const float now_=k_.worst(where),least=std::max(D[Least],now_+.5f);        // a way that is open already does not tie anybody down
         for(int k=0;k<n;++k) if(!a[k].fixed && a[k].who!=offboard){
             k_.add(a[k].h,-1);
-            if(k_.worst(where)<least) continue;          // it can go
+            if(!k_.opens(a[k].h,least)) continue;        // it can go
             k_.add(a[k].h,1);
             if(left<=0) break;
             --left; post(a[k].who,a[k].h); a[k].who=offboard;

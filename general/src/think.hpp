@@ -18,6 +18,14 @@ struct Thinker {
     std::vector<std::string> names;
     const Judge* judge=nullptr;
     int ahead=2;                                         // whole turns played before the judge is asked
+    // Ask the judge at the start of every turn on the way too and take the mean: a good way shows sooner and the luck of
+    // the later turns counts less. Measured (estim.cpp): 16 such games choose as well as 64 that ask once, two turns on.
+    bool along=false;
+    // An idea tried for one activation, with the usual play after it, never shows what a push over several turns is worth:
+    // the next chit calls the army back. 1: every idea is also tried as a course that is kept up; 2: only as such.
+    int hold=0;
+    std::function<std::uint64_t(int)> courseOf;          // for best(): what else tells two choices apart, beside the board
+    bool merge=false;                                    // ideas that led to the same moves in every game of a round go on as one
     int budget=600,threads=1;                            // games tried per decision
     std::uint64_t dice=1;
     std::vector<std::unique_ptr<General>> desks;
@@ -135,14 +143,29 @@ struct Thinker {
     }
     // ---------------------------------------------------------------- compare choices
     // act(g, k): play choice k in the copy g. Halves the field again and again, the survivors get more games.
-    int best(const General& now,int choices,const std::function<void(General&,int)>& act,bool mergeEqual=false){
+    static std::uint64_t boardKey(const General& g){      // everything the rest of an imagined game depends on, but the dice
+        std::uint64_t h=1469598103934665603ull;
+        auto mix=[&](std::uint64_t v){ h=(h^v)*0x100000001B3ull; h^=h>>29; };
+        for(auto b:g.board) mix(b);
+        for(int k=0;k<3;++k){ mix(77); for(auto i:g.g.queues[k]) mix(i); }
+        for(auto a:g.armies) mix(a+1000);
+        for(auto o:g.sourceOwner) mix(o);
+        for(bool b:g.gone) mix(b); for(bool b:g.back) mix(b); for(bool b:g.met) mix(b);
+        const auto& t=g.turns; mix(t.turn); mix(t.size); mix(t.total); mix(t.phase); mix(t.axis); mix(t.soviet); mix(t.drawn);
+        for(U i=0;i<t.size;++i) mix(t.cup[i]);
+        std::uint32_t c; std::memcpy(&c,&g.care,4); mix(c); mix(g.early);
+        return h|1;
+    }
+    int best(const General& now,int choices,const std::function<void(General&,int)>& act){
         if(choices<=1) return 0;
-        (void)mergeEqual;
-        struct Tally { double sum=0; int n=0; };
+        struct Tally { double sum=0; int n=0; std::uint64_t mark=0; };     // mark: which boards the idea led to
         std::vector<Tally> t(choices);
         std::vector<int> alive(choices);
         std::iota(alive.begin(),alive.end(),0);
         while(int(desks.size())<threads) desks.push_back(std::make_unique<General>(1));
+        // Different ideas often lead to the same moves. The same board with the same dice plays on the same way: such a
+        // game is not played again, its result is taken from the first one.
+        std::unordered_map<std::uint64_t,double> known; std::mutex door; std::atomic<long> same{0};
         std::uint64_t base=dice++*1000003;
         int rounds=std::max(1,int(std::ceil(std::log2(choices/2.0)))),done=0;
         lastTried=0;
@@ -166,24 +189,43 @@ struct Thinker {
                         g.copy(now);
                         g.rng=fresh(r()); g.luck=matched?r()|1u:0;
                         hide(g,r);
+                        double sum=0; int asked=0; g.onTurn=nullptr;
                         g.use(side,own); g.use(3-side,foes[m%foes.size()]);
                         act(g,c);
+                        std::uint64_t key=0;
+                        if(matched){ key=boardKey(g)^(std::uint64_t(m)*0x9E3779B97F4A7C15ull); if(courseOf) key^=courseOf(c)*0xA0761D6478BD642Full; if(k<total) mine[c].mark+=key*0xD6E8FEB86659FD93ull; }
+                        if(matched && g.turns.phase==Over) key=0;
+                        if(key){
+                            std::unique_lock l(door);
+                            if(auto it=known.find(key);it!=known.end()){ const double x=it->second; l.unlock(); mine[c].sum+=x; ++mine[c].n; ++same; continue; }
+                        }
+                        if(along && judge) g.onTurn=[&](General& q){ if(int d=int(q.turns.turn)-int(now.turns.turn);d>=1 && d<ahead){ sum+=judge->worth(q); ++asked; } };
                         int vp=g.turns.phase==Over?g.score():g.finish(judge?now.turns.turn+ahead:99);
                         double x=vp<0?judge->worth(g):good(vp)+.004*vp;
-                        mine[c].sum+=side==Axis?x:-x; ++mine[c].n;
+                        g.onTurn=nullptr;
+                        if(along && judge) x=(sum+(ahead-asked)*x)/ahead;
+                        if(side!=Axis) x=-x;
+                        mine[c].sum+=x; ++mine[c].n;
+                        if(key){ std::lock_guard l(door); known.emplace(key,x); }
                     } catch(const std::exception&){}
                 }
                 std::lock_guard l(lock);
-                for(int c=0;c<choices;++c){t[c].sum+=mine[c].sum;t[c].n+=mine[c].n;}
+                for(int c=0;c<choices;++c){t[c].sum+=mine[c].sum;t[c].n+=mine[c].n;t[c].mark+=mine[c].mark;}
             };
             if(threads<=1) work(0);
             else { std::vector<std::jthread> h; for(int i=0;i<threads;++i) h.emplace_back(work,i); }
             tried+=last; lastTried+=last;
             done+=last/int(alive.size())+1;
+            if(merge && matched){
+                std::vector<int> kept;
+                for(int c:alive) if(std::none_of(kept.begin(),kept.end(),[&](int k){return t[k].mark==t[c].mark;})) kept.push_back(c);
+                alive=kept;
+            }
             auto mean=[&](int c){return t[c].n?std::round(t[c].sum/t[c].n*1e7)/1e7:-1e9;};      // rounded: equal choices stay equal, whichever thread was first
             std::stable_sort(alive.begin(),alive.end(),[&](int a,int b){return mean(a)>mean(b);});
             expected=mean(alive[0]);
-            if(round+1<rounds) alive.resize(std::max<size_t>(2,(alive.size()+1)/2));
+            if(round+1<rounds) alive.resize(std::min(alive.size(),std::max<size_t>(2,(alive.size()+1)/2)));
+            if(alive.size()==1) break;
         }
         return alive[0];
     }
@@ -397,6 +439,17 @@ struct Thinker {
     bool pickChits=false,pickForts=false;
     std::string why;
     int choosePlan(const General& now,U code){
+        if(hold){
+            const int n=ideas.size();
+            std::vector<std::pair<int,bool>> ways;       // idea, kept up?
+            for(int c=0;c<n;++c) if(hold==1 || c==0) ways.push_back({c,false});
+            for(int c=1;c<n;++c) ways.push_back({c,true});
+            courseOf=[&](int w){return ways[w].second?std::uint64_t(ways[w].first):0ull;};
+            const int w=best(now,ways.size(),[&](General& g,int w){ g.use(side,ideas[ways[w].first]); g.command(code); if(!ways[w].second) g.use(side,own); });
+            courseOf=nullptr;
+            why=names[ways[w].first]+(ways[w].second?" (kept up)":"");
+            return ways[w].first;
+        }
         int k=best(now,ideas.size(),[&](General& g,int c){ g.use(side,ideas[c]); g.command(code); g.use(side,own); });
         why=names[k];
         return k;

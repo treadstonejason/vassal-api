@@ -53,6 +53,14 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-22, desktop - everything on one branch again.** `claude/optimistic-bell-bod6cr` merged in full (plans a13/a14 and
+  their exams, not installed; exam tools). No game file changed. `reds-ai-game/HOW TO PLAY.txt` had become an empty file when
+  it was moved (37e0ea5); its text is back. On the PC: AVA 236/236 and 46/46, Reds 91/91, the rebuilt AVA module opens in VASSAL.
+  - The user's games since the rear in depth was installed: two as the Soviets, both 44 VP for the Germans. German units
+    lost for good to supply: 1 and 0, against 28 in game 9.
+  - As the Axis the user was cut off by the Soviet AI on turn 4 in both games (10 units lost on 18 Dec; the other was
+    stopped on turn 5).
+
 * **2026-12-18 night, cloud - a fix in the AI bridge (asked for by the user):** after the program moved a
   piece (`GameApi.move`), VASSAL left it selected, so the player's next drag of any such piece carried every
   piece the program had moved along with it (found while testing the Reds plugin, which has the same code).

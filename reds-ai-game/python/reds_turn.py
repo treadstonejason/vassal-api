@@ -100,6 +100,10 @@ class Player:
     def try_peace(self, g):
         return True
 
+    def event_as_leader(self, g):
+        """21.4: a Red event that cannot happen becomes a Red leader."""
+        return True
+
     def raid_or_amphib(self, g):
         return "cavalry_raid"
 
@@ -393,7 +397,19 @@ def place_leader(g, players, forced_box=None):
 
 def red_event(g, roll, players):
     p = players["Red"]
+
+    def cannot(possible):
+        """21.4: an event that cannot happen may be taken as a Red leader; True when that settled it."""
+        if not g.optional_rules or possible:
+            return False
+        if any(g.U[u]["type"] == "leader" and g.loc[u] == "pool" for u in g.loc) and p.event_as_leader(g):
+            note(g, "the event cannot happen: a Red leader instead (21.4)")
+            place_leader(g, players)
+        return True
+
     if roll == 2:
+        if cannot(g.initiative == "White" and g.turn != "1"):       # 6.1, 21.4: not on turn 1
+            return
         if g.initiative == "White":
             g.initiative = "Red"
     elif roll in (3, 10, 12):
@@ -402,6 +418,8 @@ def red_event(g, roll, players):
         cands = [h for h, v in g.M.hexes.items() if v["city"] and g.controller(h) == "White" and not g.at.get(h)
                  and not v["krug"] and not v["supply"] and h not in g.zoc("White")]
         free = _available(g, ["RP1", "RP2"])
+        if cannot(free and cands):
+            return
         h = p.pick(g, "red_partisan_hex", cands)
         if free and h:
             g.move_unit(free[0], h)
@@ -414,6 +432,8 @@ def red_event(g, roll, players):
         free = _available(g, [f"RAT{n}" for n in range(1, 6)])
         hexes = sorted({g.loc[u] for u in _supplied_inf_cav(g, "Red") if g.M.is_rail_hex(g.loc[u])
                         and not any(g.is_type(o, "armored_train") for o in g.at[g.loc[u]])})
+        if cannot(free and hexes):
+            return
         h = p.pick(g, "red_train_hex", hexes)
         if free and h:
             g.move_unit(free[0], h)
@@ -421,25 +441,38 @@ def red_event(g, roll, players):
         cands = [h for h, v in g.M.hexes.items() if v["city"] and g.controller(h) == "Red" and not g.is_red_city(h)
                  and not v["krug"] and v["supply"] not in ("AFSR", "Siberian", "North", "Northwest", "Polish", "Islamic")
                  and v["region"] not in ("Baltic", "Poland")]
+        if cannot(cands and g.red_terror_left > 0):
+            return
         h = p.pick(g, "red_terror_city", cands)
         if h and g.red_terror_left > 0:
             g.red_terror.add(h)
             g.red_terror_left -= 1
     elif roll == 9:
+        if cannot(not g.winter() and _free_flotillas(g, "Red") and _flotilla_hexes(g, "Red")):
+            return
         if not g.winter():
             place_flotilla(g, "Red", players)
     elif roll == 11:
         free = _available(g, ["RAIR1", "RAIR2"])
+        if cannot(free):
+            return
         if free:
             g.move_unit(free[0], "avail")
 
 
-def place_flotilla(g, side, players):
-    ids = [f"RRF{n}" for n in (1, 2, 3)] if side == "Red" else [f"WRF{n}" for n in (1, 2, 3)]
-    free = _available(g, ids)
-    hexes = sorted({g.loc[u] for u in _supplied_inf_cav(g, side) if g.M.is_river_hex(g.loc[u])
+def _free_flotillas(g, side):
+    return _available(g, [f"RRF{n}" for n in (1, 2, 3)] if side == "Red" else [f"WRF{n}" for n in (1, 2, 3)])
+
+
+def _flotilla_hexes(g, side):
+    return sorted({g.loc[u] for u in _supplied_inf_cav(g, side) if g.M.is_river_hex(g.loc[u])
                     and not (side == "Red" and any(g.M.river_link(g.loc[u], n) == "vistula" for n in g.M.neighbours(g.loc[u])))
                     and not any(g.is_type(o, "river_flotilla") for o in g.at[g.loc[u]])})
+
+
+def place_flotilla(g, side, players):
+    free = _free_flotillas(g, side)
+    hexes = _flotilla_hexes(g, side)
     h = players[side].pick(g, "flotilla_hex", hexes)
     if free and h:
         g.move_unit(free[0], h)
@@ -800,11 +833,17 @@ def action_phase(g, players):
     first = players[ini].first_chit(g, ini, side_chits[ini])
     if first not in side_chits[ini]:
         first = side_chits[ini][0]
-    pool = [c for c in side_chits[ini] if c != first] + side_chits[other(ini)] + ["Logistics"]
+    chosen = [first]
+    if g.optional_rules and g.turn == "1" and ini == "White":     # 21.2: the first two action phases of turn 1
+        others = [c for c in side_chits[ini] if c != first]
+        if others:
+            second = players[ini].first_chit(g, ini, others)
+            chosen.append(second if second in others else others[0])
+    pool = [c for c in side_chits[ini] if c not in chosen] + side_chits[other(ini)] + ["Logistics"]
     g.rng.shuffle(pool)
     activated = set()
     set_aside = set()
-    order = [first] + pool
+    order = chosen + pool
     for chit in order:
         if g.winner:
             return
@@ -1018,7 +1057,7 @@ def strategic_turn(g, players):
     if g.winner:
         return
     reinforcements(g, players)
-    if not (g.turn == "A" and getattr(g, "optional_21_3", False)):
+    if not (g.turn == "A" and g.optional_rules):               # 21.3
         replacements(g, players)
     if SCENARIO_END.get(g.scenario) == g.turn:
         victory_check(g, final=True)

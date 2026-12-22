@@ -54,6 +54,7 @@ struct Player {
     virtual std::vector<Uid> replacements(Game&,Side,const std::vector<Uid>& o,int n){ return {o.begin(),o.begin()+std::min<std::size_t>(std::size_t(std::max(n,0)),o.size())}; }
     virtual bool miracle(Game&){ return true; }
     virtual bool tryPeace(Game&){ return true; }
+    virtual bool eventAsLeader(Game&){ return true; }                  // 21.4: a Red event that cannot happen becomes a Red leader
     virtual bool cavalryRaid(Game&){ return true; }                    // raid_or_amphib: "cavalry_raid"
 };
 
@@ -131,7 +132,7 @@ struct Activation {
     bool move(Uid u,Hex dest){
         Reach d=destinations(u);
         if(!d.has(dest)) return false;
-        const auto& p=d.pathOf(dest);
+        const auto p=d.pathOf(dest);
         for(std::size_t i=1;i+1<p.size();++i) if(g.at[p[i]].empty()) g.entered(u,p[i]);   // 13.1: cities passed
         g.moveUnit(u,dest);
         moved[u]=true;
@@ -303,8 +304,7 @@ inline void placeLeader(Game& g,Players& players,int forcedBox=0){
     g.moveUnit(lid,leaderPlace(box));
     g.note(std::string("Red leader ")+UNIT[lid].id+" to "+BOX_NAME[box]);
 }
-inline void placeFlotilla(Game& g,Side side,Players& players){
-    auto free=side==RED?available(g,{"RRF1","RRF2","RRF3"}):available(g,{"WRF1","WRF2","WRF3"});
+inline std::vector<Hex> flotillaHexes(Game& g,Side side){
     std::vector<Hex> hexes;
     for(Uid u:suppliedInfCav(g,side)){
         Hex l=g.loc[u];
@@ -313,7 +313,12 @@ inline void placeFlotilla(Game& g,Side side,Players& players){
         if(hasType(g,l,RIVER_FLOTILLA)) continue;
         hexes.push_back(l);
     }
-    hexes=sortedUnique(hexes);
+    return sortedUnique(hexes);
+}
+inline std::vector<Uid> freeFlotillas(const Game& g,Side side){ return side==RED?available(g,{"RRF1","RRF2","RRF3"}):available(g,{"WRF1","WRF2","WRF3"}); }
+inline void placeFlotilla(Game& g,Side side,Players& players){
+    auto free=freeFlotillas(g,side);
+    std::vector<Hex> hexes=flotillaHexes(g,side);
     Hex h=players[side].pickHex(g,"flotilla_hex",hexes);
     if(!free.empty() && h>=0) g.moveUnit(free[0],h);
 }
@@ -323,7 +328,14 @@ inline void redeployFlotillas(Game& g,Side side,Players& players){            //
 }
 inline void redEvent(Game& g,int roll,Players& players){
     Player& p=players[RED];
-    if(roll==2){ if(g.initiative==WHITE) g.initiative=RED; }
+    // 21.4: an event that cannot happen may be taken as a Red leader. True when that settled it.
+    auto cannot=[&](bool possible){
+        if(!g.optionalRules || possible) return false;
+        bool any=false; for(Uid u=0;u<NU;++u) if(UNIT[u].type==LEADER && g.loc[u]==P_POOL) any=true;
+        if(any && p.eventAsLeader(g)){ g.note("the event cannot happen: a Red leader instead (21.4)"); placeLeader(g,players); }
+        return true;
+    };
+    if(roll==2){ if(!cannot(g.initiative==WHITE && g.turn_i!=0)) if(g.initiative==WHITE) g.initiative=RED; }   // 6.1, 21.4: not on turn 1
     else if(roll==3 || roll==10 || roll==12) placeLeader(g,players);
     else if(roll==4){
         std::vector<Hex> cands; HexSet wz;
@@ -335,6 +347,7 @@ inline void redEvent(Game& g,int roll,Players& players){
             if(!wz[std::size_t(h)]) cands.push_back(h);
         }
         auto free=available(g,{"RP1","RP2"});
+        if(cannot(!free.empty() && !cands.empty())) return;
         Hex h=p.pickHex(g,"red_partisan_hex",cands);
         if(!free.empty() && h>=0){ g.moveUnit(free[0],h); g.dis[free[0]]=false; }
     }
@@ -344,6 +357,7 @@ inline void redEvent(Game& g,int roll,Players& players){
         auto free=available(g,{"RAT1","RAT2","RAT3","RAT4","RAT5"});
         std::vector<Hex> hexes;
         for(Uid u:suppliedInfCav(g,RED)){ Hex l=g.loc[u]; if(isRailHex(l) && !hasType(g,l,ARMORED_TRAIN)) hexes.push_back(l); }
+        if(cannot(!free.empty() && !hexes.empty())) return;
         Hex h=p.pickHex(g,"red_train_hex",sortedUnique(hexes));
         if(!free.empty() && h>=0) g.moveUnit(free[0],h);
     }
@@ -354,11 +368,15 @@ inline void redEvent(Game& g,int roll,Players& players){
             bool whiteSrc=v.supply==SUP_AFSR||v.supply==SUP_SIBERIAN||v.supply==SUP_NORTH||v.supply==SUP_NORTHWEST||v.supply==SUP_POLISH||v.supply==SUP_ISLAMIC;
             if(v.city && g.controller(h)==RED && !g.isRedCity(h) && !v.krug && !whiteSrc && v.region!=BALTIC && v.region!=POLAND) cands.push_back(h);
         }
+        if(cannot(!cands.empty() && g.redTerrorLeft>0)) return;
         Hex h=p.pickHex(g,"red_terror_city",cands);
         if(h>=0 && g.redTerrorLeft>0){ g.redTerror[h]=true; --g.redTerrorLeft; }
     }
-    else if(roll==9){ if(!g.winter()) placeFlotilla(g,RED,players); }
-    else if(roll==11){ auto free=available(g,{"RAIR1","RAIR2"}); if(!free.empty()) g.moveUnit(free[0],P_AVAIL); }
+    else if(roll==9){
+        if(cannot(!g.winter() && !freeFlotillas(g,RED).empty() && !flotillaHexes(g,RED).empty())) return;
+        if(!g.winter()) placeFlotilla(g,RED,players);
+    }
+    else if(roll==11){ auto free=available(g,{"RAIR1","RAIR2"}); if(cannot(!free.empty())) return; if(!free.empty()) g.moveUnit(free[0],P_AVAIL); }
 }
 
 struct WhitePartisan { const char* id; int faction; int front; };
@@ -642,14 +660,19 @@ inline void startActionPhase(Game& g,Players& players){
     const std::vector<int>& theirs=ini==RED?whites:reds;
     int first=players[ini].firstChit(g,ini,mine);
     if(!contains(mine,first)) first=mine[0];
+    std::vector<int> chosen{first};
+    if(g.optionalRules && g.turn_i==0 && ini==WHITE){    // 21.2: the Whites get the first two action phases of turn 1
+        std::vector<int> others; for(int c:mine) if(c!=first) others.push_back(c);
+        if(!others.empty()){ int second=players[ini].firstChit(g,ini,others); chosen.push_back(contains(others,second)?second:others[0]); }
+    }
     std::vector<int> pool;
-    for(int c:mine) if(c!=first) pool.push_back(c);
+    for(int c:mine) if(!contains(chosen,c)) pool.push_back(c);
     for(int c:theirs) pool.push_back(c);
     pool.push_back(C_LOGISTICS);
     g.rng.shuffle(pool);
     auto& ap=g.ap;
     ap.on=true; ap.next=0;
-    ap.order.assign(1,first); ap.order.insert(ap.order.end(),pool.begin(),pool.end());
+    ap.order=chosen; ap.known=chosen.size(); ap.order.insert(ap.order.end(),pool.begin(),pool.end());
     ap.activated.clear(); ap.setAside.clear();
     ap.redPicked=picked; ap.freeFronts=freeFronts;
 }
@@ -826,7 +849,7 @@ inline void strategicTurn(Game& g,Players& players){
     alliedWithdrawal(g);
     if(g.winner) return;
     reinforcements(g,players);
-    replacements(g,players);
+    if(!(g.optionalRules && std::string_view(g.turn())=="A")) replacements(g,players);      // 21.3: none on turn A
     if(scenarioEnd(g.scenario)==g.turn_i) victoryCheck(g,true);
 }
 inline void winterCheck(Game& g){                        // 19.2

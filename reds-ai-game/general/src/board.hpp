@@ -121,6 +121,31 @@ inline bool isRailHex(Hex h){ return links().nRail[h]>0; }
 inline bool isRiverHex(Hex h){ return links().nRiver[h]>0; }
 inline bool isVolgaHex(Hex h){ return links().volga[h]; }
 
+struct HexLists {                                        // the hexes most questions are about, in hex order, made once
+    std::vector<Hex> cities,resources,ports;             // cities: and 5421
+    HexSet rail,riverOrPort;
+    HexLists(){
+        for(Hex h=0;h<NH;++h){
+            if(HEX[h].city || HEX[h].label==5421) cities.push_back(h);
+            if(isResource(h)) resources.push_back(h);
+            if(HEX[h].port) ports.push_back(h);
+            if(isRailHex(h)) rail.set(std::size_t(h));
+            if(isRiverHex(h) || HEX[h].port) riverOrPort.set(std::size_t(h));
+        }
+    }
+};
+inline const HexLists& hexLists(){ static const HexLists l; return l; }
+template<class F> void forEach(const HexSet& s,F f){ for(std::size_t h=s._Find_first();h<s.size();h=s._Find_next(h)) f(Hex(h)); }
+// two arrays the same, a block at a time (memcmp of the old C library Windows programs get goes byte by byte)
+template<class T,std::size_t N> bool same(const std::array<T,N>& x,const std::array<T,N>& y){
+    constexpr std::size_t B=N*sizeof(T); const char* a=reinterpret_cast<const char*>(x.data()); const char* b=reinterpret_cast<const char*>(y.data());
+    std::uint64_t d=0; std::size_t i=0;
+    for(;i+64<=B;i+=64){ std::uint64_t p[8],q[8]; __builtin_memcpy(p,a+i,64); __builtin_memcpy(q,b+i,64); for(int k=0;k<8;++k) d|=p[k]^q[k]; }
+    for(;i+8<=B;i+=8){ std::uint64_t p,q; __builtin_memcpy(&p,a+i,8); __builtin_memcpy(&q,b+i,8); d|=p^q; }
+    for(;i<B;++i) d|=std::uint64_t(a[i]!=b[i]);
+    return d==0;
+}
+
 // ------------------------------------------------------------------ counters
 inline const UnitInfo& U(Uid u){ return UNIT[u]; }
 inline int orZero(int v){ return v==NONE?0:v; }

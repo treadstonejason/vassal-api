@@ -74,7 +74,7 @@ logs. The two games differ, so win rates compare only as gains on the same dice.
 | Look-ahead on both sides | 24 games each, 80 tries (`night.sh`): v `s5` 50% wins, v `s3b` 29% | 96 games, 192 tries, both sides with the judge (`BOTH=1 deep`): Red wins 75.0% of 1918-21 (48 of 64; 67.2% without look-ahead on the same dice), 53.1% of 1918-19 (17 of 32; 81.2% without) |
 | Balance | - | trained Red v trained White 73-75% in 1918-21 (target 3 in 4), and 75.0% with both sides thinking |
 | VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
-| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 91 tests in `test_map/units/engine/turn/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
+| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 99 tests in `test_map/units/engine/turn/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
 | Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |
 | On the user's Windows PC | in use | runs there (`ava ai\Reds`): tests, 6 whole games through the .dll, VASSAL + AI from `Reds AI.bat` |
 
@@ -108,6 +108,16 @@ the AI in the game).
   module's snapping, Flip and Change Control): drags legal and illegal, Fight, Undo, dialogs, Watch
   AI, a game picked up from the property. 35 games ran clean. It found one bug at once: Makhno's
   units, once he joins the person's side, could not be dragged (fixed).
+* **2026-12-22, desktop - optional rules, the Tsar, a faster engine; a review of the rules and the AI.** The user asked for the
+  Tsar's roll and all optional rules. 21.1-21.4 are in play in every new game; a game saved before goes on without them. The
+  Tsar's roll (3.3) is in the log and the status panel, and his marker is turned. A dragged stack with an armoured train is no
+  longer half refused. The engine is faster with the same play: 120 of 120 plain games equal to the old engine without the
+  optional rules, and one whole look-ahead game equal in every entry (200 s before, 29 s now). 99 of 99 tests.
+  - `REVIEW-2026-12-22.md`: rule errors shown by a position (**none fixed yet**), weaknesses, what was tried for the look-ahead
+    (no gain shown), and the rulings the user still has to make. Balance with the optional rules and both sides thinking:
+    Red wins about 62%, below the 3 in 4 target.
+  - The **web page** keeps the old engine and rules until `web/engine.js` is rebuilt (emscripten). Then `web/index.html` must also
+    send `optional 1` for new games and `optional 0` for games saved before.
 
 ## 4. Build and test
 

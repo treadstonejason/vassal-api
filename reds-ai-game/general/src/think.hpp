@@ -29,7 +29,7 @@ struct Thinker : Player {
     std::vector<Weights> ideas;
     std::vector<std::string> names;
     // what it did, for reports
-    long decisions=0,tries=0;
+    long decisions=0,tries=0,saved=0;                    // saved: tries that came to moves already played on
     std::vector<long> chosen;
     double expected=0;
 
@@ -76,7 +76,9 @@ struct Thinker : Player {
     void hide(Game& g,std::mt19937& r) const {
         auto& ap=g.ap;
         if(!ap.on) return;
-        std::vector<int> rest(ap.order.begin()+long(ap.next),ap.order.end());
+        std::size_t from=std::max(ap.next,ap.known);     // chosen, not drawn (21.2: White's second chit): no secret
+        if(from>=ap.order.size()) return;
+        std::vector<int> rest(ap.order.begin()+long(from),ap.order.end());
         if(me==WHITE){                                   // Red's chosen fronts still in the cup: any of the free ones
             std::vector<int> could;
             for(int f:ap.freeFronts){
@@ -91,11 +93,36 @@ struct Thinker : Player {
         }
         std::sort(rest.begin(),rest.end());              // nothing of the real order is left
         std::shuffle(rest.begin(),rest.end(),r);
-        std::copy(rest.begin(),rest.end(),ap.order.begin()+long(ap.next));
+        std::copy(rest.begin(),rest.end(),ap.order.begin()+long(from));
     }
 
+    // Ideas often come to the very same moves. With the same dice they then play on in the very same way, so the
+    // rest of such a try is taken from the first one. The mark covers all that the rest depends on.
+    struct Mark {
+        std::uint64_t a=0x9e3779b97f4a7c15ull,b=0xc2b2ae3d27d4eb4full;
+        void word(std::uint64_t x){ a=(a^x)*0xff51afd7ed558ccdull; a^=a>>32; b=(b+x)*0x9fb21c651e98df25ull; b^=b>>29; }
+        void raw(const void* p,std::size_t n){ auto* c=static_cast<const char*>(p); std::uint64_t x; for(;n>=8;n-=8,c+=8){ __builtin_memcpy(&x,c,8); word(x); } x=0; __builtin_memcpy(&x,c,n); word(x); }
+        template<class T,std::size_t N> void of(const std::array<T,N>& v){ raw(v.data(),N*sizeof(T)); }
+        void of(const std::vector<int>& v){ word(v.size()); raw(v.data(),v.size()*sizeof(int)); }
+        bool operator==(const Mark&) const=default;
+    };
+    static Mark markOf(const Game& g,const AI& x,const AI& y){
+        Mark k;
+        g.rng.mark(k);
+        k.of(g.loc); k.of(g.dis); k.of(g.done); k.of(g.raiding); k.of(g.used); k.of(g.leftBaltic); k.of(g.arriveTurn); k.of(g.arriveHex);
+        k.of(g.control); k.of(g.redTerror); k.of(g.sea); k.of(g.leaders);
+        for(int v:{int(g.turn_i),int(g.initiative),int(g.makhnoSide),int(g.goldHex),int(g.goldSide),int(g.redTrain),int(g.redVerdun),g.redTerrorLeft,int(g.makhnoReplaced),
+            int(g.vistulaUsed),g.peaceTried,int(g.nwPurgeDue),int(g.winner),g.logN,int(g.tsarAlive),int(g.wrangel),g.withdrawal,g.poland,int(g.freikorps),
+            int(g.evAif),int(g.evCorruption),int(g.evSemenov),int(g.mkAmphib),int(g.mkCavalryRaid)}) k.word(std::uint64_t(std::int64_t(v)));
+        k.of(g.ap.order); k.of(g.ap.activated); k.of(g.ap.setAside); k.word(g.ap.next);
+        k.raw(g.atOrder.data(),g.atOrder.size()*sizeof(Hex));        // the order of the stacks settles ties
+        for(Hex h:g.atOrder) if(g.at[h].n) k.raw(g.at[h].u,std::size_t(g.at[h].n)*sizeof(Uid));
+        for(const AI* p:{&x,&y}) for(auto& c:p->fcache) if(c.g==&g && c.turn==g.turn_i && c.logN==g.logN) k.of(c.f); else k.word(7);
+        return k;
+    }
+    struct Seen { std::mutex lock; std::vector<std::vector<std::pair<Mark,double>>> at; long saved=0; };
     // ---------------------------------------------------------------- one try: idea c, played to the end
-    double tryIdea(const Game& base,const Activation& act,int c,std::uint64_t seed,int m) const {
+    double tryIdea(const Game& base,const Activation& act,int c,std::uint64_t seed,int m,Seen* seen=nullptr) const {
         std::mt19937 r(static_cast<std::uint32_t>(seed));
         auto g=std::make_unique<Game>(base);
         g->rng=PyRandom(r());
@@ -108,9 +135,17 @@ struct Thinker : Player {
         idea.doActivate(*g,a);
         a.end();
         afterActivation(*g,act.chit);
+        Mark mark;
+        if(seen){
+            mark=markOf(*g,mine,theirs);
+            std::lock_guard l(seen->lock);
+            for(auto& [k,v]:seen->at[std::size_t(m)]) if(k==mark){ ++seen->saved; return v; }
+        }
         continueGame(*g,p,judge?base.turn_i+ahead-1:NTURNS);
         double s=g->winner?redScore(*g):judge->worth(*g);
-        return me==RED?s:-s;
+        if(me!=RED) s=-s;
+        if(seen){ std::lock_guard l(seen->lock); seen->at[std::size_t(m)].push_back({mark,s}); }
+        return s;
     }
 
     // Halves the field again and again, the survivors get more games; every idea plays the same dice.
@@ -125,9 +160,11 @@ struct Thinker : Player {
         std::iota(alive.begin(),alive.end(),0);
         std::uint64_t root=dice++*1000003;
         int rounds=std::max(1,int(std::ceil(std::log2(choices/2.0)))),done=0;
+        Seen seen;
         for(int round=0;round<rounds;++round){
             int each=std::max(4,budget/rounds/int(alive.size()));
             int total=each*int(alive.size());
+            seen.at.resize(std::size_t(done+each));
             std::atomic<int> next{0};
             std::mutex lock;
             auto work=[&]{
@@ -135,7 +172,7 @@ struct Thinker : Player {
                 for(int k;(k=next++)<total;){
                     int c=alive[std::size_t(k)%alive.size()],m=done+k/int(alive.size());
                     try {
-                        double x=tryIdea(base,act,c,root+std::uint64_t(m)*7919,m);
+                        double x=tryIdea(base,act,c,root+std::uint64_t(m)*7919,m,&seen);
                         mine[std::size_t(c)].sum+=x; ++mine[std::size_t(c)].n;
                     } catch(const std::exception&){}
                 }
@@ -145,6 +182,7 @@ struct Thinker : Player {
             if(threads<=1) work();
             else { std::vector<std::thread> h; for(int i=0;i<threads;++i) h.emplace_back(work); for(auto& x:h) x.join(); }
             tries+=total;
+            if(round+1==rounds) saved+=seen.saved;
             done+=each;
             auto mean=[&](int c){ return t[std::size_t(c)].n?std::round(t[std::size_t(c)].sum/t[std::size_t(c)].n*1e7)/1e7:-1e9; };   // rounded: the same choice whichever thread was first
             std::stable_sort(alive.begin(),alive.end(),[&](int a,int b){ return mean(a)>mean(b); });
@@ -185,6 +223,7 @@ struct Thinker : Player {
     std::vector<Uid> replacements(Game& g,Side s,const std::vector<Uid>& o,int n) override { return ai.replacements(g,s,o,n); }
     bool miracle(Game& g) override { return ai.miracle(g); }
     bool tryPeace(Game& g) override { return ai.tryPeace(g); }
+    bool eventAsLeader(Game& g) override { return ai.eventAsLeader(g); }
     bool cavalryRaid(Game& g) override { return ai.cavalryRaid(g); }
 };
 

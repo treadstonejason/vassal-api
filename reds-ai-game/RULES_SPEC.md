@@ -402,11 +402,16 @@ roll 1d6 for a front box (Field Staff box order on the map: North 1, West 2, Sou
 South 4, East 5, Central Asia 6); a leader already in that box goes back to the pool.
 An event that can't happen does nothing.
 
-## Optional rules (21, official, off by default)
+## Optional rules (21, official, all in play in every new game)
 
 21.1-21.3 together (help White): the three AFSR infantry divisions set up rallied; White
 gets the first two action phases on turn 1; no replacements on turn A.
 21.4 (helps Red): any Red event that can't happen becomes a Red leader event.
+
+As played here: 21.2 White chooses both chits (as the initiative lets him choose the first);
+21.4 also covers Political Intrigue on turn 1 (the rule's own example: 6.1 gives White that
+turn's initiative) and Political Intrigue when Red already has the initiative. The Red player
+may decline the leader. A game saved before these rules were in goes on without them.
 
 The module also has extra units by its author (black triangle: Steel, Cheka, Shkuro,
 Shock, Finnish and Ukrainian armies, Bessarabia, Baku, Batum corps). They are house

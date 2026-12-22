@@ -90,16 +90,24 @@ struct RetreatEnd { Hex end; Hex path[3]; int extra; bool dies; };
 using RetreatEnds=std::vector<RetreatEnd>;               // in the order the Python dict has them
 
 struct Reach {                                           // op_reach(): {hex: path}, in insertion order
+    struct Step { Hex h; std::int16_t len; std::int32_t from; };   // paths as links back; the hexes only when asked for
     std::vector<Hex> order;
-    std::vector<std::vector<Hex>> path;
+    std::vector<std::int32_t> last;                      // the last step of the path to order[i]
+    std::vector<Step> steps;
     std::array<std::int16_t,NH> pos;
     Reach(){ pos.fill(-1); }
     bool has(Hex h) const { return pos[h]>=0; }
-    const std::vector<Hex>& pathOf(Hex h) const { return path[std::size_t(pos[h])]; }
-    void put(Hex h,std::vector<Hex> p){
-        if(pos[h]<0){ pos[h]=std::int16_t(order.size()); order.push_back(h); path.push_back(std::move(p)); }
-        else path[std::size_t(pos[h])]=std::move(p);
+    int lengthTo(Hex h) const { return steps[std::size_t(last[std::size_t(pos[h])])].len; }
+    std::vector<Hex> pathOf(Hex h) const {
+        std::int32_t k=last[std::size_t(pos[h])]; std::vector<Hex> p(static_cast<std::size_t>(steps[std::size_t(k)].len));
+        for(std::size_t i=p.size();i-->0;k=steps[std::size_t(k)].from) p[i]=steps[std::size_t(k)].h;
+        return p;
     }
+    void put(Hex h,std::int32_t step){
+        if(pos[h]<0){ pos[h]=std::int16_t(order.size()); order.push_back(h); last.push_back(step); }
+        else last[std::size_t(pos[h])]=step;
+    }
+    void start(Hex h){ steps.push_back({h,1,-1}); put(h,0); }
 };
 
 struct ActionPhase {                                     // where an action phase stands (7), so a copy can go on from there
@@ -108,6 +116,7 @@ struct ActionPhase {                                     // where an action phas
     std::size_t next=0;
     std::vector<int> activated,setAside;
     std::vector<int> redPicked,freeFronts;               // the fronts Red chose (hidden from White) among those
+    std::size_t known=1;                                 // the first chits that were chosen, not drawn: everybody knows them
 };
 
 struct Game {
@@ -145,7 +154,9 @@ struct Game {
     bool freikorps=false;
     bool evAif=false,evCorruption=false,evSemenov=false; // this turn's events
     bool mkAmphib=false,mkCavalryRaid=false;
-    bool optionalUnits=false;
+    bool optionalUnits=false;                            // the module author's extra counters: not in the rulebook
+    bool optionalRules=true;                             // 21.1-21.4, all four together
+    int tsarDie=0;                                       // 3.3: what was rolled for the Tsar
     // Remembered answers (ZOC, blocked hexes, supply networks), good while the board is as it was when
     // they were worked out: every answer is checked against an exact copy of what it depends on.
     struct Stamp {
@@ -161,9 +172,10 @@ struct Game {
     };
     mutable Memory memo;
     void remember() const {
-        Stamp s{loc,control,sea,raiding,redTerror,turn_i,withdrawal,poland,makhnoSide,freikorps};
-        if(memo.ok && memo.at==s) return;
-        memo.ok=true; memo.at=s; memo.zocHave=memo.blockedHave=0; memo.netHave.fill(0);
+        const Stamp& a=memo.at;                          // compared where it stands; copied only when something changed
+        if(memo.ok && a.turn==turn_i && a.withdrawal==withdrawal && a.poland==poland && a.makhno==makhnoSide && a.freikorps==freikorps
+           && a.sea==sea && same(a.loc,loc) && same(a.raiding,raiding) && same(a.control,control) && same(a.terror,redTerror)) return;
+        memo.ok=true; memo.at={loc,control,sea,raiding,redTerror,turn_i,withdrawal,poland,makhnoSide,freikorps}; memo.zocHave=memo.blockedHave=0; memo.netHave.fill(0);
     }
     const HexSet& zocOf(Side s) const {
         remember();
@@ -176,18 +188,20 @@ struct Game {
         return memo.blocked[s];
     }
     const HexSet& netOf(int f,Side s) const {            // supply_net(f, supply_blocked(s))
-        const HexSet& b=blockedOf(s);
-        if(!(memo.netHave[s]&(1u<<f))){ memo.net[s][std::size_t(f)]=supplyNet(f,b); memo.netHave[s]|=1u<<f; }
+        remember();
+        if(!(memo.netHave[s]&(1u<<f))){ memo.net[s][std::size_t(f)]=supplyNet(f,blockedOf(s)); memo.netHave[s]|=1u<<f; }
         return memo.net[s][std::size_t(f)];
     }
+    struct Lines { const HexSet *net,*blocked; };        // a unit's supply network, good while the board stands still
+    Lines linesOf(Uid u) const { Side s=side(u); const HexSet& n=netOf(supplyFaction(u),s); return {&n,&blockedOf(s)}; }
 
     // index of the units by hex: at[h], and the hexes in the order the Python dict has its keys
     std::array<Stack,NH> at;
     std::array<bool,NH> inAt{};
     std::vector<Hex> atOrder;
 
-    explicit Game(std::uint64_t seed,int scenario_=S_1918_21,int tsarRoll=0,bool optional=false)
-        :rng(seed),scenario(scenario_),optionalUnits(optional){
+    explicit Game(std::uint64_t seed,int scenario_=S_1918_21,int tsarRoll=0,bool optional=false,bool rules21=true)
+        :rng(seed),scenario(scenario_),optionalUnits(optional),optionalRules(rules21){
         leaders.fill(-1);
         setup(tsarRoll);
     }
@@ -206,10 +220,15 @@ struct Game {
             else if(s=="optional"){ loc[u]=P_REINF; arriveTurn[u]='-'; }
             else { loc[u]=P_REINF; arriveTurn[u]=s[0]; if(s.size()>1) arriveHex[u]=hexOf(std::atoi(std::string(s.substr(1)).c_str())); }
             dis[u]=UNIT[u].dis_start;
+            if(optionalRules && UNIT[u].faction==F_AFSR && UNIT[u].type==INFANTRY && loc[u]>=0) dis[u]=false;   // 21.1
         }
         index();
-        int roll=tsarRoll?tsarRoll:rng.randint(1,6);
-        tsarAlive=roll==1;                               // 3.3
+        tsarDie=tsarRoll?tsarRoll:rng.randint(1,6);
+        tsarAlive=tsarDie==1;                            // 3.3
+        if(optionalRules){                               // (games begun before 21 was in replay without these lines)
+            note("The fate of the Tsar: rolled "+std::to_string(tsarDie)+(tsarAlive?" - the Whites have rescued him; he helps them rally (12.12)":" - the Reds have executed him"));
+            note("Optional rules 21.1-21.4 are in play");
+        }
         for(Hex h=0;h<NH;++h){
             const auto& v=HEX[h];
             if(!v.city && h!=H5421) continue;
@@ -304,9 +323,8 @@ struct Game {
         return !(f==F_FREIKORPS && !freikorps);
     }
     void refreshControl(){
-        for(Hex h=0;h<NH;++h){
+        for(Hex h:hexLists().cities){
             const auto& v=HEX[h];
-            if(!(v.city || h==H5421)) continue;
             bool r=false,w=false;
             for(Uid u:at[h]) if(takesCities(u)){ Side s=side(u); r|=s==RED; w|=s==WHITE; }
             if(r!=w){ control[h]=r?RED:WHITE; continue; }
@@ -320,7 +338,7 @@ struct Game {
     int resources(Side s) const {                        // 13.5
         static const Hex riga=byName("Riga");
         int n=0;
-        for(Hex h=0;h<NH;++h) if(isResource(h) && control[h]==s){ if(h==riga && poland==PL_PEACE) continue; ++n; }
+        for(Hex h:hexLists().resources) if(control[h]==s){ if(h==riga && poland==PL_PEACE) continue; ++n; }
         if(goldSide==s && goldHex>=0) ++n;
         return n;
     }
@@ -422,8 +440,8 @@ struct Game {
                 blocked.set(std::size_t(h));
             }
         }
-        for(Hex h=0;h<NH;++h) if(ezoc[std::size_t(h)] && !negated(h,s)) blocked.set(std::size_t(h));
-        for(Hex h=0;h<NH;++h) if(control[h] && control[h]==other(s)) blocked.set(std::size_t(h));
+        forEach(ezoc,[&](Hex h){ if(!negated(h,s)) blocked.set(std::size_t(h)); });
+        for(Hex h:hexLists().cities) if(control[h] && control[h]==other(s)) blocked.set(std::size_t(h));
         static const std::vector<Hex> makhnoCities=[]{ std::vector<Hex> v; for(Hex h=0;h<NH;++h) if(HEX[h].makhno && HEX[h].city) v.push_back(h); return v; }();
         for(Hex h:makhnoCities) if(at[h].empty() && !(s==RED && redTerror[h])) blocked.set(std::size_t(h));
         if(turn_i<B_INDEX) blocked|=oob();
@@ -431,13 +449,13 @@ struct Game {
     }
     HexSet supplyNet(int f,const HexSet& blocked) const {
         Side s=f==F_RED?RED:WHITE;
-        std::vector<Hex> ports[5];
-        for(Hex h=0;h<NH;++h){ int p=HEX[h].port; if(p && sea[p]==s && !blocked[std::size_t(h)]) ports[p].push_back(h); }
+        Hex ports[5][16]; int nPorts[5]={};
+        for(Hex h:hexLists().ports){ int p=HEX[h].port; if(sea[std::size_t(p)]==s && !blocked[std::size_t(h)]) ports[p][nPorts[p]++]=h; }
         bool line=!afterB();
-        auto spread=[&](const std::vector<Hex>& starts,bool rail){
-            HexSet seen;
+        auto spread=[&](const HexSet& starts,bool rail){
+            HexSet seen=starts;
             Hex q[NH]; int qh=0,qt=0;
-            for(Hex h:starts) if(!seen[std::size_t(h)]){ seen.set(std::size_t(h)); q[qt++]=h; }
+            forEach(starts,[&](Hex h){ q[qt++]=h; });
             auto visit=[&](Hex h,Hex n){ if(!seen[std::size_t(n)] && !blocked[std::size_t(n)] && !(line && occupationLine(h,n))){ seen.set(std::size_t(n)); q[qt++]=n; } };
             while(qh<qt){
                 Hex h=q[qh++];
@@ -445,20 +463,15 @@ struct Game {
                 else {
                     for(Hex n:riverLinks(h)) visit(h,n);
                     int p=HEX[h].port;
-                    if(p && std::find(ports[p].begin(),ports[p].end(),h)!=ports[p].end()) for(Hex n:ports[p]) visit(h,n);
+                    if(p && std::find(ports[p],ports[p]+nPorts[p],h)!=ports[p]+nPorts[p]) for(int i=0;i<nPorts[p];++i) visit(h,ports[p][i]);
                 }
             }
             return seen;
         };
-        std::vector<Hex> src;
-        for(Hex h:supplySources(f)) if(!blocked[std::size_t(h)]) src.push_back(h);
+        HexSet src;
+        for(Hex h:supplySources(f)) if(!blocked[std::size_t(h)]) src.set(std::size_t(h));
         HexSet rail1=spread(src,true),river1=spread(src,false);
-        std::vector<Hex> a,b;
-        for(Hex h=0;h<NH;++h){
-            if(river1[std::size_t(h)] && isRailHex(h)) a.push_back(h);
-            if(rail1[std::size_t(h)] && (isRiverHex(h) || HEX[h].port)) b.push_back(h);
-        }
-        return rail1|river1|spread(a,true)|spread(b,false);
+        return rail1|river1|spread(river1&hexLists().rail,true)|spread(rail1&hexLists().riverOrPort,false);
     }
     int supplyFaction(Uid u) const {
         int f=faction(u);
@@ -468,7 +481,7 @@ struct Game {
         }
         return f;
     }
-    bool inSupply(Uid u,Hex atHex=-1,const Nets* nets=nullptr) const {
+    bool inSupply(Uid u,Hex atHex=-1,const Nets* nets=nullptr,const Lines* lines=nullptr) const {
         const auto& x=UNIT[u];
         Hex h=atHex>=0?atHex:loc[u];
         if(h<0) throw std::logic_error("in_supply off the map");
@@ -477,10 +490,9 @@ struct Game {
         if(x.krug && HEX[h].krug==x.krug) return true;                                 // Cossacks at home
         if(s==WHITE && withdrawal>=2 && HEX[h].region==TRANSCAUCASUS) return false;    // 18.4
         for(int k=1;k<=4;++k) if((HEX[h].coast>>k)&1) if(sea[k]==s) return true;     // 12.6
-        int f=supplyFaction(u);
-        const HexSet *net,*blocked;
-        if(nets && nets->of(f)){ net=nets->of(f); blocked=&nets->blocked; }
-        else { blocked=&blockedOf(s); net=&netOf(f,s); }
+        (void)nets;                                      // the remembered networks are the same ones
+        Lines own; if(!lines){ own=linesOf(u); lines=&own; }
+        const HexSet *net=lines->net,*blocked=lines->blocked;
         if((*net)[std::size_t(h)]) return true;
         for(Hex n:neighbours(h))
             if((*net)[std::size_t(n)] && !(*blocked)[std::size_t(n)] && waterSide(h,n)!=WATER_SEA && !crossesLine(h,n)) return true;
@@ -561,21 +573,25 @@ struct Game {
         Side sd=side(u);
         int typ=x.type;
         Reach out;
-        if(typ==GARRISON || typ==AIRCRAFT || typ==NAVAL_FLOTILLA || typ==LEADER){ out.put(s,{s}); return out; }
+        if(typ==GARRISON || typ==AIRCRAFT || typ==NAVAL_FLOTILLA || typ==LEADER){ out.start(s); return out; }
         HexSet ezoc=ignoresZoc(u)?HexSet{}:enemyZoc(sd);
         bool unlimited=x.move==MOVE_UNLIMITED;
         if(x.move==MOVE_STAR) throw std::logic_error("op_reach for a unit without movement");
         int budget=unlimited?999:orZero(x.move);
         bool beganVolga=isVolgaHex(s);
-        std::array<int,NH> best[2]; best[0].fill(1000000000); best[1].fill(1000000000);
+        std::array<std::int16_t,NH> best[2]; best[0].fill(30000); best[1].fill(30000);
         best[0][s]=0;
-        out.put(s,{s});
-        struct E { int c; Hex h; bool v; std::vector<Hex> p;
-                   bool operator>(const E& o) const { if(c!=o.c) return c>o.c; if(h!=o.h) return h>o.h; if(v!=o.v) return v>o.v; return p>o.p; } };
-        std::priority_queue<E,std::vector<E>,std::greater<E>> heap;
-        heap.push({0,s,false,{s}});
+        out.steps.reserve(128); out.order.reserve(64); out.last.reserve(64);
+        out.start(s);
+        // the cheapest first, then the lowest hex, then not yet at the Volga; no two entries are alike in all three
+        // (only a strictly cheaper way to the same hex is put in), so the path itself never has to decide
+        using E=std::uint64_t;
+        auto entry=[](int c,Hex h,bool v,std::int32_t step){ return E(c)<<48|E(h)<<33|E(v)<<32|E(std::uint32_t(step)); };
+        std::vector<E> heap; heap.reserve(128);
+        heap.push_back(entry(0,s,false,0));
         while(!heap.empty()){
-            E e=heap.top(); heap.pop();
+            std::pop_heap(heap.begin(),heap.end(),std::greater<E>()); E top=heap.back(); heap.pop_back();
+            struct { int c; Hex h; bool v; std::int32_t step; } e{int(top>>48),Hex(top>>33&0x7fff),bool(top>>32&1),std::int32_t(top&0xffffffffu)};
             if(best[e.v][e.h]<e.c) continue;
             if(e.h!=s && ezoc[std::size_t(e.h)]) continue;                        // 8.6
             for(Hex n:neighbours(e.h)){
@@ -583,7 +599,6 @@ struct Game {
                 if(typ==RIVER_FLOTILLA && !riverLink(e.h,n)) continue;
                 if(e.v && !railLink(e.h,n)) continue;                              // Volga stop
                 if(ezoc[std::size_t(e.h)] && ezoc[std::size_t(n)]) continue;       // never EZOC to EZOC
-                if(!mayEnter(u,n)) continue;
                 if((typ==ARMORED_TRAIN || typ==RIVER_FLOTILLA) && control[n]==other(sd) && isCity(n)) continue;   // 10.7
                 int mc=moveCost(u,e.h,n);
                 if(mc<0) continue;
@@ -591,10 +606,12 @@ struct Game {
                 if(nc>budget) continue;
                 bool nv=isVolgaHex(n) && !beganVolga;
                 if(best[nv][n]<=nc) continue;
-                best[nv][n]=nc;
-                std::vector<Hex> p=e.p; p.push_back(n);
-                if(!out.has(n) || out.pathOf(n).size()>e.p.size()+1) out.put(n,p);
-                heap.push({nc,n,nv,std::move(p)});
+                if(!mayEnter(u,n)) continue;                                       // last: it costs most to find out
+                best[nv][n]=std::int16_t(nc);
+                int len=out.steps[std::size_t(e.step)].len+1;
+                std::int32_t step=std::int32_t(out.steps.size()); out.steps.push_back({n,std::int16_t(len),e.step});
+                if(!out.has(n) || out.lengthTo(n)>len) out.put(n,step);
+                heap.push_back(entry(nc,n,nv,step)); std::push_heap(heap.begin(),heap.end(),std::greater<E>());
             }
         }
         return out;
@@ -603,21 +620,22 @@ struct Game {
         Side s=side(u);
         Reach reach=opReach(u);
         bool sup=suppliedAtStart<0?inSupply(u):bool(suppliedAtStart);
-        Nets own;
-        if(!nets && sup){ own=supplyNets(s); nets=&own; }
-        Reach out;
+        (void)nets;
+        Lines lines{}; if(sup) lines=linesOf(u);
+        Reach out; out.order.reserve(reach.order.size()); out.last.reserve(reach.order.size());
         for(std::size_t i=0;i<reach.order.size();++i){
             Hex h=reach.order[i];
             if(h!=loc[u]){
                 if(!stackingOk1(h,s,u)) continue;
-                if(sup && !inSupply(u,h,nets)) continue;
+                if(sup && !inSupply(u,h,nullptr,&lines)) continue;
                 if(isType(u,SPECIAL_MOVERS)){
                     bool with=false; for(Uid o:at[h]) if(side(o)==s && isType(o,INF_CAV)) with=true;
                     if(!with) continue;
                 }
             }
-            out.put(h,reach.path[i]);
+            out.put(h,reach.last[i]);
         }
+        out.steps=std::move(reach.steps);
         return out;
     }
 

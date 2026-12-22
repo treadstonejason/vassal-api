@@ -65,6 +65,7 @@ struct PyRandom {
         if(trace) trace->push_back("D "+std::to_string(n)+"="+std::to_string(r));
         return int(r);
     }
+    template<class K> void mark(K& k) const { k.raw(mt,sizeof mt); k.word(std::uint64_t(index)); }
     int randint(int a,int b){ return a+below(b-a+1); }
     double random(){ std::uint32_t a=next()>>5,b=next()>>6; return (a*67108864.0+b)*(1.0/9007199254740992.0); }
     template<class T> const T& choice(const std::vector<T>& v){ return v[std::size_t(below(int(v.size())))]; }

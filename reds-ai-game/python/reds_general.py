@@ -58,27 +58,28 @@ class General:
         return out
 
     @staticmethod
-    def request(seed, scenario, human, think, plans, record, extra=""):
-        text = f"seed {seed}\nscenario {scenario}\nhuman {human}\nthink {think}\n"
+    def request(seed, scenario, human, think, plans, record, extra="", optional=True):
+        text = f"seed {seed}\nscenario {scenario}\nhuman {human}\nthink {think}\noptional {int(optional)}\n"
         for side in ("red", "white"):
             text += f"plan {side}\n" + "\n".join(plans.get(side, [])) + "\nend\n"
         return text + extra + "record\n" + "\n".join(record) + "\n"
 
-    def step(self, seed, scenario, human, think, plans, record, pause=None):
+    def step(self, seed, scenario, human, think, plans, record, pause=None, optional=True):
         """The game played up to the person's next decision (a dict: see web.cpp). With pause=N
         it also stops before the general's next activation once the record holds N lines
-        (pending kind "pause"), so each of the general's activations can be shown on its own."""
+        (pending kind "pause"), so each of the general's activations can be shown on its own.
+        optional: the optional rules 21.1-21.4 (False only for a game begun before they were in)."""
         extra = f"pause {pause}\n" if pause is not None else ""
-        out = self.lib.reds_step(self.request(seed, scenario, human, think, plans, record, extra).encode("utf-8"))
+        out = self.lib.reds_step(self.request(seed, scenario, human, think, plans, record, extra, optional).encode("utf-8"))
         v = json.loads(out.decode("utf-8"))
         if "fatal" in v:
             raise GeneralError(v["fatal"])
         return v
 
-    def odds(self, seed, scenario, human, think, plans, record, target, attackers, air="-", naval="-"):
+    def odds(self, seed, scenario, human, think, plans, record, target, attackers, air="-", naval="-", optional=True):
         """The odds of an attack the person is putting together, on the board as it stands."""
         extra = f"odds {target} {'+'.join(attackers)} {air or '-'} {naval or '-'}\n"
-        out = self.lib.reds_step(self.request(seed, scenario, human, think, plans, record, extra).encode("utf-8"))
+        out = self.lib.reds_step(self.request(seed, scenario, human, think, plans, record, extra, optional).encode("utf-8"))
         return json.loads(out.decode("utf-8"))
 
     def data(self):

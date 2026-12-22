@@ -87,20 +87,43 @@ struct AI : Player {
         return val;
     }
     static double redResourceShare(const Game& g){
-        int n=0,red=0; for(Hex h=0;h<NH;++h) if(isResource(h)){ ++n; red+=g.controller(h)==RED; }
+        int n=0,red=0; for(Hex h:hexLists().resources){ ++n; red+=g.controller(h)==RED; }
         return double(red)/n;
     }
 
     // ------------------------------------------------------------------ the value map
     struct FieldCache { const Game* g=nullptr; int turn=-1,logN=-1; std::array<double,NH> f; };
     FieldCache fcache[4];
+    // f[h] = the most of val/(1+k*land distance) over the targets. The highest value goes first, and a target is not
+    // followed past a hex a higher one is at least as near to: further on that one is as near again, so it counts for as much or more.
+    // Targets worth the same go out together: only the nearest of them counts.
+    static void spreadValues(std::vector<std::pair<Hex,double>>& targets,double k,std::array<double,NH>& f){
+        static const auto roads=[]{                      // over land, not across all-water hexsides (LandDist's steps)
+            struct R { std::array<std::array<Hex,6>,NH> to{}; std::array<std::int8_t,NH> n{}; } r;
+            for(Hex h=0;h<NH;++h) for(Hex x:neighbours(h)) if(isLand(x) && HEX[x].terrain!=DESERT && !waterSide(h,x)) r.to[std::size_t(h)][std::size_t(r.n[std::size_t(h)]++)]=x;
+            return r;
+        }();
+        std::stable_sort(targets.begin(),targets.end(),[](auto& a,auto& b){ return a.second>b.second; });
+        std::array<std::int8_t,NH> nearest; nearest.fill(100);
+        Hex q[NH]; std::int8_t dist[NH];
+        for(std::size_t i=0;i<targets.size();){
+            double val=targets[i].second,by[41]; for(int d=0;d<=40;++d) by[d]=val/(1+k*d);
+            int qh=0,qt=0;
+            auto reach=[&](Hex h,int d){ if(d<nearest[h]){ nearest[h]=std::int8_t(d); if(by[d]>f[h]) f[h]=by[d]; q[qt]=h; dist[qt++]=std::int8_t(d); } };
+            for(;i<targets.size() && targets[i].second==val;++i) reach(targets[i].first,0);
+            while(qh<qt){
+                Hex h=q[qh]; int d=dist[qh++];
+                if(d<40) for(int j=0;j<roads.n[std::size_t(h)];++j) reach(roads.to[std::size_t(h)][std::size_t(j)],d+1);
+            }
+        }
+    }
     const std::array<double,NH>& field(const Game& g,Side side){
         auto& c=fcache[side];
         if(c.g==&g && c.turn==g.turn_i && c.logN==g.logN) return c.f;
         std::vector<std::pair<Hex,double>> targets;
-        for(Hex h=0;h<NH;++h){
+        for(Hex h:hexLists().cities){
             const auto& v=HEX[h];
-            if((v.city || h==H5421) && !g.outOfBounds(h)){
+            if(!g.outOfBounds(h)){
                 if(g.controller(h)!=side){
                     double val=cityValue(g,h,side);
                     if(side==WHITE && g.isRedCity(h)) val*=0.8;
@@ -112,7 +135,7 @@ struct AI : Player {
         for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==other(side) && g.dis[u] && isType(u,INF_CAV)) targets.push_back({g.loc[u],0.6*unitValue(g,u)});
         c.f.fill(0.0);
         double k=w[Wpull];
-        for(auto [t,val]:targets) for(auto [h,dd]:landFrom(t)){ double x=val/(1+k*dd); if(x>c.f[h]) c.f[h]=x; }
+        spreadValues(targets,k,c.f);
         c.g=&g; c.turn=g.turn_i; c.logN=g.logN;
         return c.f;
     }
@@ -364,11 +387,12 @@ struct AI : Player {
         Reach d=act.destinations(u);
         if(d.order.empty()) return;
         Hex cur=g.loc[u];
-        double stay=posScore(g,u,cur,f);
+        Game::Lines lines=g.linesOf(u);                  // the board stands still until the move
+        double stay=posScore(g,u,cur,f,lines);
         Hex bestH=cur; double bestS=stay;
         for(Hex h:d.order){
             if(h==cur) continue;
-            double s=posScore(g,u,h,f);
+            double s=posScore(g,u,h,f,lines);
             if(s>bestS && s>stay+w[Wmove_margin]+0.02*std::abs(stay)){ bestH=h; bestS=s; }
         }
         if(bestH!=cur){
@@ -376,13 +400,13 @@ struct AI : Player {
             act.move(u,bestH);
         }
     }
-    double posScore(Game& g,Uid u,Hex h,const std::array<double,NH>& f){
+    double posScore(Game& g,Uid u,Hex h,const std::array<double,NH>& f,const Game::Lines& lines){
         Side side=g.side(u);
         double s=f[h];
         s+=w[Whold_city]*defNeed(g,h,side,u);
         s-=w[Wdanger]*exposure(g,u,h,side);
         if(side==RED && g.dis[u] && g.redTrain>=0 && (h==g.redTrain || contains(neighbours(g.redTrain),h))) s+=w[Wrally_train];
-        if(!g.inSupply(u,h,&nets(g,side))) s-=2.0;
+        if(!g.inSupply(u,h,nullptr,&lines)) s-=2.0;
         if(side==RED && w[Wmakhno_hold] && HEX[h].makhno && HEX[h].city && UNIT[u].faction!=F_MAKHNO && !heldBesides(g,h,u,side))
             s+=w[Wmakhno_hold]*(isResource(h)?1.0:0.5);  // 13.1: neutral again when nobody stays
         if(side==RED && w[Wpoland_hold] && g.poland==PL_CONQUERED && HEX[h].region==POLAND){

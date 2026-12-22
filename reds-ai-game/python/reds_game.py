@@ -78,7 +78,7 @@ class Game:
     M = None
     U = None
 
-    def __init__(self, scenario="1918-21", seed=None, optional_units=False, tsar_roll=None):
+    def __init__(self, scenario="1918-21", seed=None, optional_units=False, tsar_roll=None, optional_rules=True):
         if Game.M is None:
             Game.M, Game.U = RedsMap(), Units(optional=True)
         self.rng = random.Random(seed)
@@ -120,6 +120,7 @@ class Game:
         self.events = set()       # this turn: 'aif_offensive', 'corruption', 'semenov'
         self.markers = {"amphib": False, "cavalry_raid": False}
         self.optional_units = optional_units
+        self.optional_rules = optional_rules      # 21.1-21.4, all four together
         self._setup(tsar_roll)
 
     # ------------------------------------------------------------------ set-up (3)
@@ -141,9 +142,16 @@ class Game:
                 self.loc[uid] = "reinf"
                 self.arrive[uid] = (s[0], s[1:])
             self.dis[uid] = u["disordered_at_start"]
+            if self.optional_rules and u["faction"] == "AFSR" and u["type"] == "infantry" and self.loc[uid].isdigit():
+                self.dis[uid] = False                    # 21.1
         self._index()
         roll = tsar_roll if tsar_roll is not None else self.rng.randint(1, 6)
         self.tsar_alive = roll == 1                      # 3.3
+        self.tsar_die = roll
+        if self.optional_rules:
+            self.log.append(f"[1] The fate of the Tsar: rolled {roll}" + (
+                " - the Whites have rescued him; he helps them rally (12.12)" if roll == 1 else " - the Reds have executed him"))
+            self.log.append("[1] Optional rules 21.1-21.4 are in play")
         # 3.2 city control: White markers; occupied cities go to the occupier; Red markers on
         # every other unoccupied non-Red city in Russia east of the Occupation Line.
         for h, v in self.M.hexes.items():

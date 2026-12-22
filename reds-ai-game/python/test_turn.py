@@ -233,5 +233,74 @@ class WholeGames(unittest.TestCase):
             self.assertIsNotNone(g.winner, seed)
 
 
+class OptionalRules(unittest.TestCase):
+    """21.1-21.4 and the roll for the Tsar."""
+
+    def event(self, roll, turn="2", **change):
+        g = Game(seed=5)
+        g.turn_i = TURNS.index(turn)
+        for k, v in change.items():
+            setattr(g, k, v)
+        T.red_event(g, roll, {"Red": T.Player(), "White": T.Player()})
+        return g
+
+    def test_tsar_is_rolled_for(self):
+        rolls = [Game(seed=s) for s in range(600)]
+        self.assertEqual({g.tsar_die for g in rolls}, {1, 2, 3, 4, 5, 6})
+        self.assertTrue(all(g.tsar_alive == (g.tsar_die == 1) for g in rolls))
+        self.assertIn("Tsar", rolls[0].log[0])
+
+    def test_21_1_divisions_rallied(self):
+        for on in (True, False):
+            g = Game(seed=1, optional_rules=on)
+            self.assertEqual([g.dis[u] for u in ("WDROZ", "WKORN", "WMARK")], [not on] * 3)
+
+    def test_21_1_nobody_else(self):
+        a, b = Game(seed=1), Game(seed=1, optional_rules=False)
+        self.assertEqual({u for u in a.dis if a.dis[u] != b.dis[u]}, {"WDROZ", "WKORN", "WMARK"})
+
+    def test_21_2_white_has_the_first_two(self):
+        for seed in range(40):
+            seen = []
+
+            class P(T.Player):
+                def activate(self, g, act):
+                    seen.append(act.side)
+            g = Game(seed=seed)
+            T.play_turn(g, {"Red": P(), "White": P()})
+            self.assertEqual(seen[:2], ["White", "White"])
+
+    def test_21_3_no_replacements_on_a(self):
+        for on, turn, want in ((True, "A", 0), (True, "B", 1), (False, "A", 1)):
+            asked = []
+
+            class P(T.Player):
+                def replacements(self, g, side, options, n):
+                    asked.append(side)
+                    return []
+            g = Game(seed=1, optional_rules=on)
+            g.turn_i = TURNS.index(turn)
+            T.strategic_turn(g, {"Red": P(), "White": P()})
+            self.assertEqual(bool(asked), bool(want), (on, turn))
+
+    def test_21_4_events_that_cannot_happen(self):
+        self.assertEqual(len(self.event(2, turn="1").leaders), 1)                # intrigue on turn 1
+        self.assertEqual(self.event(2, turn="1").initiative, "White")
+        self.assertEqual(self.event(2).leaders, {})                              # it can happen: no leader
+        self.assertEqual(self.event(2).initiative, "Red")
+        self.assertEqual(len(self.event(2, initiative="Red").leaders), 1)
+        self.assertEqual(len(self.event(9, turn="5").leaders), 1)                # a flotilla in winter
+        self.assertEqual(self.event(5).leaders, {})
+        g = self.event(7)
+        self.assertEqual(g.leaders, {})                                          # a train is free
+        for u in ("RAT1", "RAT2", "RAT3", "RAT4", "RAT5"):
+            g.move_unit(u, "gone")
+        T.red_event(g, 7, {"Red": T.Player(), "White": T.Player()})
+        self.assertEqual(len(g.leaders), 1)
+
+    def test_21_4_only_when_in_play(self):
+        self.assertEqual(self.event(2, turn="1", optional_rules=False).leaders, {})
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

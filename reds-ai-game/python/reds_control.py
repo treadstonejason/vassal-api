@@ -268,7 +268,8 @@ class Director:
         rec = list(self.st["record"]) + ([extra_line] if extra_line else [])
         human = self.human() if self.st["human"] in SIDES else "none"
         r = self.G.step(self.st["seed"], self.st["scenario"], human, self.think, self.plans, rec,
-                        pause=len(rec) + 1 if pause else None)
+                        pause=len(rec) + 1 if pause else None,
+                        optional=bool(self.st.get("optional")))        # a game saved before they were in goes on without
         if r.get("error") and extra_line:
             return r["error"]
         self.res = r
@@ -287,7 +288,7 @@ class Director:
                         "1918-1919 (short; Red wins if the Allies withdraw, 4.4)"], default=[0])
         scen = SCENARIOS[c[0] if c else 0]
         self.st = {"v": 1, "seed": random.randrange(1, 2 ** 31), "scenario": scen, "human": side,
-                   "record": [], "posted": 0}
+                   "record": [], "posted": 0, "optional": 1}           # the optional rules 21.1-21.4
         self.watch = "paused" if side == "none" else ""
         self.step()
         self.sync()
@@ -493,6 +494,8 @@ class Director:
                      "one unit or stack at a time).")
             return
         changed = False
+        # in a stack the infantry and cavalry go first: a train, flotilla or tank may only end with one of them (20.3)
+        moved.sort(key=lambda p: self.units[self.uid[p["id"]]]["type"] in ("armored_train", "river_flotilla", "tank"))
         for p in moved:
             u = self.uid[p["id"]]
             ok, why = self.try_drag(u, p)
@@ -556,14 +559,14 @@ class Director:
             if dest == loc:
                 return True, ""
             if entry is None:
-                return False, f"it is not activated in this {p['chit']} activation (8.0)"
+                return False, f"it is not activated in this {p['chit']} activation (7.10)"
             if p.get("combat"):
-                return False, "your movement ended when you attacked (8.0: all movement, then combat)"
+                return False, "your movement ended when you attacked (7.10: all movement, then combat)"
             if entry.get("moved"):
                 return False, "it has moved already in this activation (press Undo to take that move back)"
             if dest not in (entry.get("to") or []):
                 return False, (f"{self.hname(dest)} is out of its reach from {self.hname(loc)} "
-                               "(9.0 movement points, terrain, rivers, enemy zones of control, stacking)")
+                               "(10.6 movement points, terrain, rivers, enemy zones of control, stacking)")
             err = self.step(f"{self.tag()} act move {u} {dest}")
             return (True, "") if err is None else (False, err)
         if self.my_turn("strategic"):
@@ -644,21 +647,21 @@ class Director:
         chosen = [att[i] for i in c]
         air = nav = "-"
         if p.get("air"):
-            c = self.b.ask("Fight: air support", "Add an aircraft to the attack (20.4)?",
+            c = self.b.ask("Fight: air support", "Add an aircraft to the attack (20.1)?",
                            ["No aircraft"] + [self.uname(a) for a in p["air"]], default=[0])
             if c is None:
                 return
             if c and c[0] > 0:
                 air = p["air"][c[0] - 1]
         if p.get("naval"):
-            c = self.b.ask("Fight: naval support", "Add a naval flotilla (20.11)?",
+            c = self.b.ask("Fight: naval support", "Add a naval flotilla (20.7)?",
                            ["No flotilla"] + [self.uname(a) for a in p["naval"]], default=[0])
             if c is None:
                 return
             if c and c[0] > 0:
                 nav = p["naval"][c[0] - 1]
         odds = self.G.odds(self.st["seed"], self.st["scenario"], self.human(), self.think, self.plans,
-                           self.st["record"], t["hex"], chosen, air, nav)
+                           self.st["record"], t["hex"], chosen, air, nav, optional=bool(self.st.get("optional")))
         if not odds.get("ok"):
             self.say(f"Fight: that attack is not allowed - {odds.get('why', 'check the attackers')}")
             return
@@ -861,6 +864,8 @@ class Director:
             if p and not (p["map"] == MAIN and self.hex_at(p["x"], p["y"]) == gold["hex"]):
                 self.b.move(p["id"], MAIN, h["x"], h["y"])
             self._flip_to(p, gold.get("side") == "Red")
+        # the Tsar (3.3): the front of the marker is his R.I.P. side
+        self._flip_to(by.get(mk["tsar"]), not r.get("tsar"))
         # Denikin, then Wrangel (random event 12)
         self._flip_to(by.get(mk["wrangel"]), not r.get("wrangel"))
         # Resource Control markers: level 1 neutral, 2 Red, 3 White
@@ -1030,9 +1035,11 @@ class Director:
                  f"Poland: {r['poland']}",
                  "Seas: " + ", ".join(f"{k} {v}" for k, v in r["seas"].items()),
                  f"Gold: {(r.get('gold') or {}).get('side')} in {self.hname((r.get('gold') or {}).get('hex'))}",
-                 f"Makhno: {r.get('makhno')}; Tsar {'free' if r.get('tsar') else 'not free'}",
+                 f"Makhno: {r.get('makhno')}; the Tsar: rolled {r.get('tsarDie')}, "
+                 f"{'rescued by the Whites' if r.get('tsar') else 'executed by the Reds'} (3.3)",
+                 "Optional rules 21.1-21.4: " + ("in play" if r.get("optional") else "not in play (a game begun before they were in)"),
                  "Red wins at a Victory Check with every city outside Poland and the Baltic, or every resource city "
-                 "and Poland conquered (4.2); White wins if Red loses Moscow and two more resource cities (4.3).",
+                 "and Poland conquered (4.2); White wins if Red does not hold Moscow and at least two other resource cities (4.3).",
                  f"Waiting for: {self.describe_wait()}"]
         news = self.news if time.time() < self.news_until else ""
         return {"text": text, "lines": lines, "news": news, "watch": self.watch,

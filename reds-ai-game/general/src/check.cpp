@@ -1,6 +1,6 @@
 // check: one game, printed as its full record (every die, every unit put somewhere, every log line),
 // for check.py to compare with the same game in the Python engine.
-//   check <scenario 1918-21|1918-19> <game seed> <red player> <white player>
+//   check <scenario 1918-21|1918-19> <game seed> <red player> <white player> [basic: without the optional rules 21]
 // players: base | random:<seed> | ai[:<weights file>]
 #include <cstdio>
 #include <iostream>
@@ -25,7 +25,7 @@ int main(int argc,char** argv){
     if(argc<5){ std::fprintf(stderr,"check <scenario> <seed> <red> <white>\n"); return 2; }
     int scen=std::string(argv[1])=="1918-19"?S_1918_19:S_1918_21;
     std::vector<std::string> trace;
-    Game g(std::stoull(argv[2]),scen);
+    Game g(std::stoull(argv[2]),scen,0,false,!(argc>5 && std::string(argv[5])=="basic"));
     g.trace=&trace; g.rng.trace=&trace;
     auto red=make(argv[3],RED),white=make(argv[4],WHITE);
     Players p; p.red=red.get(); p.white=white.get();

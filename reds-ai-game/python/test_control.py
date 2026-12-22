@@ -46,6 +46,7 @@ class FakeBridge:
         self._add(mk["red resources"], "Red Resource", C.MAIN, 4704, 1253, {"_Active": "false"})
         self._add(mk["white resources"], "White Resource", C.MAIN, 4358, 1248, {"_Active": "false"})
         self._add(mk["wrangel"], "AFSR Denikin", C.MAIN, 477, 3658, {"_Active": "true"})
+        self._add(mk["tsar"], "Nicholas II", C.MAIN, 477, 3800, {"_Active": "false"})
         for sea, pid in mk["seas"].items():
             self._add(pid, f"{sea} Sea", C.MAIN, 100, 100, {} if sea == "Black" else {"_Active": "false"})
         for i, pid in enumerate(mk["gold"]):
@@ -265,6 +266,31 @@ class TestControl(unittest.TestCase):
     def test_watching(self):
         d, fb, s = self.play("none", 13)
         print(f"\nwatching: {d.res['winner']} wins at turn {d.res['turn']}; {len(d.st['record'])} decisions")
+
+    def test_tsar_and_optional_rules(self):
+        """3.3: the roll is told and the marker lies on its side; 21: in play in a new game, and a game
+        saved before they were in goes on without them."""
+        seen = set()
+        for seed in range(12):
+            random.seed(seed)
+            fb = FakeBridge()
+            d = C.Director(fb, G, 0)
+            d.check_game()
+            d.next()
+            self.assertEqual(d.st["optional"], 1)
+            self.assertTrue(d.res["optional"])
+            alive = d.res["tsarDie"] == 1
+            seen.add(alive)
+            self.assertEqual(d.res["tsar"], alive)
+            self.assertEqual(fb.p[fb.vm["markers"]["tsar"]]["properties"]["_Active"], "false" if alive else "true")
+            self.assertTrue(any("fate of the Tsar: rolled" in c for c in fb.chats))
+        self.assertEqual(seen, {True, False})
+        old = {k: v for k, v in d.st.items() if k != "optional"}
+        old["record"] = []
+        fb.props[C.STATE_PROPERTY] = json.dumps(old)
+        d2 = C.Director(fb, G, 0)
+        d2.check_game()
+        self.assertFalse(d2.res["optional"])
 
     def test_pretty(self):
         d = C.Director(FakeBridge(), G, 0)

@@ -40,9 +40,9 @@ def player(kind, side, seed):
     raise SystemExit(f"unknown player {kind}")
 
 
-def python_game(scenario, seed, red, white):
+def python_game(scenario, seed, red, white, basic=False):
     out = []
-    g = Game(scenario=scenario, seed=seed)
+    g = Game(scenario=scenario, seed=seed, optional_rules=not basic)
     orig_below = g.rng._randbelow
 
     def below(n):
@@ -73,11 +73,11 @@ def python_game(scenario, seed, red, white):
     return out
 
 
-def compare(scenario, seed, red_kind, white_kind, show):
+def compare(scenario, seed, red_kind, white_kind, show, basic=False):
     red, rarg = player(red_kind, "Red", seed)
     white, warg = player(white_kind, "White", seed)
-    py = python_game(scenario, seed, red, white)
-    cpp = subprocess.run([EXE, scenario, str(seed), rarg, warg], capture_output=True, text=True).stdout.splitlines()
+    py = python_game(scenario, seed, red, white, basic)
+    cpp = subprocess.run([EXE, scenario, str(seed), rarg, warg] + (["basic"] if basic else []), capture_output=True, text=True).stdout.splitlines()
     for i, (a, b) in enumerate(zip(py, cpp)):
         if a != b:
             ctx = "\n".join(f"      {x}" for x in py[max(0, i - show):i])
@@ -96,6 +96,7 @@ def main():
     ap.add_argument("--scenario", choices=("1918-21", "1918-19", "both"), default="both")
     ap.add_argument("--show", type=int, default=12)
     ap.add_argument("--first", type=int, default=1)
+    ap.add_argument("--basic", action="store_true", help="without the optional rules 21.1-21.4")
     a = ap.parse_args()
     if not os.path.exists(EXE):
         raise SystemExit("build the C++ program first: bash general/build.sh check")
@@ -105,7 +106,7 @@ def main():
     bad = 0
     # the Python games run one at a time (they patch the engine); only the C++ ones would gain from threads
     with ThreadPoolExecutor(max_workers=1) as ex:
-        for ok, text in ex.map(lambda j: compare(j[0], j[1], a.red, a.white, a.show), jobs):
+        for ok, text in ex.map(lambda j: compare(j[0], j[1], a.red, a.white, a.show, a.basic), jobs):
             print(("OK   " if ok else "DIFF ") + text, flush=True)
             bad += not ok
     print(f"{len(jobs) - bad} of {len(jobs)} games identical")

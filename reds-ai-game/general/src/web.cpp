@@ -135,7 +135,8 @@ struct Seat : Player {
         if(replay("first",p)) return std::stoi(p);
         if(ai || c.size()<=1){ int x=ai?ai->firstChit(g,sd,c):c[0]; write("first",std::to_string(x)); return x; }
         int sug=advisor.firstChit(g,sd,c);
-        ask("first","You have the initiative: choose the chit that is played first.",
+        bool second=g.optionalRules && g.turn_i==0 && int(c.size())<int(activeWhiteChits(g).size());
+        ask("first",second?"The Whites get the first two action phases of turn 1 (21.2): choose your second chit.":"You have the initiative: choose the chit that is played first.",
             "\"chits\":"+list(c,[](int x){ return "["+std::to_string(x)+","+esc(chitName(x))+"]"; })+",\"suggest\":"+std::to_string(sug));
         return 0;
     }
@@ -256,6 +257,7 @@ struct Seat : Player {
     }
     bool miracle(Game& g) override { return yesno(g,"miracle","Declare the Miracle of the Vistula now (once a game)?",&Player::miracle,"Declare it","Not now"); }
     bool tryPeace(Game& g) override { return yesno(g,"peace","Try for peace with Poland (on 1-3 Poland leaves the war for good, which also ends the road to the resource victory)?",&Player::tryPeace,"Try for peace","Fight on"); }
+    bool eventAsLeader(Game& g) override { return yesno(g,"leader","Your random event cannot happen now: take a Red leader instead (21.4)?",&Player::eventAsLeader,"Take a leader","No event"); }
     bool cavalryRaid(Game& g) override { return yesno(g,"raid","Random event: take the Cavalry Raid marker, or the Amphibious Invasion marker?",&Player::cavalryRaid,"Cavalry raid","Amphibious invasion"); }
 
     // ---------------------------------------------------------------- strategic movement (10.2)
@@ -401,7 +403,7 @@ inline std::string boardJson(const Game& g){
     static const char* PL[4]={"neutral","at war","conquered","at peace"};
     o+=",\"poland\":"+esc(PL[g.poland])+",\"resources\":{\"Red\":"+std::to_string(g.resources(RED))+",\"White\":"+std::to_string(g.resources(WHITE))+"}";
     o+=",\"gold\":{\"hex\":"+jl(g.goldHex)+",\"side\":"+esc(SIDE_NAME[g.goldSide])+"},\"redTrain\":"+(g.redTrain>=0?jl(g.redTrain):"null");
-    o+=",\"makhno\":"+esc(SIDE_NAME[g.makhnoSide])+",\"tsar\":"+(g.tsarAlive?"true":"false")+",\"redVerdun\":"+(g.redVerdun?"true":"false")+",\"wrangel\":"+(g.wrangel?"true":"false");
+    o+=",\"makhno\":"+esc(SIDE_NAME[g.makhnoSide])+",\"tsar\":"+(g.tsarAlive?"true":"false")+",\"tsarDie\":"+std::to_string(g.tsarDie)+",\"optional\":"+(g.optionalRules?"true":"false")+",\"redVerdun\":"+(g.redVerdun?"true":"false")+",\"wrangel\":"+(g.wrangel?"true":"false");
     o+=",\"seas\":{"; for(int s=1;s<=4;++s) o+=std::string(s>1?",":"")+esc(SEA_LABEL[s])+":"+esc(SIDE_NAME[g.sea[std::size_t(s)]]); o+="}";
     o+=",\"leaders\":{"; bool f=true; for(int b=1;b<=7;++b) if(g.leaders[std::size_t(b)]>=0){ o+=std::string(f?"":",")+esc(BOX_NAME[b])+":"+ju(g.leaders[std::size_t(b)]); f=false; } o+="}";
     o+=",\"units\":["; for(Uid u=0;u<NU;++u){ if(u) o+=','; o+="["+ju(u)+","+jl(g.loc[u])+","+(g.dis[u]?"1":"0")+","+(g.done[u]?"1":"0")+"]"; } o+="]";
@@ -416,6 +418,7 @@ inline Judge& theJudge(){ static Judge j; return j; }   // set once by the page 
 
 struct Request {
     std::uint64_t seed=1; int scenario=S_1918_21; Side human=RED; int think=0;
+    bool optional=false;                                 // "optional 1": rules 21.1-21.4. Without the line: a game begun before they were in
     Plan_ plan[3];
     Script script;
     std::string query;                                   // "odds T A1+A2 air naval": only the odds of an attack
@@ -435,6 +438,7 @@ inline Request parse(const std::string& text){
         else if(w[0]=="scenario") r.scenario=w.at(1)=="1918-19"?S_1918_19:S_1918_21;
         else if(w[0]=="human") r.human=w.at(1)=="white"?WHITE:w[1]=="none"?NO_SIDE:RED;
         else if(w[0]=="think") r.think=std::stoi(w.at(1));
+        else if(w[0]=="optional") r.optional=w.at(1)=="1";
         else if(w[0]=="plan") planFor=w.at(1)=="white"?WHITE:RED;
         else if(w[0]=="odds") r.query=line;
         else if(w[0]=="pause") r.script.pauseAt=std::stol(w.at(1));
@@ -446,7 +450,7 @@ inline Request parse(const std::string& text){
 // Plays the record from the start, then on until the person has to decide.
 inline std::string run(const Request& rq,std::string& error){
     Script script=rq.script; script.at=0;
-    Game g(rq.seed,rq.scenario);
+    Game g(rq.seed,rq.scenario,0,false,rq.optional);
     Seat red(RED,script,rq.plan[RED]),white(WHITE,script,rq.plan[WHITE]);
     std::unique_ptr<Player> gen[3];
     for(Side s:{RED,WHITE}){
@@ -526,7 +530,7 @@ WEB_API const char* reds_step(const char* text){
         Script s=rq.script; s.at=0;
         try {
             auto w=words(rq.query);
-            Game g(rq.seed,rq.scenario);
+            Game g(rq.seed,rq.scenario,0,false,rq.optional);
             Seat red(RED,s,rq.plan[RED]),white(WHITE,s,rq.plan[WHITE]);
             Players p; p.red=&red; p.white=&white;
             try { playGame(g,p); } catch(const NeedInput&){}     // the record up to where the person stands
@@ -569,7 +573,7 @@ int main(int argc,char** argv){
     }
     std::uint64_t seed=argc>1?std::stoull(argv[1]):1; std::string side=argc>2?argv[2]:"red"; int think=argc>3?std::atoi(argv[3]):0;
     std::vector<std::string> rec;
-    auto request=[&]{ std::string r="seed "+std::to_string(seed)+"\nscenario 1918-21\nhuman "+side+"\nthink "+std::to_string(think)+"\nrecord\n"; for(auto& l:rec) r+=l+"\n"; return r; };
+    auto request=[&]{ std::string r="seed "+std::to_string(seed)+"\nscenario 1918-21\nhuman "+side+"\nthink "+std::to_string(think)+"\noptional 1\nrecord\n"; for(auto& l:rec) r+=l+"\n"; return r; };
     int asks=0;
     for(;;){
         std::string out=reds_step(request().c_str());

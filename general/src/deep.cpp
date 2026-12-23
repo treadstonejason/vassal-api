@@ -36,7 +36,7 @@ int main(int argc,char** argv) try {
             auto g=std::make_unique<General>(U(first+k));
             g->w[3-side]=foe.w; g->dial[3-side]=foe.d; g->leads[3-side]=foeLeads;
             Thinker mind;
-            mind.side=side; mind.own=own; mind.more=more; mind.foes=expect; mind.budget=budget; mind.judge=judge.ready()?&judge:nullptr; mind.ahead=ahead; mind.dice=U(first+k)*1000ull; mind.prepare();
+            mind.side=side; mind.own=own; mind.more=more; mind.foes=expect; mind.budget=budget; mind.judge=judge.ready()?&judge:nullptr; mind.ahead=ahead; mind.dice=U(first+k)*1000ull; { auto on=[](const char* n){ const char* e=std::getenv(n); return e?std::atoi(e):0; }; mind.along=on("ALONG"); mind.merge=on("MERGE"); mind.hold=on("HOLD"); mind.raids=on("RAIDS"); }     // as installed: all four 1, AHEAD=3 mind.prepare();
             Thinker other;
             if(openJudge.ready()){ other.side=side; other.own=openOwn; other.more=openMore; other.foes=openFoes; other.budget=budget; other.judge=&openJudge; other.ahead=ahead; other.dice=U(first+k)*1000ull+500; other.prepare(); mind.open=&other; }
             Thinker second;

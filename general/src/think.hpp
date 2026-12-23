@@ -25,6 +25,9 @@ struct Thinker {
     // the next chit calls the army back. 1: every idea is also tried as a course that is kept up; 2: only as such.
     int hold=0;
     std::function<std::uint64_t(int)> courseOf;          // for best(): what else tells two choices apart, beside the board
+    // The enemies the Germans expect never raid by themselves, so an overstretched push looked free of risk. With this every
+    // second one goes for the cities and HQs behind the front, or for the deep cut.
+    bool raids=false;
     bool merge=false;                                    // ideas that led to the same moves in every game of a round go on as one
     int budget=600,threads=1;                            // games tried per decision
     std::uint64_t dice=1;
@@ -45,6 +48,18 @@ struct Thinker {
             ideas.push_back(p); names.push_back(n);
         };
         ideas.clear(); names.clear();
+        if(raids && side==Axis){
+            const int n=foes.size(); std::vector<Plan_> out;
+            for(int i=0;i<2*n;++i){
+                Plan_ p=foes[i%n];
+                if((i%n)%2!=i/n){
+                    if((i%n)/2==0){ p.d[Cback]=10;p.d[Chunt]=8;p.d[Chpull]=4;p.d[Chrange]=14; }
+                    else { p.d[Cdeep]=8;p.d[Cdpull]=5;p.d[Cdturn]=2; }
+                }
+                out.push_back(p);
+            }
+            foes=out; raids=false;                       // once, however often this is called
+        }
         add("as usual",[](Plan_&){});
         add("careful",[](Plan_& p){p.w[Wthreshold]+=1.2f;p.w[Wzoc]+=.8f;});
         add("bold",[](Plan_& p){p.w[Wthreshold]-=.8f;p.w[Wobjective]*=1.3f;});

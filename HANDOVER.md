@@ -53,6 +53,20 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-23, desktop - the Germans look ahead differently. INSTALLED.** (a) Three turns instead of two, and the judge is asked at
+  the start of every turn on the way (`along`). (b) Ideas that lead to the same moves go on as one (`merge`; of 48 about 26
+  differ). (c) Every idea is also tried as a course that is kept up, not for one activation only (`hold`): before, a push over
+  several turns never showed its worth. (d) Every second imagined enemy raids (`raids`). (e) A new German `judge.bin`, which
+  also sees the cup, units cut off, the score after a Supply Check now, garrisons and distances. The Soviets think as before.
+  - Exams, 80 tries, same settings otherwise. Against Soviets that do **not** think: old 19 of 46 (41%), a+b+c+e **66 of 100**, all
+    five 33 of 60 (55%; installed, because without the raids it won only 7 of 22 against thinking Soviets).
+  - **Against Soviets that think: no better.** Old 41 of 108 (38%), all five 18 of 44 (41%). **The goal of 50% with look-ahead on
+    both sides is not reached.** Thinking Soviets hold Tallinn (with all five it falls in 1 game of 10, against 1 of 2).
+  - What decides: without Leningrad or Tallinn the Germans won 0 of 103 games. Cities lost behind the front were a symptom.
+  - No help: imagined Soviets who pick the best of several replies (by the judge, 4 of 8 but slow; by the score after a Supply
+    Check, 3 of 12); a softer yardstick for the judge (0 of 8); thinking one step (`steps`); judging moves between two chits.
+  - Whole games at the real settings: 5 minutes each with both sides thinking, 1,700 or more games ahead per plan, no failures.
+  - Sources of the experiments, the judge's teacher (`teach.cpp`) and all results: desktop `general-work/2026-12-23 look-ahead`.
 * **2026-12-22 evening, desktop - the AVA general's engine is faster, with the same results.** A plain game takes 43 ms instead
   of 66 (one thread, old and new measured one after the other). `soldiers.hpp`: supply is worked out from the sources and the last board of each side is
   remembered; the railway cuts are found on a tree of the railway. `general.hpp`: `worst()` and the front-line planner stop early.

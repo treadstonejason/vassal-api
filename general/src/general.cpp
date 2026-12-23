@@ -45,6 +45,7 @@ API Desk* openDesk(int side,const char* own,const char* foe,const char* judge,in
         d->mind.threads=std::max(1,threads); d->mind.ahead=ahead;
         d->planTime=planTime; d->fightTime=fightTime;
         if(judge && *judge){ d->judge.load(judge); d->mind.judge=&d->judge; }
+        if(side==Axis){ d->mind.along=d->mind.merge=d->mind.raids=true; d->mind.hold=1; }     // see think.hpp; measured for the Germans only
         d->mind.dice=std::random_device{}();
         d->mind.prepare();
         return d.release();
@@ -64,6 +65,7 @@ API int openSecond(Desk* d,const char* own,const char* foe,const char* judge){
         for(std::string f;std::getline(list,f,'|');) m.foes.push_back(plan(f,3-side));
         require(!first && !m.foes.empty(),"a second way to think needs a plan and an enemy");
         d->openJudge.load(judge); m.judge=&d->openJudge;
+        m.along=d->mind.along; m.merge=d->mind.merge; m.hold=d->mind.hold; m.raids=side==Axis;
         m.prepare();
         d->mind.open=&m;
         return 1;

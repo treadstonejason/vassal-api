@@ -64,7 +64,7 @@ class GeneralPolicy(SearchPolicy):
     general = True
 
     def __init__(self, side="Axis", weights=None, opponent_weights=None, seed=0, folder=FOLDER, threads=None,
-                 plan_time=3.0, fight_time=0.7, ahead=2, say=None):
+                 plan_time=3.0, fight_time=0.7, ahead=None, say=None):
         super().__init__(weights, opponent_weights=opponent_weights, seed=seed)
         self.side, self.say = side, say or (lambda text: None)
         self.lib = library(folder)
@@ -88,6 +88,7 @@ class GeneralPolicy(SearchPolicy):
         own = plans(side.lower())
         files = [b"|".join(own), b"|".join(foes + ([b"-"] if side == "Axis" else [])), path("judge.bin")]
         threads = threads or max(1, (os.cpu_count() or 4) - 2)
+        ahead = ahead or (3 if side == "Axis" else 2)      # whole turns the look-ahead plays before the judge is asked
         self.desk = self.lib.openDesk(SIDES[side], *files, ahead, threads, plan_time, fight_time) or None
         if self.desk is None:
             self.say(f"The C++ general could not start: {self.lib.lastTrouble().decode(errors='replace')}")

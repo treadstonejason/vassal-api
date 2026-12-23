@@ -49,16 +49,18 @@ struct Thinker : Player {
         add("hold the cities",[](Weights& w){ w[Whold_city]=std::max(w[Whold_city],0.5)*2.5; });
         add("far objectives",[](Weights& w){ w[Wpull]*=0.5; });
         add("near objectives",[](Weights& w){ w[Wpull]=std::max(w[Wpull],0.1)*2.0; });
-        add("cities first",[](Weights& w){ w[Wcity]*=1.8; w[Wresource]*=1.5; });
+        add("cities first",[](Weights& w){ w[Wcity]=std::max(w[Wcity],1.5)*1.8; w[Wresource]=std::max(w[Wresource],3.0)*1.5; });
         add("safety first",[](Weights& w){ w[Wdanger]=std::max(w[Wdanger],0.5)*2.5; });
-        add("ignore danger",[](Weights& w){ w[Wdanger]*=0.3; });
+        add("ignore danger",[](Weights& w){ w[Wdanger]=w[Wdanger]>0.1?w[Wdanger]*0.3:0.0; w[Wattacker_risk]*=0.8; });
         add("move less",[](Weights& w){ w[Wmove_margin]+=1.0; });
         add("move freely",[](Weights& w){ w[Wmove_margin]=0; });
         if(me==RED){
             add("Moscow first",[](Weights& w){ w[Wmoscow]*=2; w[Whold_city]=std::max(w[Whold_city],0.5)*1.5; });
             add("rally at the train",[](Weights& w){ w[Wrally_train]=std::max(w[Wrally_train],1.0)*3; });
+            add("let the Poles come",[](Weights& w){ w[Wpoland_watch]=0; });
         } else {
             add("race for the Allied aid",[](Weights& w){ w[Wwithdrawal_urgency]=std::max(w[Wwithdrawal_urgency],1.0)*2; });
+            add("on to Moscow",[](Weights& w){ w[Wmoscow]*=2; w[Wpull]*=0.7; });
             add("keep the marker",[](Weights& w){ if(w[Wraid_cut]>0 || w[Wlanding]>0) w[Wmarker_wait]=1e6; });
         }
         std::mt19937 r(5);                               // and small random changes of the usual way

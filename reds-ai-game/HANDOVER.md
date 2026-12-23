@@ -69,12 +69,12 @@ logs. The two games differ, so win rates compare only as gains on the same dice.
 | Speed of the C++ copy | about 250x | about 90x (0.04 s v 4.1 s a game, one core) |
 | Trained by self-play | CMA-ES plans, measured on 2,000-3,000 games | CMA-ES plans, both sides in turn, measured on 3,000 games a round |
 | Look-ahead | up to 48 ideas, two turns on, about 3 s an activation | 192 ideas, two turns on and judged, 0.5 s a decision |
-| Judge | small network from about 80,000 games | small network from 74,554 games (right winner 86.7%); one from 95,184 games was taught and measured too (87.0%, but it played no better on the same 48 games a side: Red +15.6 v +23.5, White 52.1% v 54.2%), so the first stays |
+| Judge | small network from about 80,000 games | small network from 74,554 games (right winner 86.7%); one from 95,184 games was taught and measured too (87.0%, but it played no better on the same 48 games a side: Red +15.6 v +23.5, White 52.1% v 54.2%); since 2026-12-23 one from 102,345 games by the corrected rules (88.0%) |
 | Look-ahead measured | 24 games each, 80 tries: v `s5` 29% -> 50% wins, v `s3b` 21% -> 29% | 48 games a side, 192 tries: Red 77.1% -> 91.7%, White 22.9% -> 54.2% |
 | Look-ahead on both sides | 24 games each, 80 tries (`night.sh`): v `s5` 50% wins, v `s3b` 29% | 96 games, 192 tries, both sides with the judge (`BOTH=1 deep`): Red wins 75.0% of 1918-21 (48 of 64; 67.2% without look-ahead on the same dice), 53.1% of 1918-19 (17 of 32; 81.2% without) |
-| Balance | - | trained Red v trained White 73-75% in 1918-21 (target 3 in 4), and 75.0% with both sides thinking |
+| Balance | - | by the corrected rules, both sides thinking: Red wins 73.8% of 1918-21 (118 of 160; target 3 in 4) |
 | VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
-| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 129 tests in `test_map/units/engine/turn/review/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
+| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 131 tests in `test_map/units/engine/turn/review/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
 | Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |
 | On the user's Windows PC | in use | runs there (`ava ai\Reds`): tests, 6 whole games through the .dll, VASSAL + AI from `Reds AI.bat` |
 
@@ -133,13 +133,32 @@ the AI in the game).
   - **Balance moved towards White.** Both sides thinking, the same 120 games: Red wins 50.0% (56% of 1918-21, 38% of 1918-19; +-9), 60.8%
     with the old rules. Plain, 6,000 games: 57% against 71%. Nearly all of it comes from two rules: White moving and supplying the neutral
     Poles (15.1), and units no longer leaving the hex their own supply line needs (12.3). The plans and the judge were trained on the
-    old rules: **retraining is the next step** if the user wants Red back at 3 in 4 (their word first).
+    old rules (retrained the same evening, see below).
   - **Old games keep the old rules**: a new game's state has `"rules": 2`; one without it is played with
     `python/general/reds_general_1.dll` (the library of 2026-12-22, frozen, Windows only). At the next change of the rules or of the
     record: freeze the library of that day as `reds_general_2.dll` and raise `RULES` in `reds_general.py`.
   - The record has new lines: `act raid U`, `act land HEX U1+U2`, `act garrison U HEX`, `act stop` (the general's movement ends with a
     choice to make), `excess U`, `endraid U yes|no`.
   - The **web page** still has the old rules (its engine cannot be rebuilt on this PC).
+* **2026-12-23 (evening), desktop - both sides retrained on the corrected rules; Red understands Poland.** The user asked for it, with
+  Red at 3 wins in 4 as the aim.
+  - **What cost Red its games was Poland, not its weights.** Poland came into the war at the first chance in 72% of games (15.2:
+    fewer than 4 supplied Red manpower within five hexes), and the Poles were what took Moscow; and after conquering Poland, Red
+    often had nobody there and lost at the next check (15.4). Now (`soldiers.hpp`, `watching`, `polandCalls`, `forPoland`): while
+    Poland is neutral Red keeps an army near it and out of the Baltics; once Warsaw is Red, the nearest armies march in, by rail
+    too, and their fronts get the chits. Units that must stay no longer march off to a planned attack. No fixed posts.
+  - New weights (0 = as the Python AI, which does not have them): `poland_watch` (Red); `call_poland`, `warsaw_guard` (White: break
+    that watch; do not empty Warsaw with a Red army near); `guard_pull` (cities in danger call units back); `check_near`.
+  - **The score the training aims at was wrong**: a near miss was worth up to 50 against 60 for a win. Now 30 against 100.
+  - **New trainer `climb`**: both sides at once. `tune` had nothing left to find that was larger than its noise.
+  - New judge from 102,345 games, with facts on Poland, the markers and the next check: right winner 88.0% (`lab/learn_judge3.txt`).
+  - **Both sides thinking, 192 tries** (`lab/arena_2026-12-23.txt`): Red wins 72.5% of 240 games: 73.8% of 1918-21 (118 of 160), 70% of
+    1918-19 (56 of 80). On the 120 seeds measured before: 68.3%, 50.0% that afternoon. Plain, 6,000 games: 77.7% (climbed White), 55.6% before.
+  - **White**: its climbed plan was better in plain play but worse with the look-ahead (Red 80.8% against it, 72.5% against the old one),
+    so `white.txt` is the old plan with the three new ideas: Red -3.8 +- 2.1 points on 240 games. White's play has the most room now.
+  - Look-ahead ideas that only multiplied a weight did nothing where training had brought it to 0: they have a floor now.
+  - Old games also keep their judge and plans: `judge_1.bin`, `red_1.txt`, `white_1.txt` go with `reds_general_1.dll`.
+  - Checked: 44 of 44 games identical in both engines; 131 of 131 tests (two new ones on Poland, `TestGeneral`).
 
 ## 4. Build and test
 
@@ -190,7 +209,7 @@ the Linux library over four games with and without the look-ahead; the AI progra
 ## 7. Open items
 
 * The user's games against the AI in VASSAL, and their feedback.
-* Retrain both plans and the judge for the corrected rules (section 3, 2026-12-23), if the user says so.
+* White: a better answer to Red's new play (section 3, 2026-12-23 evening). Train with the look-ahead in mind: measure with `arena`.
 * For the user to say: the open rulings in `REVIEW-2026-12-22.md`, section 9 (14.3 is played as the rule's words say now).
 * (Done 2026-12-18: the unit data checked and the 11 rulings confirmed by the user; Reds merged onto
   `claude/nifty-clarke-uhhkt8`; the look-ahead measured on 48 games a side.)

@@ -1,5 +1,5 @@
 # Reds! plan (weights of the C++ general and the Python AI): name value
-# end
+# as before, with guard_pull, warsaw_guard, call_poland (2026-12-23)
 unit_mp 0.943101
 no_replace 1.54
 elim_extra 0.682658
@@ -30,3 +30,6 @@ moscow_min 0
 raid_cut 2
 landing 1.5
 marker_wait 1
+guard_pull 0.2
+warsaw_guard 4
+call_poland 3

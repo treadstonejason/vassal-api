@@ -40,8 +40,9 @@ class General:
         self.lib.reds_set_judge.restype = ctypes.c_int
         self.lib.reds_set_judge.argtypes = [ctypes.POINTER(ctypes.c_float), ctypes.c_int]
         self.folder = folder
+        self.old = "" if rules == RULES else f"_{rules}"     # an old library keeps the judge and plans of its day
         self.judged = False
-        judge = os.path.join(folder, "judge.bin")
+        judge = os.path.join(folder, f"judge{self.old}.bin")
         if os.path.exists(judge):
             with open(judge, "rb") as f:
                 raw = f.read()
@@ -53,7 +54,7 @@ class General:
         """The trained weights of both sides (general/red.txt, white.txt), as the engine reads them."""
         out = {}
         for side in ("red", "white"):
-            path = os.path.join(self.folder, side + ".txt")
+            path = os.path.join(self.folder, f"{side}{self.old}.txt")
             lines = []
             if os.path.exists(path):
                 with open(path, encoding="utf-8") as f:

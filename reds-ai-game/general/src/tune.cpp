@@ -4,7 +4,7 @@
 // same foes); every 10 rounds the current mean plays 2000 fixed games and is kept if it is the best yet.
 //   tune <red|white> <minutes> <out plan> [start plan|-] [foe plans...]
 // Foes are the other side's plans, played in turn ("-": the usual weights; none given: "-").
-// GAMES=n games per try (160), THREADS=n.
+// GAMES=n games per try (160), THREADS=n, STINT=n (1): which games it trains on, another number for every stint.
 #include <atomic>
 #include <chrono>
 #include <cstdio>
@@ -61,6 +61,7 @@ int main(int argc,char** argv) try {
             case Wpeace_ratio: case Wmakhno_hold: case Wpoland_hold: case Wmoscow_min: scale[std::size_t(i)]=1.0; break;
             case Wresource_drive: case Wresource_deny: scale[std::size_t(i)]=2.0; break;
             case Wwarsaw: scale[std::size_t(i)]=3.0; break;
+            case Wraid_cut: case Wlanding: case Wmarker_wait: scale[std::size_t(i)]=0.7; break;
         }
         mean[std::size_t(i)]=0.0;                         // tries are offsets from the start, in steps of scale
     }
@@ -88,7 +89,8 @@ int main(int argc,char** argv) try {
     auto began=std::chrono::steady_clock::now();
     auto spent=[&]{ return std::chrono::duration<double>(std::chrono::steady_clock::now()-began).count()/60; };
     int games=std::getenv("GAMES")?std::atoi(std::getenv("GAMES")):160;
-    std::uint64_t seed=10000000;
+    const std::uint64_t stint=std::getenv("STINT")?std::stoull(std::getenv("STINT")):1;
+    std::uint64_t seed=10000000*stint; rng.seed(rng()+stint);        // other games and other tries in every stint
     double top=-1e9;
     auto report=[&](const Plan_& p,const char* what,int gen){
         std::vector<double> w;

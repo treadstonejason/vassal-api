@@ -13,7 +13,7 @@ constexpr int judgeCities(){ int n=0; for(int h=0;h<NH;++h) if(HEX[h].city || HE
 constexpr int judgeResources(){ int n=0; for(int h=0;h<NH;++h) if(HEX[h].city==CITY_RESOURCE || HEX[h].city==CITY_RED_RESOURCE) ++n; return n; }
 
 struct Judge {
-    static constexpr int NCITY=judgeCities(),NRES=judgeResources(),BANDS=4,GLOBAL=34;
+    static constexpr int NCITY=judgeCities(),NRES=judgeResources(),BANDS=4,GLOBAL=44;
     static constexpr int facts=NTURNS+2+2*NCITY+NRES*(2*BANDS+1)+6*4+GLOBAL;
     static constexpr int H1=96,H2=48;
     static constexpr int size=2*facts+facts*H1+H1+H1*H2+H2+H2*2+2;
@@ -45,13 +45,18 @@ struct Judge {
             x[k++]=redNet && (*redNet)[std::size_t(c)];
         }
         float oos[3]{},mp[3]{},dis[3]{};
+        int watch=0,poles=0,inBaltic=0;                  // 15.2: what keeps Poland out of the war
         for(Uid u=0;u<NU;++u){
             if(!g.onMap(u)) continue;
             Side s=g.side(u); if(s!=RED && s!=WHITE) continue;
             int f=HEX[g.loc[u]].front, m=g.manpower(u);
             mp[s]+=float(m); if(g.dis[u]) dis[s]+=float(m);
             if(f){ x[k+(f-1)*4+(s==RED?0:1)]+=.1f*float(m); if(g.dis[u]) x[k+(f-1)*4+(s==RED?2:3)]+=.1f*float(m); }
-            if(isType(u,INF_CAV) && !g.inSupply(u,-1,s==RED?&red:&white)) oos[s]+=float(m);
+            if(UNIT[u].faction==F_POLISH) poles+=m;
+            if(s==RED && UNIT[u].type!=PARTISAN && HEX[g.loc[u]].region==BALTIC) ++inBaltic;
+            const bool supplied=!isType(u,INF_CAV) || g.inSupply(u,-1,s==RED?&red:&white);
+            if(!supplied) oos[s]+=float(m);
+            else if(s==RED && isType(u,INF_CAV) && AI::nearPoland(g.loc[u])) watch+=m;
         }
         k+=24;
         int elim[3]{},redPoland=0,redBaltic=0,redCities=0,notRed=0,n=0,resRed=0,resWhite=0;
@@ -67,6 +72,7 @@ struct Judge {
         int next=0; for(int t=g.turn_i;t<NTURNS;++t) if(withdrawalNumber(t)){ next=withdrawalNumber(t); break; }
         int seas=0; for(int s=1;s<=4;++s) seas+=g.sea[std::size_t(s)]==RED;
         int leaders=0; for(int b=1;b<=7;++b) leaders+=g.leaders[std::size_t(b)]>=0;
+        bool balticCity=false; for(Hex h:hexLists().cities) balticCity|=HEX[h].region==BALTIC && g.control[h]==RED;
         double road=std::max(1.0-double(notRed)/n,double(resRed)/NRES*(g.poland==PL_CONQUERED?1.0:g.poland==PL_PEACE?0.6:0.85));
         const float gl[GLOBAL]={
             float(g.withdrawal==0),float(g.withdrawal==1),float(g.withdrawal==2),
@@ -75,7 +81,9 @@ struct Judge {
             float(g.goldSide==RED),float(g.redTrain>=0),float(g.makhnoSide==RED),float(g.tsarAlive),float(g.wrangel),float(g.freikorps),
             float(g.redTerrorLeft)/6.f,oos[RED]*.05f,oos[WHITE]*.05f,mp[RED]*.02f,mp[WHITE]*.02f,dis[RED]*.05f,dis[WHITE]*.05f,
             float(elim[RED])*.05f,float(elim[WHITE])*.05f,float(leaders)*.2f,float(redCities)*.05f,float(notRed)*.05f,
-            float(resRed)/13.f,float(seas)/3.f,float(g.controller(H1221)==RED),float(redPoland)*.1f,float(redBaltic)*.1f,float(road)};
+            float(resRed)/13.f,float(seas)/3.f,float(g.controller(H1221)==RED),float(redPoland)*.1f,float(redBaltic)*.1f,float(road),
+            float(std::min(watch,12))*.1f,float(watch>=4),float(inBaltic>=2 || balticCity),float(poles)*.05f,float(g.poland==PL_CONQUERED && redPoland<4),
+            float(g.mkAmphib),float(g.mkCavalryRaid),float(g.initiative==WHITE),1.f/float(AI::turnsToCheck(g)),float(g.controller(MOSCOW)==RED)};
         std::copy_n(gl,GLOBAL,x+k); k+=GLOBAL;
     }
     // out[0]: log-odds that the Reds win; out[1]: the final score (redScore) / 100

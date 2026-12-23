@@ -16,15 +16,21 @@ enum Weight { Wunit_mp,Wno_replace,Welim_extra,Wcity,Wresource,Wred_city_red,Wmo
     Wpeace_ratio,Wmakhno_hold,Wresource_drive,Wwarsaw,Wpoland_hold,Wresource_deny,Wmoscow_min,
     // White's markers of random event 5 (20.2, 20.4; 0 = left unused): what a cut supply line is worth, how much a landing
     // is, and what either must bring before the marker is spent
-    Wraid_cut,Wlanding,Wmarker_wait,WEIGHTS };
+    Wraid_cut,Wlanding,Wmarker_wait,
+    // guarding what a victory check looks at (0 = as the Python AI): how strongly a city in danger calls units back to it,
+    // how much more Moscow counts as the check comes near, and how near (land hexes) a Red may be before the last Pole stays in Warsaw
+    Wguard_pull,Wcheck_near,Wwarsaw_guard,
+    // 15.2: the manpower Red keeps within five hexes of a neutral Poland, and out of the Baltics, so that it stays neutral
+    // and what it is worth to White to break that watch, so that the Poles come in
+    Wpoland_watch,Wcall_poland,WEIGHTS };
 inline const char* const WEIGHT_NAME[WEIGHTS]={"unit_mp","no_replace","elim_extra","city","resource","red_city_red","moscow",
     "supply_source","withdrawal_urgency","attack_threshold","attacker_risk","pull","danger","hold_city","rally_train","move_margin",
     "red_risk","red_late_risk","red_late_city","front_idle",
     "peace_ratio","makhno_hold","resource_drive","warsaw","poland_hold","resource_deny","moscow_min",
-    "raid_cut","landing","marker_wait"};
+    "raid_cut","landing","marker_wait","guard_pull","check_near","warsaw_guard","poland_watch","call_poland"};
 using Weights=std::array<double,WEIGHTS>;
 constexpr Weights DEFAULT_WEIGHTS={1.0,1.5,0.5,1.5,6.0,1.0,25.0,2.0,1.5,0.4,1.0,0.35,1.0,1.0,1.5,0.05,0.7,0.5,1.5,3.0,
-    0,0,0,0,0,0,0, 0,0,0};
+    0,0,0,0,0,0,0, 0,0,0, 0,0,0,0,0};
 
 // Hexes from a start over land, not across all-water hexsides, up to 40 (AI._land_dist), in the order
 // the Python BFS finds them.
@@ -73,6 +79,7 @@ struct AI : Player {
     double cityValue(const Game& g,Hex h,Side side) const {
         const auto& v=HEX[h];
         if(!v.city && h!=H5421) return 0.0;
+        if(side==RED && v.region==BALTIC && watching(g)) return 0.0;             // 15.2: it would bring Poland into the war
         double val=w[Wcity];
         if(v.city==CITY_RESOURCE || v.city==CITY_RED_RESOURCE){
             val+=w[Wresource];
@@ -80,7 +87,7 @@ struct AI : Player {
         }
         if(v.supply) val+=w[Wsupply_source];
         if(side==RED && g.isRedCity(h)) val+=w[Wred_city_red];
-        if(h==MOSCOW) val+=w[Wmoscow];
+        if(h==MOSCOW) val+=w[Wmoscow]*(w[Wcheck_near]>0?1+w[Wcheck_near]/turnsToCheck(g):1.0);
         if(h==g.goldHex) val+=w[Wresource];
         if(isResource(h)){                               // the resource victory (4.2): every one counts more as Red holds more
             if(side==RED && w[Wresource_drive]) val+=w[Wresource_drive]*redResourceShare(g);
@@ -89,6 +96,26 @@ struct AI : Player {
         if(side==RED && h==H1221 && g.poland==PL_WAR && w[Wwarsaw]) val+=w[Wwarsaw];      // 15.4
         if(side==RED && g.turn_i>=18) val*=w[Wred_late_city];
         return val;
+    }
+    // 15.2: Poland stays neutral as long as 4 supplied Red manpower stand within five hexes of it, no Red holds a Baltic
+    // city and no two Reds are in the Baltics
+    bool watching(const Game& g) const { return me==RED && w[Wpoland_watch]>0 && g.poland==PL_NEUTRAL; }
+    static bool nearPoland(Hex h){ return HEX[h].region!=POLAND && HEX[h].region!=BALTIC && distanceToPoland(h)<=5; }
+    bool wakesPoland(const Game& g,Uid u,Hex h) const {
+        if(HEX[h].region!=BALTIC || UNIT[u].type==PARTISAN || !watching(g)) return false;
+        if(HEX[h].city) return true;
+        for(Uid o=0;o<NU;++o) if(o!=u && g.onMap(o) && g.side(o)==RED && UNIT[o].type!=PARTISAN && region(g.loc[o])==BALTIC) return true;
+        return false;
+    }
+    bool wakesPoland(const Game& g,Uid u,const std::vector<Hex>& path) const {
+        if(!watching(g)) return false;
+        for(std::size_t i=1;i<path.size();++i) if(HEX[path[i]].region==BALTIC && HEX[path[i]].city) return true;
+        return wakesPoland(g,u,path.back());
+    }
+    // turns to play until the next victory check (4.1: the strategic turns, the ones with a letter), 1 = this one
+    static int turnsToCheck(const Game& g){
+        for(int t=g.turn_i+1;t<NTURNS;++t) if(TURNS[t][0]>='A' && TURNS[t][0]<='Z') return t-g.turn_i;
+        return std::max(1,scenarioEnd(g.scenario)-g.turn_i);
     }
     static double redResourceShare(const Game& g){
         int n=0,red=0; for(Hex h:hexLists().resources){ ++n; red+=g.controller(h)==RED; }
@@ -133,6 +160,9 @@ struct AI : Player {
                     if(side==WHITE && g.isRedCity(h)) val*=0.8;
                     if(v.region==POLAND && side==WHITE) continue;
                     targets.push_back({h,val});
+                } else if(w[Wguard_pull]>0){
+                    double need=defNeed(g,h,side);       // our own city in danger: a place to go to, too
+                    if(need>0) targets.push_back({h,w[Wguard_pull]*need});
                 }
             }
         }
@@ -170,6 +200,10 @@ struct AI : Player {
         }
         return std::max(-2,std::min(3,Game::oddsIndex(amp,dmp)-shifts));
     }
+    // 15.2: a Red without whom fewer than 4 manpower would watch a neutral Poland
+    bool keepsPolandOut(const Game& g,Uid x) const {
+        return g.poland==PL_NEUTRAL && g.turn_i>=B_INDEX && g.side(x)==RED && isType(x,INF_CAV) && nearPoland(g.loc[x]) && watchers(g,x)<4;
+    }
     double attackEv(Game& g,Side side,const std::vector<Uid>& att,const std::vector<Hex>& appr,Hex target,Uid air=-1){
         auto dfn=g.defenders(target,side);
         if(dfn.empty()) return -99;
@@ -197,7 +231,8 @@ struct AI : Player {
         if(side==RED) risk*=g.turn_i>=18?w[Wred_late_risk]:w[Wred_risk];
         PySum sa; for(Uid x:aIds) sa.add(stepLoss(g,x));
         PySum sd; for(Uid x:dfn) sd.add(stepLoss(g,x));
-        double lossA=sa.value(),lossD=sd.value();
+        double lossA=sa.value(),lossD=sd.value(),call=0;
+        if(side==WHITE && w[Wcall_poland]>0) for(Uid x:dfn) if(keepsPolandOut(g,x)){ call=w[Wcall_poland]; break; }
         bool anyIgnores=false; for(Uid x:dfn) if(g.ignoresRetreat(x,att)) anyIgnores=true;
         bool allDie=true; for(Uid x:dfn) if(!(g.dis[x] || UNIT[x].steps==1)) allDie=false;
         double total=0.0;
@@ -212,6 +247,7 @@ struct AI : Player {
                 if(hasA(r)){ v-=risk*lossA; if(startsA(r) && endsR(r)) v-=risk*0.3*amp; }
                 if(hasd(r)){ v+=stepLoss(g,bigD); hitBig=true; }
                 if(hasD(r)){ v+=lossD; hitAll=true; }
+                if(call>0 && (hitBig || hitAll || (endsR(r) && !startsA(r)))) v+=call;
                 if(endsR(r) && !startsA(r)){
                     for(std::size_t i=0;i<dfn.size();++i){
                         Uid x=dfn[i];
@@ -238,11 +274,16 @@ struct AI : Player {
         auto f=field(g,side);                           // a copy: Python keeps the map it started with
         std::vector<Uid> units; for(Uid u:act.units) if(g.onMap(u)) units.push_back(u);
         if(side==WHITE) useMarkers(g,act,f);
-        auto plans=planAttacks(g,act,units);
         std::array<bool,NU> committed{};
+        if(side==RED) for(Uid u:forPoland(g)) if(contains(units,u)){
+            if(marchToPoland(g,act,u,f)) committed[u]=true;
+        }
+        std::vector<Uid> freeUnits; for(Uid u:units) if(!committed[u]) freeUnits.push_back(u);
+        auto plans=planAttacks(g,act,freeUnits);
         for(auto& p:plans)
             for(std::size_t i=0;i<p.group.size();++i){
                 Uid u=p.group[i];
+                if(g.loc[u]!=p.appr[i] && !mayLeave(g,u,p.appr[i])) break;       // the others have left since the plan was made
                 if(g.loc[u]!=p.appr[i]) if(!act.move(u,p.appr[i])) break;
                 committed[u]=true;
             }
@@ -424,6 +465,8 @@ struct AI : Player {
         for(std::size_t i=0;i<units.size();++i){
             Reach r=act.destinations(units[i]);
             dests[i]=r.order.empty()?std::vector<Hex>{g.loc[units[i]]}:r.order;
+            if(watching(g)) std::erase_if(dests[i],[&](Hex h){ return h!=g.loc[units[i]] && wakesPoland(g,units[i],h); });
+            if(pinned(g,units[i])) std::erase_if(dests[i],[&](Hex h){ return h!=g.loc[units[i]] && !mayLeave(g,units[i],h); });
         }
         HexSet targets;
         for(std::size_t i=0;i<units.size();++i) for(Hex h:dests[i]) for(Hex n:neighbours(h))
@@ -513,8 +556,18 @@ struct AI : Player {
     // is lost without them, so this is a rule for the general, not a weight), and Moscow's last defenders
     // while the enemy is near (moscow_min manpower).
     bool pinned(const Game& g,Uid u) const {
-        if(me!=RED || g.side(u)!=RED || !g.onMap(u)) return false;
+        if(!g.onMap(u)) return false;
         Hex h=g.loc[u];
+        if(me==WHITE && w[Wwarsaw_guard]>0 && h==H1221 && g.poland==PL_WAR && UNIT[u].faction==F_POLISH && isType(u,INF_CAV)){
+            for(Uid x:g.at[h]) if(x!=u && UNIT[x].faction==F_POLISH && isType(x,INF_CAV)) return false;
+            for(auto [n,d]:landFrom(h)){                 // 15.4: a Red who only passes through an empty Warsaw conquers Poland
+                if(d>w[Wwarsaw_guard]) break;
+                for(Uid o:g.at[n]) if(g.side(o)==RED && isType(o,INF_CAV)) return true;
+            }
+            return false;
+        }
+        if(me!=RED || g.side(u)!=RED) return false;
+        if(watching(g) && g.turn_i>=B_INDEX-1 && isType(u,INF_CAV) && nearPoland(h) && watchers(g,u)<4) return true;
         if(w[Wpoland_hold]>0 && g.poland==PL_CONQUERED && region(h)==POLAND){
             int mp=0; for(Uid x=0;x<NU;++x) if(x!=u && g.onMap(x) && g.side(x)==RED && region(g.loc[x])==POLAND) mp+=g.manpower(x);
             if(mp<4) return true;
@@ -525,9 +578,59 @@ struct AI : Player {
         }
         return false;
     }
-    void position(Game& g,Activation& act,Uid u,const std::array<double,NH>& f){
-        if(pinned(g,u)) return;
+    // whether a unit that is pinned may still go there: within Poland it still counts (15.4)
+    bool mayLeave(const Game& g,Uid u,Hex to) const {
+        if(!pinned(g,u)) return true;
+        if(me!=RED) return false;
+        return region(g.loc[u])==POLAND?region(to)==POLAND:watching(g) && nearPoland(g.loc[u]) && nearPoland(to) && !(g.loc[u]==MOSCOW);
+    }
+    int watchers(const Game& g,Uid besides=-1) const {
+        int mp=0; for(Uid x=0;x<NU;++x) if(x!=besides && g.onMap(x) && g.side(x)==RED && isType(x,INF_CAV) && nearPoland(g.loc[x]) && g.inSupply(x)) mp+=g.manpower(x);
+        return mp;
+    }
+    // Where Red must have manpower because of Poland: in it once Red holds Warsaw (15.4: 4 at every victory check or the
+    // game is lost), near it while it is neutral (15.2).
+    bool polandCalls(const Game& g,int& need) const {
+        if(me!=RED) return false;
+        if(w[Wpoland_hold]>0 && (g.poland==PL_CONQUERED || (g.poland==PL_WAR && g.controller(H1221)==RED))){
+            need=4; for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==RED && region(g.loc[u])==POLAND) need-=g.manpower(u);
+            return need>0;
+        }
+        if(watching(g) && g.turn_i>=B_INDEX-2){ need=int(std::ceil(w[Wpoland_watch]))-watchers(g); return need>0; }
+        return false;
+    }
+    bool polandGoal(const Game& g,Hex h) const { return watching(g)?nearPoland(h) && distanceToPoland(h)>1 && !g.outOfBounds(h):region(h)==POLAND; }
+    int landToPoland(const Game& g,Hex from) const { for(auto [h,d]:landFrom(from)) if(polandGoal(g,h)) return d; return 99; }
+    // the units that go there, the nearest first, from any front
+    std::vector<Uid> forPoland(const Game& g) const {
+        std::vector<Uid> go; int need=0;
+        if(!polandCalls(g,need)) return go;
+        std::vector<std::pair<int,Uid>> near;
+        for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==RED && isType(u,INF_CAV) && UNIT[u].faction!=F_MAKHNO && g.manpower(u)>0 && !polandGoal(g,g.loc[u]) && !pinned(g,u))
+            if(int d=landToPoland(g,g.loc[u]);d<99) near.push_back({d+(g.manpower(u)<need?3:0),u});
+        std::stable_sort(near.begin(),near.end(),[](auto& a,auto& b){ return a.first<b.first; });
+        for(auto [d,u]:near){ if(need<=0) break; go.push_back(u); need-=g.manpower(u); }
+        return go;
+    }
+    bool marchToPoland(Game& g,Activation& act,Uid u,const std::array<double,NH>& f){
         Reach d=act.destinations(u);
+        Game::Lines lines=g.linesOf(u);
+        Hex cur=g.loc[u],best=-1; int far=landToPoland(g,cur); double bs=0;
+        for(Hex h:d.order){
+            if(h==cur) continue;
+            int x=landToPoland(g,h); if(x>far || wakesPoland(g,u,d.pathOf(h))) continue;
+            double s=posScore(g,u,h,f,lines);
+            if(x<far || (best>=0 && s>bs)){ best=h; far=x; bs=s; }
+        }
+        if(best<0) return false;
+        if(shouldGarrison(g,u,cur)) act.garrison(u,cur);
+        return act.move(u,best);
+    }
+    void position(Game& g,Activation& act,Uid u,const std::array<double,NH>& f){
+        const bool held=pinned(g,u);
+        if(held && !watching(g)) return;
+        Reach d=act.destinations(u);
+        if(held) std::erase_if(d.order,[&](Hex h){ return !mayLeave(g,u,h); });
         if(d.order.empty()) return;
         Hex cur=g.loc[u];
         Game::Lines lines=g.linesOf(u);                  // the board stands still until the move
@@ -540,6 +643,7 @@ struct AI : Player {
             if(h==cur) continue;
             double s=posScore(g,u,h,f,lines);
             if(raider){ auto p=d.pathOf(h); if(mayCut(g,net,p)) s+=w[Wraid_cut]*cutValue(g,u,p,foes); }
+            if(s>bestS && watching(g) && wakesPoland(g,u,d.pathOf(h))) continue;
             if(s>bestS && s>stay+w[Wmove_margin]+0.02*std::abs(stay)){ bestH=h; bestS=s; }
         }
         if(bestH!=cur){
@@ -637,12 +741,13 @@ struct AI : Player {
     void follow(Game& g,Activation& act,Uid u){
         Side side=act.side;
         Hex here=g.loc[u];
+        if(pinned(g,u)) return;
         for(Uid o:g.at[here]) if(g.side(o)==side && isType(o,INF_CAV)) return;
         Reach d=act.destinations(u);
         if(d.order.empty()) return;
         const auto& f=field(g,side);
         Hex best=d.order[0]; double bs=-1e300;
-        for(Hex h:d.order){ double s=g.stackManpower(h,side)+f[h]*0.1; if(s>bs){ bs=s; best=h; } }
+        for(Hex h:d.order){ double s=g.stackManpower(h,side)+f[h]*0.1; if(s>bs && !(watching(g) && wakesPoland(g,u,d.pathOf(h)))){ bs=s; best=h; } }
         act.move(u,best);
     }
 
@@ -673,6 +778,14 @@ struct AI : Player {
             if(UNIT[a.u].rank!=UNIT[b.u].rank) return UNIT[a.u].rank<UNIT[b.u].rank;
             return a.h<b.h; });
         std::array<bool,NU> done{};
+        for(Uid u:side==RED?forPoland(g):std::vector<Uid>{}){                    // by rail, if that brings them nearer
+            Hex to=-1; int best=landToPoland(g,g.loc[u])-(watching(g)?0:2),by=0;
+            for(int mode:{Game::RAIL,Game::SEAS,Game::RIVERS}){
+                HexSet reach=g.stratReach(u,mode);
+                for(Hex h=0;h<NH;++h) if(reach[std::size_t(h)]) if(int d=landToPoland(g,h);d<best){ best=d; to=h; by=mode; }
+            }
+            if(to>=0 && sm.byMode(u,to,by)) done[u]=true;
+        }
         for(auto& m:moves){ if(done[m.u]) continue; if(sm.byMode(m.u,m.h,m.mode)) done[m.u]=true; }
         if(g.goldSide==side){
             std::vector<Hex> enemies; for(Uid x=0;x<NU;++x) if(g.onMap(x) && g.side(x)==other(side)) enemies.push_back(g.loc[x]);
@@ -726,7 +839,9 @@ struct AI : Player {
     }
     double frontScore(Game& g,int fr){
         int idle=g.turn_i-(lastActive[fr]==-100?-4:lastActive[fr]);
-        return activity(g,groupOf(g,fr))+w[Wfront_idle]*idle;
+        double s=activity(g,groupOf(g,fr))+w[Wfront_idle]*idle;
+        if(auto go=forPoland(g);!go.empty()) for(Uid u:groupOf(g,fr)) if(contains(go,u)) s+=1000;      // 15.4: they must march
+        return s;
     }
     std::vector<int> redChits(Game& g,const std::vector<int>& fronts) override {
         std::vector<double> sc; for(int f:fronts) sc.push_back(frontScore(g,f));
@@ -765,6 +880,7 @@ struct AI : Player {
             int own=0; for(Uid o:g.at[e.end]) if(g.side(o)==side) ++own;
             s+=own;
             if(!g.stackingOk1(e.end,side,uid)) s-=50;    // 11.6.4: what is over the limit there is eliminated
+            if(!mayLeave(g,uid,e.end) || wakesPoland(g,uid,e.end)) s-=20;
             if(best<0 || s>bs){ best=e.end; bs=s; }
         }
         return best;
@@ -773,6 +889,7 @@ struct AI : Player {
         if(surv.empty()) return {};
         Side side=g.side(surv[0]);
         if(!isCity(target) && field(g,side)[target]<1.0) return {};
+        if(wakesPoland(g,surv[0],target)) return {};
         std::vector<Uid> s=surv;
         std::stable_sort(s.begin(),s.end(),[&](Uid a,Uid b){ return -g.manpower(a)<-g.manpower(b); });
         std::vector<Uid> out; int mp=0;
@@ -788,6 +905,8 @@ struct AI : Player {
         Hex best=hexes[0]; double bs=0; bool first=true;
         for(Hex h:hexes){
             double v=h<0?0.0:f[h]+defNeed(g,h,side)+dangerAt(g,h,side)*0.3;
+            if(int need=0;h>=0 && side==RED && polandCalls(g,need) && polandGoal(g,h)) v+=1000;
+            if(h>=0 && wakesPoland(g,uid,h)) v-=1000;
             if(first || v>bs){ best=h; bs=v; first=false; }
         }
         return best;

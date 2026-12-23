@@ -172,7 +172,6 @@ class Director:
         self.b = bridge
         self.engines = {RULES: general}    # rules number -> the library that plays them
         self.think = think
-        self.plans = general.plans()
         d = general.data()
         self.hexes = {h[0]: {"x": h[1], "y": h[2], "terrain": h[3], "front": h[4], "region": h[5],
                              "city": h[6], "name": h[12]} for h in d["hexes"]}
@@ -200,6 +199,11 @@ class Director:
         if rules not in self.engines:
             self.engines[rules] = General(rules=rules)
         return self.engines[rules]
+
+    @property
+    def plans(self):
+        """The trained plans that go with this game's engine."""
+        return self.G.plans()
 
     # ------------------------------------------------------------------ helpers
     def say(self, text):

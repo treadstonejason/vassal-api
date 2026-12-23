@@ -304,7 +304,9 @@ Combat Results Table (rows: differential; columns: odds):
   one eliminated Polish army returns full strength in Warsaw; one White tank and one
   armoured train may be placed in Poland.
 * Conquered: Red holds Warsaw 1221 at the end of a Polish activation. All Poles and the
-  chit go; Red must keep 4 manpower in Poland (15.4).
+  chit go; Red must keep 4 manpower in Poland (15.4). Holding is being the last to enter
+  (13.1): any Red unit that passes through an empty Warsaw does it, an armoured train too
+  (it may enter neutral cities, only not enemy ones: 20.3).
 * Peace: in a Logistics segment after Poland entered, if no Red units are in the Baltics
   and no supplied Poles are outside Poland/Baltics, Red may roll once per turn: 1-3 =
   permanent peace. Poles and chit go; Red may leave Poland but not enter or attack in it;

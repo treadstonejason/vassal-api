@@ -185,6 +185,23 @@ def drag(d, fb, u, h):
     return [c for c in fb.chats[before:] if c.startswith("Move undone")]
 
 
+class TestGeneral(unittest.TestCase):
+    """What the general must understand about Poland, over whole games of the AI against itself."""
+    @classmethod
+    def setUpClass(cls):
+        cls.games = [G.step(s, "1918-21", "none", 0, G.plans(), []) for s in range(1, 61)]
+
+    def test_red_keeps_poland_neutral_15_2(self):
+        """4 manpower within five hexes and nobody in the Baltics: Poland does not come in at the first chance."""
+        early = [g for g in self.games if any("Poland enters the war" in x and x.startswith(("[5]", "[6]", "[7]")) for x in g["log"])]
+        self.assertLess(len(early), 20)                   # 37 of 60 before the general knew the rule
+
+    def test_red_holds_a_conquered_poland_15_4(self):
+        """Red must have 4 manpower there at every victory check: the general does not throw the game away."""
+        thrown = [g for g in self.games if g["poland"] == "conquered" and g["winner"] == "White" and g["control"].get("2313") != "White" and g["turn"] != "24"]
+        self.assertLess(len(thrown), 4)
+
+
 class TestControl(unittest.TestCase):
     def play(self, side, seed):
         random.seed(seed)

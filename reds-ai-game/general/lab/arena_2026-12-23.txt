@@ -1,0 +1,14 @@
+Both sides thinking (192 tries, judge), src/arena.cpp, 2026-12-23. Red plan / White plan, seeds:
+installed that afternoon (old plans, old judge), 101-220:
+120 games: Red wins 1918-21 45/80 (56%), 1918-19 15/40 (38%), all 50.0%; White early 34; Red score 13.3; 328 s
+new Red / climbed White, 101-220; new Red / old White; old Red / climbed White (new judge for all):
+120 games: Red wins 1918-21 65/80 (81%), 1918-19 32/40 (80%), all 80.8%; Moscow lost 7; Red score 80.7; 265 s
+120 games: Red wins 1918-21 61/80 (76%), 1918-19 26/40 (65%), all 72.5%; Moscow lost 15; Red score 65.7; 274 s
+120 games: Red wins 1918-21 39/80 (49%), 1918-19 24/40 (60%), all 52.5%; Moscow lost 45; Red score 26.9; 247 s
+ideas with a floor; new Red against old White, old White + guard_pull, warsaw_guard, call_poland (installed), half old half climbed, 101-220:
+120 games: Red wins 1918-21 60/80 (75%), 1918-19 29/40 (72%), all 74.2%; Moscow lost 18; Red score 65.1; 262 s
+120 games: Red wins 1918-21 55/80 (69%), 1918-19 27/40 (68%), all 68.3%; Moscow lost 18; Red score 59.3; 263 s
+120 games: Red wins 1918-21 63/80 (79%), 1918-19 27/40 (68%), all 75.0%; Moscow lost 8; Red score 73.2; 279 s
+new Red against old White and the installed White, 1001-1120:
+120 games: Red wins 1918-21 64/80 (80%), 1918-19 30/40 (75%), all 78.3%; Moscow lost 15; Red score 71.7; 325 s
+120 games: Red wins 1918-21 63/80 (79%), 1918-19 29/40 (72%), all 76.7%; Moscow lost 18; Red score 69.0; 292 s

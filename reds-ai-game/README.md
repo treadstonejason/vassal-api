@@ -37,7 +37,8 @@ general/            the C++ general, built like AVA's: the rules and the AI in C
                     general/README.md explains it
 python/general/     the general as a library (reds_general.dll for Windows), its trained plans
                     red.txt / white.txt and its judge judge.bin; reds_general_1.dll is the library
-                    as it was before the rule fixes of 2026-12-23, for games begun with it
+                    as it was before the rule fixes of 2026-12-23, for games begun with it (with
+                    judge_1.bin, red_1.txt and white_1.txt)
 python/reds_control.py  the VASSAL side: runs the game through the general and keeps the VASSAL
                     board in line (the sidecar, as in AVA); reds_general.py loads the library
 python/test_control.py  whole games through the sidecar against a stand-in for VASSAL

@@ -64,7 +64,10 @@ in a browser; see ../web/README.md.
    playing up to a random turn, then play as usual; a tenth of the games is its exam. With a
    judge the look-ahead plays its copies two turns on and asks it, instead of playing to the end.
 
-Still to come: the library the VASSAL side calls.
+The numbers above are from the rules as they were until 2026-12-23. By the corrected rules, with both
+plans, the ideas and the judge renewed (lab/climb_*.txt, learn_judge3.txt, arena_2026-12-23.txt), both
+sides thinking: Red wins 73.8% of 1918-21 and 70% of 1918-19 (240 games). The judge in the game is
+../python/general/judge.bin; lab/judge.bin and judge2.bin are the earlier ones (fewer facts: they no longer load).
 
 ## Files
 
@@ -83,9 +86,11 @@ src/soldiers.hpp the AI
 src/plans.hpp    plan files, the training score, one game between two plans
 src/check.cpp    check: one game, printed as its full record, for check.py
 src/match.cpp    match: many games between two plans on every core
-src/tune.cpp     tune: the trainer
+src/tune.cpp     tune: the first trainer, one side at a time
+src/climb.cpp    climb: the trainer for both sides at once
 src/think.hpp    the look-ahead
 src/deep.cpp     deep: games with the look-ahead on one side, compared with the same games without
+src/arena.cpp    arena: whole games with the look-ahead on both sides, each with its own plan and judge
 src/judge.hpp    the judge
 src/learn.cpp    learn: teaches the judge (lab/judge.bin)
 lab/train.sh     trains both sides in turn and measures the result; logs in lab/
@@ -110,6 +115,10 @@ or on Windows with MSYS2's g++); they run on every PC since about 2015.
   score, when games ended and the speed.
 * `tune <red|white> <minutes> <out plan> [start plan|-] [foe plans...]`: trains one side
   against the other side's plans (in turn). `GAMES=n` games per try (160), `THREADS=n`.
+* `climb <rounds> <red out> <white out> <red start> <white start>`: trains both sides at once. In every game
+  both play a slightly changed plan; over a round of `GAMES` (12000, about 45 s) the scores tell for each weight
+  which way it helps and how sure that is, and both plans take a small step. `STINT=n`: other games. Use this
+  rather than `tune` for a plan that is already good: there, tune's tries of 160 games differ mostly by luck.
 * `deep <red|white> <games> <budget> [own plan] [foe plan] [first seed] [ideas]`: the look-ahead
   on one side against the plain AI, and the same seeds without it, game by game. `JUDGE=file`
   (and `AHEAD=n`, 2): the copies play n turns and the judge says how they stand.
@@ -117,9 +126,9 @@ or on Windows with MSYS2's g++); they run on every PC since about 2015.
   judge and prints its exam: how much of the final score it explains, how often it names the
   winner. `PASSES=n` (8).
 
-The score (`redScore` in plans.hpp) is the game from Red's side: a Red win 60 plus the turns
+The score (`redScore` in plans.hpp) is the game from Red's side: a Red win 100 plus the turns
 to spare; a White win by Moscow or the resources -60 minus the turns to spare; a game run to
-the end without a Red win between -40 and +50 by the share of cities Red holds and the Allied
+the end without a Red win between -60 and +30 (until 2026-12-23 a win was 60 and a near miss up to 50) by the share of cities Red holds and the Allied
 withdrawal. Two games in three are the 1918-21 scenario, one in three 1918-19.
 
 ## Checked

@@ -33,19 +33,20 @@ inline void savePlan(const std::string& file,const Plan_& p,const std::string& n
 inline bool onlyFor(int weight,Side side){
     switch(weight){
     case Wred_city_red: case Wred_risk: case Wred_late_risk: case Wred_late_city: case Wfront_idle: case Wrally_train:
-    case Wpeace_ratio: case Wmakhno_hold: case Wresource_drive: case Wwarsaw: case Wpoland_hold: case Wmoscow_min: return side==RED;
-    case Wwithdrawal_urgency: case Wresource_deny: case Wraid_cut: case Wlanding: case Wmarker_wait: return side==WHITE;
+    case Wpeace_ratio: case Wmakhno_hold: case Wresource_drive: case Wwarsaw: case Wpoland_hold: case Wmoscow_min: case Wpoland_watch: return side==RED;
+    case Wwithdrawal_urgency: case Wresource_deny: case Wraid_cut: case Wlanding: case Wmarker_wait: case Wwarsaw_guard: case Wcall_poland: return side==WHITE;
     }
     return true;
 }
 
-// How well a game went for the Reds: a Red win 60 + turns to spare; a White automatic win (Moscow or the
-// resources lost) -60 - turns to spare; a game run to the end without a Red win between -40 and +50 by
+// How well a game went for the Reds: a Red win 100 + turns to spare; a White automatic win (Moscow or the
+// resources lost) -60 - turns to spare; a game run to the end without a Red win between -60 and +30 by
 // how far Red got on its better road to victory (4.2: every city, or every resource city and Poland
-// conquered) and the Allied withdrawal.
+// conquered) and the Allied withdrawal. A near miss must stay far below a win: until 2026-12-23 it was
+// worth up to 50 against 60 for a win, and both sides learned to come close instead of to win.
 inline double redScore(const Game& g){
     int left=scenarioEnd(g.scenario)-g.turn_i;
-    if(g.winner==RED) return 60.0+left;
+    if(g.winner==RED) return 100.0+left;
     int otherRes=0; for(Hex h=0;h<NH;++h) if(g.countsAsResource(h) && h!=MOSCOW && g.controller(h)==RED) ++otherRes;
     if(!(g.controller(MOSCOW)==RED && otherRes>=2) || left>0) return -60.0-std::max(left,0);
     int n=0,red=0,nr=0,rr=0;
@@ -55,7 +56,7 @@ inline double redScore(const Game& g){
     }
     double cities=double(red)/n;
     double road=double(rr)/nr*(g.poland==PL_CONQUERED?1.0:g.poland==PL_PEACE?0.6:0.85);
-    return 80.0*std::max(cities,road)-40.0+5.0*g.withdrawal;
+    return 80.0*std::max(cities,road)-60.0+5.0*g.withdrawal;
 }
 inline int scenarioOf(std::uint64_t seed){ return seed%3==2?S_1918_19:S_1918_21; }   // two games in three: 1918-21
 

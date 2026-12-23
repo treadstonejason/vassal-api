@@ -161,7 +161,7 @@ class AI(T.Player):
     def field(self, g, side):
         """Objective pull of each hex for `side`: max over objectives of value x decay^dist.
         Rebuilt only when the turn or the log (every attack, every event) moves on."""
-        stamp = (id(g), g.turn_i, len(g.log))
+        stamp = (id(g), g.poles_act, g.turn_i, len(g.log))
         cache = self.__dict__.setdefault("_fcache", {})
         if cache.get(side, (None,))[0] == stamp:
             return cache[side][1]
@@ -308,6 +308,7 @@ class AI(T.Player):
                       key=lambda u: -g.manpower(u))
         for u in rest:
             self._position(g, act, u, f)
+        self._relieve(g, act, f)
         for u in units:
             if g.on_map(u) and g.is_type(u, "armored_train", "river_flotilla", "tank") and u not in committed:
                 self._follow(g, act, u)
@@ -324,6 +325,36 @@ class AI(T.Player):
                 continue
             naval = self._naval(g, side, target, group)
             act.attack(group, target, air=(air, None), naval=(naval, None))
+        self._finish_off(g, act)
+
+    def _relieve(self, g, act, f):
+        """9.7, 9.1: a stack over the limit sends units on, the least first, to the best place they can go."""
+        for h in list(g.at):
+            if g.stacking_ok(h, act.side):
+                continue
+            for u in sorted(g.excess_units(h, act.side), key=lambda u: self.unit_value(g, u)):
+                if g.stacking_ok(h, act.side):
+                    break
+                places = [x for x in act.destinations(u) if x != h]
+                if places:
+                    act.move(u, max(places, key=lambda x: self._pos_score(g, u, x, f)))
+
+    def _finish_off(self, g, act):
+        """11.6.8: units that fell back into an empty hex add nothing to its defence, and any success
+        against it ends them."""
+        for t in g.M.hexes:
+            if not g.at.get(t) or t in act.hit or not g.stragglers(t, act.side) or g.defenders(t, act.side):
+                continue
+            can = [u for u in act.units if g.on_map(u) and u not in act.attacked and g.may_attack(u, t)]
+            group = [u for u in can if not g.is_type(u, "partisan")] or can[:1]
+            if group:
+                act.attack(group, t)
+
+    def excess(self, g, side, options):
+        """9.1, 9.7: the least of ours, the best of theirs."""
+        def value(u):
+            return self.unit_value(g, u) * (0.55 if g.dis[u] else 1.0)
+        return min(options, key=value) if side == self.side else max(options, key=value)
 
     def _air(self, g, side, group):
         for a in g.loc:
@@ -468,7 +499,7 @@ class AI(T.Player):
 
     def _nets(self, g, side):
         """Supply networks, rebuilt whenever anything they depend on has changed."""
-        stamp = (id(g), g.turn_i, g.withdrawal, g.makhno_side, g.poland, g.winter,
+        stamp = (id(g), g.poles_act, g.turn_i, g.withdrawal, g.makhno_side, g.poland, g.winter,
                  frozenset(g.loc.items()), frozenset(g.control.items()), frozenset(g.sea.items()),
                  frozenset(k for k, v in g.dis.items() if v), frozenset(g.red_terror), frozenset(g.raiding))
         cache = self.__dict__.setdefault("_ncache", {})
@@ -672,6 +703,8 @@ class AI(T.Player):
             h, (path, extra, dies) = item
             s = -100 * dies - 10 * extra + (5 if g.in_supply(uid, at=h) else 0) + f.get(h, 0) * 0.2
             s += sum(1 for o in g.at.get(h, ()) if g.side(o) == g.side(uid))
+            if not g.stacking_ok(h, g.side(uid), [uid]):
+                s -= 50                                        # 11.6.4: what is over the limit there is eliminated
             return s
         return max(ends.items(), key=score)[0]
 

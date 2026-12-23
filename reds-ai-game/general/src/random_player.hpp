@@ -20,17 +20,24 @@ struct RandomPlayer : Player {
         for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==side && isType(u,INF_CAV)) units.push_back(u);
         for(Uid u:r.sample(units,int(std::min<std::size_t>(4,units.size()))))
             for(int mode:{Game::RAIL,Game::SEAS,Game::RIVERS}){
-                HexSet reach=g.stratReach(u,mode);
+                HexSet reach=sm.reach(u,mode);
                 std::vector<Hex> v; for(Hex h=0;h<NH;++h) if(reach[std::size_t(h)]) v.push_back(h);
                 if(!v.empty() && sm.byMode(u,r.choice(v),mode)) break;
             }
     }
     void activate(Game& g,Activation& act) override {
         std::vector<Uid> units=act.units;
-        for(Uid u:units) if(r.random()<0.5){
-            Reach d=act.destinations(u);
-            std::vector<Hex> v=d.order; std::sort(v.begin(),v.end());
-            if(!v.empty()) act.move(u,r.choice(v));
+        for(Uid u:units){
+            if(act.canRaid(u) && r.random()<0.3) act.raid(u);
+            auto l=act.landings(u);
+            if(!l.empty() && r.random()<0.5 && act.land({u},r.choice(l))) continue;
+            if(r.random()<0.5){
+                Reach d=r.random()<0.3?act.allDestinations(u):act.destinations(u);
+                std::vector<Hex> v=d.order; std::sort(v.begin(),v.end());
+                if(!v.empty()) act.move(u,r.choice(v));
+                v=act.garrisonCities(u);
+                if(!v.empty() && r.random()<0.3) act.garrison(u,r.choice(v));
+            }
         }
         std::vector<Hex> order; std::vector<std::vector<Uid>> who;
         for(Uid u:act.units) if(g.onMap(u)) for(Hex n:neighbours(g.loc[u])) if(g.mayAttack(u,n)){
@@ -47,6 +54,17 @@ struct RandomPlayer : Player {
             }
         }
     }
+    Hex retreat(Game&,Uid,const RetreatEnds& ends) override {
+        std::vector<Hex> v; for(const auto& e:ends) v.push_back(e.end);
+        std::sort(v.begin(),v.end());
+        return v.empty()?Hex(-1):r.choice(v);
+    }
+    std::vector<Uid> advance(Game&,const std::vector<Uid>& s,Hex) override { return some(s,0.5); }
+    std::vector<Uid> removeGarrisons(Game&,Side,const std::vector<Uid>& x) override { return some(x,0.1); }
+    std::vector<Uid> some(const std::vector<Uid>& v,double p){ std::vector<Uid> out; for(Uid u:v) if(r.random()<p) out.push_back(u); return out; }
+    bool cavalryRaid(Game&) override { return r.random()<0.5; }
+    bool endRaid(Game&,Uid) override { return r.random()<0.5; }
+    Uid excess(Game&,Side,const std::vector<Uid>& o) override { return r.choice(o); }
     Hex reinforce(Game&,Uid,const std::vector<Hex>& hexes) override { return hexes.empty()?Hex(-1):r.choice(hexes); }
 };
 

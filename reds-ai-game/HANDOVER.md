@@ -1,7 +1,7 @@
 # Reds! AI - handover, read this first
 
 Written for the next Claude session on this project (in the cloud on this repo, or on the user's PC
-in the `reds ai` folder), and for the user. Last updated 2026-12-18, branch
+in the `reds ai` folder), and for the user. Last updated 2026-12-23, branch
 `claude/nifty-clarke-uhhkt8` (the repo's one branch: Reds was merged into it on 2026-12-18; the cloud
 branch `claude/wonderful-curie-1y28g9` carries the same commits). On the PC this folder is `ava ai\Reds`.
 
@@ -74,7 +74,7 @@ logs. The two games differ, so win rates compare only as gains on the same dice.
 | Look-ahead on both sides | 24 games each, 80 tries (`night.sh`): v `s5` 50% wins, v `s3b` 29% | 96 games, 192 tries, both sides with the judge (`BOTH=1 deep`): Red wins 75.0% of 1918-21 (48 of 64; 67.2% without look-ahead on the same dice), 53.1% of 1918-19 (17 of 32; 81.2% without) |
 | Balance | - | trained Red v trained White 73-75% in 1918-21 (target 3 in 4), and 75.0% with both sides thinking |
 | VASSAL | plugin, AI module, sidecar, launchers, sync script, guides | the same, tested in VASSAL 3.8.4 (whole games, mouse drags, save/load) |
-| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 99 tests in `test_map/units/engine/turn/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
+| Automatic tests | `test_rules.py` (236), `selftest.py` (46) | 129 tests in `test_map/units/engine/turn/review/ai.py` and `test_control.py` (VASSAL side; several play whole games), plus `general/check.py` (the 3,000 games) |
 | Play in a browser | Docker + noVNC web version | the game page (WebAssembly), a link |
 | On the user's Windows PC | in use | runs there (`ava ai\Reds`): tests, 6 whole games through the .dll, VASSAL + AI from `Reds AI.bat` |
 
@@ -119,13 +119,35 @@ the AI in the game).
   - The **web page** keeps the old engine and rules until `web/engine.js` is rebuilt (emscripten). Then `web/index.html` must also
     send `optional 1` for new games and `optional 0` for games saved before.
 
+* **2026-12-23, desktop - the rule errors are fixed** (all 16 of `REVIEW-2026-12-22.md`, the four it had only read, and two found on
+  the way: the Ukrainian garrison and Makhno could never come back). In the C++ general and in the reference engine; one test per
+  error in `python/test_review.py` (26 of its 27 fail on the engine as it was; the other checks that seas do not change hands too
+  early). How open wordings are played: `RULES_SPEC.md`, "The rule errors put right".
+  - Checked: 82 of 82 games identical in both engines on the final build (random, AI and basic play); 129 of 129 tests; every legal
+    move of a supplied unit in 100 games made for real (270,488): none ends out of supply, none is refused wrongly; 95 whole games
+    replayed from their record. **Not** looked at in VASSAL itself: only with the stand-in for it.
+  - **White uses event 5 now**: the general sends a raider or lands where it cuts supply lines or takes open cities (weights `raid_cut`,
+    `landing`, `marker_wait` in `white.txt`; 0 = as before). In 600 plain games: 478 raids, 207 landings. For a person: the Fight list.
+  - Both sides' AI: no retreat into a full hex when there is another way (it cost Red 8 points in plain play), over-full hexes are cleared
+    before the movement ends, units that fell back into an empty hex are finished off.
+  - **Balance moved towards White.** Both sides thinking, the same 120 games: Red wins 50.0% (56% of 1918-21, 38% of 1918-19; +-9), 60.8%
+    with the old rules. Plain, 6,000 games: 57% against 71%. Nearly all of it comes from two rules: White moving and supplying the neutral
+    Poles (15.1), and units no longer leaving the hex their own supply line needs (12.3). The plans and the judge were trained on the
+    old rules: **retraining is the next step** if the user wants Red back at 3 in 4 (their word first).
+  - **Old games keep the old rules**: a new game's state has `"rules": 2`; one without it is played with
+    `python/general/reds_general_1.dll` (the library of 2026-12-22, frozen, Windows only). At the next change of the rules or of the
+    record: freeze the library of that day as `reds_general_2.dll` and raise `RULES` in `reds_general.py`.
+  - The record has new lines: `act raid U`, `act land HEX U1+U2`, `act garrison U HEX`, `act stop` (the general's movement ends with a
+    choice to make), `excess U`, `endraid U yes|no`.
+  - The **web page** still has the old rules (its engine cannot be rebuilt on this PC).
+
 ## 4. Build and test
 
 ```bash
 cd reds-ai-game/general && ./build.sh lib            # python/general/reds_general.so (Linux)
 cd reds-ai-game/general && WIN=1 ./build.sh lib      # python/general/reds_general.dll (mingw)
 cd reds-ai-game/general && ./build.sh web            # web/engine.js (emscripten)
-cd reds-ai-game/python && python3 test_engine.py     # and test_map, test_units, test_turn, test_ai
+cd reds-ai-game/python && python3 test_engine.py     # and test_map, test_units, test_turn, test_review, test_ai
 cd reds-ai-game/python && python3 test_control.py    # the VASSAL side against a stand-in for VASSAL
 cd reds-ai-game/bridge && javac --release 11 -cp <VASSAL>/lib/Vengine.jar -d . src/*.java
 cd reds-ai-game/bridge && python3 add_ai_bridge.py <Reds_v4.31.vmod> ../module/Reds_v4.31-AI.vmod
@@ -168,5 +190,7 @@ the Linux library over four games with and without the look-ahead; the AI progra
 ## 7. Open items
 
 * The user's games against the AI in VASSAL, and their feedback.
+* Retrain both plans and the judge for the corrected rules (section 3, 2026-12-23), if the user says so.
+* For the user to say: the open rulings in `REVIEW-2026-12-22.md`, section 9 (14.3 is played as the rule's words say now).
 * (Done 2026-12-18: the unit data checked and the 11 rulings confirmed by the user; Reds merged onto
   `claude/nifty-clarke-uhhkt8`; the look-ahead measured on 48 games a side.)

@@ -417,6 +417,23 @@ The module also has extra units by its author (black triangle: Steel, Cheka, Shk
 Shock, Finnish and Ukrainian armies, Bessarabia, Baku, Batum corps). They are house
 rules, not in the rulebook; left out.
 
+## The rule errors put right on 2026-12-23
+
+The engine did not follow this file everywhere (list: `REVIEW-2026-12-22.md`, section 2). It does now; one test per
+error in `python/test_review.py`. How the wording is played where it leaves room:
+
+* **8.3** "for all purposes" (1st Konarmiia): its own supply line is not cut by enemy ZOC either.
+* **9.1** Stacking counts when a step ends: a unit may move into a full hex that others can still leave. What is over the
+  limit at the end of the step is eliminated, the owner choosing (after a retreat at once, 11.6).
+* **9.7** After a lost leader the big stacks of his front stay until that front's next movement step ends; they may not grow
+  meanwhile. White then picks what goes.
+* **12.3** "End out of supply" is judged on the board as it is after the move: ZOC the unit held off, a city it leaves or takes.
+* **14.3** The Ukrainian garrison also comes back to Kiev when White units stand there (only "not Red-controlled" is asked).
+* **14.5** Makhno may come back once, whichever side he was on when he was eliminated.
+* **20.2, 20.4** White holds at most one marker of each kind; event 5 gives the one that is free. The landing needs the port
+  and the sea; a landed unit may attack but not move. The raid marker comes off in Logistics if White wants, when the raider is
+  in normal supply.
+
 ## Worked examples from the rulebook (use as tests)
 
 1. **Combat 1 (11.6)**: AFSR army (2 MP, attack +3) attacks the disordered Red 1 Army

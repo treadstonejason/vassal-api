@@ -189,7 +189,7 @@ class ZocAndMovement(unittest.TestCase):
         put(g, "WCZ1", "2913")
         put(g, "R1KON", "3013")
         self.assertTrue(len(g.op_reach("R1KON")) > len(g.op_reach("R1KON", start="3013")) - 1)
-        self.assertTrue(g.ignores_zoc("R1KON"))
+        self.assertEqual(g.zoc_against("R1KON"), set())
 
     def test_terrain_costs(self):
         g = empty()

@@ -34,7 +34,7 @@ inline bool onlyFor(int weight,Side side){
     switch(weight){
     case Wred_city_red: case Wred_risk: case Wred_late_risk: case Wred_late_city: case Wfront_idle: case Wrally_train:
     case Wpeace_ratio: case Wmakhno_hold: case Wresource_drive: case Wwarsaw: case Wpoland_hold: case Wmoscow_min: return side==RED;
-    case Wwithdrawal_urgency: case Wresource_deny: return side==WHITE;
+    case Wwithdrawal_urgency: case Wresource_deny: case Wraid_cut: case Wlanding: case Wmarker_wait: return side==WHITE;
     }
     return true;
 }
@@ -46,7 +46,7 @@ inline bool onlyFor(int weight,Side side){
 inline double redScore(const Game& g){
     int left=scenarioEnd(g.scenario)-g.turn_i;
     if(g.winner==RED) return 60.0+left;
-    int otherRes=0; for(Hex h=0;h<NH;++h) if(isResource(h) && h!=MOSCOW && g.controller(h)==RED) ++otherRes;
+    int otherRes=0; for(Hex h=0;h<NH;++h) if(g.countsAsResource(h) && h!=MOSCOW && g.controller(h)==RED) ++otherRes;
     if(!(g.controller(MOSCOW)==RED && otherRes>=2) || left>0) return -60.0-std::max(left,0);
     int n=0,red=0,nr=0,rr=0;
     for(Hex h=0;h<NH;++h){

@@ -92,6 +92,9 @@ struct Seat : Player {
         if(what=="tank_hex") return "Random event: place a White tank with a supplied unit.";
         if(what=="white_train_hex") return "Random event: place a White armoured train with a supplied unit on a railway.";
         if(what=="makhno_hex") return "Bring Makhno back: choose a hex in or next to the Makhno District.";
+        if(what=="miracle_army") return "The Miracle of the Vistula: choose the eliminated Polish army that comes back in Warsaw.";
+        if(what=="miracle_tank") return "The Miracle of the Vistula: place a White tank with a supplied Polish unit in Poland.";
+        if(what=="miracle_train") return "The Miracle of the Vistula: place a White armoured train with a supplied Polish unit on a railway in Poland.";
         if(what=="typhus") return "Random event (typhus): choose a Red unit to disorder.";
         if(what=="peace_army") return "Peace with Poland: choose the Red army that stays to guard the border (it leaves the game).";
         return std::string(what);
@@ -181,7 +184,7 @@ struct Seat : Player {
         std::string k="retreat "+std::string(UNIT[u].id);
         if(ai || e.empty()){ Hex h=ai?ai->retreat(g,u,e):Hex(-1); write(k,h<0?"-":label(h)); return h; }
         Hex sug=advisor.retreat(g,u,e);
-        ask("retreat",std::string("Retreat ")+UNIT[u].name+" two hexes (each enemy-ZOC hex passed costs a step; ending in one eliminates it).",
+        ask("retreat",std::string("Retreat ")+UNIT[u].name+" two hexes (each enemy-ZOC hex passed costs a step; ending in one eliminates it; it must end in supply if it can, 11.6).",
             "\"unit\":"+ju(u)+",\"ends\":"+list(e,[](const RetreatEnd& r){ return "["+jl(r.end)+","+std::to_string(r.extra)+","+(r.dies?"true":"false")+"]"; })+",\"suggest\":"+jo(sug));
         return -1;
     }
@@ -260,6 +263,25 @@ struct Seat : Player {
     bool eventAsLeader(Game& g) override { return yesno(g,"leader","Your random event cannot happen now: take a Red leader instead (21.4)?",&Player::eventAsLeader,"Take a leader","No event"); }
     bool cavalryRaid(Game& g) override { return yesno(g,"raid","Random event: take the Cavalry Raid marker, or the Amphibious Invasion marker?",&Player::cavalryRaid,"Cavalry raid","Amphibious invasion"); }
 
+    bool endRaid(Game& g,Uid u) override {
+        std::string k="endraid "+std::string(UNIT[u].id),p;
+        if(replay(k,p)) return p=="yes";
+        if(ai){ bool b=ai->endRaid(g,u); write(k,b?"yes":"no"); return b; }
+        ask("yesno",std::string("Your raider ")+UNIT[u].name+" is in normal supply: take the Cavalry Raid marker off (20.4)? With it the unit has no zone of control, may attack only a lone garrison or partisan, and cannot rally.",
+            "\"name\":"+esc(k)+",\"yes\":\"yes\",\"no\":\"no\",\"yesText\":\"Take it off\",\"noText\":\"It goes on raiding\",\"suggest\":\"yes\"");
+        return true;
+    }
+    Uid excess(Game& g,Side whose,const std::vector<Uid>& o) override {
+        std::string p;
+        if(replay("excess",p)) return unitText(p);
+        if(ai || o.size()==1){ Uid u=ai?ai->excess(g,whose,o):o[0]; write("excess",UNIT[u].id); return u; }
+        Uid sug=advisor.excess(g,whose,o);
+        ask("unit",whose==side?"Too many units in "+label(g.loc[o[0]])+" for the stacking limits (9.1): choose the one that is eliminated.":
+            "The Reds have lost the leader who allowed the stack in "+label(g.loc[o[0]])+" (9.7): choose the unit that is eliminated.",
+            "\"name\":\"excess\",\"units\":"+list(o,ju)+",\"suggest\":"+ju(sug)+",\"hex\":"+jl(g.loc[o[0]]));
+        return -1;
+    }
+
     // ---------------------------------------------------------------- strategic movement (10.2)
     void strategic(Game& g,Side sd,StrategicMove& sm) override {
         std::string p;
@@ -286,7 +308,7 @@ struct Seat : Player {
                 if(!g.onMap(u) || g.side(u)!=sd || !isType(u,INF_CAV) || sm.moved[u]) continue;
                 std::string modes;
                 for(int m:{Game::RAIL,Game::RIVERS,Game::SEAS}){
-                    HexSet r=g.stratReach(u,m);
+                    HexSet r=sm.reach(u,m);
                     if(m!=Game::SEAS && !sm.railOk(u)) r.reset();
                     if(m==Game::SEAS){ int s=HEX[g.loc[u]].port; if(s && sm.seaMp[s]+g.manpower(u)>4) r.reset(); }
                     if(r.none()) continue;
@@ -306,7 +328,7 @@ struct Seat : Player {
             std::string limits=sd==RED?"\"Red rail and river: "+std::to_string(9-sm.railMp)+" of 9 manpower left\"":
                 "\"AFSR: "+std::to_string(2-sm.afsrMp)+" of 2, Siberian: "+std::to_string(2-sm.sibMp)+" of 2 manpower left by rail and river; 4 by sea on each sea\"";
             ask("strategic","Strategic movement: move units by rail, river or sea between your cities, then press Done.",
-                "\"units\":"+units+",\"gold\":"+gold+",\"limits\":"+limits);
+                "\"units\":"+units+",\"gold\":"+gold+",\"limits\":"+limits+",\"over\":"+list(sm.overFull(),jl));
         }
     }
 
@@ -322,7 +344,10 @@ struct Seat : Player {
                 auto w=words(p);
                 bool ok=false;
                 if(w.at(0)=="move") ok=act.move(unitOf(w.at(1)),hexText(w.at(2)));
-                else if(w[0]=="garrison"){ Uid u=unitOf(w.at(1)); ok=g.onMap(u) && act.garrison(u,g.loc[u]); }
+                else if(w[0]=="garrison"){ Uid u=unitOf(w.at(1)); ok=g.onMap(u) && act.garrison(u,w.size()>2?hexText(w[2]):g.loc[u]); }
+                else if(w[0]=="raid") ok=act.raid(unitOf(w.at(1)));
+                else if(w[0]=="land"){ std::vector<Uid> v; for(auto& x:split(w.at(2),'+')) v.push_back(unitOf(x)); ok=act.land(v,hexText(w.at(1))); }
+                else if(w[0]=="stop"){ act.endMovement(); ok=true; }
                 else if(w[0]=="attack"){
                     std::vector<Uid> a; for(auto& x:split(w.at(2),'+')) a.push_back(unitOf(x));
                     ok=act.attack(a,hexText(w.at(1)),unitText(w.at(3)),unitText(w.at(4)));
@@ -346,23 +371,27 @@ struct Seat : Player {
         bool first=true;
         for(Uid u:act.units){
             if(!g.onMap(u)) continue;
-            o+=std::string(first?"":",")+"{\"id\":"+ju(u)+",\"moved\":"+(act.moved[u]?"true":"false")+",\"attacked\":"+(act.attacked[u]?"true":"false")+",\"garrison\":"+(act.canGarrison(u)?"true":"false");
+            auto cities=act.garrisonCities(u);
+            o+=std::string(first?"":",")+"{\"id\":"+ju(u)+",\"moved\":"+(act.moved[u]?"true":"false")+",\"attacked\":"+(act.attacked[u]?"true":"false")+",\"garrison\":"+(cities.empty()?"false":"true")+",\"cities\":"+list(cities,jl);
             first=false;
+            if(act.canRaid(u)) o+=",\"raid\":true";
+            if(auto l=act.landings(u);!l.empty()) o+=",\"land\":"+list(l,jl);
             if(!act.combatStarted && !act.moved[u]){
-                Reach d=act.destinations(u);
+                Reach d=act.allDestinations(u);          // the full hexes, too, that others can still leave (9.1)
                 std::string hs; for(Hex h:d.order) if(h!=g.loc[u]) hs+=(hs.empty()?"":",")+jl(h);
                 o+=",\"to\":["+hs+"]";
             }
             o+="}";
         }
-        o+="],\"targets\":[";
+        o+="],\"over\":"+list(act.overFull(),jl)+",\"targets\":[";
         // attacks as the board will stand once movement ends (over-stacked units and lone trains,
         // flotillas and tanks are gone then: 9.1, 20.3, 20.12, 20.13)
         std::unique_ptr<Game> gc; std::unique_ptr<Activation> ac;
         const Game* G=&g; const Activation* A=&act;
+        Player quiet; Players nobody; nobody.red=&quiet; nobody.white=&quiet;       // asks no questions
         if(!act.combatStarted){
             gc=std::make_unique<Game>(g); gc->keepLog=false; gc->trace=nullptr; gc->rng.trace=nullptr;
-            ac=std::make_unique<Activation>(*gc,act.players,act); ac->endMovement();
+            ac=std::make_unique<Activation>(*gc,nobody,act); ac->endMovement();
             G=gc.get(); A=ac.get();
         }
         std::vector<Hex> ts; std::vector<std::vector<Uid>> who;
@@ -372,7 +401,7 @@ struct Seat : Player {
                 if(it==ts.end()){ ts.push_back(n); who.push_back({u}); } else who[std::size_t(it-ts.begin())].push_back(u);
             }
         for(std::size_t i=0;i<ts.size();++i){
-            auto dfn=G->defenders(ts[i],act.side);
+            auto dfn=G->defenders(ts[i],act.side); for(Uid d:G->stragglers(ts[i],act.side)) dfn.push_back(d);
             o+=std::string(i?",":"")+"{\"hex\":"+jl(ts[i])+",\"attackers\":"+list(who[i],ju)+",\"defenders\":"+list(dfn,ju)+"}";
         }
         std::vector<Uid> air,nav;
@@ -409,6 +438,8 @@ inline std::string boardJson(const Game& g){
     o+=",\"units\":["; for(Uid u=0;u<NU;++u){ if(u) o+=','; o+="["+ju(u)+","+jl(g.loc[u])+","+(g.dis[u]?"1":"0")+","+(g.done[u]?"1":"0")+"]"; } o+="]";
     o+=",\"control\":{"; f=true; for(Hex h=0;h<NH;++h) if(g.control[h]){ o+=std::string(f?"":",")+jl(h)+":"+esc(SIDE_NAME[g.control[h]]); f=false; } o+="}";
     o+=",\"terror\":["; f=true; for(Hex h=0;h<NH;++h) if(g.redTerror[h]){ o+=std::string(f?"":",")+jl(h); f=false; } o+="]";
+    o+=std::string(",\"markers\":{\"raid\":")+(g.mkCavalryRaid?"true":"false")+",\"amphib\":"+(g.mkAmphib?"true":"false")+"},\"raiding\":[";
+    f=true; for(Uid u=0;u<NU;++u) if(g.raiding[u]){ o+=std::string(f?"":",")+ju(u); f=false; } o+="]";
     o+=",\"logCount\":"+std::to_string(g.log.size());
     o+=",\"log\":["; std::size_t from=g.log.size()>400?g.log.size()-400:0; for(std::size_t i=from;i<g.log.size();++i) o+=(i>from?",":"")+esc(g.log[i]); o+="]";
     return o;
@@ -603,6 +634,10 @@ int main(int argc,char** argv){
             } else if(tg!=std::string::npos){
                 std::string hx=pend.substr(pend.find("\"hex\":\"",tg)+7,4);
                 auto a=pend.find("\"attackers\":[",tg),b=pend.find(']',a); std::string t; for(char c:pend.substr(a+13,b-a-13)) if(c!='"') t+=c==','?'+':c;
+                if(auto v=split(t,'+');v.size()>1){          // 11.2: partisans attack alone
+                    std::string u; for(auto& x:v) if(UNIT[unitOf(x)].type!=PARTISAN) u+=(u.empty()?"":"+")+x;
+                    t=u.empty()?v[0]:u;
+                }
                 line=std::string(1,tag)+" act attack "+hx+" "+t+" - -";
             }
             (void)lastChitAt; (void)here;

@@ -23,7 +23,9 @@ How it is made:
    (`peace_ratio`, 15.5 closes that road), holding the Makhno District cities (`makhno_hold`,
    13.1), the last resource cities (`resource_drive`), Warsaw (`warsaw`), Poland after the
    conquest (`poland_hold`; and a firm rule: Red's last 4 manpower there never leave, 15.4), a
-   guard for Moscow (`moscow_min`); for White, denying the resource cities (`resource_deny`).
+   guard for Moscow (`moscow_min`); for White, denying the resource cities (`resource_deny`) and the
+   markers of random event 5: what a cut Red supply line is worth to a raider (`raid_cut`), how much a
+   landing is (`landing`), and what either must bring before the marker is spent (`marker_wait`).
 5. `tune` finds better weights by playing: AVA's method (a separable CMA-ES): every round 32
    variations of the weights play the same games against a league of the other side's plans;
    the best ones move the weights; every 10 rounds the result plays 2000 fixed games and is
@@ -32,7 +34,7 @@ How it is made:
    usual plan, named changes such as careful, bold, no attacks, hold the cities, and small
    random changes) are tried on copies of the game played to the end with other dice, the
    weaker half dropped again and again; the chits still in the cup are shuffled anew in every
-   copy, and White does not see which fronts Red chose. `deep` measures it.
+   copy (which chits are in it both players know, 7.7). `deep` measures it.
 
 Measured (deep, 16 games a side, same seeds with and without, 64 tries a decision, copies played to
 the end): Red with the look-ahead wins 94% against the trained White (69% without); White with it

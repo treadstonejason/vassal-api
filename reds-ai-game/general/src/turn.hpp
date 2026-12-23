@@ -56,6 +56,8 @@ struct Player {
     virtual bool tryPeace(Game&){ return true; }
     virtual bool eventAsLeader(Game&){ return true; }                  // 21.4: a Red event that cannot happen becomes a Red leader
     virtual bool cavalryRaid(Game&){ return true; }                    // raid_or_amphib: "cavalry_raid"
+    virtual bool endRaid(Game&,Uid){ return true; }                    // 20.4: take the marker off a raider that is in normal supply
+    virtual Uid excess(Game&,Side /*whose units*/,const std::vector<Uid>& o){ return o.back(); }   // 9.1, 9.7, 11.6.4: which of an over-stacked hex goes
 };
 
 struct Players {                                         // players[side]; any other side: the base Player
@@ -101,8 +103,12 @@ inline std::vector<Uid> groupOf(const Game& g,int chit){                       /
     return out;
 }
 
-void applyResult(Game& g,Plan& plan,Result code,Players& players);
-void enforceStacking(Game& g,Side side);
+void applyResult(Game& g,Plan& plan,Result code,Players& players,const Activation* act=nullptr);
+void enforceStacking(Game& g,Side side,Players& players,int movedFront=0);
+inline bool withInfCav(const Game& g,Uid u){             // 20.3, 20.12, 20.13: what a train, flotilla or tank has to end with
+    for(Uid o:g.at[g.loc[u]]) if(g.side(o)==g.side(u) && isType(o,INF_CAV)) return true;
+    return false;
+}
 
 // ======================================================================= one activation
 struct Activation {
@@ -111,14 +117,17 @@ struct Activation {
     Side side;
     std::array<bool,NU> moved{},attacked{},inUnits{},supplied{};
     HexSet hit;
+    std::vector<std::pair<Uid,Hex>> trail;               // the cities each unit began in or entered this step (20.5)
     bool combatStarted=false;
     const std::vector<int>& activatedFronts;
     std::function<void(const std::string&)> record;      // told of every action as it is made (the web page's record)
 
     // the same activation, as it stands, in a copy of the game
     Activation(Game& g2,Players& p2,const Activation& o):g(g2),chit(o.chit),players(p2),units(o.units),side(o.side),moved(o.moved),
-        attacked(o.attacked),inUnits(o.inUnits),supplied(o.supplied),hit(o.hit),combatStarted(o.combatStarted),activatedFronts(g2.ap.activated){}
+        attacked(o.attacked),inUnits(o.inUnits),supplied(o.supplied),hit(o.hit),trail(o.trail),combatStarted(o.combatStarted),activatedFronts(g2.ap.activated){}
     Activation(Game& g_,int chit_,Players& p,const std::vector<int>& activated):g(g_),chit(chit_),players(p),activatedFronts(activated){
+        if(chit==C_POLISH) g.polesAct=true;              // 15.1: the White player moves neutral Poles; until end()
+        g.fellBack.fill(false);
         units=groupOf(g,chit);
         side=isFront(chit)?RED:WHITE;
         Nets nets=g.supplyNets(side);
@@ -129,37 +138,90 @@ struct Activation {
         if(!inUnits[u] || combatStarted || moved[u]) return {};
         return g.legalDestinations(u,supplied[u]);
     }
+    // 9.1: the stacking limits count at the end of the step, so a unit may also go where there is room only once
+    // units that have not moved yet have left. What is over the limits when the step ends is eliminated.
+    Reach allDestinations(Uid u){
+        if(!inUnits[u] || combatStarted || moved[u]) return {};
+        std::array<bool,NU> stays; for(Uid x=0;x<NU;++x) stays[x]=!inUnits[x] || moved[x];
+        return g.legalDestinations(u,supplied[u],&stays);
+    }
     bool move(Uid u,Hex dest){
         Reach d=destinations(u);
+        if(!d.has(dest)) d=allDestinations(u);
         if(!d.has(dest)) return false;
         const auto p=d.pathOf(dest);
+        for(Hex h:p) if(isCity(h)) trail.push_back({u,h});
         for(std::size_t i=1;i+1<p.size();++i) if(g.at[p[i]].empty()) g.entered(u,p[i]);   // 13.1: cities passed
         g.moveUnit(u,dest);
         moved[u]=true;
         if(record) record(std::string("move ")+UNIT[u].id+" "+label(dest));
-        if(UNIT[u].faction==F_NORTHWEST && region(dest)!=BALTIC) g.leftBaltic[u]=true;  // 10.11
         if(side==RED){ int f=front(dest); if(f!=chit && !contains(activatedFronts,f)) g.done[u]=true; }   // 10.9
+        g.refreshControl();                              // 13.1: a Red city is Red again the moment the last White unit leaves it
         return true;
     }
-    bool garrison(Uid u,Hex city){                        // 20.5
-        if(!inUnits[u] || !isType(u,INF_CAV) || !isCity(city)) return false;
-        if(g.loc[u]!=city) return false;
-        int fac=side==RED?F_RED:g.faction(u);
-        std::vector<Uid> free;
-        for(Uid x:garrisons(fac)) if(!g.onMap(x) && g.loc[x]!=P_GONE && !UNIT[x].no_replace) free.push_back(x);
-        bool has=false; for(Uid o:g.at[city]) if(UNIT[o].type==GARRISON) has=true;
-        if(free.empty() || has) return false;
-        g.moveUnit(free[0],city);
-        g.dis[free[0]]=false;
-        if(record) record(std::string("garrison ")+UNIT[u].id);
+    std::vector<Hex> garrisonCities(Uid u) const {       // 20.5: "in each city it begins in or enters"
+        std::vector<Hex> out;
+        if(!inUnits[u] || combatStarted || !g.onMap(u) || !isType(u,INF_CAV)) return out;
+        bool free=false; for(Uid x:garrisons(side==RED?F_RED:g.faction(u))) if(freeGarrison(x)) free=true;
+        if(!free) return out;
+        auto add=[&](Hex h){ if(isCity(h) && !contains(out,h) && std::none_of(g.at[h].begin(),g.at[h].end(),[](Uid o){return UNIT[o].type==GARRISON;})) out.push_back(h); };
+        add(g.loc[u]); for(auto [x,h]:trail) if(x==u) add(h);
+        return out;
+    }
+    bool freeGarrison(Uid x) const { return !g.onMap(x) && g.loc[x]!=P_GONE && !UNIT[x].no_replace; }
+    bool garrison(Uid u,Hex city){
+        if(!contains(garrisonCities(u),city)) return false;
+        for(Uid x:garrisons(side==RED?F_RED:g.faction(u))) if(freeGarrison(x)){
+            g.moveUnit(x,city); g.dis[x]=false;
+            if(record) record(std::string("garrison ")+UNIT[u].id+(city==g.loc[u]?"":" "+label(city)));
+            return true;
+        }
+        return false;
+    }
+    std::vector<Hex> overFull() const {                  // what must be put right before the movement step ends (9.1, 9.7)
+        std::vector<Hex> v; if(combatStarted) return v;
+        for(Hex h:g.atOrder) if(!g.stackingOk(h,side,{},side==RED && front(h)!=chit?g.grace[h]:0)) v.push_back(h);
+        return v;
+    }
+    // ---------------------------------------------------------------- the markers of White event 5
+    bool canRaid(Uid u) const {                          // 20.4, 12.9
+        return side==WHITE && g.mkCavalryRaid && inUnits[u] && g.onMap(u) && UNIT[u].type==CAVALRY && !g.raiding[u] && g.inSupply(u);
+    }
+    bool raid(Uid u){
+        if(!canRaid(u)) return false;
+        g.raiding[u]=true; g.mkCavalryRaid=false;
+        g.note(std::string(UNIT[u].id)+" goes raiding (20.4)");
+        if(record) record(std::string("raid ")+UNIT[u].id);
         return true;
     }
-    bool canGarrison(Uid u) const {                      // garrison() would place one
-        if(!inUnits[u] || combatStarted || !g.onMap(u) || !isType(u,INF_CAV) || !isCity(g.loc[u])) return false;
-        int fac=side==RED?F_RED:g.faction(u);
-        bool free=false; for(Uid x:garrisons(fac)) if(!g.onMap(x) && g.loc[x]!=P_GONE && !UNIT[x].no_replace) free=true;
-        for(Uid o:g.at[g.loc[u]]) if(UNIT[o].type==GARRISON) return false;
-        return free;
+    std::vector<Hex> landings(Uid u) const {             // 20.2: where the Amphibious Invasion marker can take a unit
+        std::vector<Hex> out;
+        if(side!=WHITE || !g.mkAmphib || combatStarted || !inUnits[u] || moved[u] || !g.onMap(u) || !isType(u,INF_CAV)) return out;
+        int s=HEX[g.loc[u]].port;
+        if(!s || g.sea[std::size_t(s)]!=WHITE || (g.winter() && (s==SEA_WHITE || s==SEA_BALTIC)) || g.manpower(u)>landingLimit(u)) return out;
+        for(Hex h=0;h<NH;++h) if(((HEX[h].coast>>s)&1) && g.at[h].empty() && g.mayEnter(u,h) && (!supplied[u] || g.inSupply(u,h))) out.push_back(h);
+        return out;
+    }
+    static int landingLimit(Uid u){ return UNIT[u].type==CAVALRY?2:3; }        // "three manpower points of infantry or two of cavalry"
+    bool land(const std::vector<Uid>& who,Hex dest){
+        if(who.empty() || dest<0) return false;
+        int mp=0;
+        for(std::size_t i=0;i<who.size();++i){
+            Uid u=who[i];
+            for(std::size_t j=0;j<i;++j) if(who[j]==u) return false;
+            if(!contains(landings(u),dest) || UNIT[u].type!=UNIT[who[0]].type || g.loc[u]!=g.loc[who[0]]) return false;
+            mp+=g.manpower(u);
+        }
+        if(mp>landingLimit(who[0]) || !g.stackingOk(dest,WHITE,who)) return false;
+        g.note(ids(who)+" land at "+label(dest)+" (20.2)");
+        g.mkAmphib=false;
+        for(Uid u:who){
+            if(isCity(g.loc[u])) trail.push_back({u,g.loc[u]});
+            g.moveUnit(u,dest); moved[u]=true;
+        }
+        g.refreshControl();
+        if(record) record("land "+label(dest)+" "+ids(who));
+        return true;
     }
     static std::vector<Uid> garrisons(int fac){
         std::vector<std::string> names;
@@ -173,12 +235,10 @@ struct Activation {
     }
     void endMovement(){
         if(combatStarted) return;
+        if(record && !overFull().empty()) record("stop");      // a choice comes now: the record has to say when
         combatStarted=true;
-        enforceStacking(g,side);
-        for(Uid u:units) if(g.onMap(u) && isType(u,SPECIAL_MOVERS)){
-            bool with=false; for(Uid o:g.at[g.loc[u]]) if(g.side(o)==side && isType(o,INF_CAV)) with=true;
-            if(!with) g.eliminate(u);
-        }
+        enforceStacking(g,side,players,isFront(chit)?chit:0);
+        for(Uid u:units) if(g.onMap(u) && isType(u,SPECIAL_MOVERS) && !withInfCav(g,u)) g.eliminate(u);
     }
     bool attack(const std::vector<Uid>& attackers,Hex target,Uid airA=-1,Uid navA=-1,Uid airD=-1,Uid navD=-1,const int* dice=nullptr){
         endMovement();
@@ -192,6 +252,11 @@ struct Activation {
             if(da>=0 && g.airOk(da,plan.defenders)) plan.air[1]=da;
             if(dn>=0 && g.navalOk(dn,target,plan.defenders)) plan.naval[1]=dn;
         }
+        static const Uid BALTIC_FLOTILLA=unitOf("WNFBAL"),LATVIA=unitOf("NLATV");
+        if(contains(plan.defenders,LATVIA) && contains(attackers,WVDG) && g.loc[BALTIC_FLOTILLA]==P_AVAIL && !g.used[BALTIC_FLOTILLA] && !g.winter()){
+            if(plan.naval[0]==BALTIC_FLOTILLA) plan.naval[0]=-1;
+            plan.naval[1]=BALTIC_FLOTILLA;               // 17.3
+        }
         int ad,dd;
         if(dice){ ad=dice[0]; dd=dice[1]; } else { ad=d6(g); dd=d6(g); }
         Resolved r=g.resolve(plan,ad,dd);
@@ -201,23 +266,56 @@ struct Activation {
         for(Uid a:attackers) attacked[a]=true;
         hit.set(std::size_t(target));
         for(Uid x:{plan.air[0],plan.air[1],plan.naval[0],plan.naval[1]}) if(x>=0) g.used[x]=true;
-        applyResult(g,plan,r.result,players);
+        applyResult(g,plan,r.result,players,this);
         return true;
     }
-    void end(){ endMovement(); enforceStacking(g,side); }
+    void end(){ endMovement(); enforceStacking(g,side,players); g.fellBack.fill(false); g.polesAct=false; }
 };
 
-inline void enforceStacking(Game& g,Side side){          // 9.1
+// 9.1: over-stacked units at the end of a step are eliminated, the owner choosing. 9.7: stacks a lost leader allowed
+// may stay until the movement step of their own front (movedFront) ends; what is still over then goes by White's choice.
+inline void enforceStacking(Game& g,Side side,Players& players,int movedFront){
     std::vector<Hex> hexes=g.atOrder;
-    for(Hex h:hexes)
-        while(!g.stackingOk(h,side) && !g.unitsAt(h,side).empty()){
-            std::vector<Uid> v; for(Uid u:g.unitsAt(h,side)) if(UNIT[u].type!=GARRISON) v.push_back(u);
-            if(v.empty()) break;
-            g.eliminate(v.back());
+    for(Hex h:hexes){
+        int keep=0; bool late=false;
+        if(side==RED && g.grace[h]){
+            int mp=g.stackManpower(h,RED);
+            late=front(h)==movedFront;
+            g.grace[h]=late || mp<=STACK_LIMIT?std::int8_t(0):std::min(g.grace[h],std::int8_t(mp));
+            keep=g.grace[h];
         }
+        while(!g.stackingOk(h,side,{},keep)){
+            auto o=g.excessUnits(h,side,keep);
+            if(o.empty()) break;
+            Uid u=players[late?WHITE:side].excess(g,side,o);
+            if(!contains(o,u)) u=o.back();
+            g.note(std::string(UNIT[u].id)+" over the stacking limit at "+label(h));
+            g.eliminate(u);
+        }
+    }
+}
+inline void leaderGone(Game& g,int box){                 // 9.7: his front's big stacks have until its next movement step
+    for(Hex h:g.atOrder) if(front(h)==box){ int mp=g.stackManpower(h,RED); if(mp>STACK_LIMIT) g.grace[h]=std::int8_t(mp); }
+}
+inline void specialsLast(std::vector<Uid>& v){ std::stable_partition(v.begin(),v.end(),[](Uid u){ return !isType(u,SPECIAL_MOVERS); }); }
+
+// 11.6.2: units "must end their retreat in supply if possible"; trains, flotillas and tanks with infantry or cavalry
+// (20.3, 20.12, 20.13). What is left of the ends a unit could retreat to. paid: the stack has taken its extra disorder.
+inline RetreatEnds bindingEnds(const Game& g,Uid u,const RetreatEnds& ends,bool paid){
+    bool last=g.dis[u] || UNIT[u].steps==1,gap=g.leavesGap(u);
+    auto lives=[&](const RetreatEnd& e){ return !e.dies && !(e.extra && !paid && last); };
+    auto narrow=[](const RetreatEnds& from,auto ok){ RetreatEnds v; for(const auto& e:from) if(ok(e)) v.push_back(e); return v.empty()?from:v; };
+    RetreatEnds v=ends;
+    if(isType(u,SPECIAL_MOVERS)) v=narrow(v,[&](const RetreatEnd& e){
+        for(Uid o:g.at[e.end]) if(g.side(o)==g.side(u) && isType(o,INF_CAV)) return lives(e);
+        return false; });
+    return narrow(v,[&](const RetreatEnd& e){ return lives(e) && (gap?g.suppliedAfter(u,{g.loc[u],e.end}):g.inSupply(u,e.end)); });
 }
 
-inline void applyResult(Game& g,Plan& plan,Result code,Players& players){   // 11.5-11.8
+inline void applyResult(Game& g,Plan& plan,Result code,Players& players,const Activation* act){   // 11.5-11.8
+    const std::vector<int>& activated=act?act->activatedFronts:g.ap.activated;
+    auto on=[&](int f){ return (act && act->chit==f) || contains(activated,f); };
+    auto crossed=[&](Uid u,int from,int to){ if(g.side(u)==RED && from!=to && on(from) && !on(to)) g.done[u]=true; };   // 10.9
     std::vector<Uid> att=plan.attackers,dfn=plan.defenders;
     Side attSide=plan.side,defSide=other(plan.side);
     Hex target=plan.target;
@@ -226,6 +324,8 @@ inline void applyResult(Game& g,Plan& plan,Result code,Players& players){   // 1
         auto ch=g.singleLossChoices(units);
         if(!ch.empty()) g.disorder(players[g.side(ch[0])].loss(g,ch));
     };
+    if(hasd(code) || hasD(code) || (endsR(code) && !startsA(code)))
+        for(Uid u:g.stragglers(target,attSide)) g.eliminate(u);        // 11.6.8
     if(hasa(code)) single(att);
     if(hasA(code)){
         std::vector<Uid> v=att; if(airA>=0) v.push_back(airA);
@@ -246,25 +346,33 @@ inline void applyResult(Game& g,Plan& plan,Result code,Players& players){   // 1
         if(!a) for(Uid u:g.unitsAt(target)) if(g.side(u)==defSide && UNIT[u].type==GARRISON) g.eliminate(u);
         Player& owner=players[side];
         bool extraPaid=false;
+        specialsLast(retreating);                        // they have to end with infantry or cavalry
         for(Uid u:retreating){
             if(!g.onMap(u) || UNIT[u].type==GARRISON || g.ignoresRetreat(u,plan.attackers)) continue;
             Hex src=g.loc[u];
-            RetreatEnds ends=g.retreatEnds(u,src,enemies);
+            RetreatEnds ends=bindingEnds(g,u,g.retreatEnds(u,src,enemies),extraPaid);
             Hex pick=owner.retreat(g,u,ends);
             auto it=std::find_if(ends.begin(),ends.end(),[&](const RetreatEnd& e){return e.end==pick;});
             if(pick<0 || it==ends.end()){ g.eliminate(u); continue; }
             RetreatEnd e=*it;
             g.moveUnit(u,pick);
+            g.fellBack[u]=true;
+            crossed(u,front(src),front(pick));
             if(e.extra && !extraPaid){ for(int i=0;i<e.extra;++i) g.disorder(u); extraPaid=true; }   // 11.6.5
             if(e.dies && g.onMap(u)) g.eliminate(u);
         }
-        enforceStacking(g,side);
+        enforceStacking(g,side,players);
+        for(Uid u:retreating) if(g.onMap(u) && g.fellBack[u] && isType(u,SPECIAL_MOVERS) && !withInfCav(g,u)) g.eliminate(u);
     }
     bool defLeft=false; for(Uid u:g.unitsAt(target)) if(g.side(u)==defSide) defLeft=true;
     if(!defLeft){
         std::vector<Uid> surv; for(Uid u:att) if(g.onMap(u)) surv.push_back(u);
-        for(Uid u:players[attSide].advance(g,surv,target))
-            if(contains(surv,u) && g.advanceOk(u,target) && g.stackingOk1(target,attSide,u)) g.moveUnit(u,target);
+        auto go=players[attSide].advance(g,surv,target); specialsLast(go);
+        for(Uid u:go) if(contains(surv,u) && g.advanceOk(u,target,act?int(act->supplied[u]):-1) && g.stackingOk1(target,attSide,u)){
+            Hex src=g.loc[u];
+            g.moveUnit(u,target); crossed(u,front(src),front(target));
+        }
+        for(Uid u:go) if(g.onMap(u) && g.loc[u]==target && isType(u,typeBit(ARMORED_TRAIN)|typeBit(TANK)) && !withInfCav(g,u)) g.eliminate(u);   // 20.3, 20.13
     }
     g.refreshControl();
 }
@@ -302,6 +410,7 @@ inline void placeLeader(Game& g,Players& players,int forcedBox=0){
     if(old>=0) g.moveUnit(old,P_POOL);
     g.leaders[box]=lid;
     g.moveUnit(lid,leaderPlace(box));
+    if(old>=0) leaderGone(g,box);
     g.note(std::string("Red leader ")+UNIT[lid].id+" to "+BOX_NAME[box]);
 }
 inline std::vector<Hex> flotillaHexes(Game& g,Side side){
@@ -419,7 +528,12 @@ inline void whiteEvent(Game& g,int roll,Players& players){
             if(!free.empty() && h>=0) g.moveUnit(free[0],h);
         }
     }
-    else if(roll==5){ if(p.cavalryRaid(g)) g.mkCavalryRaid=true; else g.mkAmphib=true; }
+    else if(roll==5){                                    // 20.2, 20.4: a marker that is held, or on a raider, cannot be had twice
+        bool raid=!g.mkCavalryRaid && std::find(g.raiding.begin(),g.raiding.end(),true)==g.raiding.end(),amphib=!g.mkAmphib;
+        if(raid && amphib) raid=p.cavalryRaid(g);
+        if(raid){ g.mkCavalryRaid=true; g.note("the Whites take the Cavalry Raid marker (20.4)"); }
+        else if(amphib){ g.mkAmphib=true; g.note("the Whites take the Amphibious Invasion marker (20.2)"); }
+    }
     else if(roll==6) g.evAif=true;
     else if(roll==7){
         auto free=available(g,{"WAT1","WAT2","WAT3","WAT4","WAT5"});
@@ -439,6 +553,7 @@ inline void whiteEvent(Game& g,int roll,Players& players){
             int box=g.rng.choice(boxes);
             Uid l=g.leaders[box]; g.leaders[box]=-1;
             g.moveUnit(l,P_POOL);
+            leaderGone(g,box);
         }
         if(g.initiative==RED) g.initiative=WHITE;
     }
@@ -495,8 +610,16 @@ struct StrategicMove {                                   // 10.2-10.5
         if(f==F_SIBERIAN) return sibMp+mp<=2;
         return false;
     }
+    std::vector<Hex> overFull() const {                  // what must be put right before the step ends (9.1)
+        std::vector<Hex> v; for(Hex h:g.atOrder) if(!g.stackingOk(h,side,{},side==RED?g.grace[h]:0)) v.push_back(h);
+        return v;
+    }
+    HexSet reach(Uid u,int mode) const {                 // with the cities that have room only once others have left (9.1)
+        std::array<bool,NU> stays; for(Uid x=0;x<NU;++x) stays[x]=moved[x] || !isType(x,INF_CAV);
+        return g.stratReach(u,mode,false,&stays);
+    }
     bool go(Uid u,Hex dest,int mode){
-        if(moved[u] || g.side(u)!=side || dest<0 || !g.stratReach(u,mode)[std::size_t(dest)]) return false;
+        if(moved[u] || g.side(u)!=side || dest<0 || !(g.stratReach(u,mode)[std::size_t(dest)] || reach(u,mode)[std::size_t(dest)])) return false;
         int mp=g.manpower(u);
         if(mode==Game::RAIL || mode==Game::RIVERS){
             if(!railOk(u)) return false;
@@ -508,6 +631,7 @@ struct StrategicMove {                                   // 10.2-10.5
         }
         g.moveUnit(u,dest);
         moved[u]=true;
+        g.refreshControl();
         if(record) record(std::string(mode==Game::RAIL?"rail ":mode==Game::RIVERS?"river ":"sea ")+UNIT[u].id+" "+label(dest));
         return true;
     }
@@ -574,10 +698,15 @@ inline void logistics(Game& g,Players& players){         // 12.2
             for(Uid u=0;u<NU;++u) if(g.onMap(u) && UNIT[u].faction==F_NORTHWEST && region(g.loc[u])==BALTIC) g.moveUnit(u,P_GONE);
             g.nwPurgeDue=false;
         }
-        if(side==WHITE) for(Uid u=0;u<NU;++u) if(g.raiding[u]){ g.raiding[u]=false; if(!g.inSupply(u)) g.raiding[u]=true; }   // 20.4
-        Nets nets=g.supplyNets(side);
+        if(side==WHITE) for(Uid u=0;u<NU;++u) if(g.raiding[u]){                // 20.4: "may remove the marker" when in normal supply
+            g.raiding[u]=false; bool normal=g.inSupply(u); g.raiding[u]=true;
+            if(normal && p.endRaid(g,u)) g.raiding[u]=false;
+        }
         std::vector<std::pair<Uid,bool>> supplied;
-        for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==side) supplied.push_back({u,g.inSupply(u,-1,&nets)});
+        for(Uid u=0;u<NU;++u) if(g.onMap(u)){
+            PolesAct poles(g,side==WHITE && UNIT[u].faction==F_POLISH);        // 15.1, 15.3: the White player's while neutral, too
+            if(g.side(u)==side) supplied.push_back({u,g.inSupply(u)});
+        }
         for(auto [u,ok]:supplied) if(!ok && g.onMap(u)){ g.disorder(u); g.note(std::string(UNIT[u].id)+" out of supply"); }   // 12.9
         if(side==WHITE && g.tsarAlive && g.withdrawal<2){
             std::vector<Uid> opts;
@@ -585,14 +714,24 @@ inline void logistics(Game& g,Players& players){         // 12.2
             Uid pick=p.tsarRally(g,opts);
             if(pick>=0 && contains(opts,pick)) g.dis[pick]=false;
         }
-        if(side==WHITE && g.poland==PL_WAR && !g.vistulaUsed && p.miracle(g)){
-            bool near=false; for(Uid r=0;r<NU;++r) if(g.onMap(r) && g.side(r)==RED && distance(g.loc[r],H1221)<=3) near=true;
+        if(side==WHITE && g.poland==PL_WAR && !g.vistulaUsed){                 // 15.3
+            bool near=false; for(Uid r=0;r<NU;++r) if(g.onMap(r) && g.side(r)==RED && distance(g.loc[r],H1221)<=3 && g.inSupply(r)) near=true;
             bool redIn=false; for(Uid o:g.at[H1221]) if(g.side(o)==RED) redIn=true;
-            if(near && (g.controller(H1221)==NO_SIDE || g.controller(H1221)==WHITE) && !redIn){
-                g.vistulaUsed=true;                      // 15.3
+            if(near && (g.controller(H1221)==NO_SIDE || g.controller(H1221)==WHITE) && !redIn && p.miracle(g)){
+                g.vistulaUsed=true;
+                g.note("the Miracle of the Vistula (15.3)");
                 for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.faction(u)==F_POLISH && (g.loc[u]==H1221 || contains(neighbours(g.loc[u]),H1221))) g.dis[u]=false;
-                std::vector<Uid> dead; for(Uid u=0;u<NU;++u) if(UNIT[u].faction==F_POLISH && UNIT[u].type==INFANTRY && g.loc[u]==P_ELIM) dead.push_back(u);
-                if(!dead.empty() && g.stackingOk1(H1221,WHITE,dead[0])){ g.moveUnit(dead[0],H1221); g.dis[dead[0]]=false; }
+                std::vector<Uid> dead; for(Uid u=0;u<NU;++u) if(UNIT[u].faction==F_POLISH && UNIT[u].type==INFANTRY && g.loc[u]==P_ELIM && g.stackingOk1(H1221,WHITE,u)) dead.push_back(u);
+                if(!dead.empty()){ Uid u=p.pickUnit(g,"miracle_army",dead); if(u>=0){ g.moveUnit(u,H1221); g.dis[u]=false; } }
+                auto add=[&](const char* what,std::vector<Uid> free,int type,bool rail){       // "one White tank and armored train unit each"
+                    std::vector<Hex> hexes;
+                    for(Uid u:suppliedInfCav(g,WHITE,{F_POLISH})){ Hex l=g.loc[u]; if(region(l)==POLAND && (!rail || isRailHex(l)) && !hasType(g,l,type)) hexes.push_back(l); }
+                    if(free.empty() || hexes.empty()) return;
+                    Hex h=p.pickHex(g,what,sortedUnique(hexes));
+                    if(h>=0) g.moveUnit(free[0],h);
+                };
+                add("miracle_tank",available(g,{"WTANK1","WTANK2"}),TANK,false);
+                add("miracle_train",available(g,{"WAT1","WAT2","WAT3","WAT4","WAT5"}),ARMORED_TRAIN,true);
             }
         }
         for(auto [u,ok]:supplied){
@@ -602,7 +741,7 @@ inline void logistics(Game& g,Players& players){         // 12.2
             if(d6(g)<=rallyNumber(g,u)) g.dis[u]=false;
         }
         std::vector<Uid> gars;
-        for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==side && UNIT[u].type==GARRISON && UNIT[u].faction!=F_NATIONALIST) gars.push_back(u);
+        for(Uid u=0;u<NU;++u) if(g.onMap(u) && (g.side(u)==side || (side==WHITE && UNIT[u].faction==F_POLISH)) && UNIT[u].type==GARRISON && UNIT[u].faction!=F_NATIONALIST) gars.push_back(u);
         for(Uid u:p.removeGarrisons(g,side,gars)) if(contains(gars,u)) g.moveUnit(u,P_BOX);
         if(side==RED && g.poland==PL_WAR && g.peaceTried!=g.turn_i && p.tryPeace(g)){
             bool redsBaltic=false; for(Uid r=0;r<NU;++r) if(g.onMap(r) && g.side(r)==RED && region(g.loc[r])==BALTIC) redsBaltic=true;
@@ -654,6 +793,8 @@ inline void startActionPhase(Game& g,Players& players){
     for(int b=1;b<=6;++b){ if(g.leaders[b]>=0) redAuto.push_back(b); else freeFronts.push_back(b); }
     std::vector<int> pick=players[RED].redChits(g,freeFronts),reds=redAuto,picked;
     for(int f:pick) if(contains(freeFronts,f) && int(picked.size())<2){ reds.push_back(f); picked.push_back(f); }
+    std::string shown; for(int c:reds) shown+=(shown.empty()?"":", ")+std::string(BOX_NAME[c]);
+    g.note("Red's chits this turn (7.7): "+shown);       // "must be revealed to the White player"
     std::vector<int> whites=activeWhiteChits(g);
     Side ini=g.initiative;
     const std::vector<int>& mine=ini==RED?reds:whites;
@@ -674,7 +815,6 @@ inline void startActionPhase(Game& g,Players& players){
     ap.on=true; ap.next=0;
     ap.order=chosen; ap.known=chosen.size(); ap.order.insert(ap.order.end(),pool.begin(),pool.end());
     ap.activated.clear(); ap.setAside.clear();
-    ap.redPicked=picked; ap.freeFronts=freeFronts;
 }
 inline void afterActivation(Game& g,int chit){
     if(chit==C_POLISH) polandConquest(g);
@@ -723,7 +863,7 @@ inline void victoryCheck(Game& g,bool final=false){      // 4.2-4.5, 15.4
     }
     if(allCities || allRes){ g.winner=RED; return; }
     bool moscow=g.controller(MOSCOW)==RED;
-    int otherRes=0; for(Hex h=0;h<NH;++h) if(isResource(h) && h!=MOSCOW && g.controller(h)==RED) ++otherRes;
+    int otherRes=0; for(Hex h=0;h<NH;++h) if(g.countsAsResource(h) && h!=MOSCOW && g.controller(h)==RED) ++otherRes;
     if(!(moscow && otherRes>=2)){ g.winner=WHITE; return; }
     if(final) g.winner=g.scenario==S_1918_19?(g.withdrawal>=2?RED:WHITE):WHITE;
 }
@@ -739,10 +879,9 @@ inline void alliedWithdrawal(Game& g){                   // 18.1-18.5
             const auto& x=UNIT[u];
             if(x.faction==F_AIF || (x.side==WHITE && (x.type==AIRCRAFT || x.type==TANK || x.type==NAVAL_FLOTILLA))) g.moveUnit(u,P_GONE);
         }
-        for(int s:{SEA_BALTIC,SEA_WHITE,SEA_CASPIAN})
-            for(Hex h=0;h<NH;++h) if(HEX[h].port==s && g.controller(h)==RED){ g.sea[std::size_t(s)]=RED; break; }
         g.nwPurgeDue=true;
         g.note("Major Allied Withdrawal");
+        g.takeSeas();
         if(g.scenario==S_1918_19){ victoryCheck(g); if(!g.winner) g.winner=RED; }    // 18.5
     }
 }
@@ -760,13 +899,17 @@ inline std::vector<Hex> reinforcementHexes(Game& g,Uid u){                    //
     Side side=x.faction!=F_MAKHNO?Side(x.side):g.makhnoSide;
     int fac=x.faction;
     if(x.type==NAVAL_FLOTILLA) return {P_AVAIL};
+    PolesAct poles(g,fac==F_POLISH);
     std::vector<Hex> cand;
     if(x.krug){ for(Hex h=0;h<NH;++h) if(HEX[h].krug==x.krug) cand.push_back(h); }
     else if(side==RED){
-        HexSet blocked=g.supplyBlocked(RED),net=g.supplyNet(F_RED,blocked);
+        HexSet blocked=g.supplyBlocked(RED),net=g.supplyNet(F_RED,blocked,MOSCOW);           // "that can trace supply to Moscow"
         for(Hex h=0;h<NH;++h) if(HEX[h].city && g.controller(h)==RED && traces(g,h,net,blocked)) cand.push_back(h);
     }
-    else if(fac==F_POLISH){ for(Hex h=0;h<NH;++h) if(HEX[h].region==POLAND && HEX[h].city) cand.push_back(h); }
+    else if(fac==F_POLISH){                              // "at Warsaw or any city in Poland in supply to Warsaw"
+        HexSet blocked=g.supplyBlocked(WHITE),net=g.supplyNet(F_POLISH,blocked);
+        for(Hex h=0;h<NH;++h) if(HEX[h].region==POLAND && HEX[h].city && (h==H1221 || traces(g,h,net,blocked))) cand.push_back(h);
+    }
     else {
         int src=-1;
         switch(fac){ case F_AFSR: src=F_AFSR; break; case F_NORTH: src=F_NORTH; break; case F_SIBERIAN: src=F_SIBERIAN; break;
@@ -796,6 +939,7 @@ inline void reinforcements(Game& g,Players& players){    // 14.1
         std::vector<Uid> due;
         for(Uid u=0;u<NU;++u) if(g.arriveTurn[u]==now && g.loc[u]==P_REINF && (UNIT[u].side==side || (UNIT[u].side==NEUTRAL && side==WHITE))) due.push_back(u);
         for(Uid u:due){
+            PolesAct poles(g,UNIT[u].faction==F_POLISH);
             Hex want=g.arriveHex[u];
             if(UNIT[u].type==NAVAL_FLOTILLA){ g.moveUnit(u,P_AVAIL); continue; }
             std::vector<Hex> hexes;
@@ -818,28 +962,30 @@ inline void replacements(Game& g,Players& players){      // 14.2-14.5
         if(side==WHITE){
             for(int fac:{F_AFSR,F_SIBERIAN}) if(g.withdrawal<2){ auto p=players[side].replacements(g,side,of(fac),1); picks.insert(picks.end(),p.begin(),p.end()); }
             auto p=players[side].replacements(g,side,of(F_POLISH),1); picks.insert(picks.end(),p.begin(),p.end());
-            if(g.loc[NUKR]==P_ELIM && g.controller(H1920)!=RED && g.at[H1920].empty()) g.moveUnit(NUKR,H1920);
+            bool free=true; for(Uid o:g.at[H1920]) if(g.side(o)!=WHITE) free=false;            // 17.2: it may stand with White units
+            if(g.loc[NUKR]==P_BOX && g.controller(H1920)!=RED && free){ g.moveUnit(NUKR,H1920); g.note("the Ukrainian garrison is back in Kiev (14.3)"); }
         } else {
-            HexSet blocked=g.supplyBlocked(RED),net=g.supplyNet(F_RED,blocked);
+            HexSet blocked=g.supplyBlocked(RED),net=g.supplyNet(F_RED,blocked,MOSCOW);
             auto ok=[&](Hex h){ return traces(g,h,net,blocked); };
             int n=g.controller(MOSCOW)==RED?1:0;
             for(Hex h:{H1611,H2315}) if(g.controller(h)==RED && ok(h)) ++n;
             int others=0;
-            for(Hex h=0;h<NH;++h) if(isResource(h) && h!=MOSCOW && h!=H1611 && h!=H2315 && g.controller(h)==RED && ok(h)) ++others;
+            for(Hex h=0;h<NH;++h) if(g.countsAsResource(h) && h!=MOSCOW && h!=H1611 && h!=H2315 && g.controller(h)==RED && ok(h)) ++others;
             if(g.goldSide==RED && ok(g.goldHex)) ++others;
             n+=others/3;
             picks=players[side].replacements(g,side,dead,n);
         }
         for(Uid u:picks){
+            PolesAct poles(g,UNIT[u].faction==F_POLISH);
             auto hexes=reinforcementHexes(g,u);
             Hex h=hexes.empty()?Hex(-1):players[side].reinforce(g,u,hexes);
             if(h!=-1 && contains(hexes,h)){ g.moveUnit(u,h); g.dis[u]=true; }  // back on the disordered side
         }
     }
-    if(!g.makhnoReplaced && g.loc[MAKHNO]==P_ELIM && g.makhnoSide==RED){
+    if(!g.makhnoReplaced && g.loc[MAKHNO]==P_BOX){       // 14.5: whichever side he died on; the next Makhno phase decides where he goes
         std::vector<Hex> c; for(Hex h=0;h<NH;++h) if(Game::makhnoDistance(h)<=1 && isLand(h) && g.at[h].empty()) c.push_back(h);
         Hex h=players[RED].pickHex(g,"makhno_hex",c);
-        if(h>=0){ g.moveUnit(MAKHNO,h); g.dis[MAKHNO]=true; g.makhnoReplaced=true; }
+        if(h>=0){ g.makhnoSide=RED; g.moveUnit(MAKHNO,h); g.dis[MAKHNO]=true; g.makhnoReplaced=true; g.note("Makhno is back at "+label(h)+" (14.5)"); }
     }
 }
 inline void strategicTurn(Game& g,Players& players){
@@ -855,13 +1001,14 @@ inline void strategicTurn(Game& g,Players& players){
 inline void winterCheck(Game& g){                        // 19.2
     if(g.winter()) for(Uid u=0;u<NU;++u) if(g.onMap(u) && UNIT[u].type==RIVER_FLOTILLA) g.moveUnit(u,P_WINTER);
     if(marchApril(g.turn_i)) for(Uid u=0;u<NU;++u) if(g.onMap(u) && HEX[g.loc[u]].terrain==LAKE) g.eliminate(u);
+    g.refreshControl();
 }
 inline void operationalTurn(Game& g,Players& players){   // 5.1
     initiative(g);
     randomEvents(g,players);
     makhnoAllegiance(g);
     if(g.turn_i!=0){
-        for(Side side:{other(g.initiative),g.initiative}){ StrategicMove sm(g,side); players[side].strategic(g,side,sm); }
+        for(Side side:{other(g.initiative),g.initiative}){ StrategicMove sm(g,side); players[side].strategic(g,side,sm); enforceStacking(g,side,players); }
         redTrainStep(g,players);
     }
     actionPhase(g,players);

@@ -42,7 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
-from reds_general import General, GeneralError      # noqa: E402
+from reds_general import RULES, General, GeneralError      # noqa: E402
 
 ROOT = os.path.dirname(HERE)
 PIECE_MAP = os.path.join(ROOT, "data", "reds_vassal.json")
@@ -170,7 +170,7 @@ class Director:
 
     def __init__(self, bridge, general, think):
         self.b = bridge
-        self.G = general
+        self.engines = {RULES: general}    # rules number -> the library that plays them
         self.think = think
         self.plans = general.plans()
         d = general.data()
@@ -192,6 +192,14 @@ class Director:
         self.quit = False
         self._shown = False            # Watch AI: one of the general's activations shown
         self.gold_at = None
+
+    @property
+    def G(self):
+        """The engine of this game: a game begun before a change of the rules goes on with the old ones."""
+        rules = self.st.get("rules", 1) if self.st else RULES
+        if rules not in self.engines:
+            self.engines[rules] = General(rules=rules)
+        return self.engines[rules]
 
     # ------------------------------------------------------------------ helpers
     def say(self, text):
@@ -288,7 +296,7 @@ class Director:
                         "1918-1919 (short; Red wins if the Allies withdraw, 4.4)"], default=[0])
         scen = SCENARIOS[c[0] if c else 0]
         self.st = {"v": 1, "seed": random.randrange(1, 2 ** 31), "scenario": scen, "human": side,
-                   "record": [], "posted": 0, "optional": 1}           # the optional rules 21.1-21.4
+                   "record": [], "posted": 0, "optional": 1, "rules": RULES}           # the optional rules 21.1-21.4
         self.watch = "paused" if side == "none" else ""
         self.step()
         self.sync()
@@ -390,7 +398,8 @@ class Director:
     @staticmethod
     def nothing_to_do(p):
         if p["kind"] == "activation":
-            return not p.get("targets") and not any(u.get("to") or u.get("garrison") for u in p.get("units", []))
+            return not p.get("targets") and not any(u.get("to") or u.get("garrison") or u.get("raid") or u.get("land")
+                                                    for u in p.get("units", []))
         return not p.get("units") and not p.get("gold")
 
     def next(self):
@@ -399,12 +408,24 @@ class Director:
             if self.res and self.res.get("winner") not in (None, "", "None"):
                 self.game_over()
             return
+        if self.my_turn("activation", "strategic") and not self.over_full_ok():
+            return
         if self.my_turn("activation"):
             self.end_moves(f"{self.tag()} act end")
         elif self.my_turn("strategic"):
             self.end_moves(f"{self.tag()} strategic end")
         self._shown = False
         self.run(one=self.st["human"] == "none")
+
+    def over_full_ok(self):
+        """9.1: hexes over the stacking limits lose units when the step ends. False: go on moving."""
+        over = self.pending().get("over")
+        if not over:
+            return True
+        c = self.b.ask("Reds!: too many units", "Over the stacking limits: " + ", ".join(self.hname(h) for h in over)
+                       + ". What is too much there is eliminated when your movement ends (9.1).",
+                       ["Go back and move units out", "End the movement all the same"], default=[0])
+        return bool(c) and c[0] == 1
 
     def end_moves(self, line):
         err = self.step(line)
@@ -528,6 +549,9 @@ class Director:
         if changed:
             self.sync()
             self.post_log()
+            if self.my_turn("activation", "strategic") and self.pending().get("over"):
+                self.say("Over the stacking limits for now: " + ", ".join(self.hname(h) for h in self.pending()["over"])
+                         + ". Move units out before your movement ends, or the excess is eliminated (9.1).")
             if not self.my_turn("activation", "strategic"):
                 self.run()
         else:
@@ -546,13 +570,13 @@ class Director:
         p = self.pending()
         if self.my_turn("activation"):
             if self.units[u]["type"] == "garrison" and dest:
-                # 20.5: a garrison goes into a city where an activated unit of yours stands
+                # 20.5: a garrison goes into a city where an activated unit of yours began or which it entered
                 for a in p["units"]:
-                    if a.get("garrison") and self.where(a["id"]) == dest:
-                        err = self.step(f"{self.tag()} act garrison {a['id']}")
+                    if dest in (a.get("cities") or []):
+                        err = self.step(f"{self.tag()} act garrison {a['id']} {dest}")
                         return (True, "") if err is None else (False, err)
-                return False, (f"a garrison is placed in a city where one of your activated infantry or cavalry "
-                               f"units stands, once per city, before you attack (20.5)")
+                return False, ("a garrison is placed in a city where one of your activated infantry or cavalry units "
+                               "began or which it entered in this movement, one per city, before you attack (20.5)")
             entry = next((a for a in p["units"] if a["id"] == u), None)
             if not dest:
                 return False, "units move from hex to hex on the map"
@@ -619,10 +643,23 @@ class Director:
             options.append(f"Attack {self.hname(t['hex'])} ({dfn}) with up to {len(t['attackers'])} unit(s)")
             acts.append(("attack", t))
         if not p.get("combat"):
+            ports = {}
             for a in p["units"]:
-                if a.get("garrison"):
-                    options.append(f"Place a garrison with {self.uname(a['id'])} in {self.hname(self.where(a['id']))} (20.5)")
-                    acts.append(("garrison", a))
+                if a.get("raid"):
+                    options.append(f"Send {self.uname(a['id'])} raiding: the Cavalry Raid marker (20.4)")
+                    acts.append(("raid", a))
+                if a.get("land"):
+                    ports.setdefault((self.where(a["id"]), self.units[a["id"]]["type"]), []).append(a)
+            for (port, kind), units in ports.items():
+                options.append(f"Land {kind} from {self.hname(port)}: the Amphibious Invasion marker (20.2)")
+                acts.append(("land", units))
+            offered = set()
+            for a in p["units"]:
+                for h in a.get("cities") or []:
+                    if h not in offered:
+                        offered.add(h)
+                        options.append(f"Place a garrison in {self.hname(h)} ({self.uname(a['id'])} was there, 20.5)")
+                        acts.append(("garrison", (a, h)))
         if not options:
             self.say("Fight: no attack is possible for your activated units right now (press Next when done).")
             return
@@ -630,18 +667,28 @@ class Director:
         if not c:
             return
         what, t = acts[c[0]]
-        if what == "garrison":
-            err = self.step(f"{self.tag()} act garrison {t['id']}")
+        if what in ("garrison", "raid", "land"):
+            if what == "garrison":
+                line = f"garrison {t[0]['id']} {t[1]}"
+            elif what == "raid":
+                line = f"raid {t['id']}"
+            else:
+                line = self.landing(t)
+            err = self.step(f"{self.tag()} act {line}") if line else None
             if err:
-                self.say(f"Garrison refused - {err}")
+                self.say(f"Refused - {err}" + (" (one kind of unit from one port, up to three manpower points of infantry "
+                                               "or two of cavalry, 20.2)" if what == "land" else ""))
             self.sync()
             self.post_log()
             self.remember_positions()
             return
+        if not self.over_full_ok():
+            return
         att = t["attackers"]
         names = [f"{self.uname(u)} (in {self.hname(self.where(u))})" for u in att]
         c = self.b.ask("Fight: attackers", f"Which units attack {self.hname(t['hex'])}?", names, multi=True,
-                       lo=1, hi=len(att), default=list(range(len(att))))
+                       lo=1, hi=len(att),          # partisans attack alone (11.2)
+                       default=[i for i, u in enumerate(att) if self.units[u]["type"] != "partisan"] or [0])
         if not c:
             return
         chosen = [att[i] for i in c]
@@ -678,6 +725,23 @@ class Director:
         self.sync()
         self.post_log()
         self.run()
+
+    def landing(self, units):
+        """20.2: which units of a port land, and where. The action, or None when you closed a dialog."""
+        c = self.b.ask("Amphibious invasion: units", "Which units land (up to three manpower points of infantry or two of cavalry)? "
+                       "They may not move afterwards but may attack.", [self.uname(a["id"]) for a in units],
+                       multi=True, lo=1, hi=len(units), default=[0])
+        if not c:
+            return None
+        chosen = [units[i] for i in c]
+        hexes = [h for h in chosen[0]["land"] if all(h in a["land"] for a in chosen)]
+        cities = [h for h in hexes if self.hexes[h]["city"]]
+        hexes = cities + [h for h in hexes if h not in cities]
+        if not hexes:
+            self.say("Those units cannot land together anywhere.")
+            return None
+        c = self.b.ask("Amphibious invasion: where", "Land in which vacant coastal hex?", [self.hname(h) for h in hexes], default=[0])
+        return f"land {hexes[c[0]]} {'+'.join(a['id'] for a in chosen)}" if c else None
 
     # ------------------------------------------------------------------ dialogs
     def question(self, p):
@@ -1034,6 +1098,9 @@ class Director:
                  f"Allied withdrawal level: {r['withdrawal']}",
                  f"Poland: {r['poland']}",
                  "Seas: " + ", ".join(f"{k} {v}" for k, v in r["seas"].items()),
+                 "White's special markers: " + (", ".join(
+                     [n for k, n in (("raid", "Cavalry Raid in hand"), ("amphib", "Amphibious Invasion in hand")) if (r.get("markers") or {}).get(k)]
+                     + [f"{self.uname(u)} is raiding" for u in r.get("raiding", [])]) or "none"),
                  f"Gold: {(r.get('gold') or {}).get('side')} in {self.hname((r.get('gold') or {}).get('hex'))}",
                  f"Makhno: {r.get('makhno')}; the Tsar: rolled {r.get('tsarDie')}, "
                  f"{'rescued by the Whites' if r.get('tsar') else 'executed by the Reds'} (3.3)",

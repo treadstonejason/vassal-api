@@ -4,8 +4,8 @@
 // `ahead` turns and asks the judge how it stands, and takes the idea that does best.
 // The field is halved again and again, the better half getting more games (successive halving),
 // and every idea plays the same dice in each round (common luck), so the comparison is fair.
-// It sees only what a player sees: the order of the chits still in the cup is guessed anew in every
-// copy, and White does not know which two fronts Red chose until their chits come out.
+// It sees only what a player sees: the order of the chits still in the cup is guessed anew in every copy
+// (which chits are in it, both players know: 7.7).
 #pragma once
 #include <atomic>
 #include <memory>
@@ -57,8 +57,10 @@ struct Thinker : Player {
         if(me==RED){
             add("Moscow first",[](Weights& w){ w[Wmoscow]*=2; w[Whold_city]=std::max(w[Whold_city],0.5)*1.5; });
             add("rally at the train",[](Weights& w){ w[Wrally_train]=std::max(w[Wrally_train],1.0)*3; });
-        } else
+        } else {
             add("race for the Allied aid",[](Weights& w){ w[Wwithdrawal_urgency]=std::max(w[Wwithdrawal_urgency],1.0)*2; });
+            add("keep the marker",[](Weights& w){ if(w[Wraid_cut]>0 || w[Wlanding]>0) w[Wmarker_wait]=1e6; });
+        }
         std::mt19937 r(5);                               // and small random changes of the usual way
         std::normal_distribution<double> gauss;
         while(int(ideas.size())<nIdeas){
@@ -79,18 +81,6 @@ struct Thinker : Player {
         std::size_t from=std::max(ap.next,ap.known);     // chosen, not drawn (21.2: White's second chit): no secret
         if(from>=ap.order.size()) return;
         std::vector<int> rest(ap.order.begin()+long(from),ap.order.end());
-        if(me==WHITE){                                   // Red's chosen fronts still in the cup: any of the free ones
-            std::vector<int> could;
-            for(int f:ap.freeFronts){
-                bool shown=contains(ap.activated,f) || contains(ap.setAside,f);
-                for(std::size_t i=0;i<ap.next;++i) if(ap.order[i]==f) shown=true;
-                if(!shown) could.push_back(f);
-            }
-            for(int& c:rest) if(contains(ap.redPicked,c) && !could.empty()){
-                std::size_t k=std::size_t(r()%could.size());
-                c=could[k]; could.erase(could.begin()+long(k));
-            }
-        }
         std::sort(rest.begin(),rest.end());              // nothing of the real order is left
         std::shuffle(rest.begin(),rest.end(),r);
         std::copy(rest.begin(),rest.end(),ap.order.begin()+long(from));
@@ -109,7 +99,7 @@ struct Thinker : Player {
     static Mark markOf(const Game& g,const AI& x,const AI& y){
         Mark k;
         g.rng.mark(k);
-        k.of(g.loc); k.of(g.dis); k.of(g.done); k.of(g.raiding); k.of(g.used); k.of(g.leftBaltic); k.of(g.arriveTurn); k.of(g.arriveHex);
+        k.of(g.loc); k.of(g.dis); k.of(g.done); k.of(g.raiding); k.of(g.used); k.of(g.leftBaltic); k.of(g.grace); k.of(g.arriveTurn); k.of(g.arriveHex);
         k.of(g.control); k.of(g.redTerror); k.of(g.sea); k.of(g.leaders);
         for(int v:{int(g.turn_i),int(g.initiative),int(g.makhnoSide),int(g.goldHex),int(g.goldSide),int(g.redTrain),int(g.redVerdun),g.redTerrorLeft,int(g.makhnoReplaced),
             int(g.vistulaUsed),g.peaceTried,int(g.nwPurgeDue),int(g.winner),g.logN,int(g.tsarAlive),int(g.wrangel),g.withdrawal,g.poland,int(g.freikorps),
@@ -225,6 +215,8 @@ struct Thinker : Player {
     bool tryPeace(Game& g) override { return ai.tryPeace(g); }
     bool eventAsLeader(Game& g) override { return ai.eventAsLeader(g); }
     bool cavalryRaid(Game& g) override { return ai.cavalryRaid(g); }
+    bool endRaid(Game& g,Uid u) override { return ai.endRaid(g,u); }
+    Uid excess(Game& g,Side s,const std::vector<Uid>& o) override { return ai.excess(g,s,o); }
 };
 
 }

@@ -23,9 +23,13 @@ class GeneralError(RuntimeError):
     pass
 
 
+RULES = 2        # 1: the rules as built up to 22 December 2026; 2: the rule errors of REVIEW-2026-12-22.md put right
+
+
 class General:
-    def __init__(self, folder=FOLDER):
-        name = "reds_general.dll" if os.name == "nt" else "reds_general.so"
+    def __init__(self, folder=FOLDER, rules=RULES):
+        """rules=1: the library as it was before, for games begun with it: their record plays back only there."""
+        name = ("reds_general" if rules == RULES else f"reds_general_{rules}") + (".dll" if os.name == "nt" else ".so")
         path = os.path.join(folder, name)
         if not os.path.exists(path):
             raise GeneralError(f"the general's library is missing: {path} (build it with general/build.sh lib)")

@@ -27,3 +27,6 @@ warsaw 0
 poland_hold 0
 resource_deny 2.52079
 moscow_min 0
+raid_cut 2
+landing 1.5
+marker_wait 1

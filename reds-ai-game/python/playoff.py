@@ -43,16 +43,24 @@ class RandomPlayer(T.Player):
         units = [u for u in g.loc if g.on_map(u) and g.side(u) == side and g.is_type(u, "infantry", "cavalry")]
         for u in self.r.sample(units, min(4, len(units))):
             for mode in ("rail", "sea", "river"):
-                reach = sorted(g.strat_reach(u, mode))
+                reach = sorted(sm.reach(u, mode))
                 if reach and getattr(sm, mode)(u, self.r.choice(reach)):
                     break
 
     def activate(self, g, act):
         for u in list(act.units):
+            if act.can_raid(u) and self.r.random() < 0.3:
+                act.raid(u)
+            d = act.landings(u)
+            if d and self.r.random() < 0.5 and act.land([u], self.r.choice(d)):
+                continue
             if self.r.random() < 0.5:
-                d = sorted(act.destinations(u))
+                d = sorted(act.all_destinations(u) if self.r.random() < 0.3 else act.destinations(u))
                 if d:
                     act.move(u, self.r.choice(d))
+                d = act.garrison_cities(u)
+                if d and self.r.random() < 0.3:
+                    act.garrison(u, self.r.choice(d))
         targets = {}
         for u in act.units:
             if g.on_map(u):
@@ -65,6 +73,24 @@ class RandomPlayer(T.Player):
                 if any(g.is_type(a, "partisan") for a in atts):
                     atts = [a for a in atts if g.is_type(a, "partisan")][:1]
                 act.attack(atts, t)
+
+    def retreat(self, g, uid, ends):
+        return self.r.choice(sorted(ends)) if ends else None
+
+    def advance(self, g, survivors, target):
+        return [u for u in survivors if self.r.random() < 0.5]
+
+    def remove_garrisons(self, g, side, garrisons):
+        return [u for u in garrisons if self.r.random() < 0.1]
+
+    def raid_or_amphib(self, g):
+        return "cavalry_raid" if self.r.random() < 0.5 else "amphib"
+
+    def end_raid(self, g, uid):
+        return self.r.random() < 0.5
+
+    def excess(self, g, side, options):
+        return self.r.choice(options)
 
     def reinforce(self, g, uid, hexes):
         return self.r.choice(hexes) if hexes else None

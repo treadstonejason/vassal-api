@@ -13,14 +13,18 @@ enum Weight { Wunit_mp,Wno_replace,Welim_extra,Wcity,Wresource,Wred_city_red,Wmo
     Wattack_threshold,Wattacker_risk,Wpull,Wdanger,Whold_city,Wrally_train,Wmove_margin,Wred_risk,Wred_late_risk,Wred_late_city,
     Wfront_idle,
     // the general's own (not in the Python AI; 0 = play exactly as it does): Red's road to the resource victory (4.2)
-    Wpeace_ratio,Wmakhno_hold,Wresource_drive,Wwarsaw,Wpoland_hold,Wresource_deny,Wmoscow_min,WEIGHTS };
+    Wpeace_ratio,Wmakhno_hold,Wresource_drive,Wwarsaw,Wpoland_hold,Wresource_deny,Wmoscow_min,
+    // White's markers of random event 5 (20.2, 20.4; 0 = left unused): what a cut supply line is worth, how much a landing
+    // is, and what either must bring before the marker is spent
+    Wraid_cut,Wlanding,Wmarker_wait,WEIGHTS };
 inline const char* const WEIGHT_NAME[WEIGHTS]={"unit_mp","no_replace","elim_extra","city","resource","red_city_red","moscow",
     "supply_source","withdrawal_urgency","attack_threshold","attacker_risk","pull","danger","hold_city","rally_train","move_margin",
     "red_risk","red_late_risk","red_late_city","front_idle",
-    "peace_ratio","makhno_hold","resource_drive","warsaw","poland_hold","resource_deny","moscow_min"};
+    "peace_ratio","makhno_hold","resource_drive","warsaw","poland_hold","resource_deny","moscow_min",
+    "raid_cut","landing","marker_wait"};
 using Weights=std::array<double,WEIGHTS>;
 constexpr Weights DEFAULT_WEIGHTS={1.0,1.5,0.5,1.5,6.0,1.0,25.0,2.0,1.5,0.4,1.0,0.35,1.0,1.0,1.5,0.05,0.7,0.5,1.5,3.0,
-    0,0,0,0,0,0,0};
+    0,0,0,0,0,0,0, 0,0,0};
 
 // Hexes from a start over land, not across all-water hexsides, up to 40 (AI._land_dist), in the order
 // the Python BFS finds them.
@@ -92,7 +96,7 @@ struct AI : Player {
     }
 
     // ------------------------------------------------------------------ the value map
-    struct FieldCache { const Game* g=nullptr; int turn=-1,logN=-1; std::array<double,NH> f; };
+    struct FieldCache { const Game* g=nullptr; int turn=-1,logN=-1; bool poles=false; std::array<double,NH> f; };
     FieldCache fcache[4];
     // f[h] = the most of val/(1+k*land distance) over the targets. The highest value goes first, and a target is not
     // followed past a hex a higher one is at least as near to: further on that one is as near again, so it counts for as much or more.
@@ -119,7 +123,7 @@ struct AI : Player {
     }
     const std::array<double,NH>& field(const Game& g,Side side){
         auto& c=fcache[side];
-        if(c.g==&g && c.turn==g.turn_i && c.logN==g.logN) return c.f;
+        if(c.g==&g && c.turn==g.turn_i && c.logN==g.logN && c.poles==g.polesAct) return c.f;
         std::vector<std::pair<Hex,double>> targets;
         for(Hex h:hexLists().cities){
             const auto& v=HEX[h];
@@ -136,7 +140,7 @@ struct AI : Player {
         c.f.fill(0.0);
         double k=w[Wpull];
         spreadValues(targets,k,c.f);
-        c.g=&g; c.turn=g.turn_i; c.logN=g.logN;
+        c.g=&g; c.turn=g.turn_i; c.logN=g.logN; c.poles=g.polesAct;
         return c.f;
     }
     double threat(const Game& g,Hex h,Side side) const {
@@ -233,6 +237,7 @@ struct AI : Player {
         Side side=act.side;
         auto f=field(g,side);                           // a copy: Python keeps the map it started with
         std::vector<Uid> units; for(Uid u:act.units) if(g.onMap(u)) units.push_back(u);
+        if(side==WHITE) useMarkers(g,act,f);
         auto plans=planAttacks(g,act,units);
         std::array<bool,NU> committed{};
         for(auto& p:plans)
@@ -245,6 +250,7 @@ struct AI : Player {
         for(Uid u:units) if(!committed[u] && g.onMap(u) && isType(u,COMBAT)) rest.push_back(u);
         std::stable_sort(rest.begin(),rest.end(),[&](Uid a,Uid b){ return -g.manpower(a)<-g.manpower(b); });
         for(Uid u:rest) position(g,act,u,f);
+        relieve(g,act,f);
         for(Uid u:units) if(g.onMap(u) && isType(u,SPECIAL_MOVERS) && !committed[u]) follow(g,act,u);
         act.endMovement();
         std::vector<std::size_t> order(plans.size()); for(std::size_t i=0;i<order.size();++i) order[i]=i;
@@ -260,6 +266,143 @@ struct AI : Player {
             Uid naval=navalFor(g,side,p.target,group);
             act.attack(group,p.target,air,naval);
         }
+        finishOff(g,act);
+    }
+    // 9.7, 9.1: a stack over the limit sends units on, the least first, to the best place they can go
+    void relieve(Game& g,Activation& act,const std::array<double,NH>& f){
+        for(Hex h:std::vector<Hex>(g.atOrder)){
+            if(g.stackingOk(h,act.side)) continue;
+            auto o=g.excessUnits(h,act.side);
+            std::stable_sort(o.begin(),o.end(),[&](Uid a,Uid b){ return unitValue(g,a)<unitValue(g,b); });
+            for(Uid u:o){
+                if(g.stackingOk(h,act.side)) break;
+                if(pinned(g,u)) continue;
+                Reach d=act.destinations(u);
+                if(d.order.empty()) continue;
+                Game::Lines lines=g.linesOf(u);
+                Hex best=-1; double bs=0;
+                for(Hex x:d.order) if(x!=h){ double s=posScore(g,u,x,f,lines); if(best<0 || s>bs){ best=x; bs=s; } }
+                if(best>=0) act.move(u,best);
+            }
+        }
+    }
+    // 11.6.8: units that fell back into an empty hex add nothing to its defence, and any success against it ends them
+    void finishOff(Game& g,Activation& act){
+        for(Hex t=0;t<NH;++t){
+            if(g.at[t].empty() || act.hit[std::size_t(t)] || g.stragglers(t,act.side).empty() || !g.defenders(t,act.side).empty()) continue;
+            std::vector<Uid> group,partisans;
+            for(Uid u:act.units) if(g.onMap(u) && !act.attacked[u] && g.mayAttack(u,t)) (UNIT[u].type==PARTISAN?partisans:group).push_back(u);
+            if(group.empty() && !partisans.empty()) group={partisans[0]};
+            if(!group.empty()) act.attack(group,t);
+        }
+    }
+
+    // ================================================================== White's markers (20.2, 20.4)
+    std::vector<Uid> suppliedFoes(const Game& g) const {
+        std::vector<Uid> v; for(Uid r=0;r<NU;++r) if(g.onMap(r) && g.side(r)==RED && isType(r,INF_CAV) && !g.ownZone(r) && g.inSupply(r)) v.push_back(r);
+        return v;
+    }
+    // what the enemy loses at the next Logistics (12.9) for want of supply once u has gone along the path
+    double cutValue(const Game& g,Uid u,const std::vector<Hex>& path,const std::vector<Uid>& foes) const {
+        return g.afterMove(u,path,[&]{
+            HexSet blocked=g.supplyBlocked(RED),net=g.supplyNet(F_RED,blocked);
+            Game::Lines l{&net,&blocked};
+            double s=0; for(Uid r:foes) if(!g.inSupply(r,-1,nullptr,&l)) s+=stepLoss(g,r);
+            return s;
+        });
+    }
+    static bool mayCut(const Game& g,const HexSet& net,const std::vector<Hex>& path){
+        if(net[std::size_t(path.back())]) return true;
+        for(Hex h:path) if(isCity(h) && g.controller(h)==RED) return true;
+        return false;
+    }
+    void useMarkers(Game& g,Activation& act,const std::array<double,NH>& f){
+        if(g.mkCavalryRaid && w[Wraid_cut]>0) sendRaider(g,act,f);
+        if(g.mkAmphib && w[Wlanding]>0) landForce(g,act,f);
+    }
+    void sendRaider(Game& g,Activation& act,const std::array<double,NH>& f){
+        std::vector<Uid> foes; HexSet net;
+        Uid who=-1; Hex to=-1; double best=0;
+        for(Uid u:act.units){
+            if(!act.canRaid(u) || act.moved[u]) continue;
+            if(foes.empty()){ foes=suppliedFoes(g); net=g.supplyNet(F_RED,g.supplyBlocked(RED)); }
+            Game::Lines lines=g.linesOf(u);
+            double usual=posScore(g,u,g.loc[u],f,lines);
+            Reach now=act.destinations(u);
+            for(Hex h:now.order) usual=std::max(usual,posScore(g,u,h,f,lines));
+            g.raiding[u]=true;                           // as a raider: no enemy ZOC, always supplied
+            Reach d=act.destinations(u);
+            for(Hex h:d.order){
+                auto p=d.pathOf(h);
+                double s=f[h]-w[Wdanger]*exposure(g,u,h,WHITE)-usual;
+                if(mayCut(g,net,p)) s+=w[Wraid_cut]*cutValue(g,u,p,foes);
+                if(s>best){ best=s; who=u; to=h; }
+            }
+            g.raiding[u]=false;
+        }
+        if(who<0 || best<=w[Wmarker_wait] || !act.raid(who)) return;
+        if(to!=g.loc[who]){ if(shouldGarrison(g,who,g.loc[who])) act.garrison(who,g.loc[who]); act.move(who,to); }
+    }
+    void landForce(Game& g,Activation& act,const std::array<double,NH>& f){
+        std::vector<Uid> foes; HexSet net; bool ready=false;
+        std::vector<Uid> who; Hex to=-1; double best=0;
+        for(std::size_t i=0;i<act.units.size();++i){
+            Uid a=act.units[i];
+            auto places=act.landings(a);
+            if(places.empty()) continue;
+            std::vector<Uid> group{a}; int mp=g.manpower(a);   // with it, all that fits of its kind in the same port
+            for(std::size_t j=0;j<act.units.size();++j){
+                Uid b=act.units[j];
+                if(j==i || g.loc[b]!=g.loc[a] || UNIT[b].type!=UNIT[a].type || act.moved[b] || g.manpower(b)==0 || mp+g.manpower(b)>Activation::landingLimit(a)) continue;
+                group.push_back(b); mp+=g.manpower(b);
+            }
+            if(!ready){ ready=true; foes=suppliedFoes(g); net=g.supplyNet(F_RED,g.supplyBlocked(RED)); }
+            Hex from=g.loc[a];
+            for(Hex h:places){
+                bool all=true; for(Uid b:group) if(b!=a && !contains(act.landings(b),h)) all=false;
+                if(!all) continue;
+                double hit=0;
+                for(Hex n:neighbours(h)){
+                    bool may=!g.at[n].empty(); for(Uid b:group) may=may && canAttackFrom(g,b,h,n);
+                    if(may) hit=std::max(hit,attackEv(g,WHITE,group,std::vector<Hex>(group.size(),h),n));
+                }
+                double s=f[h]-f[from]+hit;
+                for(Uid b:group) s-=w[Wdanger]*exposure(g,b,h,WHITE);
+                if(w[Wraid_cut]>0 && mayCut(g,net,{from,h})) s+=w[Wraid_cut]*cutValue(g,a,{from,h},foes);
+                if(s*w[Wlanding]>best){ best=s*w[Wlanding]; who=group; to=h; }
+            }
+        }
+        if(who.empty() || best<=w[Wmarker_wait]) return;
+        if(shouldGarrison(g,who[0],g.loc[who[0]])) act.garrison(who[0],g.loc[who[0]]);
+        act.land(who,to);
+    }
+    bool cavalryRaid(Game& g) override {                 // a landing where a city stands open to one, else the raid
+        if(me!=WHITE || w[Wlanding]<=0) return true;
+        bool horse=false;
+        for(Uid u=0;u<NU;++u) if(g.onMap(u) && g.side(u)==WHITE){
+            horse|=UNIT[u].type==CAVALRY && g.inSupply(u);
+            int s=HEX[g.loc[u]].port;
+            if(!isType(u,INF_CAV) || !s || g.sea[std::size_t(s)]!=WHITE || g.manpower(u)>Activation::landingLimit(u)) continue;
+            for(Hex h:hexLists().cities) if(((HEX[h].coast>>s)&1) && g.controller(h)==RED && g.at[h].empty() && g.mayEnter(u,h)) return false;
+        }
+        return horse && w[Wraid_cut]>0;
+    }
+    bool endRaid(Game& g,Uid u) override {               // as long as it holds a line cut, it rides on
+        if(w[Wraid_cut]<=0 || g.dis[u]) return true;
+        std::vector<Uid> all; for(Uid r=0;r<NU;++r) if(g.onMap(r) && g.side(r)==RED && isType(r,INF_CAV) && !g.ownZone(r)) all.push_back(r);
+        double with=cutValue(g,u,{g.loc[u]},all);
+        Hex at=g.loc[u]; const Stack stack=g.at[at]; const auto held=g.control[at];
+        g.at[at].remove(u); if(isCity(at)) g.settle(at);
+        HexSet blocked=g.supplyBlocked(RED),net=g.supplyNet(F_RED,blocked); Game::Lines l{&net,&blocked};
+        double without=0; for(Uid r:all) if(!g.inSupply(r,-1,nullptr,&l)) without+=stepLoss(g,r);
+        g.at[at]=stack; g.control[at]=held;
+        return with<=without;
+    }
+    Uid excess(Game& g,Side whose,const std::vector<Uid>& o) override {        // 9.1, 9.7: the least of ours, the best of theirs
+        auto value=[&](Uid u){ return unitValue(g,u)*(g.dis[u]?0.55:1.0); };
+        Uid best=o[0]; double bs=value(best);
+        for(Uid u:o){ double s=value(u); if(whose==me?s<bs:s>bs){ best=u; bs=s; } }
+        return best;
     }
     Uid airFor(const Game& g,Side side,const std::vector<Uid>& group) const {
         for(Uid a=0;a<NU;++a) if(UNIT[a].type==AIRCRAFT && UNIT[a].side==side && g.airOk(a,group)) return a;
@@ -389,10 +532,14 @@ struct AI : Player {
         Hex cur=g.loc[u];
         Game::Lines lines=g.linesOf(u);                  // the board stands still until the move
         double stay=posScore(g,u,cur,f,lines);
+        const bool raider=g.raiding[u] && w[Wraid_cut]>0;
+        std::vector<Uid> foes; HexSet net;
+        if(raider){ foes=suppliedFoes(g); net=g.supplyNet(F_RED,g.supplyBlocked(RED)); }
         Hex bestH=cur; double bestS=stay;
         for(Hex h:d.order){
             if(h==cur) continue;
             double s=posScore(g,u,h,f,lines);
+            if(raider){ auto p=d.pathOf(h); if(mayCut(g,net,p)) s+=w[Wraid_cut]*cutValue(g,u,p,foes); }
             if(s>bestS && s>stay+w[Wmove_margin]+0.02*std::abs(stay)){ bestH=h; bestS=s; }
         }
         if(bestH!=cur){
@@ -421,16 +568,16 @@ struct AI : Player {
     }
     // supply networks, made again whenever anything they depend on has changed (AI._nets)
     struct NetsCache {
-        bool ready=false; const Game* g=nullptr; int turn=-1,withdrawal=-1,poland=-1; Side makhno=NO_SIDE;
+        bool ready=false,poles=false; const Game* g=nullptr; int turn=-1,withdrawal=-1,poland=-1; Side makhno=NO_SIDE;
         std::array<Hex,NU> loc; std::array<std::int8_t,NH> control; std::array<Side,5> sea;
         std::array<bool,NU> dis,raiding; std::array<bool,NH> terror; Nets nets;
     };
     NetsCache ncache[4];
     const Nets& nets(const Game& g,Side side){
         auto& c=ncache[side];
-        if(!(c.ready && c.g==&g && c.turn==g.turn_i && c.withdrawal==g.withdrawal && c.poland==g.poland && c.makhno==g.makhnoSide
+        if(!(c.ready && c.g==&g && c.poles==g.polesAct && c.turn==g.turn_i && c.withdrawal==g.withdrawal && c.poland==g.poland && c.makhno==g.makhnoSide
              && c.loc==g.loc && c.control==g.control && c.sea==g.sea && c.dis==g.dis && c.raiding==g.raiding && c.terror==g.redTerror)){
-            c.ready=true; c.g=&g; c.turn=g.turn_i; c.withdrawal=g.withdrawal; c.poland=g.poland; c.makhno=g.makhnoSide;
+            c.ready=true; c.g=&g; c.poles=g.polesAct; c.turn=g.turn_i; c.withdrawal=g.withdrawal; c.poland=g.poland; c.makhno=g.makhnoSide;
             c.loc=g.loc; c.control=g.control; c.sea=g.sea; c.dis=g.dis; c.raiding=g.raiding; c.terror=g.redTerror;
             c.nets=g.supplyNets(side);
         }
@@ -617,6 +764,7 @@ struct AI : Player {
             double s=double(-100*int(e.dies)-10*e.extra+(g.inSupply(uid,e.end)?5:0))+f[e.end]*0.2;
             int own=0; for(Uid o:g.at[e.end]) if(g.side(o)==side) ++own;
             s+=own;
+            if(!g.stackingOk1(e.end,side,uid)) s-=50;    // 11.6.4: what is over the limit there is eliminated
             if(best<0 || s>bs){ best=e.end; bs=s; }
         }
         return best;

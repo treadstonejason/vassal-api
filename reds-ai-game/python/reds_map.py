@@ -66,6 +66,8 @@ class RedsMap:
                 r["west_of_line"] = r["west_of_line"] == "Y"
                 r["makhno"] = r["makhno"] == "Y"
                 r["coast"] = [s for s in r["coast"].split(";") if s]
+                if r["port"] and r["port"] not in r["coast"]:
+                    r["coast"].append(r["port"])         # 2.2: a port is a coastal hex
                 self.hexes[r["hex"]] = r
         self.sides = {}
         with open(os.path.join(data_dir, "reds_hexsides.csv"), newline="", encoding="utf-8") as f:

@@ -118,7 +118,10 @@ class Game:
         self.poland = "neutral"   # neutral / war / conquered / peace (15)
         self.freikorps = False    # White event 2 (17.1, 10.11)
         self.events = set()       # this turn: 'aif_offensive', 'corruption', 'semenov'
-        self.markers = {"amphib": False, "cavalry_raid": False}
+        self.markers = {"amphib": False, "cavalry_raid": False}   # White event 5, while White holds them (20.2, 20.4)
+        self.fell_back = set()    # retreated in the combat step going on (11.6.8)
+        self.grace = {}           # hex -> manpower a stack may keep since its front lost its leader (9.7)
+        self.poles_act = False    # neutral Poles moving, fighting or supplied by the White player (15.1)
         self.optional_units = optional_units
         self.optional_rules = optional_rules      # 21.1-21.4, all four together
         self._setup(tsar_roll)
@@ -176,9 +179,9 @@ class Game:
     def clone(self):
         g = Game.__new__(Game)
         g.__dict__.update(self.__dict__)
-        for k in ("loc", "dis", "arrive", "control", "sea", "gold", "leaders", "markers"):
+        for k in ("loc", "dis", "arrive", "control", "sea", "gold", "leaders", "markers", "grace"):
             setattr(g, k, dict(getattr(self, k)))
-        for k in ("done", "raiding", "used", "left_baltic", "red_terror", "events"):
+        for k in ("done", "raiding", "used", "left_baltic", "red_terror", "events", "fell_back"):
             setattr(g, k, set(getattr(self, k)))
         g.log = list(self.log)
         g.rng = random.Random()
@@ -186,11 +189,17 @@ class Game:
         g._index()
         return g
 
+    def note(self, text):
+        self.log.append(f"[{self.turn}] {text}")
+
     def move_unit(self, uid, dest):
         """Put a unit somewhere (a hex or a box) and keep the index right. No rule checks."""
         src = self.loc[uid]
         if src and src[0].isdigit():
             self.at[src].remove(uid)
+            if (dest and dest[0].isdigit() and self.U[uid]["faction"] == "Northwest"
+                    and self.M.region(src) == "Baltic" and self.M.region(dest) != "Baltic"):
+                self.left_baltic.add(uid)                # 10.11
         self.loc[uid] = dest
         if dest and dest[0].isdigit():
             self.at[dest].append(uid)
@@ -219,7 +228,7 @@ class Game:
         if u["faction"] == "Makhno":
             return self.makhno_side
         if u["faction"] == "Polish" and self.poland == "neutral":
-            return "Neutral"
+            return "White" if self.poles_act else "Neutral"        # 15.1
         return u["side"]
 
     def faction(self, uid):
@@ -307,29 +316,45 @@ class Game:
         """A city held by one side's units is that side's (the last to enter it); Red cities
         (and Red Terror cities) free of White units revert to Red; Makhno District cities are
         neutral unless occupied by non-Makhno units (13.1)."""
-        for h, v in self.M.hexes.items():
-            if not (v["city"] or h == "5421"):
-                continue
-            holders = {self.side(u) for u in self.at.get(h, ()) if self._takes_cities(u)}
-            if len(holders) == 1:
-                self.control[h] = holders.pop()
-                continue
-            occ = [u for u in self.at.get(h, ()) if self.U[u]["faction"] not in ("Makhno", "Nationalist")]
-            if self.is_red_city(h) and not any(self.side(u) == "White" for u in occ):
-                if v["region"] == "Russia" and (not v["west_of_line"] or self.after("B") or h in self.red_terror):
-                    self.control[h] = "Red"
-            if v["makhno"] and not occ and h not in self.red_terror:
-                self.control.pop(h, None)
+        if Game._cities is None:
+            Game._cities = [h for h, v in self.M.hexes.items() if v["city"] or h == "5421"]
+        for h in Game._cities:
+            self._settle(h)
+        self.take_seas()
+
+    def _settle(self, h):
+        """refresh_control for one city, by who stands in it now."""
+        v = self.M.hexes[h]
+        holders = {self.side(u) for u in self.at.get(h, ()) if self._takes_cities(u)}
+        if len(holders) == 1:
+            self.control[h] = holders.pop()
+            return
+        occ = [u for u in self.at.get(h, ()) if self.U[u]["faction"] not in ("Makhno", "Nationalist")]
+        if self.is_red_city(h) and not any(self.side(u) == "White" for u in occ):
+            if v["region"] == "Russia" and (not v["west_of_line"] or self.after("B") or h in self.red_terror):
+                self.control[h] = "Red"
+        if v["makhno"] and not occ and h not in self.red_terror:
+            self.control.pop(h, None)
+
+    def take_seas(self, quiet=False):
+        """13.3: at the Major Withdrawal "or any time after", a Red port on it gives Red the
+        Baltic, White or Caspian Sea."""
+        if self.withdrawal < 2:
+            return
+        for sea in ("Baltic", "White", "Caspian"):
+            if self.sea[sea] != "Red" and any(v["port"] == sea and self.control.get(h) == "Red" for h, v in self.M.hexes.items()):
+                self.sea[sea] = "Red"
+                if not quiet:
+                    self.note(f"the Reds take control of the {sea} Sea (13.3)")
+
+    def counts_as_resource(self, h):
+        """3.2; Riga stops counting after peace with Poland (15.5)."""
+        return self.M.hexes[h]["city"] in ("resource", "red_resource") and not (h == self.M.by_name("Riga") and self.poland == "peace")
 
     def resources(self, side):
         """13.5: resource cities plus the Gold that `side` controls (neutral ones count for
-        nobody, 13.6). Riga stops counting after peace with Poland (15.5)."""
-        n = 0
-        for h, v in self.M.hexes.items():
-            if v["city"] in ("resource", "red_resource") and self.control.get(h) == side:
-                if h == self.M.by_name("Riga") and self.poland == "peace":
-                    continue
-                n += 1
+        nobody, 13.6)."""
+        n = sum(1 for h, s in self.control.items() if s == side and self.counts_as_resource(h))
         if self.gold["side"] == side and self.gold["hex"]:
             n += 1
         return n
@@ -375,12 +400,40 @@ class Game:
                 found += 1
         return found < n
 
-    def stacking_ok(self, h, side, extra=()):
+    def stacking_ok(self, h, side, extra=(), allowed=0):
         """Manpower limit (9.1, 9.7), one special unit of each type (9.3), partisans alone
-        (9.4), different White factions apart (9.5). `extra` = units about to arrive."""
+        (9.4), different White factions apart (9.5). `extra` = units about to arrive,
+        `allowed` = manpower the stack may keep for now (9.7)."""
         ids = [u for u in self.at.get(h, ()) if self.side(u) == side] + list(extra)
+        return self._together_ok(h, side, ids, allowed)
+
+    def stacking_later(self, h, side, uid, stays):
+        """9.1: the limits count at the end of the step. May the unit go to h, if all that can
+        still leave h (everything not in `stays`) does?"""
+        here = [u for u in self.at.get(h, ()) if self.side(u) == side]
+        ids = [u for u in here if u in stays]
+        return len(ids) < len(here) and self._together_ok(h, side, ids + [uid])
+
+    def excess_units(self, h, side, allowed=0):
+        """9: the units one of which has to go from an over-stacked hex."""
+        here = [u for u in self.at.get(h, ()) if self.side(u) == side and not self.is_type(u, "garrison")]
+        mp = sum(self.manpower(u) for u in here if not self.is_type(u, *NO_STACK_TYPES))
+        over = mp > STACK_LIMIT and mp > allowed and mp > self.stack_limit(h, side)
+        counts = {u for u in here if side == "White" and self.U[u]["faction"] not in ("AIF", "") and self.is_type(u, *COMBAT_TYPES)}
+        mixed = len({self.faction(u) for u in counts}) > 1         # different White factions (9.5)
+        partisans = any(self.is_type(u, "partisan") for u in here) and len(here) > 1
+        types = [self.U[u]["type"] for u in here]
+        out = []
+        for u in here:
+            special = self.is_type(u, *NO_STACK_TYPES)
+            if ((special and types.count(self.U[u]["type"]) > 1) or (over and not special and self.manpower(u) > 0)
+                    or (mixed and u in counts) or partisans):
+                out.append(u)
+        return out or here
+
+    def _together_ok(self, h, side, ids, allowed=0):
         mp = sum(self.manpower(u) for u in ids if not self.is_type(u, *NO_STACK_TYPES))
-        if mp > STACK_LIMIT and mp > self.stack_limit(h, side):
+        if mp > STACK_LIMIT and mp > allowed and mp > self.stack_limit(h, side):
             return False
         types = [self.U[u]["type"] for u in ids if self.is_type(u, *NO_STACK_TYPES)]
         if len(types) != len(set(types)):
@@ -399,14 +452,20 @@ class Game:
         """8.1-8.2: infantry and cavalry; not raiding cavalry, garrisons, partisans, specials."""
         return self.on_map(uid) and self.is_type(uid, "infantry", "cavalry") and uid not in self.raiding
 
-    def ignores_zoc(self, uid):
-        """8.3: 1st Konarmiia, raiding cavalry, Makhno inside the Makhno District."""
+    def own_zone(self, uid):
+        """8.3: the 1st Konarmiia, which no enemy ZOC touches, its supply line's included."""
         u = self.U[uid]
-        if uid in self.raiding:
-            return True
-        if u["faction"] == "Makhno":
-            return self.M.hexes[self.loc[uid]]["makhno"] if self.on_map(uid) else False
-        return u["ignores_zoc"] and u["faction"] != "Makhno"
+        return bool(u["ignores_zoc"]) and u["faction"] != "Makhno"
+
+    def zoc_against(self, uid):
+        """8.3: the enemy ZOC that counts for this unit, moving or retreating: none for the 1st
+        Konarmiia and raiders; for Makhno none within the Makhno District."""
+        if uid in self.raiding or self.own_zone(uid):
+            return set()
+        z = self.enemy_zoc(self.side(uid))
+        if self.U[uid]["faction"] == "Makhno":
+            z = {h for h in z if not self.M.hexes[h]["makhno"]}
+        return z
 
     def zoc_crosses(self, uid, a, b):
         """May the ZOC of a unit in `a` reach `b`? (8.1)"""
@@ -489,10 +548,10 @@ class Game:
             blocked |= Game._oob
         return blocked
 
-    def supply_net(self, faction, blocked=None):
+    def supply_net(self, faction, blocked=None, only=None):
         """Hexes connected to a source of `faction` by at most two segments, one all rail and
         one all river (ports on a friendly sea joining river segments), meeting in a common
-        hex (12.5, 12.6)."""
+        hex (12.5, 12.6). `only`: from this source alone (14.1, 14.4)."""
         side = "Red" if faction == "Red" else "White"
         if blocked is None:
             blocked = self.supply_blocked(side)
@@ -524,7 +583,7 @@ class Game:
                         q.append(n)
             return seen
 
-        src = [h for h in self.supply_sources(faction) if h not in blocked]
+        src = [h for h in self.supply_sources(faction) if h not in blocked and (only is None or h == only)]
         rail1 = spread(src, "rail")
         river1 = spread(src, "river")
         rail2 = spread([h for h in river1 if M.is_rail_hex(h)], "rail")
@@ -544,7 +603,57 @@ class Game:
             return "Red" if self.makhno_side == "Red" else "AFSR"
         return f
 
-    def in_supply(self, uid, at=None, nets=None):
+    def supply_lines(self, uid, nets=None):
+        """(network, blocked hexes) of the unit's supply lines; from `nets` (supply_nets) if given."""
+        own, fac = self.own_zone(uid), self.supply_faction(uid)
+        if nets is not None and ("own zone" if own else fac) in nets:
+            return nets["own zone" if own else fac]
+        blocked = self.supply_blocked(self.side(uid), set() if own else None)
+        return self.supply_net(fac, blocked), blocked
+
+    def leaves_gap(self, uid):
+        """Does the hex the unit stands in stop its side's supply lines once it has left (12.7, 13.1)?"""
+        h, s, v = self.loc[uid], self.side(uid), self.M.hexes[self.loc[uid]]
+        mates = any(o != uid and self.side(o) == s for o in self.at.get(h, ()))
+        if mates:
+            return False
+        if s == "White" and self.is_red_city(h):
+            return True                                   # reverts to the Reds
+        if v["makhno"] and v["city"] and not (s == "Red" and h in self.red_terror):
+            return True                                   # an unoccupied Makhno District city
+        return not self.own_zone(uid) and h in self.enemy_zoc(s)
+
+    def supplied_after(self, uid, path):
+        """12.3: in supply once the unit has gone along `path`? The ZOC it held off where it
+        stood counts again, a city it leaves goes back to whom 13.1 gives it, and the empty
+        cities on its way are its side's. The board is put back before this returns."""
+        src, to, s = self.loc[uid], path[-1], self.side(uid)
+        ez = set() if self.own_zone(uid) else self.enemy_zoc(s)
+        known = to in self.at
+        at_src, at_to, control, sea = list(self.at[src]), list(self.at.get(to, ())), self.control, self.sea
+        self.control, self.sea = dict(control), dict(sea)
+        try:
+            self.at[src].remove(uid)
+            self.loc[uid] = to
+            self.at[to].append(uid)
+            if self._takes_cities(uid):
+                for h in path[1:]:
+                    if (h == to or not self.at.get(h)) and (self.M.is_city(h) or h == "5421"):
+                        self.control[h] = s
+            for h in path:
+                if self.M.is_city(h):
+                    self._settle(h)
+            self.take_seas(quiet=True)
+            blocked = self.supply_blocked(s, ez)
+            return self.in_supply(uid, at=to, lines=(self.supply_net(self.supply_faction(uid), blocked), blocked))
+        finally:
+            self.at[src], self.loc[uid], self.control, self.sea = at_src, src, control, sea
+            if known:
+                self.at[to] = at_to
+            else:
+                del self.at[to]
+
+    def in_supply(self, uid, at=None, nets=None, lines=None):
         """12.4-12.10 for a unit (optionally as if it stood in hex `at`)."""
         u = self.U[uid]
         h = at or self.loc[uid]
@@ -558,12 +667,7 @@ class Game:
         for s in self.M.hexes[h]["coast"]:
             if self.sea.get(s) == side:
                 return True                               # 12.6: coast of a friendly sea
-        fac = self.supply_faction(uid)
-        if nets is not None and fac in nets:
-            net, blocked = nets[fac]
-        else:
-            blocked = self.supply_blocked(side)
-            net = self.supply_net(fac, blocked)
+        net, blocked = lines or self.supply_lines(uid, nets)
         if h in net:
             return True
         for n in self.M.neighbours(h):
@@ -576,7 +680,11 @@ class Game:
         blocked = self.supply_blocked(side)
         facs = ["Red"] if side == "Red" else ["AFSR", "Siberian", "North", "Islamic", "Northwest", "Estonia",
                                              "Freikorps", "Polish", "AIF"]
-        return {f: (self.supply_net(f, blocked), blocked) for f in facs}
+        nets = {f: (self.supply_net(f, blocked), blocked) for f in facs}
+        if side == "Red":                                 # 8.3 "for all purposes": the 1st Konarmiia's own
+            free = self.supply_blocked(side, set())
+            nets["own zone"] = (self.supply_net("Red", free), free)
+        return nets
 
     # ------------------------------------------------------------------ movement (10)
     def krug_distance(self, krug, h):
@@ -677,7 +785,7 @@ class Game:
         typ = u["type"]
         if typ in ("garrison", "aircraft", "naval_flotilla", "leader"):
             return {s: [s]}
-        ezoc = set() if self.ignores_zoc(uid) else self.enemy_zoc(side)
+        ezoc = self.zoc_against(uid)
         unlimited = u["move"] == "U"
         budget = 999 if unlimited else (u["move"] or 0)
         began_volga = M.is_volga_hex(s)
@@ -718,22 +826,41 @@ class Game:
                 heapq.heappush(heap, (nc, n, nv, p + [n]))
         return path
 
-    def legal_destinations(self, uid, supplied_at_start=None, nets=None):
+    def legal_destinations(self, uid, supplied_at_start=None, nets=None, stays=None):
         """op_reach filtered by the end-of-move rules: stacking (9), an in-supply unit may not
-        end out of supply (10.8), special units end with infantry/cavalry (20.3, 20.12, 20.13)."""
-        side = self.side(uid)
+        end out of supply (10.8), special units end with infantry/cavalry (20.3, 20.12, 20.13).
+        `stays` = the units that cannot leave any more this step: with it, the hexes that are
+        over the stacking limits only until others leave them are in, too (9.1)."""
+        side, src = self.side(uid), self.loc[uid]
         reach = self.op_reach(uid)
         if supplied_at_start is None:
             supplied_at_start = self.in_supply(uid)
-        if nets is None and supplied_at_start:
-            nets = self.supply_nets(side)
+        lines = None
+        # after the Major Withdrawal a Red port left to itself gives Red its sea, and with it the coast (13.3)
+        port = self.M.hexes[src]["port"]
+        sea_too = (supplied_at_start and self.withdrawal >= 2 and side == "White" and bool(port)
+                   and self.sea[port] == "White" and self.leaves_gap(uid))
+        if supplied_at_start:
+            lines = self.supply_lines(uid, nets)
+            if src in lines[0] and self.leaves_gap(uid):            # the lines without the hex it leaves
+                blocked = lines[1] | {src}
+                lines = (self.supply_net(self.supply_faction(uid), blocked), blocked)
+
+        def takes_a_city(p):                                        # on its way, which may open a line
+            return self._takes_cities(uid) and any(
+                (self.M.is_city(x) or x == "5421") and self.control.get(x) != side and not self.at.get(x) for x in p[1:])
+
         out = {}
         for h, p in reach.items():
-            if h != self.loc[uid]:
-                if not self.stacking_ok(h, side, [uid]):
+            if h != src:
+                if not self.stacking_ok(h, side, [uid]) and not (stays is not None and self.stacking_later(h, side, uid, stays)):
                     continue
-                if supplied_at_start and not self.in_supply(uid, at=h, nets=nets):
-                    continue
+                if sea_too:
+                    if not self.supplied_after(uid, p):
+                        continue
+                elif supplied_at_start and not self.in_supply(uid, at=h, lines=lines):
+                    if not takes_a_city(p) or not self.supplied_after(uid, p):
+                        continue
                 if self.is_type(uid, "armored_train", "river_flotilla", "tank") and not any(
                         self.side(o) == side and self.is_type(o, "infantry", "cavalry") for o in self.at.get(h, ())):
                     continue
@@ -741,10 +868,11 @@ class Game:
         return out
 
     # strategic movement (10.2-10.5)
-    def strat_reach(self, uid, mode="rail"):
+    def strat_reach(self, uid, mode="rail", stays=None):
         """Hexes a unit (infantry, cavalry or the Gold) can reach by strategic movement in
         `mode` 'rail', 'river' or 'sea'. Begin and end in a friendly-controlled city; no
-        enemy hexes or enemy cities on the way; no unnegated EZOC except at both ends."""
+        enemy hexes or enemy cities on the way; no unnegated EZOC except at both ends.
+        `stays`: as in legal_destinations."""
         M = self.M
         s = self.loc[uid]
         side = self.side(uid) if uid != "GOLD" else self.gold["side"]
@@ -757,6 +885,10 @@ class Game:
                 return set()
         if self.controller(s) != side or not M.is_city(s):
             return set()
+
+        def room(h):
+            return self.stacking_ok(h, side, [uid]) or (stays is not None and self.stacking_later(h, side, uid, stays))
+
         if mode == "river" and self.winter():
             return set()                                          # 19.2
         if mode == "sea":
@@ -766,8 +898,8 @@ class Game:
             if self.winter() and p in ("White", "Baltic"):
                 return set()
             return {h for h, v in M.hexes.items() if v["port"] == p and h != s and self.controller(h) == side
-                    and self.may_enter(uid, h) and self.stacking_ok(h, side, [uid])}
-        ezoc = self.enemy_zoc(side)
+                    and self.may_enter(uid, h) and room(h)}
+        ezoc = self.enemy_zoc(side) if uid == "GOLD" else self.zoc_against(uid)    # 8.3, 8.5
 
         def passable(h):
             if self.controller(h) == other(side):
@@ -799,7 +931,7 @@ class Game:
                 if n in seen or not passable(n) or self.crosses_line(h, n):
                     continue
                 seen.add(n)
-                if M.is_city(n) and self.controller(n) == side and (uid == "GOLD" or self.stacking_ok(n, side, [uid])):
+                if M.is_city(n) and self.controller(n) == side and (uid == "GOLD" or room(n)):
                     out.add(n)
                 if n in ezoc and not self.negated(n, side):
                     continue                                      # may end there, not pass
@@ -854,9 +986,14 @@ class Game:
             return False
         return True
 
+    def stragglers(self, target, att_side):
+        """11.6.8: units that came to the hex by a retreat in this combat step; they add
+        nothing to its defence."""
+        return [d for d in self.at.get(target, ()) if self.side(d) != att_side and d in self.fell_back]
+
     def defenders(self, target, att_side):
         """All units in the hex take part; a garrison only if alone (11.1)."""
-        ids = [d for d in self.at.get(target, ()) if self.side(d) != att_side]
+        ids = [d for d in self.at.get(target, ()) if self.side(d) != att_side and d not in self.fell_back]
         non_g = [d for d in ids if not self.is_type(d, "garrison")]
         return non_g if non_g else ids
 
@@ -886,7 +1023,7 @@ class Game:
             return False
         if dn and not self.naval_ok(dn, plan["target"], plan["defenders"]):
             return False
-        return bool(plan["defenders"])
+        return bool(plan["defenders"] or self.stragglers(plan["target"], plan["side"]))
 
     def _participants(self, plan, attacker):
         ids = list(plan["attackers"] if attacker else plan["defenders"])
@@ -973,6 +1110,7 @@ class Game:
         self.dis[uid] = False
         self.done.discard(uid)
         self.raiding.discard(uid)
+        self.fell_back.discard(uid)
         if u["type"] == "aircraft" and u["side"] == "White" or u["type"] == "armored_train" and u["side"] == "White":
             self.move_unit(uid, "gone")                            # 20.1, 20.3: never return
         elif u["type"] in ("armored_train", "river_flotilla", "aircraft", "partisan", "garrison", "tank"):
@@ -993,9 +1131,8 @@ class Game:
         dies_there)}: 2 hexes from `from_hex`, 2 or more from every enemy unit in the combat,
         only through hexes it may enter; each unnegated EZOC hex passed costs a disorder;
         ending in one eliminates it."""
-        M, u = self.M, self.U[uid]
-        side = self.side(uid)
-        ezoc = self.enemy_zoc(side)
+        M, side = self.M, self.side(uid)
+        ezoc = self.zoc_against(uid)
         if enemy_hexes is None:
             enemy_hexes = {self.loc[e] for e in enemies if self.on_map(e)}
         out = {}
@@ -1069,11 +1206,10 @@ class Game:
             return False
         if supplied is None:
             supplied = self.in_supply(uid)
-        if supplied and not self.in_supply(uid, at=target):
-            return False
-        return True
+        return not supplied or self.supplied_after(uid, [h, target])      # as the movement step began (12.3)
 
 
 Game._dist_cache = {}
 Game._oob = None
 Game._makhno_cities = None
+Game._cities = None

@@ -23,7 +23,16 @@ Reds! - you against the AI in VASSAL
      column and all 36 possible results are shown before you roll. Once you attack, movement
      is over. Press Next when you are done.
      A garrison (20.5): drag one from your holding box onto a city where one of your
-     activated infantry or cavalry units stands (or choose it in the Fight list).
+     activated infantry or cavalry units began or which it entered (or choose it in the
+     Fight list).
+     Full hexes (9.1): stacking counts when your movement ends, so a unit may enter a full
+     hex that others will still leave. The chat warns you; what is still too much at the end
+     is eliminated.
+   - Whites, random event 5 (20.2, 20.4): you get a Cavalry Raid or an Amphibious Invasion
+     marker. Use it from the Fight list during an activation: send one cavalry unit raiding
+     (no zones of control either way, always in supply; it may only attack lone garrisons
+     and partisans), or land infantry or cavalry from a port on an empty coastal hex of the
+     same sea. The status label tells which markers you hold.
    - Your strategic movement (10.2): drag units from city to city by rail, river or sea -
      light blue circles show where. The gold moves the same way. Next when done.
    - The AI's activations play one at a time, with a short pause: the map scrolls there, the
@@ -53,6 +62,8 @@ Reds! - you against the AI in VASSAL
 
 Save with File > Save; when you load the save later (File > Load, or the wizard's "Load saved
 game") the AI goes on exactly where you were - the whole game is kept inside the save.
+A game begun before 23 December 2026 goes on with the rules it was begun with; the corrected
+rules count for new games.
 "Stop Reds AI.bat" or the Quit AI button stops the AI. Starting "Reds AI.bat" again while
 VASSAL is open just restarts the AI.
 

@@ -12,7 +12,9 @@ here takes the first legal option and makes no optional moves (a stand-in for te
 for the AI to override). The rules decide everything else, with the game's own dice.
 Section numbers are the rulebook's. Only the Python standard library is used.
 """
-from reds_game import (FRONT_BOXES, MARCH_APRIL, RED_VERDUN, SCENARIO_END, TURNS, WITHDRAWAL_NUMBER,
+from contextlib import contextmanager
+
+from reds_game import (FRONT_BOXES, MARCH_APRIL, SCENARIO_END, STACK_LIMIT, TURNS, WITHDRAWAL_NUMBER,
                        Game, other)
 
 WHITE_CHITS = ["AFSR", "AIF", "Siberian", "North & Islamic"]          # 7.5 at start
@@ -25,6 +27,7 @@ GARRISONS = {"Red": [f"RG{n}" for n in range(1, 13)], "AFSR": ["WAG1", "WAG2", "
 RED_STRAT_LIMIT = 9                     # 10.4
 WHITE_STRAT_LIMIT = {"AFSR": 2, "Siberian": 2}
 SEA_LIMIT = 4                           # 10.5
+SPECIAL_MOVERS = ("armored_train", "river_flotilla", "tank")
 
 
 # ======================================================================= players
@@ -107,6 +110,14 @@ class Player:
     def raid_or_amphib(self, g):
         return "cavalry_raid"
 
+    def end_raid(self, g, uid):
+        """20.4: take the marker off a raider that is in normal supply."""
+        return True
+
+    def excess(self, g, side, options):
+        """9.1, 9.7, 11.6.4: which unit of an over-stacked hex of `side` goes."""
+        return options[-1]
+
 
 # ======================================================================= helpers
 def d6(g):
@@ -114,7 +125,24 @@ def d6(g):
 
 
 def note(g, text):
-    g.log.append(f"[{g.turn}] {text}")
+    g.note(text)
+
+
+@contextmanager
+def poles_act(g, on=True):
+    """While in it, neutral Poles count as White units: the White player moves them and attacks
+    with them (15.1), checks their supply and places their reinforcements."""
+    was = g.poles_act
+    g.poles_act = was or on
+    try:
+        yield
+    finally:
+        g.poles_act = was
+
+
+def with_inf_cav(g, uid):
+    """20.3, 20.12, 20.13: what a train, flotilla or tank has to end with."""
+    return any(g.side(o) == g.side(uid) and g.is_type(o, "infantry", "cavalry") for o in g.at[g.loc[uid]])
 
 
 def active_white_chits(g):
@@ -157,9 +185,13 @@ class Activation:
 
     def __init__(self, g, chit, players, activated_fronts):
         self.g, self.chit, self.players = g, chit, players
+        if chit == "Polish":
+            g.poles_act = True                                 # 15.1: the White player moves neutral Poles; until end()
+        g.fell_back.clear()
         self.units = group_of(g, chit)
         self.side = "Red" if chit in FRONT_BOXES else "White"
         self.moved, self.attacked, self.hit = set(), set(), set()
+        self.trail = []                                        # (unit, city it began in or entered this step) (20.5)
         self.combat_started = False
         self.activated_fronts = activated_fronts
         nets = g.supply_nets(self.side)
@@ -174,38 +206,113 @@ class Activation:
             return {}
         return self.g.legal_destinations(uid, supplied_at_start=self.supplied[uid])
 
+    def all_destinations(self, uid):
+        """9.1: the stacking limits count at the end of the step, so a unit may also go where
+        there is room only once units that have not moved yet have left. What is over the limits
+        when the step ends is eliminated."""
+        if uid not in self.units or self.combat_started or uid in self.moved:
+            return {}
+        stays = {u for u in self.g.loc if u not in self.units or u in self.moved}
+        return self.g.legal_destinations(uid, supplied_at_start=self.supplied[uid], stays=stays)
+
     def move(self, uid, dest):
         g = self.g
         d = self.destinations(uid)
         if dest not in d:
+            d = self.all_destinations(uid)
+        if dest not in d:
             return False
+        self.trail += [(uid, h) for h in d[dest] if g.M.is_city(h)]
         for h in d[dest][1:-1]:
             if not g.at.get(h):
                 g._entered(uid, h)                             # 13.1: empty cities passed are entered
         g.move_unit(uid, dest)
         self.moved.add(uid)
-        if g.U[uid]["faction"] in ("Northwest",) and g.M.region(dest) != "Baltic":
-            g.left_baltic.add(uid)                             # 10.11
         if self.side == "Red":
             f = g.M.front(dest)
             if f != self.chit and f not in self.activated_fronts:
                 g.done.add(uid)                                # 10.9
+        g.refresh_control()                                    # 13.1: a Red city is Red again once the last White unit leaves it
         return True
 
-    def garrison(self, uid, city):
-        """20.5: an active infantry/cavalry unit may leave a garrison in a city it began in or
-        entered this step."""
+    def _free_garrisons(self, uid):
         g = self.g
-        if uid not in self.units or not g.is_type(uid, "infantry", "cavalry") or not g.M.is_city(city):
-            return False
-        if g.loc[uid] != city:
-            return False
         fac = "Red" if self.side == "Red" else g.faction(uid)
-        free = [x for x in GARRISONS.get(fac, ()) if not g.on_map(x) and g.loc[x] != "gone" and not g.U[x]["no_replace"]]
-        if not free or any(g.is_type(o, "garrison") for o in g.at[city]):
+        return [x for x in GARRISONS.get(fac, ()) if not g.on_map(x) and g.loc[x] != "gone" and not g.U[x]["no_replace"]]
+
+    def garrison_cities(self, uid):
+        """20.5: an active infantry/cavalry unit may leave a garrison "in each city it begins in
+        or enters" during the movement step."""
+        g = self.g
+        if uid not in self.units or self.combat_started or not g.on_map(uid) or not g.is_type(uid, "infantry", "cavalry"):
+            return []
+        if not self._free_garrisons(uid):
+            return []
+        out = []
+        for h in [g.loc[uid]] + [h for u, h in self.trail if u == uid]:
+            if g.M.is_city(h) and h not in out and not any(g.is_type(o, "garrison") for o in g.at.get(h, ())):
+                out.append(h)
+        return out
+
+    def garrison(self, uid, city):
+        g = self.g
+        if city not in self.garrison_cities(uid):
             return False
-        g.move_unit(free[0], city)
-        g.dis[free[0]] = False
+        x = self._free_garrisons(uid)[0]
+        g.move_unit(x, city)
+        g.dis[x] = False
+        return True
+
+    # the markers of White event 5
+    def can_raid(self, uid):
+        """20.4, 12.9: any one activated, supplied cavalry unit."""
+        g = self.g
+        return (self.side == "White" and g.markers["cavalry_raid"] and uid in self.units and g.on_map(uid)
+                and g.is_type(uid, "cavalry") and uid not in g.raiding and g.in_supply(uid))
+
+    def raid(self, uid):
+        g = self.g
+        if not self.can_raid(uid):
+            return False
+        g.raiding.add(uid)
+        g.markers["cavalry_raid"] = False
+        note(g, f"{uid} goes raiding (20.4)")
+        return True
+
+    def landing_limit(self, uid):
+        return 2 if self.g.is_type(uid, "cavalry") else 3      # 20.2: manpower of infantry or cavalry
+
+    def landings(self, uid):
+        """20.2: where the Amphibious Invasion marker can take a unit: any vacant coastal hex of
+        the sea its port is on."""
+        g = self.g
+        if (self.side != "White" or not g.markers["amphib"] or self.combat_started or uid not in self.units
+                or uid in self.moved or not g.on_map(uid) or not g.is_type(uid, "infantry", "cavalry")):
+            return []
+        sea = g.M.hexes[g.loc[uid]]["port"]
+        if (not sea or g.sea[sea] != "White" or (g.winter() and sea in ("White", "Baltic"))
+                or g.manpower(uid) > self.landing_limit(uid)):
+            return []
+        lines = g.supply_lines(uid)
+        return [h for h, v in g.M.hexes.items() if sea in v["coast"] and not g.at.get(h) and g.may_enter(uid, h)
+                and (not self.supplied[uid] or g.in_supply(uid, at=h, lines=lines))]
+
+    def land(self, who, dest):
+        g = self.g
+        if not who or len(set(who)) != len(who):
+            return False
+        if any(dest not in self.landings(u) or g.U[u]["type"] != g.U[who[0]]["type"] or g.loc[u] != g.loc[who[0]] for u in who):
+            return False
+        if sum(g.manpower(u) for u in who) > self.landing_limit(who[0]) or not g.stacking_ok(dest, "White", who):
+            return False
+        note(g, f"{'+'.join(who)} land at {dest} (20.2)")
+        g.markers["amphib"] = False
+        for u in who:
+            if g.M.is_city(g.loc[u]):
+                self.trail.append((u, g.loc[u]))
+            g.move_unit(u, dest)
+            self.moved.add(u)
+        g.refresh_control()
         return True
 
     def end_movement(self):
@@ -215,11 +322,10 @@ class Activation:
             return
         self.combat_started = True
         g = self.g
-        enforce_stacking(g, self.side)
+        enforce_stacking(g, self.side, self.players, self.chit if self.chit in FRONT_BOXES else None)
         for u in list(self.units):
-            if g.on_map(u) and g.is_type(u, "armored_train", "river_flotilla", "tank"):
-                if not any(g.side(o) == self.side and g.is_type(o, "infantry", "cavalry") for o in g.at[g.loc[u]]):
-                    g.eliminate(u)
+            if g.on_map(u) and g.is_type(u, *SPECIAL_MOVERS) and not with_inf_cav(g, u):
+                g.eliminate(u)
 
     # combat step
     def attack(self, attackers, target, air=(None, None), naval=(None, None), dice=None):
@@ -236,7 +342,10 @@ class Activation:
                 plan["air"] = (air[0], da)
             if dn and g.naval_ok(dn, target, plan["defenders"]):
                 plan["naval"] = (naval[0], dn)
-            air, naval = plan["air"], plan["naval"]
+        if ("NLATV" in plan["defenders"] and "WVDG" in attackers and g.loc["WNFBAL"] == "avail"
+                and "WNFBAL" not in g.used and not g.winter()):
+            plan["naval"] = (None if plan["naval"][0] == "WNFBAL" else plan["naval"][0], "WNFBAL")     # 17.3
+        air, naval = plan["air"], plan["naval"]
         a_die, d_die = dice if dice else (d6(g), d6(g))
         r = g.resolve(plan, a_die, d_die)
         note(g, f"{'+'.join(attackers)} attack {target} at {r['column']}: {r['att']}-{r['def']} = {r['diff']:+d}, {r['result']}")
@@ -245,26 +354,84 @@ class Activation:
         for x in (air[0], air[1], naval[0], naval[1]):
             if x:
                 g.used.add(x)
-        apply_result(g, plan, r["result"], self.players)
+        apply_result(g, plan, r["result"], self.players, self)
         return r
 
     def end(self):
+        g = self.g
         self.end_movement()
-        enforce_stacking(g=self.g, side=self.side)            # 9.1: end of each step
+        enforce_stacking(g, self.side, self.players)           # 9.1: end of each step
+        g.fell_back.clear()
+        g.poles_act = False
 
 
-def enforce_stacking(g, side):
-    """9.1: over-stacked units at the end of a step are eliminated (the owner's last ones)."""
+def enforce_stacking(g, side, players, moved_front=None):
+    """9.1: over-stacked units at the end of a step are eliminated, the owner choosing. 9.7:
+    stacks a lost leader allowed may stay until the movement step of their own front
+    (`moved_front`) ends; what is still over then goes by White's choice."""
     for h in list(g.at):
-        while not g.stacking_ok(h, side) and g.units_at(h, side):
-            ids = [u for u in g.units_at(h, side) if not g.is_type(u, "garrison")]
+        keep, late = 0, False
+        if side == "Red" and g.grace.get(h):
+            mp = g.stack_manpower(h, "Red")
+            late = g.M.front(h) == moved_front
+            keep = 0 if late or mp <= STACK_LIMIT else min(g.grace[h], mp)
+            g.grace[h] = keep
+        while not g.stacking_ok(h, side, allowed=keep):
+            ids = g.excess_units(h, side, keep)
             if not ids:
                 break
-            g.eliminate(ids[-1])
+            u = players["White" if late else side].excess(g, side, ids)
+            if u not in ids:
+                u = ids[-1]
+            note(g, f"{u} over the stacking limit at {h}")
+            g.eliminate(u)
 
 
-def apply_result(g, plan, code, players):
+def leader_gone(g, box):
+    """9.7: his front's big stacks have until the end of its next movement step."""
+    for h in g.at:
+        if g.M.front(h) == box:
+            mp = g.stack_manpower(h, "Red")
+            if mp > STACK_LIMIT:
+                g.grace[h] = mp
+
+
+def specials_last(g, units):
+    return sorted(units, key=lambda u: g.is_type(u, *SPECIAL_MOVERS))
+
+
+def binding_ends(g, uid, ends, paid):
+    """11.6.2: units "must end their retreat in supply if possible"; trains, flotillas and tanks
+    with infantry or cavalry (20.3, 20.12, 20.13). What is left of retreat_ends(). `paid`: the
+    stack has taken its extra disorder already."""
+    last, gap = g.dis[uid] or g.U[uid]["steps"] == 1, g.leaves_gap(uid)
+    lines = None if gap else g.supply_lines(uid)
+
+    def lives(e):
+        return not ends[e][2] and not (ends[e][1] and not paid and last)
+
+    def narrow(some, ok):
+        return [e for e in some if ok(e)] or some
+
+    left = list(ends)
+    if g.is_type(uid, *SPECIAL_MOVERS):
+        left = narrow(left, lambda e: lives(e) and any(
+            g.side(o) == g.side(uid) and g.is_type(o, "infantry", "cavalry") for o in g.at.get(e, ())))
+    left = narrow(left, lambda e: lives(e) and (
+        g.supplied_after(uid, [g.loc[uid], e]) if gap else g.in_supply(uid, at=e, lines=lines)))
+    return {e: ends[e] for e in left}
+
+
+def apply_result(g, plan, code, players, act=None):
     """11.5-11.8: apply a CRT result, asking the owners where choices exist."""
+    on = (set(act.activated_fronts) | {act.chit}) if act else set()
+
+    def crossed(u, a, b):
+        """10.9 for retreats and advances: from an activated front into one that is not."""
+        a, b = g.M.front(a), g.M.front(b)
+        if g.side(u) == "Red" and a != b and a in on and b not in on:
+            g.done.add(u)
+
     att, dfn = plan["attackers"], [d for d in plan["defenders"]]
     att_side, def_side = plan["side"], other(plan["side"])
     target = plan["target"]
@@ -277,6 +444,9 @@ def apply_result(g, plan, code, players):
             owner = players.get(g.side(ch[0]), Player())
             g.disorder(owner.loss(g, ch))
 
+    if "d" in letters or "D" in letters or (code.endswith("R") and not code.startswith("A")):
+        for u in g.stragglers(target, att_side):
+            g.eliminate(u)                                     # 11.6.8
     if "a" in letters:
         single(att, att_side)
     if "A" in letters:
@@ -309,17 +479,20 @@ def apply_result(g, plan, code, players):
                     g.eliminate(u)                             # R: garrisons are eliminated
         owner = players.get(side, Player())
         extra_paid = False
+        retreating = specials_last(g, retreating)              # they have to end with infantry or cavalry
         for u in retreating:
             if not g.on_map(u) or g.is_type(u, "garrison") or g.ignores_retreat(u, plan):
                 continue
             src = g.loc[u]
-            ends = g.retreat_ends(u, src, enemies)
+            ends = binding_ends(g, u, g.retreat_ends(u, src, enemies), extra_paid)
             pick = owner.retreat(g, u, ends)
             if pick is None or pick not in ends:
                 g.eliminate(u)
                 continue
             path, extra, dies = ends[pick]
             g.move_unit(u, pick)
+            g.fell_back.add(u)
+            crossed(u, src, pick)
             if extra and not extra_paid:
                 # one extra disorder for the retreating stack per EZOC hex (11.6.5)
                 for _ in range(extra):
@@ -327,14 +500,23 @@ def apply_result(g, plan, code, players):
                 extra_paid = True
             if dies and g.on_map(u):
                 g.eliminate(u)
-        enforce_stacking(g, side)
+        enforce_stacking(g, side, players)
+        for u in retreating:
+            if g.on_map(u) and u in g.fell_back and g.is_type(u, *SPECIAL_MOVERS) and not with_inf_cav(g, u):
+                g.eliminate(u)
     # advance (11.8) into an emptied hex
     if not any(g.side(u) == def_side for u in g.units_at(target)):
         surv = [u for u in att if g.on_map(u)]
         owner = players.get(att_side, Player())
-        for u in owner.advance(g, surv, target):
-            if u in surv and g.advance_ok(u, target) and g.stacking_ok(target, att_side, [u]):
+        go = specials_last(g, owner.advance(g, surv, target))
+        for u in go:
+            if u in surv and g.advance_ok(u, target, act.supplied[u] if act else None) and g.stacking_ok(target, att_side, [u]):
+                src = g.loc[u]
                 g.move_unit(u, target)
+                crossed(u, src, target)
+        for u in go:
+            if g.on_map(u) and g.loc[u] == target and g.is_type(u, "armored_train", "tank") and not with_inf_cav(g, u):
+                g.eliminate(u)                                 # 20.3, 20.13
     g.refresh_control()
 
 
@@ -392,6 +574,8 @@ def place_leader(g, players, forced_box=None):
         g.move_unit(old, "pool")
     g.leaders[box] = lid
     g.move_unit(lid, box)
+    if old:
+        leader_gone(g, box)
     note(g, f"Red leader {lid} to {box}")
 
 
@@ -505,9 +689,16 @@ def white_event(g, roll, players):
             if free and h:
                 g.move_unit(free[0], h)
     elif roll == 5:
-        k = p.raid_or_amphib(g)
-        if k in g.markers:
-            g.markers[k] = True
+        # 20.2, 20.4: a marker that is held, or on a raider, cannot be had twice
+        raid, amphib = not g.markers["cavalry_raid"] and not g.raiding, not g.markers["amphib"]
+        if raid and amphib:
+            raid = p.raid_or_amphib(g) == "cavalry_raid"
+        if raid:
+            g.markers["cavalry_raid"] = True
+            note(g, "the Whites take the Cavalry Raid marker (20.4)")
+        elif amphib:
+            g.markers["amphib"] = True
+            note(g, "the Whites take the Amphibious Invasion marker (20.2)")
     elif roll == 6:
         g.events.add("aif_offensive")
     elif roll == 7:
@@ -531,6 +722,7 @@ def white_event(g, roll, players):
         if g.leaders:
             box = g.rng.choice(sorted(g.leaders))
             g.move_unit(g.leaders.pop(box), "pool")
+            leader_gone(g, box)
         if g.initiative == "Red":
             g.initiative = "White"
     elif roll == 12:
@@ -613,9 +805,15 @@ class StrategicMove:
         f = g.faction(uid)
         return f in WHITE_STRAT_LIMIT and self.fac_mp[f] + mp <= WHITE_STRAT_LIMIT[f]
 
+    def reach(self, uid, mode):
+        """strat_reach with the cities that have room only once others have left (9.1)."""
+        g = self.g
+        return g.strat_reach(uid, mode, stays={u for u in g.loc if u in self.moved or not g.is_type(u, "infantry", "cavalry")})
+
     def _go(self, uid, dest, mode):
         g = self.g
-        if uid in self.moved or g.side(uid) != self.side or dest not in g.strat_reach(uid, mode):
+        if uid in self.moved or g.side(uid) != self.side or (
+                dest not in g.strat_reach(uid, mode) and dest not in self.reach(uid, mode)):
             return False
         mp = g.manpower(uid)
         if mode in ("rail", "river"):
@@ -632,6 +830,7 @@ class StrategicMove:
             self.sea_mp[sea] = self.sea_mp.get(sea, 0) + mp
         g.move_unit(uid, dest)
         self.moved.add(uid)
+        g.refresh_control()
         return True
 
     def rail(self, uid, dest):
@@ -727,15 +926,26 @@ def logistics(g, players):
                     g.move_unit(u, "gone")
             g.nw_purge_due = False
         if side == "White":
-            for u in list(g.raiding):                          # 20.4: drop the marker when the unit is in normal supply
+            for u in [u for u in g.loc if u in g.raiding]:     # 20.4: "may remove the marker" when in normal supply
                 g.raiding.discard(u)
-                if not g.in_supply(u):
-                    g.raiding.add(u)
+                normal = g.in_supply(u)
+                g.raiding.add(u)
+                if normal and p.end_raid(g, u):
+                    g.raiding.discard(u)
         nets = g.supply_nets(side)
+        poles = None
         supplied = {}
         for u in list(g.loc):
-            if g.on_map(u) and g.side(u) == side:
-                supplied[u] = g.in_supply(u, nets=nets)
+            if not g.on_map(u):
+                continue
+            with poles_act(g, side == "White" and g.U[u]["faction"] == "Polish"):    # 15.1, 15.3: White's while neutral, too
+                if g.side(u) != side:
+                    continue
+                if g.poles_act and g.poland == "neutral":
+                    poles = poles or g.supply_lines(u)
+                    supplied[u] = g.in_supply(u, lines=poles)
+                else:
+                    supplied[u] = g.in_supply(u, nets=nets)
         for u, ok in supplied.items():
             if not ok and g.on_map(u):
                 g.disorder(u)                                  # 12.9
@@ -746,17 +956,29 @@ def logistics(g, players):
             pick = p.tsar_rally(g, opts)
             if pick in opts:
                 g.dis[pick] = False
-        if side == "White" and g.poland == "war" and not g.vistula_used and p.miracle(g):
-            reds_near = any(g.on_map(r) and g.side(r) == "Red" and g.M.distance(g.loc[r], "1221") <= 3 for r in g.loc)
-            if reds_near and g.controller("1221") in ("", "White") and not any(g.side(o) == "Red" for o in g.at.get("1221", ())):
-                g.vistula_used = True                          # 15.3
+        if side == "White" and g.poland == "war" and not g.vistula_used:             # 15.3
+            reds_near = any(g.on_map(r) and g.side(r) == "Red" and g.M.distance(g.loc[r], "1221") <= 3 and g.in_supply(r) for r in g.loc)
+            if (reds_near and g.controller("1221") in ("", "White") and not any(g.side(o) == "Red" for o in g.at.get("1221", ()))
+                    and p.miracle(g)):
+                g.vistula_used = True
+                note(g, "the Miracle of the Vistula (15.3)")
                 for u in list(g.loc):
                     if g.on_map(u) and g.faction(u) == "Polish" and (g.loc[u] == "1221" or "1221" in g.M.neighbours(g.loc[u])):
                         g.dis[u] = False
-                dead = [u for u in g.loc if g.U[u]["faction"] == "Polish" and g.is_type(u, "infantry") and g.loc[u] == "elim"]
-                if dead and g.stacking_ok("1221", "White", [dead[0]]):
-                    g.move_unit(dead[0], "1221")
-                    g.dis[dead[0]] = False
+                dead = [u for u in g.loc if g.U[u]["faction"] == "Polish" and g.is_type(u, "infantry") and g.loc[u] == "elim"
+                        and g.stacking_ok("1221", "White", [u])]
+                u = p.pick(g, "miracle_army", dead) if dead else None
+                if u:
+                    g.move_unit(u, "1221")
+                    g.dis[u] = False
+                # "one White tank and armored train unit each"
+                for what, free, typ, rail in (("miracle_tank", _available(g, ["WTANK1", "WTANK2"]), "tank", False),
+                                              ("miracle_train", _available(g, [f"WAT{n}" for n in range(1, 6)]), "armored_train", True)):
+                    hexes = sorted({g.loc[u] for u in _supplied_inf_cav(g, "White", ("Polish",)) if g.M.region(g.loc[u]) == "Poland"
+                                    and (not rail or g.M.is_rail_hex(g.loc[u])) and not any(g.is_type(o, typ) for o in g.at[g.loc[u]])})
+                    h = p.pick(g, what, hexes) if free and hexes else None
+                    if h:
+                        g.move_unit(free[0], h)
         for u, ok in supplied.items():
             if not g.on_map(u) or not g.dis[u] or g.U[u]["steps"] != 2:
                 continue
@@ -766,7 +988,8 @@ def logistics(g, players):
                 continue
             if d6(g) <= rally_number(g, u):
                 g.dis[u] = False
-        gars = [u for u in g.loc if g.on_map(u) and g.side(u) == side and g.is_type(u, "garrison")
+        gars = [u for u in g.loc if g.on_map(u) and (g.side(u) == side or (side == "White" and g.U[u]["faction"] == "Polish"))
+                and g.is_type(u, "garrison")
                 and g.U[u]["faction"] not in ("Nationalist",)]
         for u in p.remove_garrisons(g, side, gars) or []:
             if u in gars:
@@ -828,6 +1051,7 @@ def action_phase(g, players):
     free_fronts = [b for b in FRONT_BOXES if b not in g.leaders]
     red_pick = players["Red"].red_chits(g, free_fronts)
     side_chits["Red"] = red_auto + [f for f in red_pick if f in free_fronts][:2]
+    note(g, "Red's chits this turn (7.7): " + ", ".join(side_chits["Red"]))      # "must be revealed to the White player"
     side_chits["White"] = active_white_chits(g)
     ini = g.initiative
     first = players[ini].first_chit(g, ini, side_chits[ini])
@@ -892,7 +1116,7 @@ def victory_check(g, final=False):
         g.winner = "Red"
         return
     moscow = g.controller("2313") == "Red"
-    other_res = sum(1 for h in resources if h != "2313" and g.controller(h) == "Red")
+    other_res = sum(1 for h in resources if h != "2313" and g.controller(h) == "Red" and g.counts_as_resource(h))
     if not (moscow and other_res >= 2):
         g.winner = "White"
         return
@@ -918,11 +1142,9 @@ def allied_withdrawal(g):
             t, f, s = g.U[u]["type"], g.U[u]["faction"], g.U[u]["side"]
             if f == "AIF" or (s == "White" and t in ("aircraft", "tank", "naval_flotilla")):
                 g.move_unit(u, "gone")
-        for sea in ("Baltic", "White", "Caspian"):
-            if any(v["port"] == sea and g.controller(h) == "Red" for h, v in g.M.hexes.items()):
-                g.sea[sea] = "Red"
         g.nw_purge_due = True
         note(g, "Major Allied Withdrawal")
+        g.take_seas()
         if g.scenario == "1918-19":
             victory_check(g)
             if not g.winner:
@@ -947,6 +1169,11 @@ def traces(g, h, net, blocked):
 
 def reinforcement_hexes(g, uid):
     """14.1."""
+    with poles_act(g, g.U[uid]["faction"] == "Polish"):
+        return _reinforcement_hexes(g, uid)
+
+
+def _reinforcement_hexes(g, uid):
     M = g.M
     u = g.U[uid]
     side = u["side"] if u["faction"] != "Makhno" else g.makhno_side
@@ -956,10 +1183,13 @@ def reinforcement_hexes(g, uid):
     if u["krug"]:
         cand = [h for h, v in M.hexes.items() if v["krug"] == u["krug"]]
     elif side == "Red":
-        net, blocked = g.supply_net("Red"), g.supply_blocked("Red")
+        blocked = g.supply_blocked("Red")
+        net = g.supply_net("Red", blocked, only="2313")        # "that can trace supply to Moscow"
         cand = [h for h, v in M.hexes.items() if v["city"] and g.controller(h) == "Red" and traces(g, h, net, blocked)]
-    elif fac == "Polish":
-        cand = [h for h, v in M.hexes.items() if v["region"] == "Poland" and v["city"]]
+    elif fac == "Polish":                                      # "at Warsaw or any city in Poland in supply to Warsaw"
+        blocked = g.supply_blocked("White")
+        net = g.supply_net("Polish", blocked)
+        cand = [h for h, v in M.hexes.items() if v["region"] == "Poland" and v["city"] and (h == "1221" or traces(g, h, net, blocked))]
     else:
         srcfac = {"AFSR": "AFSR", "North": "North", "Siberian": "Siberian", "Northwest": "Northwest",
                   "Estonia": "Northwest", "Freikorps": "Northwest", "Islamic": "Islamic", "AIF": "AIF"}.get(fac)
@@ -993,17 +1223,18 @@ def reinforcements(g, players):
             if g.U[uid]["type"] == "naval_flotilla":
                 g.move_unit(uid, "avail")
                 continue
-            if want:
-                hexes = [want] if (g.stacking_ok(want, g.side(uid), [uid]) and not any(
-                    g.side(o) not in (g.side(uid),) for o in g.at.get(want, ()))) else []
-            else:
-                hexes = reinforcement_hexes(g, uid)
-            h = players[side].reinforce(g, uid, hexes) if hexes else None
-            if h in hexes:
-                g.move_unit(uid, h)
-                g.dis[uid] = False
-            elif nxt:
-                g.arrive[uid] = (nxt, want)                    # 14.1: next strategic turn
+            with poles_act(g, g.U[uid]["faction"] == "Polish"):
+                if want:
+                    hexes = [want] if (g.stacking_ok(want, g.side(uid), [uid]) and not any(
+                        g.side(o) not in (g.side(uid),) for o in g.at.get(want, ()))) else []
+                else:
+                    hexes = reinforcement_hexes(g, uid)
+                h = players[side].reinforce(g, uid, hexes) if hexes else None
+                if h in hexes:
+                    g.move_unit(uid, h)
+                    g.dis[uid] = False
+                elif nxt:
+                    g.arrive[uid] = (nxt, want)                # 14.1: next strategic turn
 
 
 def replacements(g, players):
@@ -1017,34 +1248,39 @@ def replacements(g, players):
                 if g.withdrawal < 2:
                     picks += players[side].replacements(g, side, [u for u in dead if g.faction(u) == fac], 1)
             picks += players[side].replacements(g, side, [u for u in dead if g.faction(u) == "Polish"], 1)
-            if g.loc.get("NUKR") == "elim" and g.controller("1920") != "Red" and not g.at.get("1920"):
-                g.move_unit("NUKR", "1920")
+            if g.loc.get("NUKR") == "box" and g.controller("1920") != "Red" and all(g.side(o) == "White" for o in g.at.get("1920", ())):
+                g.move_unit("NUKR", "1920")                    # 17.2: it may stand with White units
+                note(g, "the Ukrainian garrison is back in Kiev (14.3)")
         else:
-            net, blocked = g.supply_net("Red"), g.supply_blocked("Red")
+            blocked = g.supply_blocked("Red")
+            net = g.supply_net("Red", blocked, only="2313")
             ok = lambda h: traces(g, h, net, blocked)
             n = 1 if g.controller("2313") == "Red" else 0
             for h in ("1611", "2315"):
                 if g.controller(h) == "Red" and ok(h):
                     n += 1
-            others = sum(1 for h, v in g.M.hexes.items() if v["city"] in ("resource", "red_resource")
+            others = sum(1 for h in g.M.hexes if g.counts_as_resource(h)
                          and h not in ("2313", "1611", "2315") and g.controller(h) == "Red" and ok(h))
             if g.gold["side"] == "Red" and ok(g.gold["hex"]):
                 others += 1
             n += others // 3
             picks = players[side].replacements(g, side, dead, n)
         for uid in picks:
-            hexes = reinforcement_hexes(g, uid)
-            h = players[side].reinforce(g, uid, hexes) if hexes else None
-            if h in hexes:
-                g.move_unit(uid, h)
-                g.dis[uid] = True                              # back on the disordered side
-    if not g.makhno_replaced and g.loc["MAKHNO"] == "elim" and g.makhno_side == "Red":
+            with poles_act(g, g.U[uid]["faction"] == "Polish"):
+                hexes = reinforcement_hexes(g, uid)
+                h = players[side].reinforce(g, uid, hexes) if hexes else None
+                if h in hexes:
+                    g.move_unit(uid, h)
+                    g.dis[uid] = True                          # back on the disordered side
+    if not g.makhno_replaced and g.loc["MAKHNO"] == "box":      # 14.5: whichever side he died on; the next Makhno phase decides
         cands = [h for h, v in g.M.hexes.items() if g.makhno_distance(h) <= 1 and g.M.is_land(h) and not g.at.get(h)]
         h = players["Red"].pick(g, "makhno_hex", cands)
         if h:
+            g.makhno_side = "Red"
             g.move_unit("MAKHNO", h)
             g.dis["MAKHNO"] = True
             g.makhno_replaced = True
+            note(g, f"Makhno is back at {h} (14.5)")
 
 
 def strategic_turn(g, players):
@@ -1073,6 +1309,7 @@ def winter_check(g):
         for u in list(g.loc):
             if g.on_map(u) and g.M.terrain(g.loc[u]) == "lake":
                 g.eliminate(u)
+    g.refresh_control()
 
 
 def operational_turn(g, players):
@@ -1084,6 +1321,7 @@ def operational_turn(g, players):
         for side in (other(g.initiative), g.initiative):
             sm = StrategicMove(g, side)
             players[side].strategic(g, side, sm)
+            enforce_stacking(g, side, players)
         red_train_step(g, players)
     action_phase(g, players)
     if SCENARIO_END.get(g.scenario) == g.turn:

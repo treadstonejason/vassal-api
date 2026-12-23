@@ -115,7 +115,6 @@ struct ActionPhase {                                     // where an action phas
     std::vector<int> order;                              // the chits in the order they come
     std::size_t next=0;
     std::vector<int> activated,setAside;
-    std::vector<int> redPicked,freeFronts;               // the fronts Red chose (hidden from White) among those
     std::size_t known=1;                                 // the first chits that were chosen, not drawn: everybody knows them
 };
 
@@ -153,7 +152,10 @@ struct Game {
     int poland=PL_NEUTRAL;
     bool freikorps=false;
     bool evAif=false,evCorruption=false,evSemenov=false; // this turn's events
-    bool mkAmphib=false,mkCavalryRaid=false;
+    bool mkAmphib=false,mkCavalryRaid=false;             // the markers of White event 5, while White holds them (20.2, 20.4)
+    std::array<bool,NU> fellBack{};                      // retreated in the combat step going on (11.6.8)
+    std::array<std::int8_t,NH> grace{};                  // manpower a stack may keep since its front lost its leader (9.7)
+    bool polesAct=false;                                 // neutral Poles moving, fighting or supplied by the White player (15.1): see PolesAct
     bool optionalUnits=false;                            // the module author's extra counters: not in the rulebook
     bool optionalRules=true;                             // 21.1-21.4, all four together
     int tsarDie=0;                                       // 3.3: what was rolled for the Tsar
@@ -162,20 +164,21 @@ struct Game {
     struct Stamp {
         std::array<Hex,NU> loc; std::array<std::int8_t,NH> control; std::array<Side,5> sea;
         std::array<bool,NU> raiding; std::array<bool,NH> terror;
-        int turn,withdrawal,poland; Side makhno; bool freikorps;
+        int turn,withdrawal,poland; Side makhno; bool freikorps,poles;
         bool operator==(const Stamp&) const=default;
     };
     struct Memory {
         bool ok=false; Stamp at;
         unsigned zocHave=0,blockedHave=0; std::array<HexSet,4> zoc,blocked;
         std::array<unsigned,4> netHave{}; std::array<std::array<HexSet,FACTIONS>,4> net;
+        bool freeHave=false; HexSet freeBlocked,freeNet;                   // for the unit no enemy ZOC stops (8.3)
     };
     mutable Memory memo;
     void remember() const {
         const Stamp& a=memo.at;                          // compared where it stands; copied only when something changed
-        if(memo.ok && a.turn==turn_i && a.withdrawal==withdrawal && a.poland==poland && a.makhno==makhnoSide && a.freikorps==freikorps
+        if(memo.ok && a.turn==turn_i && a.withdrawal==withdrawal && a.poland==poland && a.makhno==makhnoSide && a.freikorps==freikorps && a.poles==polesAct
            && a.sea==sea && same(a.loc,loc) && same(a.raiding,raiding) && same(a.control,control) && same(a.terror,redTerror)) return;
-        memo.ok=true; memo.at={loc,control,sea,raiding,redTerror,turn_i,withdrawal,poland,makhnoSide,freikorps}; memo.zocHave=memo.blockedHave=0; memo.netHave.fill(0);
+        memo.ok=true; memo.at={loc,control,sea,raiding,redTerror,turn_i,withdrawal,poland,makhnoSide,freikorps,polesAct}; memo.zocHave=memo.blockedHave=0; memo.netHave.fill(0); memo.freeHave=false;
     }
     const HexSet& zocOf(Side s) const {
         remember();
@@ -193,7 +196,15 @@ struct Game {
         return memo.net[s][std::size_t(f)];
     }
     struct Lines { const HexSet *net,*blocked; };        // a unit's supply network, good while the board stands still
-    Lines linesOf(Uid u) const { Side s=side(u); const HexSet& n=netOf(supplyFaction(u),s); return {&n,&blockedOf(s)}; }
+    Lines linesOf(Uid u) const {
+        Side s=side(u);
+        if(ownZone(u)){                                  // 8.3 "for all purposes": the 1st Konarmiia's supply too (8.7)
+            remember();
+            if(!memo.freeHave){ memo.freeBlocked=supplyBlocked(s,HexSet{}); memo.freeNet=supplyNet(F_RED,memo.freeBlocked); memo.freeHave=true; }
+            return {&memo.freeNet,&memo.freeBlocked};
+        }
+        const HexSet& n=netOf(supplyFaction(u),s); return {&n,&blockedOf(s)};
+    }
 
     // index of the units by hex: at[h], and the hexes in the order the Python dict has its keys
     std::array<Stack,NH> at;
@@ -260,6 +271,7 @@ struct Game {
     void moveUnit(Uid u,Hex dest){                       // move_unit: no rule checks
         Hex src=loc[u];
         if(src>=0) at[src].remove(u);
+        if(src>=0 && dest>=0 && UNIT[u].faction==F_NORTHWEST && HEX[src].region==BALTIC && HEX[dest].region!=BALTIC) leftBaltic[u]=true;   // 10.11
         loc[u]=dest;
         if(trace) trace->push_back("M "+std::string(UNIT[u].id)+">"+placeName(dest));
         if(dest>=0){ atAdd(dest,u); entered(u,dest); }
@@ -275,7 +287,7 @@ struct Game {
     Side side(Uid u) const {
         int f=UNIT[u].faction;
         if(f==F_MAKHNO) return makhnoSide;
-        if(f==F_POLISH && poland==PL_NEUTRAL) return NEUTRAL;
+        if(f==F_POLISH && poland==PL_NEUTRAL) return polesAct?WHITE:NEUTRAL;     // 15.1
         return Side(UNIT[u].side);
     }
     int faction(Uid u) const {
@@ -322,23 +334,29 @@ struct Game {
         if(f==F_MAKHNO || f==F_NATIONALIST || f==F_POLISH || side(u)==NEUTRAL) return false;
         return !(f==F_FREIKORPS && !freikorps);
     }
-    void refreshControl(){
-        for(Hex h:hexLists().cities){
-            const auto& v=HEX[h];
-            bool r=false,w=false;
-            for(Uid u:at[h]) if(takesCities(u)){ Side s=side(u); r|=s==RED; w|=s==WHITE; }
-            if(r!=w){ control[h]=r?RED:WHITE; continue; }
-            bool anyOcc=false,whiteOcc=false;
-            for(Uid u:at[h]){ int f=UNIT[u].faction; if(f==F_MAKHNO || f==F_NATIONALIST) continue; anyOcc=true; whiteOcc|=side(u)==WHITE; }
-            if(isRedCity(h) && !whiteOcc)
-                if(v.region==RUSSIA && (!v.west || afterB() || redTerror[h])) control[h]=RED;
-            if(v.makhno && !anyOcc && !redTerror[h]) control[h]=0;
-        }
+    void settle(Hex h){                                  // one city, by who stands in it now
+        const auto& v=HEX[h];
+        bool r=false,w=false;
+        for(Uid u:at[h]) if(takesCities(u)){ Side s=side(u); r|=s==RED; w|=s==WHITE; }
+        if(r!=w){ control[h]=r?RED:WHITE; return; }
+        bool anyOcc=false,whiteOcc=false;
+        for(Uid u:at[h]){ int f=UNIT[u].faction; if(f==F_MAKHNO || f==F_NATIONALIST) continue; anyOcc=true; whiteOcc|=side(u)==WHITE; }
+        if(isRedCity(h) && !whiteOcc)
+            if(v.region==RUSSIA && (!v.west || afterB() || redTerror[h])) control[h]=RED;
+        if(v.makhno && !anyOcc && !redTerror[h]) control[h]=0;
     }
+    void refreshControl(){ for(Hex h:hexLists().cities) settle(h); takeSeas(); }
+    void takeSeas(bool quiet=false){                     // 13.3: at the Major Withdrawal "or any time after"
+        if(withdrawal<2) return;
+        for(int s:{SEA_BALTIC,SEA_WHITE,SEA_CASPIAN}) if(sea[std::size_t(s)]!=RED)
+            for(Hex h:hexLists().ports) if(HEX[h].port==s && control[h]==RED){
+                sea[std::size_t(s)]=RED; if(!quiet) note(std::string("the Reds take control of the ")+SEA_LABEL[s]+" Sea (13.3)"); break;
+            }
+    }
+    bool countsAsResource(Hex h) const { static const Hex riga=byName("Riga"); return isResource(h) && !(h==riga && poland==PL_PEACE); }   // 15.5
     int resources(Side s) const {                        // 13.5
-        static const Hex riga=byName("Riga");
         int n=0;
-        for(Hex h:hexLists().resources) if(control[h]==s){ if(h==riga && poland==PL_PEACE) continue; ++n; }
+        for(Hex h:hexLists().resources) if(control[h]==s && countsAsResource(h)) ++n;
         if(goldSide==s && goldHex>=0) ++n;
         return n;
     }
@@ -365,12 +383,22 @@ struct Game {
         }
         return found<n;
     }
-    bool stackingOk(Hex h,Side s,std::span<const Uid> extra={}) const {
+    bool stackingOk(Hex h,Side s,std::span<const Uid> extra={},int allowed=0) const {
         Uid ids[32]; int k=0;
         for(Uid u:at[h]) if(side(u)==s) ids[k++]=u;
         for(Uid u:extra) ids[k++]=u;
+        return togetherOk(h,s,ids,k,allowed);
+    }
+    // 9.1: the limits count at the end of the step. May u go to h, if all that can still leave h (not stays[]) do?
+    bool stackingLater(Hex h,Side s,Uid u,const std::array<bool,NU>& stays) const {
+        Uid ids[32]; int k=0; bool leaving=false;
+        for(Uid x:at[h]) if(side(x)==s){ if(stays[x]) ids[k++]=x; else leaving=true; }
+        ids[k++]=u;
+        return leaving && togetherOk(h,s,ids,k);
+    }
+    bool togetherOk(Hex h,Side s,const Uid* ids,int k,int allowed=0) const {   // allowed: manpower a stack may keep for now (9.7)
         int mp=0; for(int i=0;i<k;++i) if(!isType(ids[i],NO_STACK)) mp+=manpower(ids[i]);
-        if(mp>STACK_LIMIT && mp>stackLimit(h,s)) return false;
+        if(mp>STACK_LIMIT && mp>allowed && mp>stackLimit(h,s)) return false;
         unsigned seen=0;
         for(int i=0;i<k;++i) if(isType(ids[i],NO_STACK)){ unsigned b=typeBit(UNIT[ids[i]].type); if(seen&b) return false; seen|=b; }
         for(int i=0;i<k;++i) if(isType(ids[i],typeBit(PARTISAN)) && k>1) return false;
@@ -386,13 +414,28 @@ struct Game {
         return true;
     }
     bool stackingOk1(Hex h,Side s,Uid extra) const { return stackingOk(h,s,std::span<const Uid>(&extra,1)); }
+    std::vector<Uid> excessUnits(Hex h,Side s,int allowed=0) const {              // 9: the units one of which has to go
+        std::vector<Uid> here,out; for(Uid u:at[h]) if(side(u)==s && UNIT[u].type!=GARRISON) here.push_back(u);
+        int mp=0,partisans=0; for(Uid u:here){ if(!isType(u,NO_STACK)) mp+=manpower(u); partisans+=UNIT[u].type==PARTISAN; }
+        bool over=mp>STACK_LIMIT && mp>allowed && mp>stackLimit(h,s);
+        int fac=-1; bool mixed=false;                    // different White factions (9.5)
+        auto counts=[&](Uid u){ int raw=UNIT[u].faction; return s==WHITE && raw!=F_AIF && raw!=F_NONE && isType(u,COMBAT); };
+        for(Uid u:here) if(counts(u)){ if(fac<0) fac=faction(u); else if(fac!=faction(u)) mixed=true; }
+        for(Uid u:here){
+            bool twin=false; if(isType(u,NO_STACK)) for(Uid o:here) if(o!=u && UNIT[o].type==UNIT[u].type) twin=true;
+            if(twin || (over && !isType(u,NO_STACK) && manpower(u)>0) || (mixed && counts(u)) || (partisans && here.size()>1)) out.push_back(u);
+        }
+        return out.empty()?here:out;
+    }
 
     // ------------------------------------------------------------------ ZOC (8)
     bool hasZoc(Uid u) const { return onMap(u) && isType(u,INF_CAV) && !raiding[u]; }
-    bool ignoresZoc(Uid u) const {
-        if(raiding[u]) return true;
-        if(UNIT[u].faction==F_MAKHNO) return onMap(u)?bool(HEX[loc[u]].makhno):false;
-        return UNIT[u].ignores_zoc;
+    bool ownZone(Uid u) const { return UNIT[u].ignores_zoc && UNIT[u].faction!=F_MAKHNO; }      // 8.3: the 1st Konarmiia
+    HexSet zocAgainst(Uid u) const {                     // 8.3: the enemy ZOC that counts for this unit, moving or retreating
+        if(raiding[u] || ownZone(u)) return {};
+        static const HexSet district=[]{ HexSet s; for(Hex h=0;h<NH;++h) if(HEX[h].makhno) s.set(std::size_t(h)); return s; }();
+        HexSet z=enemyZoc(side(u));
+        return UNIT[u].faction==F_MAKHNO?z&~district:z;  // Makhno: "for ZOC within the Makhno District"
     }
     bool zocCrosses(Uid u,Hex a,Hex b) const {
         int w=waterSide(a,b);
@@ -447,7 +490,7 @@ struct Game {
         if(turn_i<B_INDEX) blocked|=oob();
         return blocked;
     }
-    HexSet supplyNet(int f,const HexSet& blocked) const {
+    HexSet supplyNet(int f,const HexSet& blocked,Hex only=-1) const {              // only: from this source alone (14.1, 14.4)
         Side s=f==F_RED?RED:WHITE;
         Hex ports[5][16]; int nPorts[5]={};
         for(Hex h:hexLists().ports){ int p=HEX[h].port; if(sea[std::size_t(p)]==s && !blocked[std::size_t(h)]) ports[p][nPorts[p]++]=h; }
@@ -469,7 +512,7 @@ struct Game {
             return seen;
         };
         HexSet src;
-        for(Hex h:supplySources(f)) if(!blocked[std::size_t(h)]) src.set(std::size_t(h));
+        for(Hex h:supplySources(f)) if(!blocked[std::size_t(h)] && (only<0 || h==only)) src.set(std::size_t(h));
         HexSet rail1=spread(src,true),river1=spread(src,false);
         return rail1|river1|spread(river1&hexLists().rail,true)|spread(rail1&hexLists().riverOrPort,false);
     }
@@ -497,6 +540,31 @@ struct Game {
         for(Hex n:neighbours(h))
             if((*net)[std::size_t(n)] && !(*blocked)[std::size_t(n)] && waterSide(h,n)!=WATER_SEA && !crossesLine(h,n)) return true;
         return false;
+    }
+    // The answer of f() once u has gone along `path`: a city it leaves goes back to whom 13.1 gives it, and the empty
+    // cities on its way are its side's.
+    template<class F> auto afterMove(Uid u,const std::vector<Hex>& path,F f) const {
+        Game& g=const_cast<Game&>(*this);                // put back as it was before this returns
+        Hex from=loc[u],to=path.back();
+        const Stack sf=at[from],st=at[to]; const auto held=control; const auto seas=sea;
+        bool known=inAt[to];
+        g.at[from].remove(u); g.loc[u]=to; g.atAdd(to,u);
+        if(takesCities(u)) for(std::size_t i=1;i<path.size();++i) if(at[path[i]].empty() || path[i]==to) if(isCity(path[i]) || path[i]==H5421) g.control[path[i]]=side(u);
+        for(Hex h:path) if(isCity(h)) g.settle(h);
+        g.takeSeas(true);
+        auto answer=f();
+        g.at[from]=sf; g.at[to]=st; g.loc[u]=from; g.control=held; g.sea=seas;
+        if(!known){ g.inAt[to]=false; g.atOrder.pop_back(); }
+        return answer;
+    }
+    // 12.3: in supply once u has gone along `path`? The ZOC it held off where it stood counts again.
+    bool suppliedAfter(Uid u,const std::vector<Hex>& path) const {
+        const HexSet ez=ownZone(u)?HexSet{}:enemyZoc(side(u));
+        return afterMove(u,path,[&]{
+            HexSet blocked=supplyBlocked(side(u),ez),net=supplyNet(supplyFaction(u),blocked);
+            Lines l{&net,&blocked};
+            return inSupply(u,path.back(),nullptr,&l);
+        });
     }
     Nets supplyNets(Side s) const {
         Nets out; out.g=this; out.side=s; out.blocked=blockedOf(s);
@@ -574,7 +642,7 @@ struct Game {
         int typ=x.type;
         Reach out;
         if(typ==GARRISON || typ==AIRCRAFT || typ==NAVAL_FLOTILLA || typ==LEADER){ out.start(s); return out; }
-        HexSet ezoc=ignoresZoc(u)?HexSet{}:enemyZoc(sd);
+        HexSet ezoc=zocAgainst(u);
         bool unlimited=x.move==MOVE_UNLIMITED;
         if(x.move==MOVE_STAR) throw std::logic_error("op_reach for a unit without movement");
         int budget=unlimited?999:orZero(x.move);
@@ -616,18 +684,44 @@ struct Game {
         }
         return out;
     }
-    Reach legalDestinations(Uid u,int suppliedAtStart=-1,const Nets* nets=nullptr) const {
+    // Does the hex u stands in stop its side's supply lines once u has left it (12.7, 13.1)?
+    bool leavesGap(Uid u) const {
+        Hex h=loc[u]; Side s=side(u);
+        bool others=false,white=false; for(Uid o:at[h]) if(o!=u && side(o)==s){ others=true; white|=s==WHITE; }
+        if(s==WHITE && isRedCity(h) && !white) return true;                        // reverts to the Reds
+        if(others) return false;
+        if(HEX[h].makhno && isCity(h) && !(s==RED && redTerror[h])) return true;   // an unoccupied Makhno District city
+        return !ownZone(u) && enemyZoc(s)[std::size_t(h)];
+    }
+    // stays: with it, the hexes that are over the stacking limits only until others leave them are in, too (9.1)
+    Reach legalDestinations(Uid u,int suppliedAtStart=-1,const std::array<bool,NU>* stays=nullptr) const {
         Side s=side(u);
         Reach reach=opReach(u);
         bool sup=suppliedAtStart<0?inSupply(u):bool(suppliedAtStart);
-        (void)nets;
-        Lines lines{}; if(sup) lines=linesOf(u);
+        Lines lines{}; HexSet gapBlocked,gapNet;
+        // after the Major Withdrawal a Red port left to itself gives Red its sea, and with it the coast (13.3)
+        const bool seaToo=sup && withdrawal>=2 && s==WHITE && HEX[loc[u]].port && sea[std::size_t(HEX[loc[u]].port)]==WHITE && leavesGap(u);
+        if(sup){
+            lines=linesOf(u);
+            if((*lines.net)[std::size_t(loc[u])] && leavesGap(u)){             // the lines without the hex it leaves
+                gapBlocked=*lines.blocked; gapBlocked.set(std::size_t(loc[u]));
+                gapNet=supplyNet(supplyFaction(u),gapBlocked); lines={&gapNet,&gapBlocked};
+            }
+        }
+        auto taken=[&](const std::vector<Hex>& p){       // it takes a city on its way, which may open a line
+            if(takesCities(u)) for(std::size_t i=1;i<p.size();++i) if((isCity(p[i]) || p[i]==H5421) && control[p[i]]!=s && at[p[i]].empty()) return true;
+            return false;
+        };
         Reach out; out.order.reserve(reach.order.size()); out.last.reserve(reach.order.size());
         for(std::size_t i=0;i<reach.order.size();++i){
             Hex h=reach.order[i];
             if(h!=loc[u]){
-                if(!stackingOk1(h,s,u)) continue;
-                if(sup && !inSupply(u,h,nullptr,&lines)) continue;
+                if(!stackingOk1(h,s,u) && !(stays && stackingLater(h,s,u,*stays))) continue;
+                if(seaToo){ if(!suppliedAfter(u,reach.pathOf(h))) continue; }
+                else if(sup && !inSupply(u,h,nullptr,&lines)){
+                    auto p=reach.pathOf(h);
+                    if(!taken(p) || !suppliedAfter(u,p)) continue;
+                }
                 if(isType(u,SPECIAL_MOVERS)){
                     bool with=false; for(Uid o:at[h]) if(side(o)==s && isType(o,INF_CAV)) with=true;
                     if(!with) continue;
@@ -641,7 +735,7 @@ struct Game {
 
     // strategic movement (10.2-10.5)
     enum Mode { RAIL,RIVERS,SEAS,BOTH };
-    HexSet stratReach(Uid u,int mode,bool gold=false) const {
+    HexSet stratReach(Uid u,int mode,bool gold=false,const std::array<bool,NU>* stays=nullptr) const {   // stays: as in legalDestinations
         HexSet out;
         Hex s=gold?goldHex:loc[u];
         Side sd=gold?goldSide:side(u);
@@ -657,10 +751,10 @@ struct Game {
             if(u==WVDG || !p || sea[p]!=sd) return out;
             if(winter() && (p==SEA_WHITE || p==SEA_BALTIC)) return out;
             for(Hex h=0;h<NH;++h)
-                if(HEX[h].port==p && h!=s && controller(h)==sd && mayEnter(u,h) && stackingOk1(h,sd,u)) out.set(std::size_t(h));
+                if(HEX[h].port==p && h!=s && controller(h)==sd && mayEnter(u,h) && (stackingOk1(h,sd,u) || (stays && stackingLater(h,sd,u,*stays)))) out.set(std::size_t(h));
             return out;
         }
-        HexSet ezoc=enemyZoc(sd);
+        HexSet ezoc=gold?enemyZoc(sd):zocAgainst(u);     // 8.3, 8.5
         auto passable=[&](Hex h){
             if(control[h] && control[h]==other(sd)) return false;
             for(Uid o:at[h]){
@@ -678,7 +772,7 @@ struct Game {
         auto step=[&](Hex h,Hex n){
             if(seen[std::size_t(n)] || !passable(n) || crossesLine(h,n)) return;
             seen.set(std::size_t(n));
-            if(isCity(n) && controller(n)==sd && (gold || stackingOk1(n,sd,u))) out.set(std::size_t(n));
+            if(isCity(n) && controller(n)==sd && (gold || stackingOk1(n,sd,u) || (stays && stackingLater(n,sd,u,*stays)))) out.set(std::size_t(n));
             if(ezoc[std::size_t(n)] && !negated(n,sd)) return;                    // may end there, not pass
             q[qt++]=n;
         };
@@ -728,9 +822,13 @@ struct Game {
         if(dNeutral && !dNationalist && s==WHITE) return false;
         return true;
     }
+    // 11.6.8: units that came to the hex by a retreat in this combat step add nothing to its defence
+    std::vector<Uid> stragglers(Hex target,Side attSide) const {
+        std::vector<Uid> v; for(Uid d:at[target]) if(side(d)!=attSide && fellBack[d]) v.push_back(d); return v;
+    }
     std::vector<Uid> defenders(Hex target,Side attSide) const {                    // 11.1
         std::vector<Uid> ids,nonG;
-        for(Uid d:at[target]) if(side(d)!=attSide){ ids.push_back(d); if(UNIT[d].type!=GARRISON) nonG.push_back(d); }
+        for(Uid d:at[target]) if(side(d)!=attSide && !fellBack[d]){ ids.push_back(d); if(UNIT[d].type!=GARRISON) nonG.push_back(d); }
         return nonG.empty()?ids:nonG;
     }
     Plan combatPlan(const std::vector<Uid>& attackers,Hex target,Uid airA=-1,Uid airD=-1,Uid navA=-1,Uid navD=-1) const {
@@ -749,7 +847,7 @@ struct Game {
         if(p.air[1]>=0 && !airOk(p.air[1],p.defenders)) return false;
         if(p.naval[0]>=0 && !navalOk(p.naval[0],p.target,a)) return false;
         if(p.naval[1]>=0 && !navalOk(p.naval[1],p.target,p.defenders)) return false;
-        return !p.defenders.empty();
+        return !p.defenders.empty() || !stragglers(p.target,p.side).empty();
     }
     std::vector<Uid> participants(const Plan& p,bool attacker) const {
         std::vector<Uid> ids=attacker?p.attackers:p.defenders;
@@ -808,7 +906,7 @@ struct Game {
     }
     void eliminate(Uid u){
         const auto& x=UNIT[u];
-        dis[u]=false; done[u]=false; raiding[u]=false;
+        dis[u]=false; done[u]=false; raiding[u]=false; fellBack[u]=false;
         if((x.type==AIRCRAFT && x.side==WHITE) || (x.type==ARMORED_TRAIN && x.side==WHITE)) moveUnit(u,P_GONE);   // 20.1, 20.3
         else if(x.type==ARMORED_TRAIN || x.type==RIVER_FLOTILLA || x.type==AIRCRAFT || x.type==PARTISAN || x.type==GARRISON || x.type==TANK) moveUnit(u,P_BOX);
         else moveUnit(u,P_ELIM);
@@ -823,7 +921,7 @@ struct Game {
     }
     RetreatEnds retreatEnds(Uid u,Hex from,const std::vector<Uid>& enemies,const std::vector<Hex>* enemyHexes=nullptr) const {   // 11.6
         Side s=side(u);
-        HexSet ezoc=enemyZoc(s);
+        HexSet ezoc=zocAgainst(u);
         std::vector<Hex> eh;
         if(enemyHexes) eh=*enemyHexes;
         else for(Uid e:enemies) if(onMap(e) && std::find(eh.begin(),eh.end(),loc[e])==eh.end()) eh.push_back(loc[e]);
@@ -881,10 +979,18 @@ struct Game {
         if(UNIT[u].type==ARMORED_TRAIN && !railLink(h,target)) return false;
         if(UNIT[u].type==RIVER_FLOTILLA && !riverLink(h,target)) return false;
         if(!mayEnter(u,target)) return false;
-        bool sup=supplied<0?inSupply(u):bool(supplied);
-        if(sup && !inSupply(u,target)) return false;
-        return true;
+        bool sup=supplied<0?inSupply(u):bool(supplied);  // as the movement step began (12.3)
+        return !sup || suppliedAfter(u,{h,target});
     }
+};
+
+// While one of these lives, neutral Poles count as White units: the White player moves them and attacks with
+// them (15.1), checks their supply and places their reinforcements. At war they are White anyway.
+struct PolesAct {
+    Game& g; bool was;
+    explicit PolesAct(Game& g_,bool on=true):g(g_),was(g_.polesAct){ if(on) g.polesAct=true; }
+    ~PolesAct(){ g.polesAct=was; }
+    PolesAct(const PolesAct&)=delete;
 };
 
 inline const HexSet* Nets::of(int f) const {

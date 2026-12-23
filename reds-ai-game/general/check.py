@@ -51,25 +51,25 @@ def python_game(scenario, seed, red, white, basic=False):
         return r
     g.rng._randbelow = below
     orig_move = Game.move_unit
-    orig_note = T.note
+    orig_note = Game.note
 
     def move_unit(self, uid, dest):
         if self is g:
             out.append(f"M {uid}>{dest}")
         return orig_move(self, uid, dest)
 
-    def note(gg, text):
-        orig_note(gg, text)
-        if gg is g:
-            out.append(f"L [{gg.turn}] {text}")
-    Game.move_unit, T.note = move_unit, note
+    def note(self, text):
+        orig_note(self, text)
+        if self is g:
+            out.append(f"L [{self.turn}] {text}")
+    Game.move_unit, Game.note = move_unit, note
     try:
         T.play_game(g, {"Red": red, "White": white})
         out.append(f"END {g.winner} {g.turn}")
     except Exception as e:                         # noqa: BLE001
         out.append(f"ERROR {type(e).__name__}: {e}")
     finally:
-        Game.move_unit, T.note = orig_move, orig_note
+        Game.move_unit, Game.note = orig_move, orig_note
     return out
 
 

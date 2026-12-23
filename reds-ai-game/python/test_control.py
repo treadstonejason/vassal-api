@@ -66,6 +66,7 @@ class FakeBridge:
         self.asked = []
         self.next_id = 1
         self.answers = []          # scripted dialog answers; None = take the default
+        self.choose = None         # or a function (title, message, options) -> an answer, None = the default
 
     def _add(self, pid, name, mp, x, y, props):
         self.p[pid] = {"id": pid, "name": name, "map": mp, "x": x, "y": y, "properties": dict(props)}
@@ -122,6 +123,12 @@ class FakeBridge:
     def ask(self, title, message, options, multi=False, lo=None, hi=None, default=()):
         assert options, f"a dialog without options: {message}"
         self.asked.append((title, message))
+        if "too many units" in title:
+            return [1]                          # end the movement all the same (the default goes back)
+        if self.choose:
+            a = self.choose(title, message, options)
+            if a is not None:
+                return a
         if self.answers:
             a = self.answers.pop(0)
             if a is not None:
@@ -291,6 +298,77 @@ class TestControl(unittest.TestCase):
         d2 = C.Director(fb, G, 0)
         d2.check_game()
         self.assertFalse(d2.res["optional"])
+
+    def white_with(self, what, seeds):
+        """A game as White, passed on to an activation in which some unit can `what` ("raid", "land")."""
+        for seed in seeds:
+            random.seed(seed)
+            fb = FakeBridge("Whites")
+            fb.choose = lambda title, message, options: next(     # event 5: the marker that is wanted
+                ([i] for i, o in enumerate(options) if what == "land" and "mphib" in o), None)
+            d = C.Director(fb, G, 0)
+            d.check_game()
+            for _ in range(220):
+                if d.pending() is None:
+                    break
+                if d.my_turn("activation") and any(a.get(what) for a in d.pending()["units"]):
+                    return d, fb
+                d.next()
+        self.fail(f"nobody could {what}")
+
+    def pick_in_menu(self, fb, *words):
+        def choose(title, message, options):
+            for w in words:
+                for i, o in enumerate(options):
+                    if w in o:
+                        return [i]
+            return None
+        fb.choose = choose
+
+    def test_raid_20_4(self):
+        d, fb = self.white_with("raid", range(20, 40))
+        self.pick_in_menu(fb, "raiding")
+        n = len(d.st["record"])
+        d.fight()
+        self.assertGreater(len(d.st["record"]), n)
+        self.assertEqual(len(d.res["raiding"]), 1)
+        self.assertFalse(d.res["markers"]["raid"])
+        self.assertEqual(in_sync(d, fb), [])
+        again = C.Director(fb, G, 0)                       # and it is still so after a load
+        again.check_game()
+        self.assertEqual(again.res["raiding"], d.res["raiding"])
+
+    def test_landing_20_2(self):
+        d, fb = self.white_with("land", range(40, 70))
+        self.pick_in_menu(fb, "Amphibious Invasion")
+        d.fight()
+        self.assertFalse(d.res["markers"]["amphib"])
+        self.assertTrue(any(" land " in line for line in d.st["record"]), d.st["record"][-3:])
+        self.assertEqual(in_sync(d, fb), [])
+
+    def test_an_old_game_keeps_its_rules(self):
+        """A game begun before the rules were put right plays on with the library it was begun with."""
+        old = General(rules=1)
+        random.seed(5)
+        fb = FakeBridge("Reds")
+        d = C.Director(fb, G, 0)
+        d.engines[C.RULES] = old                          # as the sidecar was before
+        d.check_game()
+        for _ in range(25):
+            d.next()
+        saved = {k: v for k, v in d.st.items() if k != "rules"}
+        self.assertGreater(len(saved["record"]), 15)
+        fb.props[C.STATE_PROPERTY] = json.dumps(saved)
+        d2 = C.Director(fb, G, 0)
+        d2.check_game()
+        self.assertEqual(d2.res["units"], d.res["units"])
+        self.assertEqual(d2.res["turn"], d.res["turn"])
+        self.assertIsNot(d2.G, G)
+        self.assertIs(C.Director(FakeBridge(), G, 0).G, G)
+        for _ in range(10):                               # and it goes on
+            d2.next()
+        self.assertGreater(len(d2.st["record"]), len(saved["record"]))
+        self.assertNotIn("rules", d2.st)
 
     def test_pretty(self):
         d = C.Director(FakeBridge(), G, 0)

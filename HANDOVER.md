@@ -56,7 +56,9 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 * **2026-12-24, desktop - the Germans move single units with thought, and expect the worst. INSTALLED.** Exam with both sides thinking
   about **everything** the real game thinks about (`FULL=1`, new: chits, armies, interrupts, arrivals, forts, withdrawals; the exams
   before let the Germans think about more than the Soviets and flattered them), 320 tries, 33 whole games on the same seeds
-  (790000...): the Germans of 23 December 5 of 33 (15%), 42.8 points, **the new ones 19 of 33 (58%), 54.4 points**.
+  (790000...): the Germans of 23 December 5 of 33 (15%), 42.8 points, **the new ones 19 of 33 (58%), 54.4 points**. Confirmed on new seeds
+  (791000...): 11 of 22 (50%), 55.9 points. **Together 30 of 55 (55%)**: about the goal of 50%, not far above it. By cities (first 33): Tallinn
+  and part of Leningrad 8 won of 10, only Leningrad 5 of 6, only Tallinn 6 of 9, neither 0 of 8.
   - **Units** (`polish` in `think.hpp`): once the plan is chosen, every unit is tried in up to four other places, one at a time and
     always with the same dice; the best change is kept, and again from there, six rounds. The same dice leave so little noise
     (0.06 a game) that a few tries tell. Worth +0.045 an activation, choosing the plan itself is worth +0.015 (`look.cpp`, 48 positions); the

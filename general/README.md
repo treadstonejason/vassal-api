@@ -19,6 +19,9 @@ How it decides:
    The Germans have their own weights for the opening and the last turns (`X..`, `Z..` dials, `phase`). The Soviet general also tries out which HQ chits to pick (6.2) and where to build (14.1). A second look at single
    units (`refine`: in every copy a few units go somewhere else than the plan says) is built but off
    (`SECOND_LOOK` in `ava_general.py`): it wins nothing.
+   What does win (2026-12-24, Germans only): `findDanger` first looks for the Soviet ways to play that would hurt most now, and
+   half of the imagined games are played against those; and once the plan is chosen, `polish` tries every unit in other
+   places, one at a time with the same dice, and keeps the best change, six times over (`EXPECT_WORST`, `UNIT_LOOK`).
    The rail rear (`rear()` in `general.hpp`, "rear in depth", 2026-12-18): guards that keep Soviet trains (12.1) from cutting
    the German railroad. A guard the Soviets could knock off (out of supply, or open to `Gfrail` to 1) does not count for sure
    (`Gdepth`); where one guard alone changes nothing because there are two or more routes, it shuts them all at once with a
@@ -50,6 +53,10 @@ general.dll`): a cross-built one from Linux (Ubuntu MinGW) crashed on the PC wit
 * `gain.exe <side> <look|chits|army|fort|near|think> <positions> <tries> <games> <own plan> <judge> <foes...>`: what a way of
   deciding is worth. It takes positions from games, decides the old and the new way, and plays both to the end with
   the same dice: an answer in minutes, where whole games need hours.
+* `look.exe <folder> <second plan> <positions per turn> <tries> <file.pos ...>`: what moving single units is worth, on positions that
+  `deep.exe` wrote down (`NOTES=file`); with `START=file.pos FROM=turn` `deep.exe` goes on from such positions, and with `FULL=1` both
+  sides think about everything the real game thinks about. **Use `FULL=1` for every exam.**
+* `climb.exe`, `loss.exe`: another way to tune plans (many small steps, both sides in turns); where points are lost, by turn.
 * `why.exe <side> <games> <tries> <own plan> <foe plan>`: the games turn by turn (cities, distance to Tallinn, Soviet units
   waiting and lost for good); with 0 tries it plays thousands in seconds. `general/lab/scripts/ev.sh` uses it.
 * Programs that use the graphics card (`net:`, `spartest`, `watch ... net`) take `brain.bin` from the folder they are

@@ -53,6 +53,29 @@ An AI opponent for MMP's *A Victory Awaits*, Leningrad scenario, played in **VAS
 
 ## 3. What has been done (newest first)
 
+* **2026-12-24, desktop - the Germans move single units with thought, and expect the worst. INSTALLED.** Exam with both sides thinking
+  about **everything** the real game thinks about (`FULL=1`, new: chits, armies, interrupts, arrivals, forts, withdrawals; the exams
+  before let the Germans think about more than the Soviets and flattered them), 320 tries, 33 whole games on the same seeds
+  (790000...): the Germans of 23 December 5 of 33 (15%), 42.8 points, **the new ones 19 of 33 (58%), 54.4 points**.
+  - **Units** (`polish` in `think.hpp`): once the plan is chosen, every unit is tried in up to four other places, one at a time and
+    always with the same dice; the best change is kept, and again from there, six rounds. The same dice leave so little noise
+    (0.06 a game) that a few tries tell. Worth +0.045 an activation, choosing the plan itself is worth +0.015 (`look.cpp`, 48 positions); the
+    old second look (`refine`, many units at random at once) is worth +0.019. Most on turns 7-9.
+  - **The worst answers** (`findDanger`): before an activation 56 ways to play for the Soviets are tried against the usual German one; half
+    of the imagined games are then played against the four that hurt most. From 44 positions of turn 8: 15 wins without both, 20
+    with units, 24 with both.
+  - More ideas for the look-ahead (`prizes`): panzers to one prize while the infantry takes or holds the other, storms at any price, dashes; a second
+    plan (`axis2.txt` = `a14w`: `a14` with `Oweak` 8). No random variations any more (`wanted` 0). "Leningrad" ideas no longer wait
+    until the city is quite empty (`Oweak`): one HQ of strength 2 used to keep everybody away.
+  - Time: a German activation 5.2 s on average (7 at most) on the user's PC instead of 3; the Soviets as before.
+  - Why the Germans lost: the Soviets cut the railway behind the front in the last turn before the Supply Check (up to 30 units, 9 of them
+    mech). Tallinn: K+R+home 30, Tallinn 10, nine whole panzers 9, five dead Soviet mech 5 = exactly 54, no slack; with fortress +2 (there by
+    turn 6) one storm takes it 0% of the time at strength 26, 17% at 32, 50% at 40.
+  - **No help, measured:** choosing better among the plans (the old way already gets 0.044 of the 0.047 that perfect choosing would; priors and
+    correlations between ideas add nothing); judging every option by its worst answers only (`stand`: 0 of 9); Soviets without fear of being out of supply as imagined enemies;
+    training the plan from positions of turns 5-6.
+  - Tools: `deep.exe` with `START=file.pos FROM=turn` goes on from recorded positions (`NOTES=file` writes them), `look.exe` says in minutes what
+    a way of moving units is worth. Everything else: desktop `general-work/2026-12-23 Germans`.
 * **2026-12-23, desktop - the Germans look ahead differently. INSTALLED.** (a) Three turns instead of two, and the judge is asked at
   the start of every turn on the way (`along`). (b) Ideas that lead to the same moves go on as one (`merge`; of 48 about 26
   differ). (c) Every idea is also tried as a course that is kept up, not for one activation only (`hold`): before, a push over
@@ -838,6 +861,8 @@ rulings" in `RULES_AUDIT.md`. Do not raise them again.
 
 ## 7. Open items, most useful first
 
+* **The same for the Soviets:** `UNIT_LOOK` and `EXPECT_WORST` in `python/ava_general.py` are off for them. They would play better too, and the balance would move
+  back their way: exam first (`deep.cpp` has it for the side it tests only).
 * **Rear in depth, what is left** (section 3, 2026-12-18): (a) turn 5: weak rail guards there are only 20% rarer (2.0% ->
   1.3% worth 20+), later turns 2-3 times; (b) a Soviet that plays the user's knock-off-and-rail trick for the look-ahead to
   expect (`foe*.txt`): `Cunlock` and tuning the rail dials did not make one (s7r is only a little better); maybe a scripted

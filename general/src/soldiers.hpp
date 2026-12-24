@@ -165,7 +165,7 @@ struct Maps {
     std::vector<int> spotHeld;
 };
 // What the general wants of one piece: a goal of its own instead of the nearest city.
-struct Task { const Far* way=nullptr; float pull=0,threat=0,supply=0,hunt=0,leash=0; };
+struct Task { const Far* way=nullptr; float pull=0,threat=0,supply=0,hunt=0,leash=0,care=1; };     // care: how much being cut off matters to it
 
 struct Soldiers:PlayerGame {
     Weights w[3]{ {},axisWeights,sovietWeights };
@@ -557,8 +557,8 @@ struct Soldiers:PlayerGame {
         bool exposed=false;
         around(h,[&](Word n,int){exposed|=owner[n]==foeOf(f.side);});
         if(exposed) s-=W[Whqexposed];
-        if(!f.sup.traced[at(h)]) s-=W[Woos]*f.due;
         auto& t=task[i];
+        if(!f.sup.traced[at(h)]) s-=W[Woos]*f.due*(t.way?t.care:1);
         s-=t.way?t.pull*(*t.way)[at(h)]:.15f*W[Wobjective]*f.objective[at(h)];
         if(h==from) s+=W[Wstay];
         return s+extraHQ(i,h);
@@ -598,7 +598,7 @@ struct Soldiers:PlayerGame {
         if(t.way) s-=t.pull*(*t.way)[x]+t.threat*f.enemy[x]+t.supply*(*f.supply)[x];
         else s-=W[Wobjective]*f.objective[x]+W[Wthreat]*f.enemy[x]+W[Wsupply]*(*f.supply)[x];
         if(stack[h]>0 && owner[h]==f.side) s+=W[Wstack];
-        if(!f.sup.traced[x]) s-=W[Woos]*f.oos*f.due;
+        if(!f.sup.traced[x]) s-=W[Woos]*f.oos*f.due*(t.way?t.care:1);
         if(f.hasRace && !t.way) s-=(pieces[i].mech?W[Wrace]:W[Wracefoot])*f.race[x];
         if(actHQ!=offboard){ int over=distance(h,actHQ)-int(W[Wleashrange]); if(over>0) s-=(t.way?t.leash:W[Wleash])*over; }
         if(f.hasHunt && from!=offboard && (*f.supply)[at(from)]<=f.median) s-=(t.way?t.hunt:W[Whunt]*(f.side==Axis?huntShare():1))*f.hunt[x];
@@ -668,18 +668,21 @@ struct Soldiers:PlayerGame {
         return near(dest) || !near(from);
     }
     // ---------------------------------------------------------------- bring units into place for the best attacks
-    struct Walker { Word i; Near cost; bool used; };
+    struct Walker { Word i; Near cost; bool used; Near wide; };     // wide: the places out of supply too, for storming a city
+    virtual bool storms(int) const { return false; }     // may a city be stormed from where there is no supply? A step at the next check, for a city
     std::vector<Walker> walkers;
     void planAttacks(const List& active,const Maps& f,std::array<bool,N>& done){
         auto& W=w[f.side];
         int side=f.side,foe=foeOf(side);
+        const bool anywhere=storms(side);
         walkers.clear();
         for(auto i:active) if(!pieces[i].hq && pos(i)!=offboard){
             ways(i,pos(i),speed(i));
-            walkers.push_back({i,cost,false});
+            walkers.push_back({i,cost,false,{}});
             auto& c=walkers.back().cost;
             int own=at(pos(i));
             const bool still=bound(i);
+            if(anywhere){ walkers.back().wide=cost; if(still) for(int x=0;x<cap;++x) if(x!=own) walkers.back().wide[x]=none; }
             for(int x=0;x<cap;++x) if((still || !f.sup.traced[x]) && x!=own) c[x]=none;
         }
         std::stable_sort(walkers.begin(),walkers.end(),[&](auto& a,auto& b){return attack(a.i)>attack(b.i);});
@@ -687,7 +690,7 @@ struct Soldiers:PlayerGame {
         std::bitset<M> seen;
         for(Word h:ground.land) if(owner[h]==foe){
             bool near=false;                             // can anybody get next to it at all?
-            around(h,[&](Word n,int){ if(!near && terrain[n].land && owner[n]!=foe) for(auto& u:walkers) if(u.cost[at(n)]!=none){near=true;break;} });
+            around(h,[&](Word n,int){ if(!near && terrain[n].land && owner[n]!=foe) for(auto& u:walkers) if(u.cost[at(n)]!=none || (anywhere && cells[h].city!=offboard && u.wide[at(n)]!=none)){near=true;break;} });
             if(near) targets.push_back(h);
         }
         struct Best { float val; Word t; std::vector<Fighter> who; List out; } best;
@@ -709,7 +712,7 @@ struct Soldiers:PlayerGame {
                     for(int k=0;k<np;++k){
                         auto& p=places[k];
                         if(p.h==own){parked=true;++p.wide;}
-                        int c=u.cost[at(p.h)];
+                        int c=(anywhere && town?u.wide:u.cost)[at(p.h)];
                         if(c==none || (p.room<=0 && p.h!=own) || !(town || onLeash(own,p.h,f))) continue;
                         std::pair<int,int> q{p.river,c};
                         if(q<key){key=q;pick=k;}
@@ -727,7 +730,7 @@ struct Soldiers:PlayerGame {
                     int pick=-1; std::tuple<int,int,int> key{9,9,999};
                     for(int k=0;k<np;++k){
                         auto& p=places[k];
-                        int c=u.cost[at(p.h)];
+                        int c=(anywhere && town?u.wide:u.cost)[at(p.h)];
                         if(p.wide<=0 || c==none || !(town || onLeash(own,p.h,f))) continue;
                         std::tuple<int,int,int> q{p.river,p.h!=own,c};
                         if(q<key){key=q;pick=k;}
@@ -952,6 +955,7 @@ struct Soldiers:PlayerGame {
     virtual float extraHQ(U,Word) const { return 0; }    // the general's care for an HQ
     virtual bool careful(int) const { return false; }    // is there a general who wants the HQs to see where the units went?
     virtual bool bound(U) const { return false; }        // does this unit have to stay where it is (it may still fight from there)?
+    virtual Word arrivalAt(int,Word,const List&,Word usual){ return usual; }     // a thinking player may choose another place
     void arrive(int side){
         auto& q=g.queues[side];
         U due=side==Axis?allowance[g.turn].axis:allowance[g.turn].soviet;
@@ -985,6 +989,7 @@ struct Soldiers:PlayerGame {
             }
             if(dest==offboard) break;
             Word i=q.front();
+            dest=arrivalAt(side,i,choices,dest);
             act(Deploy,i,dest); ++placed;
             if(pieces[i].hq){f.hqs.push_back({i,dest});continue;}
             if(f.hasRiver) for(auto& s:ground.spots[at(dest)]) ++f.spotHeld[s.what];

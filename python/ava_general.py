@@ -28,6 +28,12 @@ NOWHERE = 65535
 # The share of the time for an activation that goes to the second look (think.hpp, refine): single units sent
 # somewhere else than the plan says. 0 = off: it wins nothing with these plans (general/src/gain.cpp, 2026-12-17).
 SECOND_LOOK = {"Axis": 0.0, "Soviet": 0.0}
+# Seconds for choosing the plan of an activation; then for trying single units in other places, and in how many
+# rounds (think.hpp, polish); and the share of the games in which it expects the answers that would hurt most now
+# (think.hpp, findDanger).
+PLAN_TIME = {"Axis": 1.8, "Soviet": 3.0}
+UNIT_LOOK = {"Axis": (3.2, 6), "Soviet": (0.0, 6)}
+EXPECT_WORST = {"Axis": 0.5, "Soviet": 0.0}
 
 
 class Trouble(RuntimeError):
@@ -53,6 +59,8 @@ def library(folder=FOLDER):
     lib.openSecond.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_char_p, ctypes.c_char_p]
     lib.closeDesk.argtypes = [ctypes.c_void_p]
     lib.lookTwice.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_int]
+    lib.moveUnits.argtypes = [ctypes.c_void_p, ctypes.c_double, ctypes.c_int, ctypes.c_int]
+    lib.expectWorst.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int, ctypes.c_double]
     lib.fixDesk.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_uint]
     lib.ask.restype = ctypes.c_char_p
     lib.ask.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int]
@@ -64,7 +72,7 @@ class GeneralPolicy(SearchPolicy):
     general = True
 
     def __init__(self, side="Axis", weights=None, opponent_weights=None, seed=0, folder=FOLDER, threads=None,
-                 plan_time=3.0, fight_time=0.7, ahead=None, say=None):
+                 plan_time=None, fight_time=0.7, ahead=None, say=None):
         super().__init__(weights, opponent_weights=opponent_weights, seed=seed)
         self.side, self.say = side, say or (lambda text: None)
         self.lib = library(folder)
@@ -87,6 +95,7 @@ class GeneralPolicy(SearchPolicy):
             return [path(f) for f in sorted(os.listdir(folder)) if f.startswith(start) and f.endswith(".txt")]
         own = plans(side.lower())
         files = [b"|".join(own), b"|".join(foes + ([b"-"] if side == "Axis" else [])), path("judge.bin")]
+        plan_time = PLAN_TIME[side] if plan_time is None else plan_time
         threads = threads or max(1, (os.cpu_count() or 4) - 2)
         ahead = ahead or (3 if side == "Axis" else 2)      # whole turns the look-ahead plays before the judge is asked
         self.desk = self.lib.openDesk(SIDES[side], *files, ahead, threads, plan_time, fight_time) or None
@@ -98,6 +107,11 @@ class GeneralPolicy(SearchPolicy):
         if plans("open_" + side.lower()) and path("open_judge.bin") and not self.lib.openSecond(
                 self.desk, b"|".join(plans("open_" + side.lower())), b"|".join(plans("open_foe")), path("open_judge.bin")):
             self.say(f"The general has no plan for an open Leningrad: {self.lib.lastTrouble().decode(errors='replace')}")
+        # (after the second way to think is there: both get it)
+        self.lib.moveUnits(self.desk, UNIT_LOOK[side][0], 0, UNIT_LOOK[side][1])
+        enemy = path(os.path.join("soviet", "soviet.txt")) if side == "Axis" else b""
+        if EXPECT_WORST[side] and enemy and not self.lib.expectWorst(self.desk, enemy, 56, EXPECT_WORST[side]):
+            self.say(f"The general does not look for the worst answers: {self.lib.lastTrouble().decode(errors='replace')}")
         import ava_sim as S
         names = sorted(S.SimGame(seed=0).hm.pos)
         self.hexes = [f"{self.lib.hexName(i):04d}" for i in range(self.lib.hexCount())]

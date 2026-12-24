@@ -45,7 +45,7 @@ API Desk* openDesk(int side,const char* own,const char* foe,const char* judge,in
         d->mind.threads=std::max(1,threads); d->mind.ahead=ahead;
         d->planTime=planTime; d->fightTime=fightTime;
         if(judge && *judge){ d->judge.load(judge); d->mind.judge=&d->judge; }
-        if(side==Axis){ d->mind.along=d->mind.merge=d->mind.raids=true; d->mind.hold=1; }     // see think.hpp; measured for the Germans only
+        if(side==Axis){ d->mind.along=d->mind.merge=d->mind.raids=d->mind.prizes=true; d->mind.hold=1; d->mind.wanted=0; }     // see think.hpp; measured for the Germans only
         d->mind.dice=std::random_device{}();
         d->mind.prepare();
         return d.release();
@@ -65,7 +65,7 @@ API int openSecond(Desk* d,const char* own,const char* foe,const char* judge){
         for(std::string f;std::getline(list,f,'|');) m.foes.push_back(plan(f,3-side));
         require(!first && !m.foes.empty(),"a second way to think needs a plan and an enemy");
         d->openJudge.load(judge); m.judge=&d->openJudge;
-        m.along=d->mind.along; m.merge=d->mind.merge; m.hold=d->mind.hold; m.raids=side==Axis;
+        m.along=d->mind.along; m.merge=d->mind.merge; m.hold=d->mind.hold; m.raids=m.prizes=side==Axis; m.wanted=d->mind.wanted;
         m.prepare();
         d->mind.open=&m;
         return 1;
@@ -75,6 +75,19 @@ API int openSecond(Desk* d,const char* own,const char* foe,const char* judge){
 API void fixDesk(Desk* d,int budget,unsigned dice){ d->planTime=d->fightTime=0; d->mind.budget=d->open.budget=budget; d->mind.dice=d->open.dice=dice; }
 // How much of the time for an activation goes to the second look (0: none), and the turns it plays ahead.
 API void lookTwice(Desk* d,double share,int ahead){ d->mind.share=d->open.share=float(share); d->mind.lookAhead=d->open.lookAhead=ahead; }
+// After the plan is chosen, single units are tried in other places (think.hpp, polish): how long, or how many tries
+// when a test counts tries instead of time (fixDesk), and in how many rounds.
+API void moveUnits(Desk* d,double seconds,int tries,int rounds){ for(auto* m:{&d->mind,&d->open}){ m->unitSeconds=seconds; m->unitTries=tries; m->unitRounds=std::max(1,rounds); } }
+// Before the plan is chosen: which of the enemy's ways to play would hurt most now (think.hpp, findDanger)? `each`
+// variations of every plan in `plans` are looked at; `part` of the games are then played against the worst of them.
+API int expectWorst(Desk* d,const char* plans,int each,double part){
+    try {
+        std::vector<Plan_> bases; std::istringstream list(plans?plans:"");
+        for(std::string f;std::getline(list,f,'|');) bases.push_back(loadPlan(f));
+        for(auto* m:{&d->mind,&d->open}){ m->replies.clear(); m->danger.clear(); if(!bases.empty()) m->expectReplies(bases,each,177); m->fear=float(part); }
+        return 1;
+    } catch(const std::exception& e){ trouble=e.what(); return 0; }
+}
 API void closeDesk(Desk* d){ delete d; }
 // table: the board, then the three queues of N pieces each (eliminated, Axis, Soviet; 65535 = empty).
 // order: turn, phase, total, Axis chit held, Soviet chit held, number of armies, armies...,

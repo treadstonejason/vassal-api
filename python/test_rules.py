@@ -1538,7 +1538,9 @@ def general():
     if not gen.ready:
         print("  (no C++ general on this computer: its tests are skipped)")
         return
-    fixed = lambda: gen.lib.fixDesk(gen.desk, 400, 5)
+    def fixed():                                         # tries instead of time; single units are tried elsewhere too
+        gen.lib.fixDesk(gen.desk, 400, 5)
+        gen.lib.moveUnits(gen.desk, 0.0, 300, 3)
 
     ok("the trained weights fit this code (after a change that leaves the play alone: stamp them again)",
        ava_ai.trained_status() == "trained", ava_ai.trained_status())
@@ -1600,6 +1602,7 @@ def general():
         answers[-1] = answers[-1] + gen._ask(h, 4, cup=["16A"] + h.cup)[0]
     ok("6.1 general: two different secret selections and cup orders look the same to it",
        answers[0] == answers[1] and len(answers[0]) > 2, answers)
+    ok("general: once the plan is chosen it looks at single units as well", "+ units" in " ".join(answers[0]), answers[0][-2:])
 
     # ---- a whole activation through the sidecar
     hq = g.hq_of("Axis", "4PzG")

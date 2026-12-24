@@ -74,6 +74,11 @@ enum Dial {
     // next to the German stack whose fall opens most of the rail rear to our trains (the weaker it is, the better), drawn
     // so hard, recruited from so far; then the attack (Cunlock) and the trains (Crail, Ctown) do the rest. 0 units: off
     Jturn,Jmany,Jpull,Jrange,Jmech,
+    // Leningrad need not be empty to be worth the way: so much defence in it and next to it still counts as weakly held (Axis)
+    Oweak,
+    // how much being cut off matters to the groups for Tallinn and for Leningrad (1: as to everybody); may a city be stormed
+    // from outside supply (from .5): it costs a step at the next Supply Check at most
+    Tcare,Ocare,Astorm,
     DIALS };
 using Dials=std::array<float,DIALS>;
 struct DialInfo { const char* name; float start,scale,low,high; };
@@ -104,8 +109,9 @@ constexpr DialInfo dialInfo[DIALS]={
     {"Xhunt",1,.4f,0,6},{"Xcut",1,.4f,0,6},{"Xguard",1,.4f,0,6},{"Xrace",1,.4f,0,8},{"Xleash",1,.4f,0,6},{"Xcare",1,.4f,0,6},
     {"Zfrom",10,.7f,6,10},{"Zobj",1,.4f,0,8},{"Zthreat",1,.4f,-3,6},{"Zsupply",1,.4f,-3,6},{"Zoos",1,.4f,0,4},{"Zzoc",1,.4f,-2,6},{"Zterrain",1,.4f,-2,6},{"Zstay",1,.4f,-3,6},{"Zthreshold",1,.6f,-9,9}, {"Zloss",1,.3f,0,5},{"Zretreat",1,.4f,0,8},{"Zdefstep",1,.3f,0,5},{"Zadvance",1,.4f,-3,6},{"Zcapture",1,.4f,0,8},{"Zclear",1,.4f,0,6},{"Ztrap",1,.4f,0,6},{"Zrear",1,.4f,0,6}, {"Zhunt",1,.4f,0,6},{"Zcut",1,.4f,0,6},{"Zguard",1,.4f,0,6},{"Zrace",1,.4f,0,8},{"Zleash",1,.4f,0,6},{"Zcare",1,.4f,0,6},
     {"Gdepth",1,.4f,0,2},{"Gfrail",3,.6f,1.5f,8},{"Cunlock",.5f,.3f,0,4},{"Gcut",1,.4f,0,2},
-    {"Jturn",3,1,1,9},{"Jmany",0,1.5f,0,8},{"Jpull",3,1,0,12},{"Jrange",12,3,2,30},{"Jmech",3,1.5f,0,12}};
-constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || (i>=Xend && i<Cunlock) || i==Gcut:(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend) || i==Cunlock || i>=Jturn; }
+    {"Jturn",3,1,1,9},{"Jmany",0,1.5f,0,8},{"Jpull",3,1,0,12},{"Jrange",12,3,2,30},{"Jmech",3,1.5f,0,12},
+    {"Oweak",0,2.5f,0,40},{"Tcare",1,.3f,0,1.5f},{"Ocare",1,.3f,0,1.5f},{"Astorm",0,.3f,0,1}};
+constexpr bool dialOf(int side,int i){ return side==Axis?i<Cmech || (i>=Gturn && i<Chq) || (i>=Omech && i<Kturn) || (i>=Bwait && i<Qcome) || (i>=Xend && i<Cunlock) || i==Gcut || (i>=Oweak && i<=Astorm):(i>=Cmech && i<Gturn) || i==Chq || i==Cback || (i>=Kturn && i<Bwait) || (i>=Qcome && i<Xend) || i==Cunlock || (i>=Jturn && i<=Jmech); }
 inline Dials freshDials(){ Dials d; for(int i=0;i<DIALS;++i) d[i]=dialInfo[i].start; return d; }
 
 const Word RIGA=ground.named(1419),TALLINN=ground.named(1704),KAUNAS=ground.named(1231);
@@ -133,10 +139,14 @@ struct General:Soldiers {
     Far way[4];                                          // to Tallinn, the crossing, a supply source, Leningrad
     Word aim=offboard;                                   // where a won fight is worth more
     explicit General(U seed):Soldiers(seed){}
+    std::function<void(General&,int)> onStep;            // for tests: after every step of a whole game (fullGame)
     std::function<void(General&)> onTurn;                // called when a turn begins
     void newTurn() override { if(onTurn) onTurn(*this); }
     std::function<Word(General&,Word)> onFort;           // the thinking Soviet chooses the site
     Word fortSite(Word usual) override { return onFort?onFort(*this,usual):usual; }
+    std::array<std::function<Word(General&,Word,const List&,Word)>,3> onArrival;     // ... either side the place of a reinforcement
+    Word arrivalAt(int side,Word i,const List& hexes,Word usual) override { return onArrival[side]?onArrival[side](*this,i,hexes,usual):usual; }
+    std::function<List(General&)> onWithdraw;            // ... and the Axis who leaves the map to be made up (11.2)
     void use(int side,const Plan_& p){ w[side]=p.w; dial[side]=p.d; leads[side]=true; if(side==Axis) early=0; }
     int early=0; Weights usual; float care=1;       // in the opening w[Axis] holds the opening's weights, `usual` the others
     void phase(int side) override {
@@ -583,12 +593,13 @@ struct General:Soldiers {
         for(int k=0;k<std::min(m,room_);++k) out.push_back(a[k].second);
         return out;
     }
+    bool storms(int side) const override { return leads[side] && side==Axis && dial[Axis][Astorm]>=.5f; }
     float cutOffNow(int side) const override {           // the Axis is checked from turn 4 (15.1)
         if(!leads[side] || (side==Axis && g.turn<4)) return 1;
         return dial[side][(side==Axis?Ucome:Qcome)+(gone[supply] && !back[supply])];
     }
     int withdrawn=0;
-    void withdrawals() override { for(Word i:toWithdraw()){ act(Withdraw,i); ++withdrawn; } }
+    void withdrawals() override { for(Word i:onWithdraw?onWithdraw(*this):toWithdraw()){ act(Withdraw,i); ++withdrawn; } }
     Far toFront;
     bool homeIsLeningrad(Word h) const {                 // the nearest city we still hold
         int best=999; bool yes=false;
@@ -699,6 +710,13 @@ struct General:Soldiers {
     }
     float threshold(int side) const override { return w[side][Wthreshold]+(!leads[side]?0:side==Soviet?dial[side][Clate]*(int(g.turn)-5)*.25f:-dial[side][Vbold]*(int(g.turn)-5)*.25f); }
     bool leningradIsOpen() const;
+    // The defence of everything Soviet in Leningrad and next to it, with the fortress steps.
+    float leningradGuard() const {
+        float all=0;
+        for(Word h:LENINGRAD) all+=fort[h];
+        for(U i=0;i<N;++i) if(pieces[i].counts && pieces[i].side==Soviet && pos(i)!=offboard){ int d=99; for(Word h:LENINGRAD) d=std::min(d,int(ground.far[at(h)][at(pos(i))])); if(d<=1) all+=defense(i); }
+        return all;
+    }
     // The line. Which of our stacks stand in the way of a walk to a city or to the railway that feeds us? They stay;
     // everybody else is free to attack. Where a way is open all the same, the nearest free unit closes it.
     struct Walk {
@@ -848,7 +866,7 @@ struct General:Soldiers {
                 for(int k=0;k<size;++k) s+=2*(distance(pos(i),pos(group[k]))<=6);
                 if(s>top){top=s;lead=i;}
             }
-            if(lead!=offboard){given[lead]=true;task[lead]={&way[hqSlot],hqPull};}
+            if(lead!=offboard){given[lead]=true;task[lead]={&way[hqSlot],hqPull,0,0,0,0,t.care};}
         };
         // the last dash: whoever is fast and near goes for the cities and the supply hexes nobody holds
         if(int(g.turn)>=int(D[Hlate]+.5f) && D[Epull]>0){
@@ -898,19 +916,19 @@ struct General:Soldiers {
             std::sort(a.begin(),a.begin()+m);
             for(int k=0;k<m && keep-->0;++k) given[a[k].second]=true;      // no task: the nearest city and the railway guide it
         }
-        bool gone=D[Omech]>=1 && g.turn>=D[Oturn] && leningradIsOpen();
+        bool gone=D[Omech]>=1 && g.turn>=D[Oturn] && (leningradIsOpen() || leningradGuard()<=D[Oweak]-.5f);
         if(D[Omech]>=1 && !gone) for(Word h:LENINGRAD) gone=gone || control(h)==Axis;      // and there it stays
         if(gone){
             Goals to;
-            for(Word h:LENINGRAD) if(control(h)!=Axis || !stack[h]) to.push_back({h,0.f});
+            for(Word h:LENINGRAD) if(control(h)!=Axis || !stack[h]) to.push_back({h,owner[h]==Soviet?2.f:0.f});    // the empty ones first
             if(to.empty()) for(Word h:LENINGRAD) to.push_back({h,0.f});
             route(Axis,to,W[Wcross],W[Wblock],way[3]);
-            pick(way[3],int(D[Omech]),int(D[Ofoot]),{&way[3],D[Opull],0,0,0,D[Tleash]},3,D[Ohq]);
+            pick(way[3],int(D[Omech]),int(D[Ofoot]),{&way[3],D[Opull],0,0,0,D[Tleash],D[Ocare]},3,D[Ohq]);
         }
         if(!tallinn && g.turn>=D[Tturn] && (riga || north>=D[Tnorth])){
             line(TALLINN,0);
             aim=TALLINN;
-            pick(way[0],int(D[Tmech]),int(D[Tfoot]),{&way[0],D[Tpull],D[Tthreat],D[Tsupply],D[Thunt],D[Tleash]},0,D[Thq]);
+            pick(way[0],int(D[Tmech]),int(D[Tfoot]),{&way[0],D[Tpull],D[Tthreat],D[Tsupply],D[Thunt],D[Tleash],D[Tcare]},0,D[Thq]);
         }
         if(tallinn && !gone && D[Lmech]>=1){
             Goals to;

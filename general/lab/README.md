@@ -4,6 +4,7 @@ What the generals were made with. The game needs none of it.
 
 * `plans/` - plan files for `tune.exe`, `match.exe`, `deep.exe`, `gain.exe` (line 1: 42 weights, line 2: the dials in the order of
   `general/src/general.hpp`; missing ones have their usual value). In the game: `a12` (Germans: `a11` with the rear in depth, `Gcut` 1.5; judge `j11`), `s6` (Soviets). Before: `a11`, `a8w` (judge `j7`).
+  `a14w` (`a14` with `Oweak` 8) is the Germans' second plan, `axis2.txt`, since 2026-12-24.
   `s7r`: a Soviet tuned to raid the rail rear (tests only).
   `a9` and `j9` were a round of training that was no better.
 * `scripts/` - exams and comparisons (`exam.sh`, `round.sh`, `ideas.sh`), whole games on the Python rules (`whole.py`), and replays of a
